@@ -17,11 +17,11 @@ Es funktioniert, weil es unabhängiges Denken mit Diskussion verbindet. Alle leg
 
 ## Beispiel
 
-Das Thema lautet „Als Kunde kann ich eine Karte für einen schnelleren Checkout speichern“. Fünf Developer decken 3, 5, 5, 8 und 13 auf. Die 13 ging davon aus, dass das Team Kartennummern selbst speichert, die 3 davon, dass der Zahlungsanbieter das übernimmt. Nachdem der Product Owner die Speicherung beim Anbieter bestätigt hat, landet die zweite Abstimmung bei 5.
+Das Thema lautet „Als Kunde kann ich eine Karte für einen schnelleren Checkout speichern“. Fünf Developer decken 3, 5, 5, 8 und 13 auf. Wer die 13 gespielt hat, ging davon aus, dass das Team Kartennummern selbst speichert, wer die 3 gespielt hat, davon, dass der Zahlungsanbieter das übernimmt. Nachdem der Product Owner die Speicherung beim Anbieter bestätigt hat, landet die zweite Abstimmung bei 5.
 
 ## Im Raum
 
-Öffne einen Raum und verschicke den Link, dann kann ohne Konto abgestimmt werden. Eine Stimme bleibt bis zum Aufdecken auf dem Server. Alle am Tisch können die Karten aufdecken, Zuschauer schauen zu, ohne es aufzuhalten. Danach zählt die Ergebniskarte die Stimmen pro Karte, markiert die niedrigste und die höchste und listet auf, wer was gespielt hat. Dann legst du einen Endwert fest, lässt noch einmal abstimmen oder nimmst das nächste Thema.
+Öffne einen Raum und verschicke den Link, dann kann ohne Konto abgestimmt werden. Eine Stimme bleibt bis zum Aufdecken auf dem Server. Alle am Tisch können die Karten aufdecken, Zuschauer schauen zu, ohne das Aufdecken aufzuhalten. Danach zählt die Ergebniskarte die Stimmen pro Karte, markiert die niedrigste und die höchste und listet auf, wer was gespielt hat. Dann legst du einen Endwert fest, lässt noch einmal abstimmen oder nimmst das nächste Thema.
 
 ## Quellen
 

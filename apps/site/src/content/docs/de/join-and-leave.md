@@ -9,11 +9,11 @@ questions:
     answer: "Beim Neuladen oder bei einem kurzen Netzausfall bleibt der Platz erhalten. Es ist also niemand gekommen oder gegangen."
 ---
 
-Der Raum zeigt am Bildschirmrand eine kurze Meldung, wenn sich jemand setzt oder geht. Mehrere Ankünfte auf einmal ergeben eine Meldung, etwa „Anna und 2 weitere sind beigetreten“.
+Der Raum zeigt am Bildschirmrand eine kurze Meldung, wenn sich jemand setzt oder geht. Kommen mehrere gleichzeitig, gibt es nur eine Meldung, etwa „Anna und 2 weitere sind beigetreten“.
 
 - **Beigetreten:** Eine neue Person nimmt Platz.
-- **Gegangen:** Jemand verlässt den Raum oder war so lange weg, dass der Raum den Platz freigibt.
-- **Entfernt:** Jemand am Tisch hat einen Platz entfernt. Diese Meldung bleibt, bis du sie schließt.
+- **Gegangen:** Jemand verlässt den Raum oder war so lange weg, dass der Raum den Platz freigegeben hat.
+- **Entfernt:** Jemand am Tisch hat eine Person entfernt. Diese Meldung bleibt, bis du sie schließt.
 
 Direkt nachdem du den Raum geöffnet oder dich neu verbunden hast, wird ein paar Sekunden lang nichts gemeldet.
 

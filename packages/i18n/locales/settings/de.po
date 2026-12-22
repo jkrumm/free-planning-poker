@@ -25,7 +25,7 @@ msgstr "Tastenkürzel"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Custom"
-msgstr "Eigener"
+msgstr "Eigenes"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Delay before auto-reveal"
@@ -57,7 +57,7 @@ msgstr "Zweierpotenzen"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Single keys such as R and N. Cmd+K, Enter and Escape always work."
-msgstr "Einzelne Tasten wie R und N. Cmd+K, Eingabe und Esc funktionieren immer."
+msgstr "Einzelne Tasten wie R und N. Cmd+K, Eingabetaste und Esc funktionieren immer."
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Cancel"
@@ -113,7 +113,7 @@ msgstr "Gib mindestens eine Karte ein."
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Sound starts after your first tap."
-msgstr "Töne starten nach deinem ersten Tippen."
+msgstr "Töne hörst du erst nach dem ersten Antippen."
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Reset"
@@ -146,7 +146,7 @@ msgstr "„{entry}“ wiederholt eine Karte oder eine Zahl. Entferne den Eintrag
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "“{entry}” does not work as a card. Use a number, or a name of up to 8 characters with its number, such as S=2."
-msgstr "„{entry}“ geht nicht als Karte. Nimm eine Zahl oder einen Namen mit bis zu 8 Zeichen und seiner Zahl, etwa S=2."
+msgstr "„{entry}“ funktioniert nicht als Karte. Nimm eine Zahl oder einen Namen (bis zu 8 Zeichen) samt Zahlenwert, etwa S=2."
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "A deck holds at most {max} cards. Remove some."

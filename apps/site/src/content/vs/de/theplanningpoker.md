@@ -61,7 +61,7 @@ facts:
     read: 2026-12-22
     ahead: us
     difference: true
-    ours: "Jede Runde bleibt bei ihrem Raum gespeichert."
+    ours: "Jede Runde bleibt im Raum gespeichert."
 questions:
   - question: "Ist The Planning Poker kostenlos?"
     answer: "Ja. Laut der Seite vom 2026-12-22 sind das Erstellen eines Raums und das Schätzen beliebig vieler Themen kostenlos, ohne Zeitlimit."

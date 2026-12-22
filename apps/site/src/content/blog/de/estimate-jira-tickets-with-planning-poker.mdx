@@ -29,14 +29,14 @@ export const connects = [
 
 <Lead>
   Du brauchst keine Integration, um Jira-Tickets mit Planning Poker zu schätzen. Füge die
-  Ticketzeilen ein oder zieh den CSV-Export in einen Raum, schätzt im Team und kopiert die Werte aus
-  der Zusammenfassung zurück. Eine Integration spart das Zurückschreiben, und bei einem
+  Ticketzeilen ein oder zieh den CSV-Export in einen Raum, schätze mit dem Team und kopiere die
+  Werte aus der Zusammenfassung zurück. Eine Integration spart das Zurückschreiben, und bei einem
   wöchentlichen Refinement ist das einmal Kopieren und Einfügen.
 </Lead>
 
-## Die Tickets hereinholen
+## Tickets importieren
 
-Es gibt zwei Wege hinein, und keiner verbindet sich mit deinem Tracker. Füge ein Ticket pro Zeile ein. Eine Zeile, die mit einem Schlüssel wie `SHOP-123` beginnt, behält ihn als Referenz des Themas. Ein Link aus Jira, Linear, GitHub, GitLab oder Azure DevOps füllt auch Anbieter und Site. Der Raum liest den Text und stellt keine Anfrage.
+Du hast zwei Möglichkeiten, und keiner verbindet sich mit deinem Tracker. Füge ein Ticket pro Zeile ein. Eine Zeile, die mit einem Schlüssel wie `SHOP-123` beginnt, behält ihn als Referenz des Themas. Ein Link aus Jira, Linear, GitHub, GitLab oder Azure DevOps füllt auch Anbieter und Site aus. Der Raum liest den Text und stellt keine Anfrage.
 
 Oder zieh den Export des Trackers hinein. Der Raum findet jede Spalte an ihrer Überschrift und zeigt, was die Datei enthält, bevor er etwas hinzufügt. Die Datei endet auf <code>{limits.extensions[0]}</code> oder <code>{limits.extensions[1]}</code> und ist höchstens {limits.megabytes} MB groß. Eine eingefügte Liste passt für eine Handvoll Tickets, der Export für eine ganze Backlog-Ansicht.
 
@@ -45,7 +45,7 @@ Oder zieh den Export des Trackers hinein. Der Raum findet jede Spalte an ihrer �
   locale="de"
   columns={[
     { key: 'tracker', label: 'Tracker', rowHeader: true },
-    { key: 'menu', label: 'Export-Eintrag' },
+    { key: 'menu', label: 'Menüpunkt für den Export' },
     { key: 'columns', label: 'Spalten, die der Raum liest', wrap: true },
   ]}
   rows={post.trackers.map((row) => ({
@@ -61,11 +61,11 @@ Oder zieh den Export des Trackers hinein. Der Raum findet jede Spalte an ihrer �
   </pre>
 </Figure>
 
-Linear begrenzt seinen Export auf {fmt.number(linearCap.members)} Issues für Mitglieder und {fmt.number(linearCap.admins)} für Admins. Die Warteschlange fasst {limits.topics} Themen, filtere den Export also zuerst auf das Refinement.
+Linear begrenzt seinen Export auf {fmt.number(linearCap.members)} Issues für Mitglieder und {fmt.number(linearCap.admins)} für Admins. Die Warteschlange fasst {limits.topics} Themen, grenze den Export also vorher auf die Tickets fürs Refinement ein.
 
 ## Gemeinsam schätzen
 
-Führe die Runde wie immer: Raum öffnen, Link teilen, alle wählen eine Karte, dann aufdecken. Jedes Ticket ist ein Thema in der Warteschlange, und **Nächstes Thema** holt das nächste wartende. Gehen die Karten auseinander, erklären die niedrigste und die höchste Stimme, bevor sich jemand bewegt. Der [Leitfaden zum Schätzen aus der Ferne](/guides/remote-estimation) behandelt die Sitzung per Call.
+Führe die Runde wie immer: Raum öffnen, Link teilen, alle wählen eine Karte, dann aufdecken. Jedes Ticket ist ein Thema in der Warteschlange, und **Nächstes Thema** holt das nächste wartende. Gehen die Karten auseinander, erklärt erst, wer am niedrigsten und am höchsten lag, bevor sich jemand bewegt. Der [Leitfaden zum Schätzen aus der Ferne](/guides/remote-estimation) behandelt die Sitzung per Call.
 
 Der Tracker behält das Ticket, der Raum das Gespräch darüber. Eine 3 neben einer 13 heißt meist, dass sich zwei Leute verschiedene Arbeit vorstellen, und das herauszufinden ist der Sinn der Runde. Legt den Endwert am Thema fest, sobald das Team sich einig ist, und macht mit dem nächsten Ticket weiter.
 
@@ -94,13 +94,13 @@ Die [Zusammenfassung](/docs/summary) listet jedes Thema mit Endwert, Streuung, R
   </pre>
 </Figure>
 
-Füge die Tabelle als Kommentar ins Sprint-Ticket ein oder öffne die CSV und kopiere `final_value` neben deine Tickets. Der Export listet den Titel jedes Themas und bei einem eingefügten Link auch den Link. Den Schlüssel lässt er weg, behalte also Titel, nach denen du in Jira suchen kannst. Ein Thema ohne Endwert steht als offen.
+Füge die Tabelle als Kommentar ins Sprint-Ticket ein oder öffne die CSV und kopiere `final_value` neben deine Tickets. Der Export listet den Titel jedes Themas und bei einem eingefügten Link auch den Link. Den Schlüssel lässt er weg, behalte also Titel, nach denen du in Jira suchen kannst. Bei einem Thema ohne Endwert steht „open“.
 
-Die CSV öffnet sich in einer Tabellenkalkulation, wo sich eine Spalte mit Endwerten in einem Zug einfügen lässt. Schreib neben jede Zahl im Kommentar den Grund, etwa „8: der Export-Job ist neu“. Das nächste Refinement beginnt bei eurem Zweifel.
+Die CSV öffnet sich in einer Tabellenkalkulation, wo sich eine Spalte mit Endwerten in einem Zug einfügen lässt. Schreib neben jede Zahl im Kommentar den Grund, etwa „8: der Export-Job ist neu“. Im nächsten Refinement setzt ihr bei euren Zweifeln an.
 
-## Wann du Zurückschreiben brauchst
+## Wann du das Zurückschreiben brauchst
 
-Zurückschreiben ist das eine, was diesem Weg fehlt. Ein Team, das hunderte Tickets pro Sprint schätzt oder ein Feld ohne Handarbeit synchron halten muss, ist mit einem Tool besser dran, das zurückschreibt. Zieh die Grenze beim Kopieren selbst: Solange das Einfügen der Werte eines Refinements weniger Zeit kostet als die Runde, ist die Integration nur ein weiteres Ding zum Pflegen. Vierhundert Werte pro Sprint, per Skript geprüft, sind ein Job für Software. Die Seiten unten nennen, womit sich jedes Tool verbindet.
+Das Zurückschreiben ist das Einzige, was diesem Weg fehlt. Ein Team, das hunderte Tickets pro Sprint schätzt oder ein Feld ohne Handarbeit synchron halten muss, ist mit einem Tool besser dran, das zurückschreibt. Der Maßstab ist der Aufwand fürs Kopieren: Solange das Einfügen der Werte eines Refinements weniger Zeit kostet als die Runde, ist die Integration nur ein weiteres Ding zum Pflegen. Vierhundert Werte pro Sprint, per Skript geprüft, sind ein Job für Software. Die Seiten unten nennen, womit sich jedes Tool verbindet.
 
 <SiteCallout tone="warn" title="Was v9 fehlt">
   v9, die Version, die dieser Beitrag beschreibt, hat keine Verbindung zu einem Tracker und schreibt

@@ -1,6 +1,6 @@
 ---
 title: "Auswertung"
-description: "Der Verlauf eines Raums in Zahlen: Runden pro Sitzung, Einigkeit, typische Streuung, Zeit bis zum Aufdecken, Siegerkarten."
+description: "Der Verlauf eines Raums in Zahlen: Runden pro Sitzung, Einigkeit, typische Streuung, Zeit bis zum Aufdecken, Endwerte pro Karte."
 published: 2026-12-07
 order: 6
 feature: insights
@@ -19,10 +19,10 @@ Oben stehen vier Kennzahlen:
 
 | Kennzahl | Was sie zählt |
 |-|-|
-| Runden mit Einigkeit | Den Anteil, in dem alle dieselbe Karte gespielt haben |
+| Runden mit Einigkeit | Den Anteil der Runden, in denen alle dieselbe Karte gespielt haben |
 | Typische Streuung | Den Median-Abstand von der niedrigsten zur höchsten Karte, in Positionen des Kartensets |
-| Zeit bis zur Aufdeckung | Die Median-Zeit vom Start einer Runde bis zum Aufdecken |
-| Runden | Jede aufgedeckte Runde und in wie vielen Sitzungen |
+| Zeit bis zum Aufdecken | Die Median-Zeit vom Start einer Runde bis zum Aufdecken |
+| Runden | Alle aufgedeckten Runden und die Zahl der Sitzungen |
 
 **Karten, Verlauf und Personen** zeigt den Rest:
 

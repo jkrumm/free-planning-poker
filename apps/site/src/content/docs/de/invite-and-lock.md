@@ -1,6 +1,6 @@
 ---
 title: "Einladen und Raum sperren"
-description: "Teile den Einladungslink und sperre einen Raum mit einem Passwort, das im Link mitreist."
+description: "Teile den Einladungslink und sperre einen Raum mit einem Passwort, das der Link gleich mitliefert."
 published: 2026-12-07
 order: 7
 feature: access
@@ -17,12 +17,12 @@ Der Link des Raums ist die Einladung. **Einladen** in der oberen Leiste kopiert 
 
 Ein neuer Raum steht allen mit dem Link offen. Öffne die Einstellungen, wähle unter **Dieser Raum** den Punkt **Timer, Sperre, Adresse und mehr** und gib unter **Sperre** ein Passwort ein oder wähle **Mit erzeugtem Passwort sperren**. Ein selbst eingegebenes hat 2 bis 32 Zeichen.
 
-<figure><img src="/docs/img/lock-settings.webp" alt="Die Einstellungen eines gesperrten Raums: das Passwort in großen Buchstaben, ein Feld für ein neues Passwort und die Buttons zum Ändern oder Entsperren" width="1280" height="800" loading="lazy" /></figure>
+<figure><img src="/docs/img/lock-settings.webp" alt="Die Einstellungen eines gesperrten Raums: das Passwort in großer Schrift, ein Feld für ein neues Passwort und die Buttons zum Ändern oder Entsperren" width="1280" height="800" loading="lazy" /></figure>
 
 Ab dann gilt:
 
 - Der Einladungslink enthält das Passwort. Wer den Link hat, ist also drin.
-- Wer nur die Nummer oder den Namen des Raums hat, gibt seinen Namen an und wird dann einmal nach dem Passwort gefragt. Das Gerät merkt es sich.
+- Wer nur die Nummer oder den Namen des Raums hat, gibt den eigenen Namen an und wird dann einmal nach dem Passwort gefragt. Das Gerät merkt es sich.
 - Alle am Tisch können das Passwort im Einladungsfenster lesen und laut vorlesen.
 
 <figure><img src="/docs/img/invite-locked.webp" alt="Das Einladungsfenster eines gesperrten Raums: der Link mit dem Passwort am Ende, ein Button Link teilen und das Passwort zum Vorlesen" width="1280" height="800" loading="lazy" /></figure>

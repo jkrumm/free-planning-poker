@@ -9,7 +9,7 @@ questions:
     answer: "Ja. Die Dokumentation gibt es auch auf Deutsch."
 ---
 
-Beim ersten Besuch folgt der Raum der Sprache deines Browsers. Ändern kannst du sie in der Kopfzeile von [deinen Räumen](/room) oder in den Einstellungen des Raums: Wähle unter **Dieses Gerät** den Punkt **Farben, Sprache und mehr**.
+Beim ersten Besuch folgt der Raum der Sprache deines Browsers. Ändern kannst du sie in der Kopfzeile der Seite [Deine Räume](/room) oder in den Einstellungen des Raums: Wähle unter **Dieses Gerät** den Punkt **Farben, Sprache und mehr**.
 
 | Sprache | Status |
 |-|-|

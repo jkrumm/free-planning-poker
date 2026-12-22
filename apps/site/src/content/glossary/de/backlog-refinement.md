@@ -10,13 +10,13 @@ guide: when-a-spread-means-split
 related: [story-points, relative-estimation, sprint-planning]
 ---
 
-Backlog Refinement ist die laufende Arbeit, Einträge im Product Backlog in kleinere, genauere Einträge aufzuteilen und weiter zu definieren. Dabei bekommt jeder Eintrag mehr Details, etwa eine Beschreibung, eine Reihenfolge und eine Größe. Der Scrum Guide überlässt das Schätzen der Größe den Developern, die die Arbeit erledigen werden. Der Product Owner kann ihnen helfen, den Eintrag zu verstehen und Abwägungen zu treffen. Einträge, die das Team in einem Sprint fertigstellen kann, gelten als bereit für das Sprint Planning.
+Backlog Refinement ist die laufende Arbeit, Einträge im Product Backlog in kleinere, genauere Einträge aufzuteilen und näher zu beschreiben. Dabei bekommt jeder Eintrag mehr Details, etwa eine Beschreibung, eine Reihenfolge und eine Größe. Der Scrum Guide überlässt das Schätzen der Größe den Developern, die die Arbeit erledigen werden. Der Product Owner kann ihnen helfen, den Eintrag zu verstehen und Abwägungen zu treffen. Einträge, die das Team in einem Sprint fertigstellen kann, gelten als bereit für das Sprint Planning.
 
 Beim Schätzen zeigt das Refinement, was noch unklar ist. Eine Story, die zu groß ist, um sie mit Zuversicht zu schätzen, wird aufgeteilt. Dabei tauchen oft Abhängigkeiten auf, die niemand genannt hatte. Lässt sie sich nicht schätzen, weil zu viel unbekannt ist, schreib statt einer Zahl die offene Frage auf. Eine Zahl kann ein vages Thema reifer wirken lassen, als es ist.
 
 ## Beispiel
 
-Im Backlog steht „Kunden sollen ihre Daten exportieren können“. Die Developer zeigen 3, 8 und 21. Das Gespräch zeigt, dass einer eine CSV der Bestellungen meint und ein anderer jeden Datensatz, den die Firma speichert. Der Product Owner nimmt zuerst den Bestellexport. Der Rest wird ein eigener Eintrag, und der Bestellexport wird ein zweites Mal abgestimmt und landet bei 5.
+Im Backlog steht „Kunden sollen ihre Daten exportieren können“. Die Developer zeigen 3, 8 und 21. Das Gespräch zeigt, dass einer eine CSV der Bestellungen meint und ein anderer jeden Datensatz, den die Firma speichert. Der Product Owner nimmt zuerst den Bestellexport. Der Rest wird ein eigener Eintrag, und über den Bestellexport wird ein zweites Mal abgestimmt und landet bei 5.
 
 ## Im Raum
 

@@ -34,4 +34,4 @@ Bleibt die obere Leiste auf **Verbinde** stehen, probiere diese Schritte der Rei
 
 ## Fehlerberichte
 
-Trifft die Seite auf einen Fehler, meldet sie ihn an den Server. Ein Bericht enthält weder Name noch Stimme, Raum, Thema oder Passwort. Mehr dazu in den [Datenschutzhinweisen](/privacy).
+Trifft die Seite auf einen Fehler, meldet sie ihn an den Server. Ein Bericht enthält keinen Namen, keine Stimme, keinen Raum, kein Thema und kein Passwort. Mehr dazu in den [Datenschutzhinweisen](/privacy).

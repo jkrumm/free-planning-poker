@@ -16,11 +16,11 @@ Je besser die Developer ihre bisherige Leistung, ihre kommende Kapazität und ih
 
 ## Beispiel
 
-Die letzten drei Sprints eines Teams brachten 21, 18 und 24 Points, im Schnitt 21. Diesmal fehlt ein Developer eine Woche, also nimmt das Team Einträge im Wert von 18: eine 8 und zwei 5er. Niemand verspricht die Zahl. Sie ist der Ausgangspunkt für das Gespräch, was passt.
+Die letzten drei Sprints eines Teams brachten 21, 18 und 24 Points, im Schnitt 21. Diesmal fehlt ein Developer eine Woche, also nimmt das Team Einträge im Wert von 18: eine 8 und zwei 5er. Niemand verspricht die Zahl. Sie ist der Ausgangspunkt für das Gespräch darüber, was hineinpasst.
 
 ## Im Raum
 
-Die meiste Arbeit passiert vor dem Meeting: Verfeinere und schätze die Themen in einem Raum und bring dann die Zusammenfassung mit. Sie listet jedes Thema mit seinem Endwert und lässt sich als Markdown kopieren oder als CSV exportieren. Für Themen, die am Tag selbst ungeschätzt auftauchen, kann jeder sie in die Warteschlange legen und sofort eine Runde spielen.
+Die meiste Arbeit passiert vor dem Meeting: Verfeinere und schätze die Themen in einem Raum und bring dann die Zusammenfassung mit. Sie listet jedes Thema mit seinem Endwert und lässt sich als Markdown kopieren oder als CSV exportieren. Themen, die erst am Tag selbst ungeschätzt auftauchen, kann jeder in die Warteschlange legen und sofort eine Runde spielen.
 
 ## Quellen
 

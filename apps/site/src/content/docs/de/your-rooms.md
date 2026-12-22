@@ -14,7 +14,7 @@ questions:
 <figure><img src="/docs/img/your-rooms.webp" alt="Die Raumübersicht: jeder besuchte Raum als kleiner Tisch mit einer Karte je Person darin, einer angeheftet und einer gesperrt, darüber ein Feld zum Beitreten" width="1280" height="804" loading="lazy" /></figure>
 
 - Ein offener Raum zeigt eine Karte für jede Person, die gerade darin ist. Ein gesperrter Raum sagt nur, dass er gesperrt ist.
-- **Oben anheften** im Menü eines Raums hält ihn ganz vorn.
+- **Oben anheften** im Menü eines Raums hält ihn ganz oben.
 - **Aus deinen Räumen entfernen** im selben Menü nimmt ihn von der Liste, mit **Rückgängig**. Ein nicht angehefteter Raum fällt nach sechs Monaten ohne Besuch heraus.
 
 Im Raum öffnet der Name des Raums in der oberen Leiste dieselbe Liste. Auf dem Handy bringt dich der Button oben links dorthin zurück.

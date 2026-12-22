@@ -6,7 +6,7 @@ published: 2026-11-22
 updated: 2026-12-22
 draft: false
 checked: 2026-12-21
-verdict: "Free Planning Poker ist schnelles Schätzen ohne Einrichtung und ohne Mitzählen. Nimm Parabol, wenn die Schätzungen in Jira, GitHub oder GitLab landen müssen oder dein Team Retrospektiven im selben Tool will."
+verdict: "Free Planning Poker ist schnelles Schätzen ohne Einrichtung und ohne Limits, die man im Blick behalten muss. Nimm Parabol, wenn die Schätzungen in Jira, GitHub oder GitLab landen müssen oder dein Team Retrospektiven im selben Tool will."
 tool:
   name: "Parabol"
   url: "https://www.parabol.co/"
@@ -73,7 +73,7 @@ facts:
     column: account
     ours: "Es gibt kein Konto."
   - topic: "Werbung"
-    claim: "Ein Besuch am 2026-12-21 fand keine Werbung auf der Website oder der Anmeldeseite. Ihre Tracker (Google Tag Manager, Google Analytics, DoubleClick) schalten laut Datenschutzerklärung eigene Werbung auf anderen Websites. Ein Meeting braucht ein Konto und wurde nicht geöffnet."
+    claim: "Bei einem Besuch am 2026-12-21 war keine Werbung zu sehen auf der Website oder der Anmeldeseite. Ihre Tracker (Google Tag Manager, Google Analytics, DoubleClick) schalten laut Datenschutzerklärung eigene Werbung auf anderen Websites. Ein Meeting braucht ein Konto und wurde nicht geöffnet."
     source: "https://www.parabol.co/privacy/"
     read: 2026-12-21
     ahead: even
@@ -102,8 +102,8 @@ questions:
 
 ## Wo Parabol besser ist
 
-Es ist eine Suite. Sprint Poker holt schon im kostenlosen Tarif Themen aus Jira, GitHub und GitLab und schreibt die Schätzung in den jeweiligen Eintrag zurück. Eine Skala bekommt auf Wunsch eine zweite Dimension, sodass ein Team für WSJF Wert und Aufwand bewerten kann. Auch Retrospektiven und Health-Checks gehören dazu. Free Planning Poker kann nur schätzen und hat zum Start nichts davon.
+Parabol ist eine ganze Suite. Sprint Poker holt schon im kostenlosen Tarif Themen aus Jira, GitHub und GitLab und schreibt die Schätzung in den jeweiligen Eintrag zurück. Eine Skala bekommt auf Wunsch eine zweite Dimension, sodass ein Team für WSJF Wert und Aufwand bewerten kann. Auch Retrospektiven und Health-Checks gehören dazu. Mit Free Planning Poker kann man nur schätzen und hat zum Start nichts davon.
 
 ## Wo Free Planning Poker besser ist
 
-Es ist ein Raum und sonst nichts. Der kostenlose Tarif von Parabol endet bei 2 Teams, 10 Meetings im Monat und 30 Tagen Verlauf, die nächste Stufe kostet 8 $ pro aktivem Nutzer und Monat. Hier gibt es keinen Tarif, aus dem du herauswachsen kannst. Parabol steht unter Business Source 1.1, laut der eigenen Lizenzdatei keine Open-Source-Lizenz, bis jede Version nach vier Jahren in die AGPL-3.0 übergeht; unser Code steht jetzt unter AGPL-3.0. Bei Free Planning Poker musst du kein Konto anlegen.
+Free Planning Poker ist ein Raum und sonst nichts. Der kostenlose Tarif von Parabol endet bei 2 Teams, 10 Meetings im Monat und 30 Tagen Verlauf, die nächste Stufe kostet 8 $ pro aktivem Nutzer und Monat. Hier gibt es keinen Tarif, aus dem du herauswachsen kannst. Parabol steht unter Business Source 1.1, laut der eigenen Lizenzdatei keine Open-Source-Lizenz, bis jede Version nach vier Jahren in die AGPL-3.0 übergeht; unser Code steht jetzt unter AGPL-3.0. Bei Free Planning Poker musst du kein Konto anlegen.

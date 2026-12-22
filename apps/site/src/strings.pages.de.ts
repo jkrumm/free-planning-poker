@@ -65,7 +65,7 @@ export const page: PageWords = {
       'Betreibe Free Planning Poker auf deinem eigenen Rechner mit einer Compose-Datei: das veröffentlichte Image und PostgreSQL, gestartet mit wenigen Befehlen.',
     heading: 'Self-Hosting',
     intro:
-      'Free Planning Poker ist Open Source (AGPLv3). Der Raum, die API und die Datenbank laufen aus einer Compose-Datei: dem veröffentlichten Image der App und einem PostgreSQL-18-Container mit einem Volume für seine Daten. Ein Workflow folgt dieser Seite jede Nacht auf einem frischen Rechner, die Befehle unten sind also die, die funktionieren.',
+      'Free Planning Poker ist Open Source (AGPLv3). Der Raum, die API und die Datenbank laufen aus einer Compose-Datei: dem veröffentlichten Image der App und einem PostgreSQL-18-Container mit einem Volume für seine Daten. Ein Workflow spielt diese Anleitung jede Nacht auf einem frischen Rechner durch, die Befehle unten sind also die, die funktionieren.',
     needs: {
       heading: 'Was du brauchst',
       items: [
@@ -93,14 +93,14 @@ export const page: PageWords = {
       heading: 'Sichern und wiederherstellen',
       text: 'Sichere mit einem Dump der Datenbank, nicht mit einer Kopie des Volumes: Eine Kopie, die entsteht, während PostgreSQL läuft, ist womöglich nicht lesbar. Der Dump ist eine komprimierte Datei.',
       restore:
-        'Zum Wiederherstellen stoppst du die App, lädst den Dump und startest die App wieder.',
+        'Zum Wiederherstellen stoppst du die App, spielst den Dump ein und startest die App wieder.',
     },
     more: 'Jede Funktion des Raums ist in der [Dokumentation](/docs) beschrieben. Der Code liegt im [Repository auf GitHub](https://github.com/jkrumm/free-planning-poker).',
     notIncluded: {
       heading: 'Was nicht dabei ist',
       items: [
         '**Ein TLS-Proxy.** Die App spricht unverschlüsseltes HTTP. Setze Caddy, nginx, Traefik oder den Load Balancer deiner Cloud davor und lass WebSocket-Upgrades aktiviert.',
-        '**Analytics.** Das Image sendet nichts an Umami oder einen anderen Analytics-Host, und keiner läuft daneben.',
+        '**Analytics.** Das Image sendet nichts an Umami oder einen anderen Analytics-Host, und es läuft auch keiner mit.',
         '**Telemetrie.** Aus, bis du `OTEL_EXPORTER_OTLP_ENDPOINT` auf deinen eigenen OpenTelemetry-Collector setzt, den du selbst betreibst.',
         '**Mail für das Kontaktformular.** Das Formular antwortet, dass es nicht verfügbar ist, bis du in `.env` ein Mail-Gateway setzt.',
         '**Ein Image für arm64.** Das veröffentlichte Image gibt es nur für amd64.',

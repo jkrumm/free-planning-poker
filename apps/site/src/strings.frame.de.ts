@@ -72,7 +72,7 @@ export const article: ArticleWords = {
     href: '/vs',
     indexTitle: 'Vergleiche',
     indexDescription:
-      'Die Tools, mit denen Teams uns vergleichen: je eine Grenze, wie die eigene Seite sie nennt, mit Lesedatum und Link, daneben unsere.',
+      'Die Tools, mit denen Teams uns vergleichen: je eine Grenze, wie deren eigene Website sie nennt, mit Lesedatum und Link, daneben unsere.',
     checked: 'Geprüft am {day}',
     checkedNote:
       'Alle folgenden Angaben zu {tool} wurden am genannten Tag auf der eigenen Seite von {tool} gelesen, und jede Zeile verlinkt diese Seite. Die Spalte zu Free Planning Poker beschreibt das Release 9.0.0.',

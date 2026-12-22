@@ -27,6 +27,6 @@ Die Warteschlange fasst 200 Themen, die warten oder gerade geschätzt werden.
 
 ## Die Warteschlange abarbeiten
 
-**Nächstes Thema** nimmt das nächste wartende. Willst du ein anderes, wähle dort **Als Nächstes schätzen**. Verschiebe ein Thema, indem du seinen Griff ziehst oder die Pfeiltasten benutzt.
+**Nächstes Thema** nimmt das nächste wartende. Willst du ein anderes, wähle bei diesem Thema **Als Nächstes schätzen**. Verschiebe ein Thema, indem du seinen Griff ziehst oder die Pfeiltasten benutzt.
 
 Öffne ein Thema über den Stift, um es umzubenennen, seinen Endwert festzulegen oder zu korrigieren, es zu verschieben oder zu entfernen, solange es noch wartet.

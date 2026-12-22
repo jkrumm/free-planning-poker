@@ -26,7 +26,7 @@ Zuschauer sitzen ohne Karte neben dem Tisch. Sie halten nie ein Aufdecken auf. W
 
 ## Deine Hand
 
-Klicke zum Abstimmen auf eine Karte. Oder tippe ihre Zahl: `5` spielt die 5, `1` und dann `3` die 13, `Q` spielt `?` und `C` die Pausenkarte. Ein Kartenset aus Buchstaben hat keine Zahlentasten. Mit der Tastatur bewegst du dich mit den Pfeiltasten durch die Hand und drückst die Eingabetaste.
+Klicke zum Abstimmen auf eine Karte. Oder tippe ihre Zahl: `5` spielt die 5, `1` und dann `3` die 13, `Q` spielt `?` und `C` die Pausenkarte. Ein Kartenset aus Buchstaben hat keine Zahlentasten. Auf der Tastatur bewegst du dich mit den Pfeiltasten durch die Hand und drückst die Eingabetaste.
 
 ## Nach dem Aufdecken
 
@@ -36,7 +36,7 @@ Die Karten drehen sich dort um, wo sie liegen. Bei einem Kartenset mit Zahlen ze
 
 ## Reaktionen
 
-Die Emojis neben deiner Hand werfen eine Reaktion. Klicke auf den Namen eines anderen Spielers, um eine auf ihn zu werfen. Alle zwei Sekunden eine Reaktion.
+Mit den Emojis neben deiner Hand wirfst du eine Reaktion. Klicke auf den Namen eines anderen Spielers, um eine auf ihn zu werfen. Höchstens eine Reaktion alle zwei Sekunden.
 
 ## Jemanden entfernen
 

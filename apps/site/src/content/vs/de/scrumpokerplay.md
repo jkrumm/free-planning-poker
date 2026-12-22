@@ -6,7 +6,7 @@ published: 2026-12-11
 updated: 2026-12-22
 draft: false
 checked: 2026-12-22
-verdict: "Bei Free Planning Poker kannst du den Code lesen, es selbst hosten und jede Runde bei ihrem Raum behalten. Nimm Scrum Poker Online (scrumpokerplay.com), wenn dein Raum größer als 30 ist oder du darin chatten willst."
+verdict: "Bei Free Planning Poker kannst du den Code lesen, es selbst hosten und jede Runde im Raum gespeichert behalten. Nimm Scrum Poker Online (scrumpokerplay.com), wenn mehr als 30 Personen in deinen Raum sollen oder du darin chatten willst."
 tool:
   name: "Scrum Poker Online (scrumpokerplay.com)"
   url: "https://scrumpokerplay.com/"
@@ -72,7 +72,7 @@ questions:
 
 ## Wo Scrum Poker Online (scrumpokerplay.com) besser ist
 
-Es fasst mehr Personen: 50 in einem Raum, während unserer bei 30 Spielern endet. Es hat einen eingebauten Team-Chat, und wir haben Reaktionen und keinen Chat.
+Dort passen mehr Personen in einen Raum: 50 in einem Raum, während unserer bei 30 Spielern endet. Es hat einen eingebauten Team-Chat, und wir haben Reaktionen und keinen Chat.
 
 ## Wo Free Planning Poker besser ist
 

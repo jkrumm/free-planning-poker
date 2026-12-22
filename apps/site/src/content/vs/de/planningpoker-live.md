@@ -77,8 +77,8 @@ questions:
 
 ## Wo PlanningPoker.live besser ist
 
-Es kommt dorthin, wo das Team arbeitet. Es läuft in Zoom, Teams, Meet und Webex, importiert aus Jira und Linear, schreibt die Schätzungen zurück und versteht Slack-Befehle. Nichts davon haben wir zum Start. Einem Raum kann beitreten, wer will, ohne Grenze für die Zahl der Abstimmenden; unser Raum endet bei 30 Spielern. Außerdem nennt es Sicherheitsprüfungen durch Microsoft, Google, Zoom und Cisco Webex, und wir haben keine vorzuweisen.
+PlanningPoker.live läuft dort, wo dein Team ohnehin arbeitet. Es läuft in Zoom, Teams, Meet und Webex, importiert aus Jira und Linear, schreibt die Schätzungen zurück und versteht Slack-Befehle. Nichts davon haben wir zum Start. Einem Raum kann beitreten, wer will, ohne Grenze für die Zahl der Abstimmenden; unser Raum endet bei 30 Spielern. Außerdem nennt es Sicherheitsprüfungen durch Microsoft, Google, Zoom und Cisco Webex, und wir haben keine vorzuweisen.
 
 ## Wo Free Planning Poker besser ist
 
-Einen Raum zu öffnen kostet nichts. Bei PlanningPoker.live kostet jeder neue Raum einen Credit: fünf zum Start, nach der Registrierung einer pro Monat dazu, und 9 $ bis 50 $ für mehr. Die Start-Credits bringen Werbung mit. Hier ist ein Raum kostenlos, so viele du willst, ohne Credits und ohne Werbung.
+Einen Raum zu öffnen kostet nichts. Bei PlanningPoker.live kostet jeder neue Raum einen Credit: fünf zum Start, nach der Registrierung einer pro Monat dazu, und 9 $ bis 50 $ für mehr. Bei den Start-Credits wird Werbung eingeblendet. Hier sind Räume kostenlos, so viele du willst, ohne Credits und ohne Werbung.

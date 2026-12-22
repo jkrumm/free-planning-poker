@@ -52,7 +52,7 @@ facts:
     source: "https://kollabe.com/pricing"
     read: 2026-12-09
     ahead: us
-    ours: "Jede Runde bleibt bei ihrem Raum gespeichert."
+    ours: "Jede Runde bleibt im Raum gespeichert."
   - topic: "Preis der bezahlten Tarife"
     claim: "„Planning Poker Only“ kostet „$12.00“ „per space / month“ („$120.00 Billed Annually“). Premium kostet „$29.00“ „per space / month“ („$290.00 Billed Annually“)."
     source: "https://kollabe.com/pricing"
@@ -101,8 +101,8 @@ questions:
 
 ## Wo Kollabe besser ist
 
-Es ist mit deinem Tracker verbunden. Bezahlte Tarife importieren Themen aus Jira, GitHub, Azure DevOps und Linear und schreiben die Schätzungen zurück, und Premium bringt zusätzlich eine öffentliche API und einen MCP-Server. Nichts davon haben wir zum Start. Kollabe sagt außerdem, ein Raum fasse bis zu 500 Nutzer; bei uns ist bei 30 Spielern Schluss. Die bezahlten Tarife nennen unbegrenzt viele Teilnehmer und Teammitglieder, und der Satz über 500 Nutzer nennt keinen Tarif. Frag also nach, bevor du einen großen Raum darauf planst.
+Kollabe ist mit deinem Tracker verbunden. Bezahlte Tarife importieren Themen aus Jira, GitHub, Azure DevOps und Linear und schreiben die Schätzungen zurück, und Premium bringt zusätzlich eine öffentliche API und einen MCP-Server. Nichts davon haben wir zum Start. Kollabe sagt außerdem, ein Raum fasse bis zu 500 Nutzer; bei uns ist bei 30 Spielern Schluss. Die bezahlten Tarife nennen unbegrenzt viele Teilnehmer und Teammitglieder, und der Satz über 500 Nutzer nennt keinen Tarif. Frag also nach, bevor du einen großen Raum damit planst.
 
 ## Wo Free Planning Poker besser ist
 
-Kostenlos gibt es mehr Platz. Der kostenlose Tarif von Kollabe endet bei 10 Spielern und 4 Planning-Poker-Meetings im Monat, mit 7 Tagen Verlauf. Hier fasst ein Raum 30 Spieler, die Zahl der Sitzungen ist nicht begrenzt, und der Verlauf bleibt.
+Kostenlos passen hier mehr Leute rein. Der kostenlose Tarif von Kollabe endet bei 10 Spielern und 4 Planning-Poker-Meetings im Monat, mit 7 Tagen Verlauf. Hier fasst ein Raum 30 Spieler, die Zahl der Sitzungen ist nicht begrenzt, und der Verlauf bleibt.
