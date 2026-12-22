@@ -1,5 +1,5 @@
 ---
-title: "Qu’est-ce que le Planning Poker ?"
+title: "Qu’est-ce que le Planning Poker ?"
 term: Planning Poker
 description: "Le planning poker en ligne : chacun choisit une carte en secret, toutes se retournent ensemble et l’équipe discute de l’écart. Gratuit, sans inscription."
 published: 2026-11-22

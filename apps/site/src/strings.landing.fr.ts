@@ -159,7 +159,7 @@ export const landingFr: LandingWords = {
     },
     decks: {
       title: 'Jeux de cartes pour chaque équipe',
-      text: 'Fibonacci, Fibonacci modifiée, tailles de T-shirt, puissances de deux ou vos propres valeurs. Chaque jeu contient la carte ? et la carte pause.',
+      text: 'Fibonacci, Fibonacci modifiée, tailles de T-shirt, puissances de deux ou vos propres valeurs. Chaque jeu contient la carte ? et la carte pause.',
       names: ['Fibonacci', 'Fibonacci modifiée', 'Tailles de T-shirt', 'Puissances de deux'],
     },
     topics: {
@@ -347,7 +347,7 @@ export const landingFr: LandingWords = {
       'planning-poker-online': {
         account: 'Aucun',
         rounds: '9 tours par partie',
-        ads: 'Aucune vue ; traceurs publicitaires',
+        ads: 'Aucune vue ; traceurs publicitaires',
         cookies: 'Oui, avec bandeau',
         seats: 'Sans limite',
       },

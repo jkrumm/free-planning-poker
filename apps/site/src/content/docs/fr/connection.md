@@ -5,13 +5,13 @@ published: 2026-12-07
 order: 14
 feature: errors
 questions:
-  - question: "L’action n’a pas abouti. Que faire ?"
+  - question: "L’action n’a pas abouti. Que faire ?"
     answer: "Réessayez l’action. Si cela se répète, rechargez la page."
 ---
 
 Un rechargement ou une brève coupure de réseau ne vous fait pas perdre votre place. La salle se reconnecte seule et garde une place sans connexion, avec sa carte, pendant deux minutes.
 
-<figure><img src="/docs/img/reconnecting.webp" alt="Une salle qui a perdu sa connexion : un bandeau indique Connexion perdue, votre place et votre vote sont conservés, et la barre du haut affiche Reconnexion" width="1280" height="660" loading="lazy" /></figure>
+<figure><img src="/docs/img/reconnecting.webp" alt="Une salle qui a perdu sa connexion : un bandeau indique Connexion perdue, votre place et votre vote sont conservés, et la barre du haut affiche Reconnexion" width="1280" height="660" loading="lazy" /></figure>
 
 | Statut | Que faire |
 |-|-|

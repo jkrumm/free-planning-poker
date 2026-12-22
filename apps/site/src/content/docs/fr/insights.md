@@ -13,7 +13,7 @@ questions:
 
 Les Statistiques montrent comment la salle a estimé jusqu’ici. Elles se remplissent dès le premier tour révélé. Une séance correspond à un jour.
 
-<figure><img src="/docs/img/insights.webp" alt="Le panneau Statistiques : 50 % de tours avec consensus, un écart typique de 0,5 position, 35 secondes jusqu’à la révélation et 16 tours en 3 séances" width="400" height="755" loading="lazy" /></figure>
+<figure><img src="/docs/img/insights.webp" alt="Le panneau Statistiques : 50 % de tours avec consensus, un écart typique de 0,5 position, 35 secondes jusqu’à la révélation et 16 tours en 3 séances" width="400" height="755" loading="lazy" /></figure>
 
 Le panneau s’ouvre sur quatre chiffres :
 

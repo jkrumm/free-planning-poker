@@ -11,7 +11,7 @@ questions:
 
 Le récapitulatif liste tous les sujets de la salle. Il se trouve dans le panneau **Sujets**, sous la file : ouvrez-le avec l’icône Sujets à droite de la salle, ou avec la touche T. Sur téléphone, touchez le bouton des personnes en bas à gauche et choisissez l’onglet **Sujets**.
 
-<figure><img src="/docs/img/summary.webp" alt="Un récapitulatif de trois sujets : deux avec une valeur finale, l’écart, les tours et la durée, un marqué ouvert avec sa carte la plus jouée" width="384" height="347" loading="lazy" /></figure>
+<figure><img src="/docs/img/summary.webp" alt="Un récapitulatif de trois sujets : deux avec une valeur finale, l’écart, les tours et la durée, un marqué ouvert avec sa carte la plus jouée" width="384" height="347" loading="lazy" /></figure>
 
 Chaque sujet montre :
 

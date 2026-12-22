@@ -21,7 +21,7 @@ Après un changement, l’ancien numéro ou nom continue de mener à la salle pe
 
 Le **nom affiché** apparaît au-dessus de la table et dans l’onglet du navigateur. Il ne change pas le lien.
 
-<figure><img src="/docs/img/room-address.webp" alt="La section Adresse de la salle des réglages : le nom réservé team-alpha et le nom affiché Team Alpha" width="1280" height="800" loading="lazy" /></figure>
+<figure><img src="/docs/img/room-address.webp" alt="La section Adresse de la salle des réglages : le nom réservé team-alpha et le nom affiché Team Alpha" width="1280" height="800" loading="lazy" /></figure>
 
 ## Combien de temps une adresse vous appartient
 
