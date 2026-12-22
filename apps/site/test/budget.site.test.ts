@@ -33,7 +33,23 @@ test('the language links of a page are left out of its size, nothing else', () =
   )
 })
 
+// The islands of /analytics are its content: figures and charts drawn at build time, and the words each island takes in
+// the page's language. The budget above leaves them out, so the page has one of its own over everything it sends: 25 kB
+// in the longest language (2026-12-22), and room for a second deck. History, visits and returning users are read in the
+// browser; a series written into the page breaks this first.
+const statisticsBudgetBytes = 30 * 1024
+
 describe.each(allOutputs)('page budget, build %s', (output) => {
+  test('the statistics page is at most 30 kB gzip with its islands, in every language', async () => {
+    const root = outputRoot(output)
+    const pages = (await listFiles(root)).filter((rel) => /(?:^|\/)analytics\.html$/.test(rel))
+    expect(pages).toContain('analytics.html')
+    const sizes = await Promise.all(
+      pages.map(async (rel) => [rel, gzipSync(await readText(root, rel)).length] as const),
+    )
+    expect(sizes.filter(([, size]) => size > statisticsBudgetBytes)).toEqual([])
+  })
+
   test('every page is at most 21 kB gzip', async () => {
     const root = outputRoot(output)
     const over: string[] = []

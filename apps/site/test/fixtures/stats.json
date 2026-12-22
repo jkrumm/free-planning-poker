@@ -10,6 +10,77 @@
     "users": 21407
   },
   "consensusRate": 0.3641134133947276,
+  "agreement": {
+    "byVoters": [
+      {
+        "voters": "2",
+        "rounds": 1000,
+        "agreed": 430
+      },
+      {
+        "voters": "3-4",
+        "rounds": 3000,
+        "agreed": 720
+      },
+      {
+        "voters": "5-6",
+        "rounds": 4000,
+        "agreed": 440
+      },
+      {
+        "voters": "7-9",
+        "rounds": 1500,
+        "agreed": 120
+      },
+      {
+        "voters": "10+",
+        "rounds": 500,
+        "agreed": 10
+      }
+    ],
+    "bySpread": [
+      {
+        "apart": "0",
+        "rounds": 1720
+      },
+      {
+        "apart": "1",
+        "rounds": 5080
+      },
+      {
+        "apart": "2",
+        "rounds": 2300
+      },
+      {
+        "apart": "more",
+        "rounds": 900
+      }
+    ]
+  },
+  "last7": {
+    "current": {
+      "from": "2026-11-23",
+      "to": "2026-11-29",
+      "rounds": 612,
+      "votes": 3004,
+      "roomsCreated": 121,
+      "estimatorsNew": 287
+    },
+    "previous": {
+      "from": "2026-11-16",
+      "to": "2026-11-22",
+      "rounds": 541,
+      "votes": 3129,
+      "roomsCreated": 121,
+      "estimatorsNew": 260
+    },
+    "change": {
+      "rounds": 0.1312,
+      "votes": -0.04,
+      "roomsCreated": 0,
+      "estimatorsNew": 0.1038
+    }
+  },
   "weeks": [
     {
       "week": "2025-12-08",
@@ -1173,60 +1244,150 @@
   ],
   "tablesOpen": 23,
   "tablesOpenByDay": [
-    { "day": "2026-11-01", "peak": 4 },
-    { "day": "2026-11-02", "peak": 35 },
-    { "day": "2026-11-03", "peak": 42 },
-    { "day": "2026-11-04", "peak": 30 },
-    { "day": "2026-11-05", "peak": 37 },
-    { "day": "2026-11-06", "peak": 44 },
-    { "day": "2026-11-07", "peak": 4 },
-    { "day": "2026-11-08", "peak": 5 },
-    { "day": "2026-11-09", "peak": 46 },
-    { "day": "2026-11-10", "peak": 34 },
-    { "day": "2026-11-11", "peak": 41 },
-    { "day": "2026-11-12", "peak": 29 },
-    { "day": "2026-11-13", "peak": 36 },
-    { "day": "2026-11-14", "peak": 5 },
-    { "day": "2026-11-15", "peak": 6 },
-    { "day": "2026-11-16", "peak": 38 },
-    { "day": "2026-11-17", "peak": 45 },
-    { "day": "2026-11-18", "peak": 33 },
-    { "day": "2026-11-19", "peak": 40 },
-    { "day": "2026-11-20", "peak": 28 },
-    { "day": "2026-11-21", "peak": 6 },
-    { "day": "2026-11-22", "peak": 4 },
-    { "day": "2026-11-23", "peak": 30 },
-    { "day": "2026-11-24", "peak": 37 },
-    { "day": "2026-11-25", "peak": 44 },
-    { "day": "2026-11-26", "peak": 32 },
-    { "day": "2026-11-27", "peak": 39 },
-    { "day": "2026-11-28", "peak": 4 },
-    { "day": "2026-11-29", "peak": 5 },
-    { "day": "2026-11-30", "peak": 41 }
+    {
+      "day": "2026-11-01",
+      "peak": 4
+    },
+    {
+      "day": "2026-11-02",
+      "peak": 35
+    },
+    {
+      "day": "2026-11-03",
+      "peak": 42
+    },
+    {
+      "day": "2026-11-04",
+      "peak": 30
+    },
+    {
+      "day": "2026-11-05",
+      "peak": 37
+    },
+    {
+      "day": "2026-11-06",
+      "peak": 44
+    },
+    {
+      "day": "2026-11-07",
+      "peak": 4
+    },
+    {
+      "day": "2026-11-08",
+      "peak": 5
+    },
+    {
+      "day": "2026-11-09",
+      "peak": 46
+    },
+    {
+      "day": "2026-11-10",
+      "peak": 34
+    },
+    {
+      "day": "2026-11-11",
+      "peak": 41
+    },
+    {
+      "day": "2026-11-12",
+      "peak": 29
+    },
+    {
+      "day": "2026-11-13",
+      "peak": 36
+    },
+    {
+      "day": "2026-11-14",
+      "peak": 5
+    },
+    {
+      "day": "2026-11-15",
+      "peak": 6
+    },
+    {
+      "day": "2026-11-16",
+      "peak": 38
+    },
+    {
+      "day": "2026-11-17",
+      "peak": 45
+    },
+    {
+      "day": "2026-11-18",
+      "peak": 33
+    },
+    {
+      "day": "2026-11-19",
+      "peak": 40
+    },
+    {
+      "day": "2026-11-20",
+      "peak": 28
+    },
+    {
+      "day": "2026-11-21",
+      "peak": 6
+    },
+    {
+      "day": "2026-11-22",
+      "peak": 4
+    },
+    {
+      "day": "2026-11-23",
+      "peak": 30
+    },
+    {
+      "day": "2026-11-24",
+      "peak": 37
+    },
+    {
+      "day": "2026-11-25",
+      "peak": 44
+    },
+    {
+      "day": "2026-11-26",
+      "peak": 32
+    },
+    {
+      "day": "2026-11-27",
+      "peak": 39
+    },
+    {
+      "day": "2026-11-28",
+      "peak": 4
+    },
+    {
+      "day": "2026-11-29",
+      "peak": 5
+    },
+    {
+      "day": "2026-11-30",
+      "peak": 41
+    }
   ],
   "weekOverWeek": {
-    "workingDays": 3,
+    "workingDays": 1,
     "current": {
       "from": "2026-11-30",
-      "to": "2026-12-02",
-      "rounds": 612,
-      "votes": 2987,
-      "roomsCreated": 118,
-      "estimatorsNew": 264
+      "to": "2026-11-30",
+      "rounds": 131,
+      "votes": 644,
+      "roomsCreated": 26,
+      "estimatorsNew": 57
     },
     "previous": {
       "from": "2026-11-23",
-      "to": "2026-11-25",
-      "rounds": 544,
-      "votes": 3120,
-      "roomsCreated": 118,
-      "estimatorsNew": 240
+      "to": "2026-11-23",
+      "rounds": 118,
+      "votes": 702,
+      "roomsCreated": 24,
+      "estimatorsNew": 61
     },
     "change": {
-      "rounds": 0.125,
-      "votes": -0.04262820512820513,
-      "roomsCreated": 0,
-      "estimatorsNew": 0.1
+      "rounds": 0.1102,
+      "votes": -0.0826,
+      "roomsCreated": 0.0833,
+      "estimatorsNew": -0.0656
     }
   }
 }

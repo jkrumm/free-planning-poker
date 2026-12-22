@@ -8,14 +8,15 @@ import { idleDirective, islandElement, type AllowedScript } from './scripts.ts'
 // every emitted file below is fetched by that loader only once its island is in view (e2e/site checks it).
 const islandChunks = [
   'figures',
-  'cards',
+  'agreement',
   'when',
   'history',
+  'traffic',
   // The history chart.
   'cartesian',
   'retention',
   'cohorts',
-  // The heatmap of the cohort grid and of the rounds by weekday and hour, which the two islands now share.
+  // The heatmap of the rounds by weekday and hour.
   'heatmap',
   // The retention chart's switch.
   'switch',
@@ -33,6 +34,16 @@ const islandChunks = [
   // through: its renderers, the popups they can open and the calendar it loads lazily for a date control.
   'chart-card',
   'filter-set-census',
+  'filter-slot',
+  'control-group',
+  'control-scope',
+  // basalt-ui's cards: the figures, the ranked lists of the visits and the menu a list's row can open.
+  'cards',
+  'list-link',
+  'action-menu-items',
+  'object-menu',
+  // basalt-ui's words in the page's language, which the islands share with the landing page's.
+  'basalt-words',
   'popup-position',
   'calendar',
 ].map((name) => ({

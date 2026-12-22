@@ -213,10 +213,10 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
     expect(withArticleScript).toEqual(articles)
     // analytics.html, the guide, how it is built and the landing page: the loaders of their islands; the landing page also the ways in
     // (script-allowlist.ts). Its translations are the same page.
-    // The contact page and the guide in a language are the same page: the form's script and chapter 1's game, wherever
-    // the language prefix puts them.
+    // The contact page, the statistics and the guide in a language are the same page: the form's script, the islands and
+    // chapter 1's game, wherever the language prefix puts them.
     const ownContact = (page: string) =>
-      prefixOf(page) !== undefined && /\/(?:contact|guide)\.html$/.test(page)
+      prefixOf(page) !== undefined && /\/(?:analytics|contact|guide)\.html$/.test(page)
     expect(
       withScript
         .filter((page) => page === 'index.html' || !landingFile.test(page))

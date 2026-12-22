@@ -4,6 +4,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { origin, serve } from './serve.ts'
 
@@ -14,17 +15,17 @@ const fixture = JSON.parse(
 ) as Answer
 
 const snapshotDate = 'Figures from Nov 30, 2026, 08:15 UTC'
-const islands = ['figures', 'history', 'retention', 'cohorts', 'cards', 'when']
+const islands = ['figures', 'history', 'traffic', 'agreement', 'retention', 'cohorts', 'when']
 const chunk = (name: string) => (path: string) =>
   path.startsWith(`/_astro/${name}.`) && path.endsWith('.js')
 
 const away = (route: Route) => route.fulfill({ status: 503, body: '{"error":"unavailable"}' })
 
 /** Opens the page, brings every island into view and waits until each is hydrated and the first request answered. */
-async function readAll(page: Page): Promise<void> {
+async function readAll(page: Page, path = '/analytics'): Promise<void> {
   // The figures are in view at once, so their request is made while the page loads.
   const answered = page.waitForResponse(`${origin}/api/stats`)
-  await page.goto(`${origin}/analytics`)
+  await page.goto(`${origin}${path}`)
   for (const name of islands) {
     await page.locator(`[data-stats="${name}"]`).scrollIntoViewIfNeeded()
     await expect(page.locator(`astro-island:has([data-stats="${name}"])[ssr]`)).toHaveCount(0)
@@ -55,7 +56,8 @@ test('no script of an island is requested before the island is visible', async (
   await page.waitForLoadState('networkidle')
   // Each island by the file its element names: the build cuts other chunks of the same name (basalt-ui's card words).
   expect(asked).not.toContain('/api/stats/history')
-  for (const name of ['history', 'retention', 'cohorts', 'cards', 'when']) {
+  expect(asked).not.toContain('/api/stats/traffic')
+  for (const name of islands.slice(1)) {
     const island = page.locator(`astro-island:has([data-stats="${name}"])`)
     const file = await island.getAttribute('component-url')
     expect(file, name).toContain(`/_astro/${name}.`)
@@ -76,7 +78,7 @@ for (const [name, stats] of [
   ['cannot be reached', (route: Route) => route.abort('connectionrefused')],
   ['answers something else', (route: Route) => route.fulfill({ body: '<!doctype html>' })],
 ] as const) {
-  test(`when the API ${name}, every island keeps the snapshot's figures and date`, async ({
+  test(`when the API ${name}, every island keeps the snapshot's figures and date, and a series says it failed`, async ({
     browser,
     page,
   }) => {
@@ -104,6 +106,14 @@ for (const [name, stats] of [
 
     await expect(page.locator('[data-stats="read-at"]')).toContainText(snapshotDate)
     await expect(page.locator('[data-stats="figures"]')).toContainText('48,213')
+    await expect(page.locator('[data-stats="agreement"]')).toContainText('68%')
+    for (const [island, message] of [
+      ['history', 'The history could not be read.'],
+      ['traffic', 'The visits could not be read.'],
+      ['retention', 'The returning users could not be read.'],
+      ['cohorts', 'The new voters could not be read.'],
+    ] as const)
+      await expect(page.locator(`[data-stats="${island}"]`), island).toContainText(message)
     expect((await numbersShown(page)).filter((number) => !allowed.has(number))).toEqual([])
     // A hydration mismatch would mean the island redrew something the build did not write.
     expect(errors).toEqual([])
@@ -138,130 +148,240 @@ test('the islands share one request for the live figures, and ask again every 30
   expect(requests()).toBe(2)
 })
 
-/** Sixty days from a Monday: day n has n votes, 2n rounds, 3n new users and 4n rooms. */
+/** Two years from a Monday, to 2026-12-06: day n has n votes, 2n rounds, 3n new voters and 4n rooms. */
+const DAYS = 728
+const MONTHS = 24
+const series = (scale: number) => Array.from({ length: DAYS }, (_, index) => scale * (index + 1))
+const monthOf = (index: number) =>
+  `${2024 + Math.floor((index + 11) / 12)}-${String(((index + 11) % 12) + 1).padStart(2, '0')}`
 const history = {
   version: 1,
-  computedAt: '2026-12-02T17:40:00.000Z',
+  computedAt: '2026-12-07T01:00:00.000Z',
   days: {
-    from: '2026-10-05',
-    votes: Array.from({ length: 60 }, (_, index) => index + 1),
-    rounds: Array.from({ length: 60 }, (_, index) => 2 * (index + 1)),
-    estimatorsNew: Array.from({ length: 60 }, (_, index) => 3 * (index + 1)),
-    roomsCreated: Array.from({ length: 60 }, (_, index) => 4 * (index + 1)),
-    estimatorsReturned: Array(60).fill(1),
-    roomsReturned: Array(60).fill(1),
-    estimatorsReturning30d: Array(60).fill(5),
-    roomsReturning30d: Array(60).fill(2),
+    from: '2024-12-09',
+    votes: series(1),
+    rounds: series(2),
+    estimatorsNew: series(3),
+    roomsCreated: series(4),
+    estimatorsReturned: Array(DAYS).fill(1),
+    roomsReturned: Array(DAYS).fill(1),
+    estimatorsReturning30d: Array(DAYS).fill(512),
+    roomsReturning30d: Array(DAYS).fill(64),
   },
-  weeks: { from: '2026-10-05', estimatorsWtd: [10, 0, 8], estimatorsWtdReturning: [4, 0, 6] },
+  weeks: { from: '2024-12-09', estimatorsWtd: [], estimatorsWtdReturning: [] },
+  // From December 2024 on, ten people a month, of whom two vote in each month after it.
   months: {
-    from: '2026-10',
-    size: [10, 8, 6],
-    cohorts: [
-      { cohort: '2026-10', active: [10, 5, 3] },
-      { cohort: '2026-11', active: [null, 8, 4] },
-      { cohort: '2026-12', active: [null, null, 6] },
-    ],
+    from: '2024-12',
+    size: Array(MONTHS + 1).fill(10),
+    cohorts: Array.from({ length: MONTHS + 1 }, (_, own) => ({
+      cohort: monthOf(own),
+      active: Array.from({ length: MONTHS + 1 }, (__, month) =>
+        month < own || month > own + 12 ? null : month === own ? 10 : 2,
+      ),
+    })),
   },
 }
 
-test('the history draws one metric on two axes, switches in place and is read once', async ({
-  page,
-}) => {
+const TRAFFIC_DAYS = 365
+/** A year of 40 visits a day, 28 from the day after the counter changed on. */
+const traffic = {
+  version: 1,
+  computedAt: '2026-12-07T01:00:00.000Z',
+  days: {
+    from: '2025-12-07',
+    pageViews: Array(TRAFFIC_DAYS).fill(100),
+    visits: Array.from({ length: TRAFFIC_DAYS }, (_, index) => (index < 300 ? 40 : 28)),
+  },
+  switchedOn: '2026-10-02',
+  countries: [
+    { name: 'unknown', value: 500 },
+    ...['IN', 'US', 'BR', 'DE', 'GB', 'CA', 'PL', 'NL', 'AR', 'RO', 'FR'].map((name, index) => ({
+      name,
+      value: 1100 - 100 * index,
+    })),
+    { name: 'other', value: 100 },
+  ],
+  devices: [
+    { name: 'desktop', value: 9000 },
+    { name: 'mobile', value: 990 },
+    { name: 'tablet', value: 10 },
+  ],
+  sources: [
+    { name: 'direct', value: 8000 },
+    { name: 'search', value: 2000 },
+  ],
+  pages: [],
+}
+const noTraffic = {
+  ...traffic,
+  days: { from: null, pageViews: [], visits: [] },
+  switchedOn: null,
+  countries: [],
+  devices: [],
+  sources: [],
+}
+
+const json = (body: unknown) => (route: Route) => route.fulfill({ json: body })
+const answered = (page: Page, build: 'fixture-production' | 'beta' = 'fixture-production') =>
+  serve(page, json(fixture), build, json(history), json(traffic))
+
+/** The text a chart gives a screen reader: its summary or its hidden table, never a drawing. */
+const chartText = (page: Page, island: string) =>
+  page.locator(`[data-stats="${island}"]`).evaluate((node) => node.textContent ?? '')
+
+test('the history switches metric and range in place and is read once', async ({ page }) => {
   await page.clock.install()
-  const asked = await serve(
-    page,
-    (route) => route.fulfill({ json: fixture }),
-    'fixture-production',
-    (route) => route.fulfill({ json: history }),
-  )
+  const asked = await answered(page)
   await readAll(page)
   const card = page.locator('[data-stats="history"]')
-  // Votes first: the accumulated sum of 1 to 60, from the first day.
-  await expect(card).toContainText('1,830')
+  // Twelve months first: the votes of the last 365 of 728 days, from its own first day.
+  await expect(card).toContainText('199,290')
+  await expect(card).toContainText('since Dec 7, 2025')
   await expect(card).toContainText('Votes per working day')
-  await expect(card).toContainText('Accumulated')
   await card.getByRole('button', { name: 'Rounds', exact: true }).click()
-  await expect(card).toContainText('3,660')
-  await expect(card).toContainText('Rounds per working day')
+  await expect(card).toContainText('398,580')
+  await card.getByRole('button', { name: '3 months', exact: true }).click()
+  await expect(card).toContainText('since Sep 7, 2026')
+  await card.getByRole('button', { name: 'All', exact: true }).click()
+  await expect(card).toContainText('since Dec 9, 2024')
+  await expect(card).toContainText('530,712')
+  await expect(card).toContainText('Rounds per week')
+  await expect(card).toContainText('Six-week average')
   await page.clock.fastForward(60_000)
   expect(asked.filter((path) => path === '/api/stats/history')).toHaveLength(1)
 })
 
-test('the retention switch is on by default, flips in place and shares the one history read', async ({
+test('the visits are read once, name the change of the counter and rank ten countries', async ({
   page,
 }) => {
-  await page.clock.install()
-  const asked = await serve(
-    page,
-    (route) => route.fulfill({ json: fixture }),
-    'fixture-production',
-    (route) => route.fulfill({ json: history }),
-  )
+  const asked = await answered(page)
+  await readAll(page)
+  const island = page.locator('[data-stats="traffic"]')
+  // 300 days of 40 and 65 of 28.
+  await expect(island).toContainText('13,820')
+  await expect(island).toContainText('Page views: 36,500')
+  await expect(island).toContainText('New counter')
+  await expect(island).toContainText('Since Oct 2, 2026 another counter runs.')
+  await expect(island).toContainText('India')
+  await expect(island).toContainText('Romania')
+  // The eleventh country is in no row.
+  await expect(island).not.toContainText('France')
+  await expect(island).toContainText('Direct or unknown')
+  await expect(island).toContainText('Computer')
+  await expect(island).toContainText('<1%')
+  expect(asked.filter((path) => path === '/api/stats/traffic')).toHaveLength(1)
+})
+
+test('an answer without a visit says so on every card of the visits', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await serve(page, json(fixture), 'fixture-production', json(history), json(noTraffic))
+  await readAll(page)
+  await expect(
+    page.locator('[data-stats="traffic"]').getByText('No visits counted yet.'),
+  ).toHaveCount(4)
+  await expect(page.locator('[data-stats="history"]')).toContainText('199,290')
+  expect(errors).toEqual([])
+})
+
+test('the returning users and rooms are two panes over one history read, and the switch adds them up', async ({
+  page,
+}) => {
+  const asked = await answered(page)
   await readAll(page)
   const card = page.locator('[data-stats="retention"]')
-  await expect(card).toContainText('Returning users and rooms')
-  const reduce = card.getByRole('switch', { name: 'Reduce after 30 days of inactivity' })
+  await expect(card).toContainText('Active in the last 30 days')
+  await expect.poll(() => chartText(page, 'retention')).toContain('Nov 2026: 512')
+  await expect.poll(() => chartText(page, 'retention')).toContain('Nov 2026: 64')
+  const reduce = card.getByRole('switch', { name: 'Rolling 30-day count' })
   await expect(reduce).toBeChecked()
   await reduce.click()
   await expect(reduce).not.toBeChecked()
-  await expect(card.locator('svg').first()).toBeVisible()
-  await page.clock.fastForward(60_000)
+  await expect(card).toContainText('Added up since the first day')
+  await expect.poll(() => chartText(page, 'retention')).toContain('Dec 2026: 728')
   expect(asked.filter((path) => path === '/api/stats/history')).toHaveLength(1)
 })
 
-test('the cohort grid is drawn from the one history read', async ({ page }) => {
-  await page.clock.install()
-  const asked = await serve(
-    page,
-    (route) => route.fulfill({ json: fixture }),
-    'fixture-production',
-    (route) => route.fulfill({ json: history }),
-  )
+test('every chart gives a screen reader its values', async ({ page }) => {
+  await answered(page)
   await readAll(page)
-  const card = page.locator('[data-stats="cohorts"]')
-  await expect(card).toContainText('Users still voting')
-  const grid = card.getByRole('img', { name: /Users still voting/ })
-  await expect(grid).toBeVisible()
-  expect(asked.filter((path) => path === '/api/stats/history')).toHaveLength(1)
+  const expected = {
+    // 1 to 30 November 2026 are the days 693 to 722.
+    history: ['Votes per month', 'Nov 2026: 21,225'],
+    traffic: ['Visits per month', 'Nov 2026: 840', 'Page views per month', 'Nov 2026: 3,000'],
+    agreement: ['One apart: 51%', '5–6: 11%', '5: 61,234, 28%'],
+    cohorts: ['2025', '2026', '20%'],
+    when: ['Rounds per weekday', 'Monday: '],
+  }
+  for (const [island, values] of Object.entries(expected))
+    for (const value of values)
+      await expect.poll(() => chartText(page, island), `${island}: ${value}`).toContain(value)
 })
 
-/** How far from grey the most colourful drawn fill of a card is, 0 to 255, and how many fills were read. */
+for (const [locale, words] of [
+  ['de', ['Neue Abstimmende', 'Indien', '48.213']],
+  ['es', ['Votantes nuevos', 'Estados Unidos']],
+  ['fr', ['Nouveaux votants', 'Inde']],
+  ['zh', ['新投票者', '印度']],
+  ['pt-br', ['Novos votantes', 'Índia']],
+] as const) {
+  test(`the page in ${locale} hydrates without a mismatch and speaks one language`, async ({
+    page,
+  }) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    // The beta build holds every language, from a snapshot of its own: the live answer replaces it.
+    await answered(page, 'beta')
+    await readAll(page, `/${locale}/analytics`)
+    const main = page.locator('main')
+    for (const word of words) await expect(main, word).toContainText(word)
+    await expect(main).not.toContainText('Running total')
+    await expect(main).not.toContainText('New voters')
+    expect(errors).toEqual([])
+  })
+}
+
+/** The most colourful drawn fill or line of an island, 0 to 255 from grey, and how many were read. */
 async function colourOf(page: Page, island: string): Promise<{ marks: number; chroma: number }> {
   return page.locator(`[data-stats="${island}"] svg`).evaluateAll((drawings) => {
     const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
     let marks = 0
     let chroma = 0
     for (const node of drawings.flatMap((drawing) => [...drawing.querySelectorAll('rect, path')])) {
-      const fill = getComputedStyle(node).fill
-      if (canvas === null || fill === 'none' || fill.startsWith('url(')) continue
-      // A canvas reads every colour notation the browser computes, `color(srgb …)` of a mix included.
-      canvas.clearRect(0, 0, 1, 1)
-      canvas.fillStyle = fill
-      canvas.fillRect(0, 0, 1, 1)
-      const [red = 0, green = 0, blue = 0, alpha = 0] = canvas.getImageData(0, 0, 1, 1).data
-      if (alpha < 8) continue
-      marks += 1
-      chroma = Math.max(chroma, Math.max(red, green, blue) - Math.min(red, green, blue))
+      for (const paint of [getComputedStyle(node).fill, getComputedStyle(node).stroke]) {
+        if (canvas === null || paint === 'none' || paint.startsWith('url(')) continue
+        // A canvas reads every colour notation the browser computes, `color(srgb …)` of a mix included.
+        canvas.clearRect(0, 0, 1, 1)
+        canvas.fillStyle = paint
+        canvas.fillRect(0, 0, 1, 1)
+        const [red = 0, green = 0, blue = 0, alpha = 0] = canvas.getImageData(0, 0, 1, 1).data
+        if (alpha < 8) continue
+        marks += 1
+        chroma = Math.max(chroma, Math.max(red, green, blue) - Math.min(red, green, blue))
+      }
     }
     return { marks, chroma }
   })
 }
 
-test('a chart that separates nothing draws in neutral ink, one that separates keeps its colours', async ({
-  page,
-}) => {
-  await serve(
-    page,
-    (route) => route.fulfill({ json: fixture }),
-    'fixture-production',
-    (route) => route.fulfill({ json: history }),
-  )
+test('a chart wears the hue of what it counts, and the visits stay neutral', async ({ page }) => {
+  await answered(page)
   await readAll(page)
-  for (const island of ['cards', 'when', 'cohorts']) {
-    await expect.poll(async () => (await colourOf(page, island)).marks, island).toBeGreaterThan(5)
-    // The muted ink of the token sheet is a warm or cool grey; the chart colours are far past this.
-    expect((await colourOf(page, island)).chroma, island).toBeLessThan(30)
-  }
-  await expect.poll(async () => (await colourOf(page, 'history')).chroma).toBeGreaterThan(50)
+  for (const island of ['history', 'agreement', 'retention', 'cohorts', 'when'])
+    await expect.poll(async () => (await colourOf(page, island)).chroma, island).toBeGreaterThan(50)
+  await expect.poll(async () => (await colourOf(page, 'traffic')).marks).toBeGreaterThan(1)
+  // The inks of the token sheet are a warm or cool grey; the series colours are far past this.
+  expect((await colourOf(page, 'traffic')).chroma).toBeLessThan(30)
 })
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`the page passes axe with every chart drawn, contrast included, in ${colorScheme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    await answered(page)
+    await readAll(page)
+    const { violations } = await new AxeBuilder({ page }).include('main').analyze()
+    expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([])
+  })
+}

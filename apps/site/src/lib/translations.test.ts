@@ -124,6 +124,7 @@ describe('readPageIndex', () => {
     'pillar/guide.md': entryFile({ published: '2026-11-22' }),
     'pillar/fr/guide.md': entryFile({ published: '2026-11-22' }),
     'src/strings.pages.es.ts': 'export {}\n',
+    'src/strings.stats.fr.ts': 'export {}\n',
     'src/components/legal/imprint.zh.astro': '',
     'src/components/legal/privacy.zh.astro': '',
   })
@@ -143,6 +144,7 @@ describe('readPageIndex', () => {
   test('holds the static pages by their files, and the landing page in every language', () => {
     expect(locales('/about')).toEqual(['en', 'es'])
     expect(locales('/self-hosting')).toEqual(['en', 'es'])
+    expect(locales('/analytics')).toEqual(['en', 'fr'])
     expect(locales('/imprint')).toEqual(['en', 'zh'])
     expect(locales('/privacy')).toEqual(['en', 'zh'])
     expect(locales('/')).toEqual(LANDING_LANGUAGES.map((language) => language.locale))

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import fixture from '../../../test/fixtures/stats.json'
 import { parseStats, type Stats, type StatsHistory } from './contract.ts'
-import { createLiveHistory, createLiveStats, REFRESH_MS } from './live.ts'
+import { createLiveRead, createLiveStats, REFRESH_MS } from './live.ts'
 
 const snapshot = parseStats(fixture) as Stats
 
@@ -96,7 +96,7 @@ describe('live figures', () => {
   })
 })
 
-describe('live history', () => {
+describe('a series read once', () => {
   const history: StatsHistory = {
     version: 1,
     computedAt: '2026-12-15T04:00:00.000Z',
@@ -117,7 +117,7 @@ describe('live history', () => {
 
   test('the islands share one request, made when the first one subscribes, and none after it', async () => {
     let asked = 0
-    const live = createLiveHistory({
+    const live = createLiveRead({
       ask: async () => {
         asked += 1
         return history
@@ -129,7 +129,7 @@ describe('live history', () => {
     expect(asked).toBe(1)
     await Promise.resolve()
     await Promise.resolve()
-    expect(live.read()).toEqual({ status: 'ready', history })
+    expect(live.read()).toEqual({ status: 'ready', data: history })
     live.subscribe(() => {})
     expect(asked).toBe(1)
   })
@@ -137,7 +137,7 @@ describe('live history', () => {
   test('a failed read is an error until retry, which asks once more', async () => {
     const answers = [undefined, history]
     let asked = 0
-    const live = createLiveHistory({ ask: async () => answers[asked++] })
+    const live = createLiveRead({ ask: async () => answers[asked++] })
     live.retry()
     expect(asked).toBe(0)
     live.subscribe(() => {})

@@ -33,13 +33,14 @@ async function file(route: Route, dist: string, path: string): Promise<void> {
   }
 }
 
-/** Serves the site and answers `/api/stats` with `stats` and `/api/stats/history` with `history` (an empty script: not a history); returns the paths the page asked for, in order. */
+/** Serves the site and answers `/api/stats` with `stats`, `/api/stats/history` with `history` and `/api/stats/traffic` with `traffic` (without one, an empty script: no answer); returns the paths the page asked for, in order. */
 export async function serve(
   page: Page,
   stats: (route: Route) => Promise<void>,
   /** Which of `make site`'s outputs: beta is the one that holds the draft translations. */
   build: 'fixture-production' | 'beta' = 'fixture-production',
   history?: (route: Route) => Promise<void>,
+  traffic?: (route: Route) => Promise<void>,
 ): Promise<string[]> {
   const asked: string[] = []
   await page.route(`${origin}/**`, async (route) => {
@@ -47,6 +48,7 @@ export async function serve(
     asked.push(path)
     if (path === '/api/stats') return stats(route)
     if (path === '/api/stats/history' && history !== undefined) return history(route)
+    if (path === '/api/stats/traffic' && traffic !== undefined) return traffic(route)
     // Umami's script and its collect endpoint are the API's; the fixture builds name them.
     if (path.startsWith('/api/')) return route.fulfill({ body: '', contentType: 'text/javascript' })
     return file(route, output(build), path)
