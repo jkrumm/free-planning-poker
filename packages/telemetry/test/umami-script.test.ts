@@ -112,7 +112,7 @@ describe('the script tags', () => {
     const tags = umamiScriptTags({ websiteId: ID, domains: 'next.example, www.example' })
     expect(tags.startsWith(`<script>window.${BEFORE_SEND_GLOBAL}=`)).toBe(true)
     expect(tags).toContain(
-      `<script defer src="/api/u/p.js" data-website-id="${ID}" data-domains="next.example,www.example" data-exclude-search="true" data-exclude-hash="true" data-before-send="${BEFORE_SEND_GLOBAL}"></script>`,
+      `<script defer src="/api/u/p.js" data-website-id="${ID}" data-tag="v9" data-domains="next.example,www.example" data-exclude-search="true" data-exclude-hash="true" data-before-send="${BEFORE_SEND_GLOBAL}"></script>`,
     )
     expect(tags.indexOf('window.')).toBeLessThan(tags.indexOf('defer'))
     expect(tags).not.toContain('</script><script></script>')

@@ -4,7 +4,7 @@ import { unfoldSettings } from '../../test/unfold.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
-const { createWorld, openSeat } = await import('../../test/harness.tsx')
+const { createWorld, openSeat, joinGuest } = await import('../../test/harness.tsx')
 const { UMAMI } = await import('@fpp/telemetry/umami')
 const { saved, anywhere, railTo } = await import('../../test/helpers.ts')
 
@@ -31,19 +31,13 @@ describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule 
 
   type Call = readonly [event: string, data: Record<string, unknown>]
   const calls: Call[] = []
-  /** The simulated time of each call, from the clock of the world a test sets in `now`. */
-  const times: number[] = []
-  let now: (() => number) | null = null
   const host = globalThis as { umami?: unknown }
 
   beforeEach(() => {
     calls.length = 0
-    times.length = 0
-    now = null
     host.umami = {
       track: (event: string, data: Record<string, unknown>) => {
         calls.push([event, data])
-        times.push(now?.() ?? 0)
       },
     }
   })
@@ -64,7 +58,11 @@ describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule 
 
   const createdRoom = async () => ({ status: 201, json: async () => ({ slug: SLUG }) })
 
-  test('a created, joined, voted, revealed and decided room sends the funnel and no marker', async () => {
+  const cardOf = (seat: Awaited<ReturnType<typeof openSeat>>, label: string) =>
+    seat.allById('card').find((element) => element.dataset['card'] === label)!
+  const named = (event: string) => calls.filter(([name]) => name === event).map(([, data]) => data)
+
+  test('a created, joined, voted and finished room sends the funnel and no marker', async () => {
     const world = createWorld({ slug: SLUG, code: CODE })
     const options = { hash: encodeURIComponent(CODE) }
     const ann = await openSeat(world, {
@@ -84,30 +82,89 @@ describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule 
     await ann.type(ann.byId('topic-paste'), TOPIC)
     await ann.submit(ann.byId('topic-add'))
 
-    const card = (seat: typeof ann, label: string) =>
-      seat.allById('card').find((element) => element.dataset['card'] === label)!
-    await ann.click(card(ann, VOTES[0]!))
-    await ann.click(card(ann, '5'))
-    await ben.click(card(ben, VOTES[1]!))
+    await ann.click(cardOf(ann, VOTES[0]!))
+    await ann.click(cardOf(ann, '5'))
+    await ben.click(cardOf(ben, VOTES[1]!))
     await ann.click(ann.byId('centre-reveal'))
-    await ann.click(
-      ann.allById('decide-card').find((element) => element.dataset['card'] === VOTES[1])!,
-    )
 
+    const finished = { activity: 'poker', nth: 'first', votes: '2-4', consensus: false }
     expect(calls).toEqual([
       ['room_created', { activity: 'poker' }],
       ['room_joined', { activity: 'poker', seats: '1' }],
       ['room_joined', { activity: 'poker', seats: '2-4' }],
+      ['table_filled', { activity: 'poker' }],
       ['vote_cast', { activity: 'poker' }],
       ['vote_cast', { activity: 'poker' }],
-      ['round_revealed', { activity: 'poker', votes: '2-4', consensus: false }],
-      ['topic_decided', { activity: 'poker', how: 'settled' }],
+      ['round_finished', finished],
+      ['round_finished', finished],
     ])
     expectRegistered()
     const sent = JSON.stringify(calls)
     for (const marker of MARKERS) expect(sent).not.toContain(marker)
     await ann.unmount()
     await ben.unmount()
+  })
+
+  test('every voter finishes each round, an automatic reveal included, and a reload sends no old one', async () => {
+    const world = createWorld({ slug: SLUG, autoReveal: true })
+    const open = (ip: string, profile: string, storage?: Readonly<Record<string, string>>) =>
+      openSeat(world, {
+        path: `/room/${SLUG}`,
+        ip,
+        profile,
+        ...(storage === undefined ? {} : { storage }),
+      })
+    const ann = await open('198.51.100.3', NAMES[0]!)
+    const ben = await open('198.51.100.4', NAMES[1]!)
+    const playRound = async () => {
+      await ann.click(cardOf(ann, VOTES[0]!))
+      // The last vote reveals: no seat presses anything.
+      await ben.click(cardOf(ben, VOTES[1]!))
+      await world.advance(5000)
+    }
+    await playRound()
+    await ann.click(ann.byId('revote'))
+    await playRound()
+
+    expect(named('round_finished').map((data) => data['nth'])).toEqual([
+      'first',
+      'first',
+      'second',
+      'second',
+    ])
+    // The last voter's own vote is counted before the round it finished, so the funnel reads them in order.
+    const names = calls.map(([event]) => event)
+    expect(names.indexOf('round_finished')).toBeGreaterThan(names.lastIndexOf('vote_cast'))
+    expect(named('table_filled')).toHaveLength(1)
+
+    const stored = Object.fromEntries(JSON.parse(ann.stored()) as [string, string][])
+    await ann.unmount()
+    calls.length = 0
+    const again = await open('198.51.100.3', NAMES[0]!, stored)
+    expect(again.byId('status').dataset['status']).toBe('live')
+    expect(calls.map(([event]) => event)).toEqual(['room_joined'])
+    expectRegistered()
+    await again.unmount()
+    await ben.unmount()
+  })
+
+  test('the seat that arrived alone says once that company came; a joiner never does', async () => {
+    const world = createWorld({ slug: SLUG })
+    const ann = await openSeat(world, {
+      path: `/room/${SLUG}`,
+      ip: '198.51.100.9',
+      profile: NAMES[0]!,
+    })
+    expect(named('table_filled')).toEqual([])
+    const ben = joinGuest(world, { name: NAMES[1]!, ip: '198.51.100.10' })
+    await world.advance(1000)
+    const cem = joinGuest(world, { name: 'MarkerCem', ip: '198.51.100.11' })
+    await world.advance(1000)
+    expect(named('table_filled')).toEqual([{ activity: 'poker' }])
+    expectRegistered()
+    ben.drop()
+    cem.drop()
+    await ann.unmount()
   })
 
   test('a marker password is in no request address, no tracked event and nothing the browser logs', async () => {
@@ -148,9 +205,7 @@ describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule 
       await ann.type(anywhere('lock-code'), MARKER)
       await ann.submit(anywhere('lock-typed'))
 
-      // A copy is an event; a password changed on a locked room is not another locking.
       expect(calls.map(([event]) => event)).toContain('invite_copied')
-      expect(calls.map(([event]) => event)).not.toContain('room_locked')
       expectRegistered()
       expect(ann.requests.map((request) => request.method)).toEqual(['PUT'])
       for (const seat of [ann, ben]) {
@@ -171,59 +226,6 @@ describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule 
       for (const spy of spies) spy.mockRestore()
       beacons.mockRestore()
     }
-  })
-
-  test('locking an open room sends room_locked with the activity alone', async () => {
-    const world = createWorld({ slug: SLUG })
-    const ann = await openSeat(world, {
-      path: `/room/${SLUG}`,
-      ip: '198.51.100.8',
-      profile: NAMES[0]!,
-      fetch: saved,
-    })
-    await ann.click(ann.byId('open-settings'))
-    await unfoldSettings(ann)
-    await ann.type(anywhere('lock-code'), CODE)
-    await ann.submit(anywhere('lock-typed'))
-    expect(calls.filter(([event]) => event === 'room_locked')).toEqual([
-      ['room_locked', { activity: 'poker' }],
-    ])
-    expectRegistered()
-    await ann.unmount()
-  })
-
-  test('a unanimous reveal sends the reveal and, later, the decision', async () => {
-    const world = createWorld({ slug: SLUG })
-    now = world.clock.now
-    const ann = await openSeat(world, {
-      path: `/room/${SLUG}`,
-      ip: '198.51.100.3',
-      profile: NAMES[0]!,
-    })
-    const ben = await openSeat(world, {
-      path: `/room/${SLUG}`,
-      ip: '198.51.100.4',
-      profile: NAMES[1]!,
-    })
-    const card = (seat: typeof ann) =>
-      seat.allById('card').find((element) => element.dataset['card'] === '5')!
-    await ann.click(card(ann))
-    await ben.click(card(ben))
-    await ann.click(ann.byId('centre-reveal'))
-
-    expect(calls.map(([event, data]) => [event, data['how'] ?? data['consensus']])).toEqual([
-      ['room_joined', undefined],
-      ['room_joined', undefined],
-      ['vote_cast', undefined],
-      ['vote_cast', undefined],
-      ['round_revealed', true],
-      ['topic_decided', 'unanimous'],
-    ])
-    // Sent in the same tick the two reach Umami in either order, and the funnel reads them in order.
-    expect(times.at(-1)! - times.at(-2)!).toBeGreaterThanOrEqual(300)
-    expectRegistered()
-    await ann.unmount()
-    await ben.unmount()
   })
 
   test('without the Umami script nothing is sent and nothing breaks', async () => {

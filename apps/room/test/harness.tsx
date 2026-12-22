@@ -59,6 +59,7 @@ export function createWorld(
     readonly slug?: string
     readonly name?: string
     readonly deck?: Deck
+    readonly autoReveal?: boolean
   } = {},
 ) {
   const { clock, net, runtime } = simWorld({
@@ -73,6 +74,7 @@ export function createWorld(
       settings: {
         ...DEFAULT_SETTINGS,
         ...(options.deck === undefined ? {} : { deck: options.deck }),
+        ...(options.autoReveal === undefined ? {} : { autoReveal: options.autoReveal }),
       },
     },
   })
