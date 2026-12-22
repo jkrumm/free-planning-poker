@@ -73,7 +73,7 @@ facts:
     column: account
     ours: "Es gibt kein Konto."
   - topic: "Werbung"
-    claim: "Bei einem Besuch am 2026-12-21 war keine Werbung zu sehen auf der Website oder der Anmeldeseite. Ihre Tracker (Google Tag Manager, Google Analytics, DoubleClick) schalten laut Datenschutzerklärung eigene Werbung auf anderen Websites. Ein Meeting braucht ein Konto und wurde nicht geöffnet."
+    claim: "Bei einem Besuch am 2026-12-21 war auf der Website und der Anmeldeseite keine Werbung zu sehen. Ihre Tracker (Google Tag Manager, Google Analytics, DoubleClick) schalten laut Datenschutzerklärung eigene Werbung auf anderen Websites. Ein Meeting braucht ein Konto und wurde nicht geöffnet."
     source: "https://www.parabol.co/privacy/"
     read: 2026-12-21
     ahead: even
@@ -106,4 +106,4 @@ Parabol ist eine ganze Suite. Sprint Poker holt schon im kostenlosen Tarif Theme
 
 ## Wo Free Planning Poker besser ist
 
-Free Planning Poker ist ein Raum und sonst nichts. Der kostenlose Tarif von Parabol endet bei 2 Teams, 10 Meetings im Monat und 30 Tagen Verlauf, die nächste Stufe kostet 8 $ pro aktivem Nutzer und Monat. Hier gibt es keinen Tarif, aus dem du herauswachsen kannst. Parabol steht unter Business Source 1.1, laut der eigenen Lizenzdatei keine Open-Source-Lizenz, bis jede Version nach vier Jahren in die AGPL-3.0 übergeht; unser Code steht jetzt unter AGPL-3.0. Bei Free Planning Poker musst du kein Konto anlegen.
+Free Planning Poker ist ein Raum und sonst nichts. Der kostenlose Tarif von Parabol endet bei 2 Teams, 10 Meetings im Monat und 30 Tagen Verlauf, die nächste Stufe kostet 8 $ pro aktivem Nutzer und Monat. Hier gibt es keinen Tarif, aus dem du herauswachsen kannst. Parabol steht unter Business Source 1.1, laut der eigenen Lizenzdatei keine Open-Source-Lizenz, bis jede Version nach vier Jahren in die AGPL-3.0 übergeht; unser Code steht schon jetzt unter AGPL-3.0. Bei Free Planning Poker musst du kein Konto anlegen.

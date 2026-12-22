@@ -86,3 +86,41 @@ Titles and descriptions follow `search-words/pt-br.md` exactly. Where the map gi
 - Glossary, T-shirt sizes: not "T-shirt sizing: tamanhos de camiseta".
 - Documentation index: the H1 reads "Como usar o Free Planning Poker", not "Documentação".
 - Start page: the H1 stays the wordmark with "Estime seus story points" under it (verdict v67).
+
+
+## German (2026-12-22)
+
+Scope: `packages/i18n/locales/*/de.po`, `apps/site/src/strings*.de.ts` and every article under `apps/site/src/content/*/de/`, read without the English and then beside it.
+
+| Pass | Read | Major | Minor |
+|-|-|-|-|
+| First reader (two, split by area) | everything | 174 | 124 |
+| Second reader | ten pages | 17 | 19 |
+| Third reader | ten pages | 6 | 29 |
+| Fourth reader | ten pages | 6 | 17 |
+| Majors-only sweep (two readers) | the 45 files read once | 4 | not asked |
+| Fifth reader | ten pages | 2 | 21 |
+
+Every major finding was fixed, and most minor ones. No reader after the last fix has confirmed zero.
+
+The largest class was not wording: the posts on round length and on never agreeing, and the guides on decks, large rooms, remote estimation and splitting, translated an older English text. They were written again from today's English. The translation check compares dates, links and figures, not prose, so it did not catch this.
+
+Three lines before and after:
+
+| Where | Before | After |
+|-|-|-|
+| Start page hero | Teile einen Link und plane. | Link teilen, losschätzen. |
+| Room, settings | Jeder Kartensatz hat außerdem „?“ und die Pausenkarte. | Jedes Kartenset hat außerdem „?“ und die Pausenkarte. |
+| Post on unclear stories | Die Arbeit macht das Teilen. | Was wirklich hilft, ist das Teilen. |
+
+### Deviations from the page map
+
+The map is in `search-words/de.md`, section 3.
+
+| Address | Deviation | Reason |
+|-|-|-|
+| `/de` | the H1 stays „Schätze deine Story Points“ | the owner's first-screen lines (verdicts v57 to v59) |
+| `/de/docs` | title „Dokumentation \| Free Planning Poker“ | a title must not begin with the product name (`apps/site/test/seo.ts`) |
+| `/de/guide`, `/de/guides/decks` | „Planning-Poker-…“ with hyphens | German compound spelling |
+| `/de/vs/planning-poker-online`, `/scrumpokerplay`, `/theplanningpoker` | „Alternative zu {Tool}: Free Planning Poker“ | „{Tool}-Alternative“ does not work for a name of several words |
+| `/de/vs/planningpoker-live`, `/scrumpokerplay`, `/theplanningpoker` | the description names no „Preise“ | the page compares no price |

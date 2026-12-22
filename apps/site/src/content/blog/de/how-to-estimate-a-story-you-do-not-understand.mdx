@@ -26,7 +26,7 @@ export const { low, high } = post.rough.cone
 export const cardNames = [
   'Eine ?-Karte',
   'Eine sehr große Karte',
-  'Weit auseinander liegende Karten',
+  'Weit auseinanderliegende Karten',
 ]
 export const cardSays = [
   'Ich verstehe das nicht gut genug, um zu schätzen.',
@@ -99,7 +99,7 @@ Die ehrliche Antwort auf eine unverstandene Story ist eine Karte, die das sagt. 
 
 Nicht jede Lücke braucht dieselbe Kur, also fragt vor der zweiten Abstimmung laut, welche ihr habt. Die Antwort entscheidet, wer als Nächstes dran ist: der Product Owner, das Team oder eine Entwicklerin mit festem Zeitbudget. Fragt schlicht: Liegt die Lücke darin, was wir wollen, wie wir es bauen oder wie groß es ist?
 
-Mehr Details helfen selten. TeamRetros Urteil ist deutlich: Ihr bekommt ein längeres Ticket, keine schärfere Schätzung. Was wirklich hilft, ist das Teilen. Weiß niemand, wie es geht, gliedert einen Spike aus. Ist der Umfang zu breit, schneidet die Story vertikal. Eine Story, in der mehrere Ergebnisse stecken, sind mehrere Storys, und eine davon könnt ihr heute schätzen.
+Mehr Details helfen selten. TeamRetros Urteil ist deutlich: Ihr bekommt ein längeres Ticket, keine schärfere Schätzung. Was wirklich hilft, ist das Teilen. Weiß niemand, wie es geht, gliedert einen Spike aus. Ist der Umfang zu breit, schneidet die Story vertikal. Eine Story, in der mehrere Ergebnisse stecken, besteht in Wahrheit aus mehreren Storys, und eine davon könnt ihr heute schätzen.
 
 <SiteDataTable
   label="Was unbekannt ist und was dagegen zu tun ist"
@@ -118,7 +118,7 @@ Mehr Details helfen selten. TeamRetros Urteil ist deutlich: Ihr bekommt ein län
 
 Ein Spike ist Recherche mit festem Budget. Das Team wählt eine Frage und eine Stundenzahl. Ziel ist, die eigentliche Story danach ehrlich zu schätzen. Ein Spike ist eine Timebox, keine Story, die Zahl darauf ist also ein Budget, keine Prognose.
 
-TeamRetro nennt die zwei Zeichen eines unechten Spikes: keine konkrete Frage oder ein Ergebnis, das „das Feature ist gebaut“ lautet. Mike Cohn ergänzt die Grenze: Nutzt Spikes bei übermäßiger Unsicherheit, nie bei der gewöhnlichen, und nie, um Unsicherheit ganz zu beseitigen. Ist die Zeit um, schreibt auf, was ihr gelernt habt und was noch offen ist. Dann geht die Story in die nächste Runde zurück, jetzt mit etwas, worüber man abstimmen kann.
+TeamRetro nennt die zwei Anzeichen für einen unechten Spike: keine konkrete Frage oder ein Ergebnis, das „das Feature ist gebaut“ lautet. Mike Cohn ergänzt die Grenze: Nutzt Spikes bei übermäßiger Unsicherheit, nie bei der gewöhnlichen, und nie, um Unsicherheit ganz zu beseitigen. Ist die Zeit um, schreibt auf, was ihr gelernt habt und was noch offen ist. Dann geht die Story in die nächste Runde zurück, jetzt mit etwas, worüber man abstimmen kann.
 
 <SiteCallout tone="neutral">
   <ul>
@@ -132,7 +132,7 @@ TeamRetro nennt die zwei Zeichen eines unechten Spikes: keine konkrete Frage ode
 
 ## Dann über das Gelernte abstimmen
 
-Sobald die Frage beantwortet ist, stimmt über die echte Story ab. Liegen die Karten noch weit auseinander, stellen sich vielleicht zwei Menschen verschiedene Arbeit vor. Wer am niedrigsten und am höchsten lag, erklärt, was er sieht, dann stimmt noch einmal ab. Dieses Gespräch ist mehr wert als jede Formel und mehr als eine Zahl, der das Team nicht glaubt. Erwartet nicht die alte Zahl zurück. Fällt eine 13 auf eine 5, steckte der Aufwand vielleicht vor allem im Unbekannten. Notiert das.
+Sobald die Frage beantwortet ist, stimmt über die echte Story ab. Liegen die Karten noch weit auseinander, stellen sich vielleicht zwei Menschen verschiedene Arbeit vor. Wer am niedrigsten und wer am höchsten lag, erklärt, was er sieht, dann stimmt noch einmal ab. Dieses Gespräch ist mehr wert als jede Formel und mehr als eine Zahl, der das Team nicht glaubt. Erwartet nicht die alte Zahl zurück. Fällt eine 13 auf eine 5, steckte der Aufwand vielleicht vor allem im Unbekannten. Notiert das.
 
 Führt die Abstimmung wie jede andere Runde durch: Karten verdeckt, gemeinsam aufdecken. [Öffne einen Raum](/room/new) mit der nächsten Story, die niemand auf einen Blick einschätzen kann. Eine weiterhin unklare Story bleibt geparkt, mit der Frage daneben.
 
@@ -142,7 +142,7 @@ Führt die Abstimmung wie jede andere Runde durch: Karten verdeckt, gemeinsam au
 
 ## Wann eine grobe Zahl reicht
 
-Hier das Argument gegen das Warten. Ein Product Owner, der eine Roadmap ordnet, braucht Größen, bevor etwas klar ist, und Mountain Goat Software erlaubt dafür große, grobe. Verlangt wird nur, dass eine grobe Zahl bei bald anstehender Arbeit die Klärung nicht ersetzt.
+Hier das Argument gegen das Warten. Ein Product Owner, der eine Roadmap ordnet, braucht Größen, bevor etwas klar ist, und Mountain Goat Software erlaubt dafür große, grobe Schätzungen. Verlangt wird nur, dass eine grobe Zahl bei bald anstehender Arbeit die Klärung nicht ersetzt.
 
 Achtet auch auf die Streubreite. McConnell schreibt, dass eine erste Schätzung in beide Richtungen um den Faktor {fmt.number(high)} danebenliegen kann: {fmt.number(low)}x bis {fmt.number(high)}x. Er nennt das den besten Fall für geübte Schätzende. Der „Kegel der Unsicherheit“ verengt sich nur, wenn Entscheidungen Variabilität beseitigen, nicht durch verstreichende Tage. Gebt also eine Spanne an und sagt, wie breit sie ist.
 
