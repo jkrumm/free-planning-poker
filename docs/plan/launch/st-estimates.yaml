@@ -1,0 +1,19 @@
+title: "The estimates total counts everybody at the table, spectators included, as v1's did, on the start page, /analytics and the API"
+kind: feature
+seat: {role: lead, moveUp: true}
+prio: 70
+repo: free-planning-poker
+facts:
+  why: "v1's start page shows 173,639 estimations, v9's 149,900: v1 also counted each spectator of a round. The owner, 2026-12-22: 'I think we can also count spectators.' The total must not fall at the switch because the counter changed."
+  what: "apps/api/src/core/stat-metrics.ts, the rollup job, apps/api/src/jobs/import-v1, the stats route, StatsBody in packages/room-core, apps/site/src/components/stats/contract.ts, apps/site/src/components/landing/page.astro, /analytics' all-time figure, docs/design/landing.md, project.yaml (about.figures)."
+  change: |-
+    1. A new metric, spectator_seats: the spectators of the rounds revealed on a day (round.spectators), for v9 by the rollup and for v1's days by the importer.
+    2. /api/stats gains totals.estimates: votes plus spectator_seats. totals.votes stays as it is and every rate, average and chart keeps using votes.
+    3. The start page and the all-time figure on /analytics show totals.estimates. /analytics says beside it what is counted: everybody at the table in a revealed round, spectators included.
+    4. project.yaml's figure reads totals.estimates.
+  acceptance: |-
+    - A server test: a round with four votes and two spectators adds six to estimates and four to votes.
+    - The importer's total against v1's own figure on the same dump: quote both and explain a gap above one per cent.
+    - The same number stands on /, /analytics and in the API of one build: a site test.
+    - `make check` passes.
+  decided: "Counted, never raised by hand: /api/stats is public and the repository is open, so an invented figure would be found."

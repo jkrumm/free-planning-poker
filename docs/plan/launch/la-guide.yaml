@@ -3,9 +3,6 @@ kind: docs
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
 after: [la-lines]
-# Until the design branches have landed: they edit the same files.
-gates:
-  - date: '2026-12-23'
 facts:
   why: "The guide was rebuilt in English on 2026-12-22 (branch design/guide). The translations still show the old one, and the Spanish one had 60 % of its text."
   what: "apps/site/src/content/pillar in de, es, fr, pt-br and zh, the guide's strings, apps/site/scripts/translation-status.ts, docs/v9/glossary-i18n.md."
@@ -15,4 +12,4 @@ facts:
     - Shots of each language at 1440 and 390: no cut word, no overflow.
     - The sheet copies in the page's language: a browser test.
     - `make site` passes.
-  decided: "Starts a day after the English one is live, so the owner can look first."
+  decided: "The owner has seen the English guide (2026-12-22: 'way better')."

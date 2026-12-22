@@ -1,0 +1,13 @@
+title: "The four English-only blog posts exist in all five languages, the Jira one first"
+kind: docs
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [la-words-de, la-words-es, la-words-fr, la-words-pt-br, la-words-zh]
+facts:
+  why: "'planning poker jira' is suggested by search engines in every market read, and only the English post answers it (docs/v9/evidence/search-words/, sections Missing pages)."
+  what: "apps/site/src/content/blog/<l>/ for estimate-jira-tickets-with-planning-poker, how-to-estimate-a-story-you-do-not-understand, is-agile-dead, why-still-estimate."
+  change: "Translate each by meaning with the settled glossary. Titles from the search-words files where they give one. The Jira post says plainly that there is no plugin: import and copy."
+  acceptance: |-
+    - translation-status.ts --complete passes for the five languages with no missing post.
+    - A fresh reader per language finds no major error.
+    - `make site` passes.

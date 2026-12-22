@@ -149,7 +149,7 @@ Not planned as rows yet, in the order they are likely to come. None changes an e
 6. A scheduled two-seat smoke round against production, replacing the old idea of an external monitor.
 7. An Azure DevOps extension.
 8. Search Console and Bing figures on the statistics page.
-9. The room as an installable app (PWA). Asynchronous rounds; further languages, Japanese and Korean first, chosen by the browser languages visitors bring; translated guides; the owner's silent observer seat, unless he drops it (`UX.md`); an AI seat.
+9. The room as an installable app (PWA). Asynchronous rounds; further languages, Japanese and Korean first, chosen by the browser languages visitors bring; translated guides; an AI seat.
 10. Tracker connections held in the browser, for Linear, GitHub, GitLab and others, only on demand.
 11. Elysia 2 stable and Drizzle 1.0 when they ship.
 

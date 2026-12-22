@@ -1,0 +1,22 @@
+title: "Spanish reads as if written by a team that estimates in it, and every page aims at the words people search with"
+kind: feature
+seat: {role: lead, moveUp: true}
+prio: 60
+repo: free-planning-poker
+after: [la-lines, la-articles, la-guide, se-titles]
+facts:
+  why: "The owner, 2026-12-22: 'give it a full run and check and improve on all the translations and really think about the relevant expressions in the different languages', so that people find the site with the words they use. docs/v9/evidence/search-words/es.md holds what they type, a page map and lines that fail a native ear."
+  what: "apps/site/src/strings.*.es.ts, apps/site/src/content/*/es/, packages/i18n/locales/*/es.po, the Spanish column of docs/v9/glossary-i18n.md. No English text and no other language."
+  change: |-
+    1. Glossary first: settle the terms the memo marks as different. The room and the site then say the same word.
+    2. Titles, descriptions and H1s from the memo's page map, each checked against its page: a title promises only what the page holds, and two pages never aim at the same phrase. The start page's first screen keeps the owner's lines (docs/design/verdicts.md v57 to v59) in natural Spanish; its title and description follow the map.
+    3. Fix the memo's lines, then the same faults wherever else they stand.
+    4. A reader in a fresh context reads the room, the start page, the guide and every article in Spanish without the English, then with it, and logs each error with its weight. Fix all major ones, then a second fresh reader takes ten pages.
+    5. Add Spanish to docs/v9/evidence/languages-reading.md: errors found and fixed by weight, and three lines before and after.
+  acceptance: |-
+    - Every address of the page map has its title and description in the build; a deviation is named with its reason.
+    - The second reader finds no major error; quote the counts.
+    - A fact, a figure or a source is the same as in the English page.
+    - `make site` and `make check-fast` pass, the page budgets included.
+  decided: "Addresses keep their English slugs (/es/guide): titles and headings carry the search words, and a second set of slugs would cost redirects for little."
+  not: "New pages (la-posts, se-print, se-methods). Draft flags and beta marks (la-live)."
