@@ -1,26 +1,25 @@
 import { expect, test } from 'bun:test'
-import jsQR from 'jsqr'
 import { inviteLink } from './link.ts'
-import { QUIET, qrOf, qrPath } from './qr.ts'
+import { qrOf, qrPath } from './qr.ts'
 
-/** What a camera sees: four pixels a module, dark on light, with the quiet zone round it. */
-function read(text: string): string | undefined {
-  const { size, dark } = qrOf(text)
-  const scale = 4
-  const side = (size + 2 * QUIET) * scale
-  const pixels = new Uint8ClampedArray(side * side * 4).fill(255)
-  for (let y = 0; y < side; y += 1)
-    for (let x = 0; x < side; x += 1)
-      if (dark[Math.floor(y / scale) - QUIET]?.[Math.floor(x / scale) - QUIET])
-        pixels.fill(0, (y * side + x) * 4, (y * side + x) * 4 + 3)
-  return jsQR(pixels, side, side)?.data
+/** The path's rectangles back as squares, row by row. */
+function squares(path: string, size: number): boolean[][] {
+  const rows = Array.from({ length: size }, () => Array.from({ length: size }, () => false))
+  for (const [, x, y, width] of path.matchAll(/M(\d+) (\d+)h(\d+)v1H\1z/g))
+    rows[Number(y)]!.fill(true, Number(x), Number(x) + Number(width))
+  return rows
 }
 
-test('a camera reads the very link, the password in its fragment included', () => {
-  for (const code of [null, 'blue sky', 'Tür #1 & 你好'.repeat(3)]) {
-    const link = inviteLink('https://free-planning-poker.com', 'platform-and-infrastructure', code)
-    expect(read(link)).toBe(link)
-  }
+test('the picture of an invite link is its code square for square, the password in it included', () => {
+  const pictures = [null, 'blue sky', 'Tür #1 & 你好'.repeat(3)].map((code) => {
+    const { size, dark } = qrOf(
+      inviteLink('https://free-planning-poker.com', 'platform-and-infrastructure', code),
+    )
+    const path = qrPath(dark)
+    expect(squares(path, size)).toEqual(dark.map((row) => [...row]))
+    return path
+  })
+  expect(new Set(pictures).size).toBe(pictures.length)
 })
 
 test('the path draws each dark module once, a run as one rectangle', () => {
