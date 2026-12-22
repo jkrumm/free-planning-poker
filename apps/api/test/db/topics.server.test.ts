@@ -9,7 +9,7 @@ import * as Context from 'effect/Context'
 import * as Effect from 'effect/Effect'
 import * as Tracer from 'effect/Tracer'
 import { DEFAULT_SETTINGS, type RoomKey } from '@fpp/room-core/server'
-import type { Topic, TopicId } from '@fpp/room-core/types'
+import type { Slug, Topic, TopicId } from '@fpp/room-core/types'
 import { postgresHistory } from '../../src/db/history.ts'
 import { listHistory } from '../../src/db/rounds.ts'
 import { createRoom } from '../../src/db/rooms.ts'
@@ -131,16 +131,22 @@ describe('a queue change', () => {
       ),
     )
     await db.run(
-      transact(
-        writeQueue({ roomId, topics: [], removed: [], moved: [{ id: kept, position: -1 }] }),
-      ),
+      transact(writeQueue({ roomId, topics: [], removed: [], queue: [kept, closed, unseen] })),
     )
     // Ahead of the other two only if the move was written.
     expect((await storedTopics(roomId)).map((row) => row.id)).toEqual([kept, closed, unseen])
     await db.run(
-      transact(writeQueue({ roomId, topics: [queued(kept, 5)], removed: [], whole: true })),
+      transact(
+        writeQueue({
+          roomId,
+          topics: [queued(kept, 0)],
+          removed: [],
+          queue: [kept],
+          whole: true,
+        }),
+      ),
     )
-    expect((await storedTopics(roomId)).map((row) => row.id)).toEqual([closed, kept])
+    expect((await storedTopics(roomId)).map((row) => row.id)).toEqual([kept, closed])
   })
 
   test('a removal of an unplayed queued topic issues no SAVEPOINT either', async () => {
@@ -164,6 +170,7 @@ describe("the order of a room's history", () => {
     url: null,
     ref: null,
     state,
+    final: null,
   })
 
   test('a removal ahead of a topic the room let go of leaves queue order', async () => {
@@ -171,7 +178,13 @@ describe("the order of a room's history", () => {
     const history = postgresHistory({ run: db.run, visitorKey: 'key', now: () => new Date() })
     const write = (topics: readonly Topic[]) =>
       history.room(String(roomId) as RoomKey, {
-        room: { name: '', settings: DEFAULT_SETTINGS, access: 'open', code: null },
+        room: {
+          slug: '1' as Slug,
+          name: '',
+          settings: DEFAULT_SETTINGS,
+          access: 'open',
+          code: null,
+        },
         accessEpoch: 0,
         topics,
       })

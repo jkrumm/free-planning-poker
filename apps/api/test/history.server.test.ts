@@ -388,9 +388,10 @@ describe('rounds from v1', () => {
               '{"average":5.4,"lowest":2,"highest":13,"count":5}'::jsonb)`)
     const token = alice.welcome.seatToken
     const body = (await (await read(slug, 'topics', 'json', token)).json()) as {
-      topics: { position: number; rounds: Record<string, unknown>[] }[]
+      topics: { id: string; rounds: Record<string, unknown>[] }[]
     }
-    const imported = body.topics.find((topic) => topic.position === 50)
+    // Found by id: the room's own first write may renumber the row between the two reads.
+    const imported = body.topics.find((topic) => topic.id === topicId)
     expect(imported?.rounds[0]).toMatchObject({
       result: {
         round: { no: 100, deck: 'fibonacci', voters: 5, consensus: false, distribution: [] },
@@ -400,9 +401,9 @@ describe('rounds from v1', () => {
       autoReveal: true,
     })
     const summary = (await (await read(slug, 'summary', 'json', token)).json()) as {
-      topics: { position: number }[]
+      topics: { id: string }[]
     }
-    expect(summary.topics.find((topic) => topic.position === 50)).toMatchObject({
+    expect(summary.topics.find((topic) => topic.id === topicId)).toMatchObject({
       leading: null,
       spread: { lowest: 2, highest: 13 },
       rounds: 1,
