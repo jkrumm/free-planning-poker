@@ -4,6 +4,7 @@
  */
 import { z } from 'astro/zod'
 import raw from '../data/figures.json'
+import { dataStrings } from '../strings.data.en.ts'
 
 const cellSchema = z.union([
   z.object({ series: z.string(), cell: z.string(), suppressed: z.literal(true) }),
@@ -61,4 +62,13 @@ export function cellOf(figure: Figure, cell: string, series = ''): PublishedCell
 export function totalOf(figure: Figure, series = ''): number | undefined {
   const published = figure.cells.filter((entry): entry is PublishedCell => 'count' in entry)
   return published.find((entry) => entry.series === series)?.total
+}
+
+/** A duration as /data and the posts print it: "28 s", "2 min", "3 min 55 s". */
+export function durationText(seconds: number): string {
+  const { minutes, seconds: unit } = dataStrings.duration
+  const whole = Math.floor(seconds / 60)
+  const rest = seconds % 60
+  if (whole === 0) return `${rest} ${unit}`
+  return rest === 0 ? `${whole} ${minutes}` : `${whole} ${minutes} ${rest} ${unit}`
 }
