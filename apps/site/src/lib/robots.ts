@@ -30,6 +30,8 @@ export const crawlers = [
   'bingbot',
 ] as const
 
-// Paths no crawler may fetch: the other apps behind this origin. basalt-ui's `crawl` writes them into every group of
-// robots.txt (astro.config.ts), with its own list of the same crawlers; test/robots.site.test.ts holds this list to the file.
-export const blocked = ['/room', '/_room/', '/api/'] as const
+// Paths no crawler may fetch: the other apps behind this origin. /room is not one: a crawler has to fetch a room address to
+// read its X-Robots-Tag: noindex, so robots.txt lets it in (docs/v9/research/r12). basalt-ui's `crawl` writes these into
+// every group of robots.txt (astro.config.ts), with its own list of the same crawlers; test/robots.site.test.ts holds this
+// list to the file.
+export const blocked = ['/_room/', '/api/'] as const

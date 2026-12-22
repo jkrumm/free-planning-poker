@@ -81,12 +81,16 @@ export async function probe(
   const [shell, shellFailures] = await ask(room)
   if (shell.status === 200 && !(shell.body.includes('id="root"') && shell.body.includes('/_room/')))
     shellFailures.push('not the room app (no #root with assets under /_room/)')
+  // Crawlers read the room (robots.txt allows it) and keep it out of the index by this header; the beta host's is checked in ask.
+  const roomNoindex = /noindex/i.test(shell.headers.get('x-robots-tag') ?? '')
+  if (shell.status === 200 && PRODUCTION_HOSTS.has(host) && !roomNoindex)
+    shellFailures.push('no X-Robots-Tag: noindex on production')
   checks.push({ path: room, failures: shellFailures })
 
   const [robots, robotsFailures] = await ask('/robots.txt')
   if (robots.status === 200) {
-    if (!disallowedForAll(robots.body).some((prefix) => room.startsWith(prefix)))
-      robotsFailures.push(`does not disallow ${room}`)
+    if (disallowedForAll(robots.body).some((prefix) => room.startsWith(prefix)))
+      robotsFailures.push(`disallows ${room}, so no crawler reads its noindex`)
     if (!robots.body.includes(`Sitemap: ${PRODUCTION_ORIGIN}/sitemap-index.xml`))
       robotsFailures.push('does not name /sitemap-index.xml')
   }
