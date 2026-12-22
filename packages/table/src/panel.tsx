@@ -173,24 +173,29 @@ export function ResultPanel({
   // After a second vote on the topic, what the round before ran from and to: a room sees that it moved.
   const before = result.before === null ? undefined : words.before?.(result.before)
   if (place === 'under') {
-    // Where no felt shows the average, the answer leads: the people and the cards follow it.
-    const lead =
-      summary && full && result.average !== null
-        ? messages.average(number.format(result.average))
-        : undefined
-    // The card on the felt says the decision; a sheet lies over the felt, so there the lead says it.
-    const line = decided === null ? undefined : messages.decided(decided)
+    // Where no felt shows the average, the answer leads: the people and the cards follow it. The card on the felt says
+    // the decision; a sheet lies over the felt, so there the lead says it, also of a round of ? and breaks, which has no
+    // average.
+    const answer =
+      summary && full
+        ? [
+            result.average === null ? undefined : messages.average(number.format(result.average)),
+            decided === null ? undefined : messages.decided(decided),
+          ].filter((fact) => fact !== undefined)
+        : []
+    const leads = answer.length > 0
     return (
       <div className={styles.column}>
-        {lead === undefined ? null : (
+        {leads ? (
           <p className={styles.lead} data-testid="result-summary">
-            <span>{lead}</span>
-            {line === undefined ? null : <span>{line}</span>}
+            {answer.map((fact) => (
+              <span key={fact}>{fact}</span>
+            ))}
             {before === undefined ? null : <span>{before}</span>}
           </p>
-        )}
+        ) : null}
         <VotersTable tables={tables} />
-        {before === undefined || lead !== undefined ? null : (
+        {before === undefined || leads ? null : (
           <p
             className={delayOf === null ? styles.foot : styles.footIn}
             style={{ '--d': DELAY.outcome } as Vars}

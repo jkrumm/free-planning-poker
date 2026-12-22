@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { playScript } from '@fpp/room-core/sim'
+import { SPECIAL_CARDS } from '@fpp/room-core/types'
 import { MESSAGES } from '../test/messages.ts'
 import type { Intent, TableSize, TableProps } from './contract.ts'
 import { CONTAINERS, SCENARIOS } from './scenarios.ts'
@@ -282,6 +283,28 @@ describe('in a sheet of its own', () => {
     // The chosen row alone keeps its bar: the others' would be the loudest thing in the card.
     const tones = [...host.querySelectorAll<HTMLElement>('[data-row-tone]')]
     expect(tones.map((row) => row.dataset['rowTone'])).toEqual(['accent'])
+    await unmount()
+  })
+
+  test('a round of ? and breaks has no average, and its decision leads alone', async () => {
+    const [unsure, pause] = SPECIAL_CARDS
+    const votes = (nth: number) => (nth % 2 === 0 ? unsure! : pause!)
+    const { activity } = settled.view
+    const numberless = {
+      ...settled,
+      view: {
+        ...settled.view,
+        activity: {
+          ...activity,
+          rounds: activity.rounds.map((round) => ({
+            ...round,
+            votes: round.votes.map((vote, nth) => ({ ...vote, card: votes(nth) })),
+          })),
+        },
+      },
+    }
+    const { host, unmount } = await mount(phone, { part: 'result', round: numberless })
+    expect(summary(host)?.textContent).toBe('Decided: 8')
     await unmount()
   })
 
