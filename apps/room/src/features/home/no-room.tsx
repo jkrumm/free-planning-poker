@@ -62,7 +62,9 @@ export function NoRoom(props: {
         <Alert tone="warn" data-testid="create-failed" data-reason={failure.reason}>
           {failure.reason === 'taken'
             ? t`That name is taken. Try another.`
-            : t`The room could not be created. Check your connection and try again.`}
+            : failure.reason === 'limited'
+              ? t`Too many tries just now, so wait a few minutes and try again.`
+              : t`The room could not be created. Check your connection and try again.`}
         </Alert>
       )}
     </StatusCard>

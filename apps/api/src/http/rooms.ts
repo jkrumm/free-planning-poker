@@ -19,10 +19,21 @@ export type SeatError = 'unknown_room' | 'not_seated'
 /** Who may read a room's history: any seat of that room, a spectator's included. */
 export type ReadError = 'invalid_slug' | 'unknown_room' | 'not_seated' | 'unavailable'
 
+/** Too many rooms made or named, by one client or over all: the seconds until it may try again. */
+export type Limited = {
+  readonly ok: false
+  readonly error: 'rate_limited'
+  readonly retryAfter: number
+}
+
 export type RoomsApi = {
   readonly create: (input: {
     readonly name?: string
-  }) => Promise<Outcome<{ room: RoomCreatedBody }, 'invalid_name' | 'name_held' | 'unavailable'>>
+    /** The key of the allowance, null where there is none (`clientIp` in `ws/edge.ts`). */
+    readonly client: string | null
+  }) => Promise<
+    Outcome<{ room: RoomCreatedBody }, 'invalid_name' | 'name_held' | 'unavailable'> | Limited
+  >
   readonly lookup: (
     slug: string,
   ) => Promise<Outcome<{ room: RoomLookupBody }, 'invalid_slug' | 'unavailable'>>
@@ -50,7 +61,10 @@ export type RoomsApi = {
     readonly slug: string
     readonly token: string | undefined
     readonly name: string
-  }) => Promise<Outcome<{ slug: string }, SeatError | 'invalid_name' | 'name_held' | 'unavailable'>>
+    readonly client: string | null
+  }) => Promise<
+    Outcome<{ slug: string }, SeatError | 'invalid_name' | 'name_held' | 'unavailable'> | Limited
+  >
 }
 
 export const Err = <const E extends string>(error: E) => t.Object({ error: t.Literal(error) })
@@ -93,7 +107,7 @@ export function bearer(header: string | undefined): string | undefined {
   return match?.[1]
 }
 
-export function roomRoutes(api: RoomsApi) {
+export function roomRoutes(api: RoomsApi, client: (request: Request) => string | null) {
   return new Elysia()
     .post(
       '/rooms',
@@ -103,12 +117,20 @@ export function roomRoutes(api: RoomsApi) {
           201: Created,
           400: Err('invalid_name'),
           409: Err('name_held'),
+          429: Err('rate_limited'),
           503: Err('unavailable'),
         },
       },
-      async ({ body, status }) => {
-        const result = await api.create(body.name === undefined ? {} : { name: body.name })
+      async ({ body, request, set, status }) => {
+        const result = await api.create({
+          ...(body.name === undefined ? {} : { name: body.name }),
+          client: client(request),
+        })
         if (result.ok) return status(201, result.room)
+        if (result.error === 'rate_limited') {
+          set.headers['retry-after'] = String(result.retryAfter)
+          return status(429, { error: result.error })
+        }
         if (result.error === 'invalid_name') return status(400, { error: result.error })
         if (result.error === 'name_held') return status(409, { error: result.error })
         return status(503, { error: result.error })
@@ -180,17 +202,22 @@ export function roomRoutes(api: RoomsApi) {
           403: NotSeated,
           404: Err('unknown_room'),
           409: Err('name_held'),
+          429: Err('rate_limited'),
           503: Err('unavailable'),
         },
       },
-      async ({ params, body, headers, status }) => {
+      async ({ params, body, headers, request, set, status }) => {
         const result = await api.setName({
           slug: params.slug,
           token: bearer(headers['authorization']),
           name: body.name,
+          client: client(request),
         })
         if (result.ok) return status(200, { slug: result.slug })
         switch (result.error) {
+          case 'rate_limited':
+            set.headers['retry-after'] = String(result.retryAfter)
+            return status(429, { error: result.error })
           case 'invalid_name':
             return status(400, { error: result.error })
           case 'not_seated':

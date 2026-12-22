@@ -136,5 +136,9 @@ msgid "Use 3 to 30 characters: a to z, 0 to 9 and hyphens, with at least one let
 msgstr "请使用 3 到 30 个字符：a 到 z、0 到 9 和连字符，且至少包含一个字母。"
 
 #: ../../apps/room/src/features/address/booking.tsx
+msgid "Too many tries just now, so wait a few minutes and try again."
+msgstr "短时间内尝试次数过多，请等几分钟后再试。"
+
+#: ../../apps/room/src/features/address/booking.tsx
 msgid "This name can be booked."
 msgstr "该名称可以预订。"

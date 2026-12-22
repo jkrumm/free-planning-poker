@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
-import { createRoom } from '../home/create-room.ts'
+import { type CreateFailure, createRoom } from '../home/create-room.ts'
 import { noteMade } from '../home/created.ts'
 
 /** The word in a room's place that asks for a new one: `/room/new`. */
@@ -15,7 +15,7 @@ export function useNewRoom(slug: string, onMade: (slug: string) => void) {
   const env = useAppEnv()
   const navigate = useNavigate()
   const making = slug === NEW
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<CreateFailure | null>(null)
   const [attempt, setAttempt] = useState(0)
   const started = useRef(-1)
   const made = useRef(onMade)
@@ -42,7 +42,7 @@ export function useNewRoom(slug: string, onMade: (slug: string) => void) {
     void (async () => {
       const result = await createRoom(env)
       if (!here.current) return
-      if (typeof result === 'string') return setFailed(true)
+      if (typeof result === 'string') return setFailed(result)
       noteMade(env, result.slug)
       made.current(result.slug)
       void navigate({ to: '/room/$slug', params: { slug: result.slug }, replace: true })
@@ -51,9 +51,10 @@ export function useNewRoom(slug: string, onMade: (slug: string) => void) {
 
   return {
     making,
-    failed: making && failed,
+    /** Why there is no room, once one could not be made. */
+    failed: making ? failed : null,
     retry: () => {
-      setFailed(false)
+      setFailed(null)
       setAttempt((current) => current + 1)
     },
   }

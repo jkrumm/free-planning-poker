@@ -30,7 +30,7 @@ export function createApp(deps: {
   readonly browserLogs: BrowserLogsApi
   /** `ALLOWED_ORIGINS`: the origins whose pages may post a message or their telemetry. */
   readonly origins: ReadonlySet<string>
-  /** The client a request comes from, for the limits on messages and telemetry. */
+  /** The client a request comes from, for the limits on rooms, messages and telemetry. */
   readonly client: (request: Request) => string | null
   /**
    * basalt-server's health report: `draining` once the process got SIGTERM and hands its rooms on, answered 503 so the
@@ -70,7 +70,7 @@ export function createApp(deps: {
       version: deps.build.version,
       commit: deps.build.commit,
     }))
-    .use(roomRoutes(deps.rooms))
+    .use(roomRoutes(deps.rooms, deps.client))
     .use(historyRoutes(deps.rooms))
     .use(statsRoutes(deps.stats))
     .use(messageRoutes({ api: deps.messages, origins: deps.origins, client: deps.client }))

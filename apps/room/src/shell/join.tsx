@@ -37,6 +37,8 @@ export function JoinScreen(props: {
   readonly slug: string | null
   /** The room could not be made: how to try again. */
   readonly retry: (() => void) | null
+  /** It could not be made because too many were: waiting helps, checking the connection does not. */
+  readonly limited: boolean
   /** The name this device has already: nothing is asked. */
   readonly known: string | null
   /** `open` while the person is here; `seated` while the room comes up under this screen; `leaving` as it fades. */
@@ -45,7 +47,7 @@ export function JoinScreen(props: {
 }) {
   const env = useAppEnv()
   const { t } = useLingui()
-  const { slug, retry, known, phase, onJoin } = props
+  const { slug, retry, limited, known, phase, onJoin } = props
   const [number] = useState(() => 10 + Math.floor(env.ports.random() * 90))
   // The suggestion is held to the rule too: a translation that broke it (a bracket, a long word) would offer a name the room refuses.
   const nameControl = useLocalControl(() => known ?? cleanSeatName(t`Guest ${number}`))
@@ -118,7 +120,9 @@ export function JoinScreen(props: {
             {retry === null ? null : (
               <div className="flex w-full max-w-xs flex-col gap-4">
                 <Alert tone="warn" data-testid="new-failed">
-                  {t`The room could not be created. Check your connection and try again.`}
+                  {limited
+                    ? t`Too many tries just now, so wait a few minutes and try again.`
+                    : t`The room could not be created. Check your connection and try again.`}
                 </Alert>
                 <Button type="button" variant="primary" data-testid="new-retry" onClick={retry}>
                   {t`Try again`}

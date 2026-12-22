@@ -143,7 +143,9 @@ export function StartForm(props: {
                   ? taken
                   : refused === 'invalid'
                     ? rule
-                    : t`The room could not be created. Check your connection and try again.`}
+                    : refused === 'limited'
+                      ? t`Too many tries just now, so wait a few minutes and try again.`
+                      : t`The room could not be created. Check your connection and try again.`}
               </Alert>
             )}
           </>

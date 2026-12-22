@@ -775,6 +775,10 @@ msgstr "Contraseña de la sala"
 msgid "{name}, {state}"
 msgstr "{name}, {state}"
 
+#: ../../apps/room/src/shell/join.tsx
+msgid "Too many tries just now, so wait a few minutes and try again."
+msgstr "Ha habido demasiados intentos en poco tiempo, así que espera unos minutos y vuelve a intentarlo."
+
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You were removed from the room."
 msgstr "Te han sacado de la sala."

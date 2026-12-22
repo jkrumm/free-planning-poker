@@ -775,6 +775,10 @@ msgstr "房间密码"
 msgid "{name}, {state}"
 msgstr "{name}，{state}"
 
+#: ../../apps/room/src/shell/join.tsx
+msgid "Too many tries just now, so wait a few minutes and try again."
+msgstr "短时间内尝试次数过多，请等几分钟后再试。"
+
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You were removed from the room."
 msgstr "你已被移出房间。"

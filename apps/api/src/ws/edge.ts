@@ -194,11 +194,11 @@ export function clientIp(
 
 /**
  * The peer address of each HTTP request the adapter hands to Elysia, which sees no socket. The composition root reads
- * it with `clientIp` for the limits on messages.
+ * it with `clientIp` for the limits on rooms and messages.
  */
 export const peers = new WeakMap<Request, string>()
 
-/** The client of an HTTP request for the limits on messages and telemetry. */
+/** The client of an HTTP request for the limits on rooms, messages and telemetry. */
 export const clientOf = (header: string | undefined) => (request: Request) =>
   clientIp(request, header, peers.get(request) ?? '')
 

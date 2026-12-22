@@ -136,5 +136,9 @@ msgid "Use 3 to 30 characters: a to z, 0 to 9 and hyphens, with at least one let
 msgstr "Usa de 3 a 30 caracteres: de la a a la z, del 0 al 9 y guiones, con al menos una letra."
 
 #: ../../apps/room/src/features/address/booking.tsx
+msgid "Too many tries just now, so wait a few minutes and try again."
+msgstr "Ha habido demasiados intentos en poco tiempo, así que espera unos minutos y vuelve a intentarlo."
+
+#: ../../apps/room/src/features/address/booking.tsx
 msgid "This name can be booked."
 msgstr "Este nombre se puede reservar."

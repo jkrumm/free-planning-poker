@@ -172,3 +172,9 @@ msgstr "Não foi possível criar a sala. Confira sua conexão e tente de novo."
 #: ../../apps/room/src/features/home/room-line.tsx
 msgid "{people, plural, one {# here now} other {# here now}}"
 msgstr "{people, plural, one {# aqui agora} many {# aqui agora} other {# aqui agora}}"
+
+#: ../../apps/room/src/features/home/join-form.tsx
+#: ../../apps/room/src/features/home/no-room.tsx
+#: ../../apps/room/src/features/home/start-form.tsx
+msgid "Too many tries just now, so wait a few minutes and try again."
+msgstr "Foram tentativas demais em pouco tempo, então espere alguns minutos e tente de novo."

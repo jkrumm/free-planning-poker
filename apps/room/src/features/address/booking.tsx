@@ -179,9 +179,11 @@ export function Booking(props: { readonly primary: string }) {
               ? t`That name is not allowed. Use letters, digits and hyphens.`
               : outcome === 'taken'
                 ? t`That name is taken. Try another.`
-                : outcome === 'refused'
-                  ? t`Only people seated in this room can change this.`
-                  : t`The room could not be reached. Try again.`}
+                : outcome === 'limited'
+                  ? t`Too many tries just now, so wait a few minutes and try again.`
+                  : outcome === 'refused'
+                    ? t`Only people seated in this room can change this.`
+                    : t`The room could not be reached. Try again.`}
         </Alert>
       )}
     </form>

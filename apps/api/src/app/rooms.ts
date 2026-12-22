@@ -31,7 +31,8 @@ import { createRoom, setRoomName } from '../db/rooms.ts'
 import { listHistory } from '../db/rounds.ts'
 import { type DbServices, type Run, transact } from '../db/run.ts'
 import type { Health } from '../http/app.ts'
-import type { Failure, RoomsApi, SeatError } from '../http/rooms.ts'
+import type { Failure, Limited, RoomsApi, SeatError } from '../http/rooms.ts'
+import { createRateLimit } from './rate-limit.ts'
 import type { RoomDirectory } from '../ws/edge.ts'
 
 /** `count` numbers of `NUMBER_DIGITS` digits, each uniformly drawn from `bytes`. */
@@ -58,6 +59,12 @@ const STATE_OF_HEALTH_PROBE = '1 second'
 /** Past this many remembered addresses, the oldest whose room is not in memory are forgotten. */
 export const REMEMBERED_ADDRESSES = 1024
 
+/** Rooms made or named within 10 minutes. An office shares one address. */
+const ROOMS_PER_CLIENT = 20
+const ROOMS_OVERALL = 600
+
+const limited = (retryAfter: number): Limited => ({ ok: false, error: 'rate_limited', retryAfter })
+
 export type RoomsDeps = {
   readonly run: Run
   /** Owns the address touches in flight: closing it, at drain and before the pool closes, interrupts them. */
@@ -80,6 +87,12 @@ export function postgresRooms(deps: RoomsDeps): {
   readonly remembered: () => { readonly known: number; readonly touched: number }
 } {
   const { run, now } = deps
+  /** One allowance for making and naming rooms: each takes an address out of the pool for months. */
+  const allowance = createRateLimit({
+    now: () => now().getTime(),
+    perClient: ROOMS_PER_CLIENT,
+    overall: ROOMS_OVERALL,
+  })
   /** Addresses resolved before, so a room in play is still reached while Postgres is away. */
   const known = new Map<Slug, RoomKey>()
   /** The addresses a visit held again on the UTC day `touchedDay`: one write per address and day. */
@@ -189,6 +202,8 @@ export function postgresRooms(deps: RoomsDeps): {
     const name = input.name === undefined ? undefined : parseRoomName(input.name)
     if (input.name !== undefined && name === undefined)
       return Promise.resolve({ ok: false, error: 'invalid_name' })
+    const wait = allowance.take(input.client)
+    if (wait !== undefined) return Promise.resolve(limited(wait))
     return run(
       Effect.gen(function* () {
         const created = yield* attempt(
@@ -301,8 +316,15 @@ export function postgresRooms(deps: RoomsDeps): {
       Effect.gen(function* () {
         const seated = yield* seatIn(input.slug, input.token)
         if (!seated.ok) return seated
+        // Counted once the seat is proven: a stranger's requests spend nobody's allowance.
+        const wait = allowance.take(input.client)
+        if (wait !== undefined) return limited(wait)
         const booked = yield* attempt(bookName({ roomId: Number(seated.key), name, now: now() }))
-        if (Result.isFailure(booked)) return unavailable(booked.failure)
+        if (Result.isFailure(booked)) {
+          // Typed here: left to the return type, `unavailable` would claim the limit's refusal too.
+          const away: Failure<'unavailable'> = unavailable(booked.failure)
+          return away
+        }
         if (booked.success === null) return { ok: false as const, error: 'name_held' as const }
         remember(name, seated.key)
         deps.runtime()?.setSlug(seated.key, name)

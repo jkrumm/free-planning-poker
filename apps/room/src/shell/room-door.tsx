@@ -77,7 +77,7 @@ export function RoomDoor(props: {
     return () => env.ports.timers.clearTimeout(handle)
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- counted from the press, not from the last render
   }, [waits])
-  const seated = inRoom || (named && asks && !failed)
+  const seated = inRoom || (named && asks && failed === null)
   return (
     <>
       {inRoom ? (
@@ -95,7 +95,8 @@ export function RoomDoor(props: {
       {cover === 'gone' ? null : (
         <JoinScreen
           slug={slug === NEW ? null : slug}
-          retry={failed ? retry : null}
+          retry={failed === null ? null : retry}
+          limited={failed === 'limited'}
           known={asks ? null : (env.store.profile.get()?.name ?? null)}
           phase={cover === 'leaving' ? 'leaving' : seated ? 'seated' : 'open'}
           onJoin={join}
