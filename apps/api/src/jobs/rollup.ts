@@ -73,8 +73,8 @@ export const rollupTick = (deps: RollupDeps) =>
       rolled.push(day)
     }
     // A room may activate after its day was rolled for the last time: that one figure is counted again for the days
-    // whose window was still open yesterday.
-    const filling = daysFrom(addDays(today, -ACTIVATION_DAYS), addDays(first, -1))
+    // whose window was still open on the last day rolled, so a stop across the day a window closes loses nothing.
+    const filling = daysFrom(addDays(first, -ACTIVATION_DAYS), addDays(first, -1))
     if (!(yield* retryWhileDown(guarded(rollupActivation(filling)))))
       return { days: rolled, contended: true }
     // Today's row is written now, so no later tick rolls yesterday again: the day closes once.

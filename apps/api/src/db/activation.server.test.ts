@@ -72,10 +72,10 @@ test('a room counts on the day it was created once two have voted in one of its 
   expect(await dayOne(METRIC.roomsCreated)).toBe(4)
   expect(await dayOne(METRIC.roomsActivated)).toBe(1)
 
-  await tick('2026-06-06T12:00:00Z')
+  await tick('2026-06-07T12:00:00Z')
   await reveal(daySix, '2026-06-07T23:30:00Z', 2)
-  // The first tick after the window's last day rolls it for the last time.
-  await tick('2026-06-08T00:30:00Z')
+  // Nothing ran on the day after the window's last: the first tick afterwards still counts it.
+  await tick('2026-06-09T00:30:00Z')
   expect(await dayOne(METRIC.roomsActivated)).toBe(2)
 
   await reveal(dayEight, '2026-06-09T09:00:00Z', 2)
