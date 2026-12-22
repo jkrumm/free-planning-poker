@@ -28,17 +28,13 @@ seam frame-region apps/site/src/components/stats/figures.tsx
 seam frame-region arena/entries/table-fable-dash/panel.tsx
 seam frame-region arena/entries/table-fable-dash/panel.tsx
 seam frame-region arena/entries/table-fable-dash/panel.tsx
-seam hand-frame apps/room/src/features/home/create-card.tsx
-seam hand-frame apps/room/src/features/home/join-card.tsx
-seam hand-frame apps/room/src/features/home/your-rooms.tsx
 seam hand-frame apps/room/src/features/topics/panel.tsx
-seam hand-frame apps/room/src/shell/join.tsx
 seam hand-frame apps/room/src/shell/sheets.tsx
-seam hand-frame apps/room/src/shell/status.tsx
 seam hand-frame arena/entries/table-fable-chart/voters.tsx
 seam hand-frame arena/entries/table-fable-dash/voters.tsx
 seam hand-frame arena/entries/table-fable/voters.tsx
 seam hand-frame packages/table/src/voters.tsx
+waiver basalt/control-home apps/room/src/features/language/language-switch.tsx -- FormField keeps its label's row, and ControlHome adds 27 kB to the entry; upstream:issue_9405
 waiver basalt/untrusted-markdown packages/table/src/table.test.tsx -- parses this test's own server render of the table, no outside text; no basalt-ui gap
 waiver declaration-property-value-disallowed-list apps/site/src/components/landing/page.module.css -- v1's spotlight, the owner's "exactly those" (2026-12-21); upstream:issue_9228
 waiver declaration-property-value-disallowed-list apps/site/src/components/landing/page.module.css -- v1's spotlight, the owner's "exactly those" (2026-12-21); upstream:issue_9228

@@ -5,9 +5,10 @@ import { FormField, useLocalControl } from 'basalt-ui/controls'
 import { Alert } from 'basalt-ui/ui/alert'
 import { Button } from 'basalt-ui/ui/button'
 import { Input } from 'basalt-ui/ui/input'
+import { Lock } from 'lucide-react'
 import { useAppEnv } from '../../app-env.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
-import { StatusCard } from '../../shell/status.tsx'
+import { StatusCard } from '../../shell/status-screens.tsx'
 import { useRoomClock } from '../../shell/use-room-clock.ts'
 
 /** The whole seconds until `until`, counted down once a second while there are any. */
@@ -29,10 +30,10 @@ export function LockedScreen() {
   const seconds = useSecondsUntil(state.pausedUntil ?? 0)
 
   return (
-    <StatusCard title={t`This room is locked`}>
+    <StatusCard icon={Lock} title={t`This room is locked`}>
       <p>{t`Type the password, or open the invite link from someone at the table.`}</p>
       <form
-        className="flex flex-col gap-3"
+        className="mx-auto flex w-full max-w-xs flex-col gap-3 pt-2 text-start"
         noValidate
         onSubmit={(event) => {
           event.preventDefault()

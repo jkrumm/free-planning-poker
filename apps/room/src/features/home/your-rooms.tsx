@@ -2,90 +2,66 @@ import type { RecentRoom } from '@fpp/room-client'
 import { useLingui } from '@lingui/react/macro'
 import { Alert } from 'basalt-ui/ui/alert'
 import { Button } from 'basalt-ui/ui/button'
-import { Card, CardBand } from 'basalt-ui/ui/card'
-import { Pin, PinOff, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useAppEnv } from '../../app-env.tsx'
-import { useRecentRooms } from './recent-rooms.ts'
-import { RoomList } from './room-list.tsx'
+import type { Live } from './lookup.ts'
+import { RoomTile } from './room-tile.tsx'
 
-/** The list on `/room`, with pin, remove and the way back from either. */
-export function YourRooms() {
-  const env = useAppEnv()
+/** How many rooms stand on the page before "Show all": two rows on a laptop. */
+const FIRST = 6
+
+/** The tiles on `/room`, and the way back from a removal. */
+export function YourRooms(props: {
+  readonly rooms: readonly RecentRoom[]
+  readonly live: ReadonlyMap<string, Live>
+  readonly removed: RecentRoom | null
+  readonly onPin: (room: RecentRoom) => void
+  readonly onRemove: (room: RecentRoom) => void
+  readonly onRestore: () => void
+}) {
   const { t } = useLingui()
-  const { rooms, live, reload } = useRecentRooms()
-  const [removed, setRemoved] = useState<RecentRoom | null>(null)
+  const { rooms, live, removed } = props
+  const [all, setAll] = useState(false)
   const undo = useRef<HTMLButtonElement>(null)
-  // The button that was pressed is gone with its row: the focus moves to the way back.
+  // The button that was pressed is gone with its tile: the focus moves to the way back.
   useEffect(() => {
     if (removed !== null) undo.current?.focus()
   }, [removed])
-
-  const pin = (room: RecentRoom) => {
-    env.store.recent.update(room.slug, { pinned: !room.pinned })
-    // Unpinning a room nobody visited for six months drops it, which is a removal like any other.
-    if (env.store.recent.get(room.slug) === undefined) setRemoved(room)
-    reload()
-  }
-  const remove = (room: RecentRoom) => {
-    env.store.recent.remove(room.slug)
-    setRemoved(room)
-    reload()
-  }
-  const restore = () => {
-    if (removed !== null) env.store.recent.upsert(removed)
-    setRemoved(null)
-    reload()
-  }
   const removedName = removed === null ? '' : (removed.name ?? removed.slug)
+  const count = rooms.length
 
   return (
-    <Card>
-      <CardBand title={t`Your rooms`} />
-      <div className="flex flex-col gap-3 px-4 pb-4">
-        {removed === null ? null : (
-          <Alert tone="info" data-testid="recent-removed">
-            <span className="flex flex-wrap items-center justify-between gap-2">
-              <span className="min-w-0 break-words">{t`Removed ${removedName} from your rooms.`}</span>
-              <Button ref={undo} size="sm" data-testid="recent-undo" onClick={restore}>
-                {t`Undo`}
-              </Button>
-            </span>
-          </Alert>
-        )}
-        {rooms.length === 0 ? (
-          <p data-testid="recent-empty" className="text-sm text-muted-foreground">
-            {t`Start or join a room and it shows up here.`}
-          </p>
-        ) : (
-          <RoomList
-            rooms={rooms}
-            live={live}
-            renderActions={(room, name) => (
-              <span className="flex shrink-0 gap-1">
-                <Button
-                  shape="icon"
-                  variant="ghost"
-                  data-testid="recent-pin"
-                  aria-label={room.pinned ? t`Unpin ${name}` : t`Pin ${name}`}
-                  onClick={() => pin(room)}
-                >
-                  {room.pinned ? <PinOff aria-hidden /> : <Pin aria-hidden />}
-                </Button>
-                <Button
-                  shape="icon"
-                  variant="ghost"
-                  data-testid="recent-remove"
-                  aria-label={t`Remove ${name} from your rooms`}
-                  onClick={() => remove(room)}
-                >
-                  <X aria-hidden />
-                </Button>
-              </span>
-            )}
+    <div className="@container flex flex-col gap-8">
+      {removed === null ? null : (
+        <Alert tone="info" data-testid="recent-removed">
+          <span className="flex flex-wrap items-center justify-between gap-2">
+            <span className="min-w-0 break-words">{t`Removed ${removedName} from your rooms.`}</span>
+            <Button ref={undo} size="sm" data-testid="recent-undo" onClick={props.onRestore}>
+              {t`Undo`}
+            </Button>
+          </span>
+        </Alert>
+      )}
+      <ul
+        data-testid="recent"
+        className="grid gap-x-6 gap-y-4 @regular:grid-cols-2 @regular:gap-y-8 @wide:grid-cols-3"
+      >
+        {(all ? rooms : rooms.slice(0, FIRST)).map((room) => (
+          <RoomTile
+            key={room.slug}
+            room={room}
+            live={live.get(room.slug)}
+            onPin={() => props.onPin(room)}
+            onRemove={() => props.onRemove(room)}
           />
-        )}
-      </div>
-    </Card>
+        ))}
+      </ul>
+      {all || count <= FIRST ? null : (
+        <div className="flex justify-center">
+          <Button data-testid="recent-all" onClick={() => setAll(true)}>
+            {t`Show all ${count} rooms`}
+          </Button>
+        </div>
+      )}
+    </div>
   )
 }

@@ -9,8 +9,8 @@ import type { MessageDescriptor } from '@lingui/core'
 import type { ComponentType } from 'react'
 import type { RoomContextValue } from './room-context.tsx'
 
-/** Where a header item sits in the bar: `invite` and `switcher`, before the bar's own buttons. */
-export type HeaderSlot = 'invite' | 'switcher'
+/** Where a header item sits in the bar: `title` in place of the room's plain name, `invite` before the bar's own buttons. */
+export type HeaderSlot = 'invite' | 'title'
 
 /** A part of the bar. */
 export type HeaderItem = {

@@ -7,10 +7,6 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
-#: ../../apps/room/src/features/language/app-header.tsx
-msgid "Free Planning Poker"
-msgstr "Free Planning Poker"
-
 #: ../../apps/room/src/features/language/language-section.tsx
 msgid "beta"
 msgstr "beta"

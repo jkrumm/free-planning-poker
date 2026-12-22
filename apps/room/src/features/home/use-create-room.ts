@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
 import { inviteLink } from '../access/link.ts'
 import { type CreateFailure, createRoom } from './create-room.ts'
-import { noteCopied } from './created.ts'
+import { noteCopied, noteMade } from './created.ts'
 
 /** A refused creation and the name it asked for, so a screen drops the answer once another name is typed. */
 export type CreateRefusal = { readonly reason: CreateFailure; readonly name: string | undefined }
@@ -41,6 +41,7 @@ export function useCreateRoom() {
       setFailure({ reason: result, name })
       return
     }
+    noteMade(env, result.slug)
     if (await env.copy(inviteLink(env.origin, result.slug, null))) noteCopied(env, result.slug)
     if (here.current) await navigate({ to: '/room/$slug', params: { slug: result.slug } })
     return result.slug

@@ -4,8 +4,8 @@ import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
-const { ADDRESS, createWorld, openSeat } = await import('../../../test/harness.tsx')
-const { created, reply, within } = await import('../../../test/helpers.ts')
+const { ADDRESS, createWorld, joinGuest, openSeat } = await import('../../../test/harness.tsx')
+const { anywhere, created, reply, within } = await import('../../../test/helpers.ts')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -186,9 +186,13 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
         world.clock.now(),
       ),
     })
-    await seat.click(within(rowOf(seat, 'second-room'), 'recent-pin'))
+    const pick = async (slug: string, item: string) => {
+      await seat.click(within(rowOf(seat, slug), 'recent-menu'))
+      await seat.click(anywhere(item))
+    }
+    await pick('second-room', 'recent-pin')
     expect(listed(seat)).toEqual(['second-room', 'first-room'])
-    await seat.click(within(rowOf(seat, 'second-room'), 'recent-remove'))
+    await pick('second-room', 'recent-remove')
     expect(listed(seat)).toEqual(['first-room'])
     await seat.click(seat.byId('recent-undo'))
     expect(listed(seat)).toEqual(['second-room', 'first-room'])
@@ -221,6 +225,67 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
     await seat.unmount()
   })
 
+  test('a switch leaves the old seat as Home does; a second tab of the room keeps it', async () => {
+    for (const tabs of [1, 2]) {
+      const world = createWorld()
+      const ben = joinGuest(world, { name: 'Ben', ip: '192.0.2.74' })
+      const options = {
+        path: `/room/${ADDRESS}`,
+        ip: '192.0.2.75',
+        device: `laptop-${tabs}`,
+        profile: 'Ann',
+        storage: remembered([{ slug: 'other-team', daysAgo: 1 }], world.clock.now()),
+        fetch: async () => held(),
+      }
+      const ann = await openSeat(world, options)
+      const other = tabs === 2 ? await openSeat(world, options) : null
+      const seen = new Set<string>()
+      ben.client.state.subscribe(() => {
+        for (const seat of ben.client.state.getSnapshot().view!.seats)
+          seen.add(`${seat.index} ${seat.name} ${seat.presence}`)
+      })
+      await ann.click(ann.byId('switcher'))
+      await ann.click(
+        [...document.querySelectorAll<HTMLElement>('[data-testid="recent-open"]')].find(
+          (link) => link.getAttribute('href') === '/room/other-team',
+        )!,
+      )
+      await world.advance(3_000)
+      // The others read a leave, never a lost connection; the tab that stays keeps the seat they share.
+      expect(seen.has('0 Ann reconnecting')).toBe(tabs === 2)
+      const { seats } = ben.client.state.getSnapshot().view!
+      expect(seats.some((seat) => seat.index === 0)).toBe(tabs === 2)
+      await other?.unmount()
+      await ann.unmount()
+      ben.drop()
+    }
+  })
+
+  test('the last table stands, out of reach, until the next room answers', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '192.0.2.76',
+      profile: 'Ann',
+      storage: remembered([{ slug: 'other-team', daysAgo: 1 }], world.clock.now()),
+      fetch: async () => held(),
+    })
+    await ann.click(ann.byId('switcher'))
+    const other = [...document.querySelectorAll<HTMLElement>('[data-testid="recent-open"]')].find(
+      (link) => link.getAttribute('href') === '/room/other-team',
+    )!
+    world.line.down = true
+    await ann.click(other)
+    expect(ann.byId('room').hasAttribute('inert')).toBe(true)
+    expect(ann.byId('table')).toBeDefined()
+    expect(ann.maybeById('status-screen')).toBeNull()
+    // A room that does not come up is not hidden for ever.
+    await world.advance(4_000)
+    expect(ann.byId('room').hasAttribute('inert')).toBe(false)
+    expect(ann.maybeById('table')).toBeNull()
+    await ann.unmount()
+  })
+
   test('Start planning books the typed name, opens the room and says the link was copied', async () => {
     const world = createWorld({ slug: 'team-alpha' })
     let taken = true
@@ -235,6 +300,9 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
       },
     })
     const state = () => seat.maybeById('create-name-state')?.dataset['state']
+    // A name is the rarest need: its field stands behind a button.
+    expect(seat.maybeById('create-name')).toBeNull()
+    await seat.click(seat.byId('create-name-open'))
     const name = seat.byId('create-name')
     for (const wrong of ['ab', '123456', 'team_alpha', 'new']) {
       await seat.type(name, wrong)
@@ -268,11 +336,44 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
       ip: '192.0.2.71',
       fetch: () => new Promise(() => {}),
     })
-    expect(seat.maybeById('create-name-state')).toBeNull()
+    await seat.click(seat.byId('create-name-open'))
+    // The line has its place from the start and is empty until something is typed.
+    expect(seat.byId('create-name-state').textContent).toBe('')
     await seat.type(seat.byId('create-name'), 'team-alpha')
     await world.advance(500)
     expect(seat.requests.at(-1)?.url).toContain('/api/rooms/team-alpha')
     expect(seat.byId('create-name-state').dataset['state']).toBeUndefined()
+    await seat.unmount()
+  })
+
+  test('six rooms stand on the page, the rest behind one button; the join field is there with none and with many', async () => {
+    const world = createWorld()
+    const seat = await openSeat(world, {
+      path: '/room',
+      ip: '192.0.2.72',
+      storage: remembered(
+        Array.from({ length: 8 }, (_, index) => ({ slug: `room-${index}`, daysAgo: index })),
+        world.clock.now(),
+      ),
+    })
+    expect(seat.byId('join-address')).toBeDefined()
+    expect(listed(seat)).toHaveLength(6)
+    expect(seat.byId('recent-all').textContent).toBe('Show all 8 rooms')
+    await seat.click(seat.byId('recent-all'))
+    expect(listed(seat)).toHaveLength(8)
+    expect(seat.maybeById('recent-all')).toBeNull()
+    await seat.unmount()
+  })
+
+  test('a room with nobody in it says when this device was last there', async () => {
+    const world = createWorld()
+    const seat = await openSeat(world, {
+      path: '/room',
+      ip: '192.0.2.73',
+      storage: remembered([{ slug: 'quiet-team', daysAgo: 2 }], world.clock.now()),
+      fetch: async () => held({ seats: { players: 0, spectators: 0 } }),
+    })
+    expect(within(rowOf(seat, 'quiet-team'), 'recent-visit').textContent).toBe('Visited 2 days ago')
     await seat.unmount()
   })
 

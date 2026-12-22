@@ -1,4 +1,4 @@
-import type { ClientStatus } from '@fpp/room-client'
+import type { ClientStatus, RoomClientState } from '@fpp/room-client'
 import { ownSeat } from '@fpp/room-core/view'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
@@ -29,6 +29,7 @@ import { RAIL_PANEL_IDS } from './rail-icons.ts'
 import { OPEN_STATUSES, SHELL_SCREENS } from './status.tsx'
 import { useRail } from './use-rail.tsx'
 import { useRoom } from './use-room.ts'
+import place from './place.module.css'
 
 // What lies over the table follows it: the sheets, and the command palette with its keys.
 const RoomPalette = deferred(() => import('./palette.tsx'), 'RoomPalette')
@@ -39,8 +40,18 @@ const ToastHost = deferred(() => import('./toasts.ts'), 'ToastHost')
 /** How long a passing notice stays above the table. */
 const NOTICE_MS = 6_000
 
-/** How long the way home waits for the room to answer a leave before it goes on: a dead connection never holds the page. */
-const HOME_LEAVE_MS = 1_000
+/** How long the way out waits for the room to answer a leave before it goes on: a dead connection never holds the page. */
+const LEAVE_MS = 1_000
+
+/** How long the last table stands while the next room connects; after it the room says that it is connecting. */
+const HOLD_MS = 3_000
+
+/** The table a person is leaving for another room, as it was: it stays on screen until the next one is there. */
+type Held = {
+  readonly session: number
+  readonly slug: string
+  readonly state: RoomClientState
+}
 
 /** What the live region says when the connection changes. */
 const SAID = {
@@ -65,6 +76,10 @@ const SAID = {
  */
 export function RoomShell(props: {
   readonly slug: string
+  /** The password typed at the door (join.tsx), for this address alone. */
+  readonly code?: string | undefined
+  /** The room has answered, whatever it said: the join screen over it may go. */
+  readonly onAnswer?: () => void
   /** The route's `?panel=`: the panel this visit opens with, until the person picks one. */
   readonly panel: string | null
   readonly children: ReactNode
@@ -72,9 +87,17 @@ export function RoomShell(props: {
   const { t, i18n } = useLingui()
   const features = useFeatures()
   const navigate = useNavigate()
-  const room = useRoom(props.slug)
+  const current = useRoom(props.slug, props.code)
+  const [held, setHeld] = useState<Held | null>(null)
+  // Until the next room has said something, everything below draws the last one, still and out of reach.
+  const holding =
+    held !== null && (current.session === held.session || current.state.status === 'connecting')
+  if (held !== null && !holding) setHeld(null)
+  const room = holding ? { ...current, session: held.session, state: held.state } : current
+  const slug = holding ? held.slug : props.slug
   const { state } = room
-  const { status, view } = state
+  const { view } = state
+  const { status } = current.state
   // A leave the person sent and the room has not refused: its gone status is theirs, so no screen or announcement of it.
   const [leaving, setLeaving] = useState(false)
   const left = leaving && status === 'gone'
@@ -125,6 +148,7 @@ export function RoomShell(props: {
   const [sessionSeen, setSessionSeen] = useState(room.session)
   if (sessionSeen !== room.session) {
     setSessionSeen(room.session)
+    setLeaving(false)
     setPassing(null)
     setNotice(null)
     setPanel(null)
@@ -137,8 +161,22 @@ export function RoomShell(props: {
     return () => timers.clearTimeout(handle)
   }, [passing, timers])
 
+  const { onAnswer } = props
+  const answered = status !== 'connecting'
+  useEffect(() => {
+    if (answered) onAnswer?.()
+    // Once per room: the join screen goes when the room first answers.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the callback is the route's and new with every render
+  }, [answered])
+
+  useEffect(() => {
+    if (held === null) return
+    const handle = timers.setTimeout(() => setHeld(null), HOLD_MS)
+    return () => timers.clearTimeout(handle)
+  }, [held, timers])
+
   const name = view?.room.name ?? ''
-  const title = name.trim() === '' ? (view?.room.slug ?? props.slug) : name
+  const title = name.trim() === '' ? (view?.room.slug ?? slug) : name
   useEffect(() => {
     document.title = title
   }, [title])
@@ -168,29 +206,37 @@ export function RoomShell(props: {
     )
   }
   const run: RoomContextValue['run'] = async (command) => {
+    if (holding) return
     for (const gate of gates.current) if (gate(command, () => send(command))) return
     await send(command)
   }
-  // Home is a deliberate leave, as the People panel's button is: the others read "left", not a seat held as lost. Another
-  // tab of this device that sits in the room keeps the seat, since a leave would end it there too.
-  const leaveForHome =
-    status === 'live' && view !== null
-      ? async () => {
+  // Home and a switch to another room are deliberate leaves, as the People panel's button is: the others read "left", not
+  // a seat held as lost. Another tab of this device that sits in the room keeps the seat, since a leave would end it there too.
+  const go = (to: string | null, replace: boolean) =>
+    void (to === null
+      ? navigate({ to: '/room', replace })
+      : navigate({ to: '/room/$slug', params: { slug: to }, replace }))
+  const leaveFor =
+    status === 'live' && view !== null && !holding
+      ? async (to: string | null) => {
           let gaveUp = false
           const bound = Promise.withResolvers<void>()
-          const handle = timers.setTimeout(bound.resolve, HOME_LEAVE_MS)
+          const handle = timers.setTimeout(bound.resolve, LEAVE_MS)
           const leave = async () => {
             if (await env.tabs.elsewhere(props.slug)) return
             setLeaving(true)
             const result = await room.send({ type: 'seat.leave', payload: {} })
             gaveUp = result.ok || result.reason === 'lost'
           }
+          if (to !== null) setHeld({ session: room.session, slug: props.slug, state })
           await Promise.race([leave(), bound.promise])
           timers.clearTimeout(handle)
-          void navigate({ to: '/room', replace: gaveUp })
+          go(to, gaveUp)
         }
       : null
-  const open = OPEN_STATUSES.has(status) && view !== null
+  // What is drawn: the room's status, or the last room's while it is held.
+  const drawnStatus = state.status
+  const open = OPEN_STATUSES.has(drawnStatus) && view !== null
   // The rail's panels are a room's: while a status covers the table the settings are the sheet, and the other panels
   // wait for the room.
   const openSettings = () => (railed && open ? rail.show('settings') : setSettingsOpen(true))
@@ -213,13 +259,14 @@ export function RoomShell(props: {
     else if (link !== null) setPanel(link)
   }
   const context: RoomContextValue = {
-    slug: props.slug,
+    slug,
+    title,
     state,
     view,
     self: view === null ? undefined : ownSeat(view),
     room,
     run,
-    leaveForHome,
+    leaveFor,
     addGate: (gate) => {
       gates.current.add(gate)
       return () => void gates.current.delete(gate)
@@ -257,10 +304,12 @@ export function RoomShell(props: {
     },
   }
 
-  const Screen = left
-    ? undefined
-    : (features.find((feature) => feature.screens?.[status] !== undefined)?.screens?.[status] ??
-      SHELL_SCREENS[status])
+  const Screen =
+    left || holding
+      ? undefined
+      : (features.find((feature) => feature.screens?.[drawnStatus] !== undefined)?.screens?.[
+          drawnStatus
+        ] ?? SHELL_SCREENS[drawnStatus])
   const panels = contributions(features, (feature) => feature.panel)
   const docks = contributions(features, (feature) => feature.dock)
   const dockList = docks.map(({ feature, Dock }) => <Dock key={feature} />)
@@ -317,6 +366,8 @@ export function RoomShell(props: {
         data-testid="room"
         data-layout={layout}
         data-keys={keys ? 'ready' : undefined}
+        data-held={holding ? '' : undefined}
+        inert={holding}
         // The phone frame clips: a part still measured for the screen before a turn would widen a mobile browser's
         // viewport, which the layout reads.
         className={cn('flex flex-col bg-background', phone ? 'h-dvh overflow-hidden' : 'min-h-dvh')}
@@ -356,11 +407,11 @@ export function RoomShell(props: {
               aria-label={t`Panels`}
               state={rail.state}
               panels={railed && open ? rail.panels : []}
-              present={railed ? 'popup' : 'sheet'}
+              // A rail with nothing in it would push a status screen off the middle.
+              present={railed && open ? 'popup' : 'sheet'}
               onEscape={focusTable}
               header={
                 <RoomBar
-                  title={title}
                   narrow={!railed}
                   settings={!railed || !open}
                   feedback={feedback}
@@ -386,7 +437,7 @@ export function RoomShell(props: {
                 </div>
                 {open ? (
                   <>
-                    <div>{props.children}</div>
+                    <div className={place.arrive}>{props.children}</div>
                     {/* The docks stand at the head of the stage's round's column, over the result card; with no
                           stage on the page, after it. */}
                     {roundColumn === null ? dockList : createPortal(dockList, roundColumn)}

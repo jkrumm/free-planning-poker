@@ -26,7 +26,7 @@ import { scenarioById } from '@fpp/table/scenarios'
 import type { AppEnv } from '../../src/app-env.tsx'
 import history from '../insights-history.json' with { type: 'json' }
 import { oneSessionHistory } from '../one-session.ts'
-import { ROUND_STATES, STATUSES, type State } from './cases.ts'
+import { DOOR_STATES, ROUND_STATES, STATUSES, type State } from './cases.ts'
 
 /** The room a status state shows where the status keeps a view. */
 const STATUS_SCENARIO = '9-voting'
@@ -162,8 +162,16 @@ const RECENT: readonly {
   { slug: '305517', name: null, days: 90, answer: { state: 'free' } },
 ]
 
-const recentRooms = (store: LocalStore): void => {
-  for (const room of RECENT)
+/** Seven more, for a list longer than the page shows at first. */
+const MORE: typeof RECENT = Array.from({ length: 7 }, (_, index) => ({
+  slug: `squad-${index + 1}`,
+  name: null,
+  days: 14 + index * 9,
+  answer: { state: 'held', access: 'open', seats: { players: index % 3, spectators: 0 } },
+}))
+
+const recentRooms = (store: LocalStore, rooms: typeof RECENT): void => {
+  for (const room of rooms)
     store.recent.upsert({
       slug: parseSlug(room.slug)!,
       name: room.name,
@@ -175,11 +183,36 @@ const recentRooms = (store: LocalStore): void => {
 }
 
 const lookup = (url: string) => {
-  const found = RECENT.find((room) => url.endsWith(`/api/rooms/${room.slug}`))
+  const found = [...RECENT, ...MORE].find((room) => url.endsWith(`/api/rooms/${room.slug}`))
   if (found === undefined) return new Promise<never>(() => {})
   const body = { createdAt: CREATED, ...found.answer }
   return Promise.resolve({ status: 200, json: async () => body, text: async () => '' })
 }
+
+/** What the address of a join screen's room answers (`DOOR_STATES`); `silent` is a server that fails. */
+const DOORS: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
+  open: { state: 'held', access: 'open', name: 'Team Alpha', seats: { players: 2, spectators: 1 } },
+  crowd: {
+    state: 'held',
+    access: 'open',
+    name: 'Platform and infrastructure',
+    seats: { players: 28, spectators: 2 },
+  },
+  nobody: { state: 'held', access: 'open', name: null, seats: { players: 0, spectators: 0 } },
+  locked: { state: 'held', access: 'locked' },
+  unknown: { state: 'free' },
+  released: { state: 'released', access: 'open', name: null, seats: { players: 0, spectators: 0 } },
+}
+const door = (name: string) => {
+  const body = { createdAt: CREATED, ...DOORS[name] }
+  return Promise.resolve({
+    status: name === 'silent' ? 503 : 200,
+    json: async () => body,
+    text: async () => '',
+  })
+}
+const isDoor = (state: State): boolean =>
+  state.feature === 'lobby' && (DOOR_STATES as readonly string[]).includes(state.name)
 
 /** The password of the locked states: one a person typed, with a space and a letter of their language. */
 const PASSWORD = 'Grüne Wiese 7'
@@ -381,7 +414,7 @@ export type Fixture = {
 /** The address a state opens: a room's own, except for the pages beside it. */
 function pathOf(state: State): string {
   if (state.feature === 'home') return state.name === 'switcher' ? `/room/${ADDRESS}` : '/room'
-  if (state.feature !== 'lobby') return `/room/${ADDRESS}`
+  if (state.feature !== 'lobby' || isDoor(state)) return `/room/${ADDRESS}`
   return state.name === 'not-found' ? '/room/no/such/page' : '/room/new'
 }
 
@@ -439,7 +472,9 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
     random: () => 0.5,
   }
   const store = createLocalStore({ storage, now: () => now, random: ports.random })
-  if (state.name !== 'name') store.profile.set({ name: 'Mara', avatar: 'seed' })
+  // The join screen is for a device without a name; a new room is most often one's first.
+  if (state.name !== 'name' && !isDoor(state) && !state.name.startsWith('new-'))
+    store.profile.set({ name: 'Mara', avatar: 'seed' })
   // The rail's panel the device remembers: the rail states name it, the removal question needs the people list.
   const panel = state.feature === 'rail' ? state.name : state.name === 'kick' ? 'people' : null
   if (panel !== null && panel !== 'closed') store.prefs.set({ ...store.prefs.get(), panel })
@@ -448,7 +483,8 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
   if (frame !== null)
     for (const slug of new Set([ADDRESS, frame.view.room.slug]))
       store.seat.set(parseSlug(slug)!, 'seat-secret')
-  if (state.feature === 'home' && state.name !== 'empty') recentRooms(store)
+  if (state.feature === 'home' && !['empty', 'naming'].includes(state.name))
+    recentRooms(store, state.name === 'many' ? [...RECENT, ...MORE] : RECENT)
   const client = frame === null ? null : clientOf(state, withDeckChange(state, frame.view), now)
   const env: AppEnv = {
     ports,
@@ -486,11 +522,13 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
             ? addressLookup(url)
             : state.feature === 'home'
               ? lookup(url)
-              : state.name === 'new-failed'
-                ? Promise.resolve({ status: 500, json: async () => ({}), text: async () => '' })
-                : state.name === 'feedback-refused'
-                  ? Promise.resolve({ status: 429, json: async () => ({}), text: async () => '' })
-                  : new Promise(() => {}),
+              : isDoor(state)
+                ? door(state.name)
+                : state.name === 'new-failed'
+                  ? Promise.resolve({ status: 500, json: async () => ({}), text: async () => '' })
+                  : state.name === 'feedback-refused'
+                    ? Promise.resolve({ status: 429, json: async () => ({}), text: async () => '' })
+                    : new Promise(() => {}),
     hash: () => '',
     copy: () => Promise.resolve(true),
     download: () => {},

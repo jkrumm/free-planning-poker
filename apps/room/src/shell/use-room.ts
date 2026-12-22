@@ -41,7 +41,7 @@ let stores = 0
  * A room client that lives as long as somebody listens: the first subscriber opens it, the last one closes it. React
  * mounts, unmounts and mounts again in development; each round is one client, so no socket outlives its page.
  */
-function roomStore(env: AppEnv, slug: string) {
+function roomStore(env: AppEnv, slug: string, typed?: string) {
   let client: RoomClient | null = null
   let listeners = 0
   let unwatch: (() => void) | null = null
@@ -51,7 +51,7 @@ function roomStore(env: AppEnv, slug: string) {
     (run) => void env.ports.timers.setTimeout(run, DECISION_AFTER_REVEAL_MS),
   )
   const open = (): RoomClient => {
-    const code = codeOf(env.hash())
+    const code = typed ?? codeOf(env.hash())
     return env.createClient({
       slug,
       profile: () => {
@@ -127,9 +127,13 @@ function roomStore(env: AppEnv, slug: string) {
  * The one hook that binds `@fpp/room-client`: the seat's view, its connection, and the commands. A change of the
  * page's address to the room's new primary one keeps the client, so nobody leaves the table when a name is booked.
  */
-export function useRoom(slug: string): UseRoom {
+export function useRoom(
+  slug: string,
+  /** The password typed before the seat, for the first address alone; else the link's own is tried. */
+  code?: string,
+): UseRoom {
   const env = useAppEnv()
-  const [held, setHeld] = useState(() => roomStore(env, slug))
+  const [held, setHeld] = useState(() => roomStore(env, slug, code))
   const store = held.env === env && held.serves(slug) ? held : roomStore(env, slug)
   if (store !== held) setHeld(store)
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot)

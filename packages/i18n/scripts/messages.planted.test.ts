@@ -28,7 +28,7 @@ function plant(edit: (tree: Tree) => void, checked: (tree: Tree) => void = () =>
   const real = join(here, '../../apps/room/src')
   cpSync(real, sourceDir, { recursive: true })
   const tree = {
-    source: join(sourceDir, 'features/home/create-card.tsx'),
+    source: join(sourceDir, 'features/home/start-form.tsx'),
     de: join(packageDir, 'locales/home/de.po'),
   }
   edit(tree)
@@ -79,7 +79,7 @@ test.each(LANGUAGE_CODES.filter((code) => code !== SOURCE_LANGUAGE))(
 test('a literal text in a visible attribute fails', () => {
   const problems = plant(({ source }) => {
     const code = readFileSync(source, 'utf8')
-    writeFileSync(source, code.replace('<Card>', '<Card aria-label="Lobby">'))
+    writeFileSync(source, code.replace('<form\n', '<form aria-label="Lobby"\n'))
   })
   expect(problems.some((problem) => problem.includes('aria-label="Lobby"'))).toBe(true)
 })

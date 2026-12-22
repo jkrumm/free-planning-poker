@@ -7,6 +7,14 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: es\n"
 
+#: ../../apps/room/src/features/home/room-list.tsx
+msgid "You are here"
+msgstr "Estás aquí"
+
+#: ../../apps/room/src/features/home/start-form.tsx
+msgid "Choose a name"
+msgstr "Elegir un nombre"
+
 #: ../../apps/room/src/features/home/copied-notice.tsx
 msgid "Invite link copied."
 msgstr "Enlace de invitación copiado."
@@ -19,44 +27,55 @@ msgstr "Free Planning Poker"
 msgid "Undo"
 msgstr "Deshacer"
 
-#: ../../apps/room/src/features/home/create-card.tsx
-#: ../../apps/room/src/features/home/join-card.tsx
-#: ../../apps/room/src/features/home/no-room-screen.tsx
+#: ../../apps/room/src/features/home/join-form.tsx
+#: ../../apps/room/src/features/home/no-room.tsx
+#: ../../apps/room/src/features/home/start-form.tsx
 msgid "That name is taken. Try another."
 msgstr "Ese nombre ya está en uso. Prueba con otro."
 
-#: ../../apps/room/src/features/home/your-rooms.tsx
-msgid "Remove {name} from your rooms"
-msgstr "Quitar {name} de tus salas"
+#: ../../apps/room/src/features/home/start-form.tsx
+msgid "Room name"
+msgstr "Nombre de la sala"
 
-#: ../../apps/room/src/features/home/join-card.tsx
-#: ../../apps/room/src/features/home/no-room-screen.tsx
+#: ../../apps/room/src/features/home/room-line.tsx
+msgid "Visited {visited}"
+msgstr "Visitada {visited}"
+
+#: ../../apps/room/src/features/home/join-form.tsx
+#: ../../apps/room/src/features/home/no-room.tsx
 msgid "There is no room at /room/{free}."
 msgstr "No hay ninguna sala en /room/{free}."
 
-#: ../../apps/room/src/features/home/join-card.tsx
-#: ../../apps/room/src/features/home/no-room-screen.tsx
+#: ../../apps/room/src/features/home/join-form.tsx
+msgid "Paste its link, or type its number or name."
+msgstr "Pega su enlace o escribe su número o nombre."
+
+#: ../../apps/room/src/features/home/join-form.tsx
+#: ../../apps/room/src/features/home/no-room.tsx
 msgid "Start a new room"
 msgstr "Crear una sala nueva"
 
-#: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/join-form.tsx
 msgid "That is not a room link, number or name. Check it and try again."
 msgstr "Eso no es un enlace, número ni nombre de sala. Revísalo e inténtalo de nuevo."
 
-#: ../../apps/room/src/features/home/create-card.tsx
+#: ../../apps/room/src/features/home/home-page.tsx
+msgid "Open a room and share its link. Free, no sign-up."
+msgstr "Abre una sala y comparte el enlace. Gratis, sin registro."
+
+#: ../../apps/room/src/features/home/start-form.tsx
 msgid "Start planning"
 msgstr "Empezar a estimar"
 
-#: ../../apps/room/src/features/home/join-card.tsx
-msgid "Join a room"
-msgstr "Unirse a una sala"
+#: ../../apps/room/src/features/home/room-tile.tsx
+msgid "More for {name}"
+msgstr "Más opciones de {name}"
 
 #: ../../apps/room/src/features/home/switcher-list.tsx
-#: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Start or join a room and it shows up here."
 msgstr "Crea una sala o únete a una y aparecerá aquí."
 
-#: ../../apps/room/src/features/home/room-list.tsx
+#: ../../apps/room/src/features/home/room-line.tsx
 msgid "Locked"
 msgstr "Bloqueada"
 
@@ -64,50 +83,47 @@ msgstr "Bloqueada"
 msgid "Estimate together"
 msgstr "Estimar juntos"
 
-#: ../../apps/room/src/features/home/your-rooms.tsx
-msgid "Pin {name}"
-msgstr "Fijar {name} arriba"
+#: ../../apps/room/src/features/home/room-tile.tsx
+msgid "Remove from your rooms"
+msgstr "Quitar de tus salas"
 
-#: ../../apps/room/src/features/home/room-list.tsx
+#: ../../apps/room/src/features/home/room-line.tsx
 msgid "No room here now"
 msgstr "Ahora no hay sala aquí"
 
-#: ../../apps/room/src/features/home/room-list.tsx
+#: ../../apps/room/src/features/home/room-line.tsx
 msgid "A different room now"
 msgstr "Ahora es otra sala"
 
-#: ../../apps/room/src/features/home/home-page.tsx
-msgid "Open a room, share the link and estimate. No account needed."
-msgstr "Abre una sala, comparte el enlace y estima. Sin cuenta."
-
 #: ../../apps/room/src/features/home/room-list.tsx
+#: ../../apps/room/src/features/home/room-tile.tsx
 msgid "Pinned"
 msgstr "Fijada"
 
-#: ../../apps/room/src/features/home/no-room-screen.tsx
+#: ../../apps/room/src/features/home/no-room.tsx
 msgid "Go to your rooms"
 msgstr "Ir a tus salas"
 
-#: ../../apps/room/src/features/home/join-card.tsx
-#: ../../apps/room/src/features/home/no-room-screen.tsx
+#: ../../apps/room/src/features/home/room-tile.tsx
+msgid "Unpin"
+msgstr "Dejar de fijar"
+
+#: ../../apps/room/src/features/home/join-form.tsx
+#: ../../apps/room/src/features/home/no-room.tsx
 msgid "Create the room {free}"
 msgstr "Crear la sala {free}"
 
+#: ../../apps/room/src/features/home/home-page.tsx
 #: ../../apps/room/src/features/home/switcher-list.tsx
 #: ../../apps/room/src/features/home/switcher.tsx
-#: ../../apps/room/src/features/home/your-rooms.tsx
 msgid "Your rooms"
 msgstr "Tus salas"
 
-#: ../../apps/room/src/features/home/create-card.tsx
-msgid "Room name (optional)"
-msgstr "Nombre de la sala (opcional)"
+#: ../../apps/room/src/features/home/switcher.tsx
+msgid "{title}, switch room"
+msgstr "{title}, cambiar de sala"
 
-#: ../../apps/room/src/features/home/your-rooms.tsx
-msgid "Unpin {name}"
-msgstr "Dejar de fijar {name}"
-
-#: ../../apps/room/src/features/home/create-card.tsx
+#: ../../apps/room/src/features/home/start-form.tsx
 msgid "That name is free."
 msgstr "Ese nombre está libre."
 
@@ -115,44 +131,40 @@ msgstr "Ese nombre está libre."
 msgid "Removed {removedName} from your rooms."
 msgstr "Has quitado {removedName} de tus salas."
 
-#: ../../apps/room/src/features/home/create-card.tsx
+#: ../../apps/room/src/features/home/start-form.tsx
 msgid "Use 3 to 30 letters, digits or hyphens, with at least one letter."
 msgstr "Usa de 3 a 30 letras, cifras o guiones, con al menos una letra."
 
-#: ../../apps/room/src/features/home/room-list.tsx
-msgid "{people, plural, one {# person here now} other {# people here now}}"
-msgstr "{people, plural, one {# persona aquí ahora} many {# personas aquí ahora} other {# personas aquí ahora}}"
-
-#: ../../apps/room/src/features/home/join-card.tsx
+#: ../../apps/room/src/features/home/join-form.tsx
 msgid "Join room"
 msgstr "Unirse a la sala"
 
-#: ../../apps/room/src/features/home/create-card.tsx
-msgid "New room"
-msgstr "Nueva sala"
+#: ../../apps/room/src/features/home/your-rooms.tsx
+msgid "Show all {count} rooms"
+msgstr "Mostrar las {count} salas"
 
-#: ../../apps/room/src/features/home/room-list.tsx
-msgid "This room"
-msgstr "Esta sala"
-
-#: ../../apps/room/src/features/home/no-room-screen.tsx
+#: ../../apps/room/src/features/home/no-room.tsx
 msgid "No room here"
 msgstr "Aquí no hay ninguna sala"
 
-#: ../../apps/room/src/features/home/join-card.tsx
-msgid "Link, number or name"
-msgstr "Enlace, número o nombre"
-
-#: ../../apps/room/src/features/home/room-list.tsx
-msgid "Nobody here now"
-msgstr "Ahora no hay nadie"
+#: ../../apps/room/src/features/home/join-form.tsx
+msgid "Join an existing room"
+msgstr "Entrar en una sala existente"
 
 #: ../../apps/room/src/features/home/switcher.tsx
 msgid "Switch room"
 msgstr "Cambiar de sala"
 
-#: ../../apps/room/src/features/home/create-card.tsx
-#: ../../apps/room/src/features/home/join-card.tsx
-#: ../../apps/room/src/features/home/no-room-screen.tsx
+#: ../../apps/room/src/features/home/room-tile.tsx
+msgid "Pin to the top"
+msgstr "Fijar arriba"
+
+#: ../../apps/room/src/features/home/join-form.tsx
+#: ../../apps/room/src/features/home/no-room.tsx
+#: ../../apps/room/src/features/home/start-form.tsx
 msgid "The room could not be created. Check your connection and try again."
 msgstr "No se pudo crear la sala. Comprueba tu conexión e inténtalo de nuevo."
+
+#: ../../apps/room/src/features/home/room-line.tsx
+msgid "{people, plural, one {# here now} other {# here now}}"
+msgstr "{people, plural, one {# aquí ahora} many {# aquí ahora} other {# aquí ahora}}"

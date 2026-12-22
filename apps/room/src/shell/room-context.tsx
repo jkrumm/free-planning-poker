@@ -27,6 +27,8 @@ export type RoomContextValue = {
    * it. The room client keeps the address it opened.
    */
   readonly slug: string
+  /** What the room is called: its display name, else its address. */
+  readonly title: string
   readonly state: RoomClientState
   /** What this seat sees; `null` until the room has sent it. */
   readonly view: View | null
@@ -36,10 +38,10 @@ export type RoomContextValue = {
   /** Sends a command; a refusal or an offline send shows the shell's notice. */
   readonly run: (command: Command) => Promise<void>
   /**
-   * Leaves the room for the room list: gives the seat up, unless another tab of this device still holds it, then moves
-   * the page. `null` where there is no live seat to give up, and the way home is the plain link.
+   * Leaves the room for another one, or for the room list (`null`): gives the seat up, unless another tab of this device
+   * still holds it, then moves the page. `null` where there is no live seat to give up, and the way out is the plain link.
    */
-  readonly leaveForHome: (() => Promise<void>) | null
+  readonly leaveFor: ((to: string | null) => Promise<void>) | null
   /** Registers a gate in front of `run` and returns its removal; an effect's job. */
   readonly addGate: (gate: CommandGate) => () => void
   /** Shows a passing line above the table and says it in the live region. */
@@ -84,9 +86,6 @@ export const useDockSlot = (): HTMLElement | null | undefined => useContext(Dock
 const RoomContext = createContext<RoomContextValue | null>(null)
 
 export const RoomContextProvider = RoomContext.Provider
-
-/** The shell's context where there is one: the bar also stands over a screen the shell does not draw (the join screen). */
-export const useMaybeRoomContext = (): RoomContextValue | null => useContext(RoomContext)
 
 export function useRoomContext(): RoomContextValue {
   const room = useContext(RoomContext)

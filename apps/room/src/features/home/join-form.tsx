@@ -4,7 +4,6 @@ import { useControl } from 'basalt-ui'
 import { FormField, useLocalControl } from 'basalt-ui/controls'
 import { Alert } from 'basalt-ui/ui/alert'
 import { Button } from 'basalt-ui/ui/button'
-import { Card, CardBand } from 'basalt-ui/ui/card'
 import { Input } from 'basalt-ui/ui/input'
 import { useEffect, useRef, useState } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
@@ -20,7 +19,7 @@ type Refusal = { readonly typed: string } & (
 )
 
 /** One field that takes a link, a number or a name, and says so where the address leads nowhere. */
-export function JoinCard() {
+export function JoinForm() {
   const env = useAppEnv()
   const { t } = useLingui()
   const navigate = useNavigate()
@@ -62,60 +61,63 @@ export function JoinCard() {
   const bookable = free !== null && isName(free) ? free : undefined
 
   return (
-    <Card>
-      <CardBand title={t`Join a room`} />
-      <div className="flex flex-col gap-3 px-4 pb-4">
-        <form
-          className="flex flex-col gap-3"
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (typed.trim() !== '') void join()
-          }}
+    <div className="flex w-full flex-col gap-3">
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (typed.trim() !== '') void join()
+        }}
+      >
+        <FormField
+          label={t`Join an existing room`}
+          description={t`Paste its link, or type its number or name.`}
+          control={addressControl}
         >
-          <FormField label={t`Link, number or name`} control={addressControl}>
-            {(bind) => (
+          {(bind) => (
+            <span className="flex gap-2">
               <Input
                 {...bind}
+                className="min-w-0 flex-1"
                 data-testid="join-address"
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
               />
-            )}
-          </FormField>
-          <Button type="submit" data-testid="join">
-            {t`Join room`}
-          </Button>
-        </form>
-        {refusal?.kind === 'invalid' ? (
-          <Alert tone="warn" data-testid="join-invalid">
-            {t`That is not a room link, number or name. Check it and try again.`}
-          </Alert>
-        ) : null}
-        {free === null ? null : (
-          <Alert tone="info" data-testid="join-free">
-            {t`There is no room at /room/${free}.`}
-          </Alert>
-        )}
-        {free === null ? null : (
-          <Button
-            data-testid="join-create"
-            disabled={creating}
-            focusableWhenDisabled
-            onClick={() => void create(bookable)}
-          >
-            {bookable === undefined ? t`Start a new room` : t`Create the room ${free}`}
-          </Button>
-        )}
-        {free === null || failure === null || failure.name !== bookable ? null : (
-          <Alert tone="warn" data-testid="create-failed" data-reason={failure.reason}>
-            {failure.reason === 'taken'
-              ? t`That name is taken. Try another.`
-              : t`The room could not be created. Check your connection and try again.`}
-          </Alert>
-        )}
-      </div>
-    </Card>
+              <Button type="submit" data-testid="join">
+                {t`Join room`}
+              </Button>
+            </span>
+          )}
+        </FormField>
+      </form>
+      {refusal?.kind === 'invalid' ? (
+        <Alert tone="warn" data-testid="join-invalid">
+          {t`That is not a room link, number or name. Check it and try again.`}
+        </Alert>
+      ) : null}
+      {free === null ? null : (
+        <Alert tone="info" data-testid="join-free">
+          {t`There is no room at /room/${free}.`}
+        </Alert>
+      )}
+      {free === null ? null : (
+        <Button
+          data-testid="join-create"
+          disabled={creating}
+          focusableWhenDisabled
+          onClick={() => void create(bookable)}
+        >
+          {bookable === undefined ? t`Start a new room` : t`Create the room ${free}`}
+        </Button>
+      )}
+      {free === null || failure === null || failure.name !== bookable ? null : (
+        <Alert tone="warn" data-testid="create-failed" data-reason={failure.reason}>
+          {failure.reason === 'taken'
+            ? t`That name is taken. Try another.`
+            : t`The room could not be created. Check your connection and try again.`}
+        </Alert>
+      )}
+    </div>
   )
 }

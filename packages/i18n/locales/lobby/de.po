@@ -11,18 +11,10 @@ msgstr ""
 msgid "This page does not exist"
 msgstr "Diese Seite gibt es nicht"
 
-#: ../../apps/room/src/features/lobby/new-room-page.tsx
-msgid "Try again"
-msgstr "Noch einmal versuchen"
+#: ../../apps/room/src/features/lobby/not-found.tsx
+msgid "Go to your rooms"
+msgstr "Zu deinen Räumen"
 
 #: ../../apps/room/src/features/lobby/not-found.tsx
-msgid "Back to your rooms"
-msgstr "Zurück zu deinen Räumen"
-
-#: ../../apps/room/src/features/lobby/new-room-page.tsx
-msgid "Creating your room…"
-msgstr "Dein Raum wird erstellt …"
-
-#: ../../apps/room/src/features/lobby/new-room-page.tsx
-msgid "The room could not be created. Check your connection and try again."
-msgstr "Der Raum konnte nicht erstellt werden. Prüfe deine Verbindung und versuche es noch einmal."
+msgid "Check the address, or open a room from your list."
+msgstr "Prüfe die Adresse oder öffne einen Raum aus deiner Liste."
