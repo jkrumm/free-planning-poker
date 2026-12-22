@@ -125,7 +125,10 @@ export async function probe(
     const location = headers.get('location')
     const isMoved =
       status === 301 && location !== null && new URL(location, origin).href === `${origin}${to}`
-    report(path, isMoved ? [] : [`answered ${status}${location ? ` to ${location}` : ''}, not 301 to ${to}`])
+    report(
+      path,
+      isMoved ? [] : [`answered ${status}${location ? ` to ${location}` : ''}, not 301 to ${to}`],
+    )
   }
 
   const [picture, pictureFailures] = await ask(PICTURE)

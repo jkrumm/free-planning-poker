@@ -104,8 +104,8 @@ test('a v1 address that is neither redirected nor served fails', async () => {
   expect(await failed(BETA, fetcher)).toEqual([
     '/en: answered 404, not 301 to /',
     '/free-planning-poker.jpg: answered 404, not 200',
-    ])
-  })
+  ])
+})
 
 /** A production host: only the room answers noindex. */
 const production =
