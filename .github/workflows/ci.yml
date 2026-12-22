@@ -239,8 +239,8 @@ jobs:
   # The end-to-end suite (e2e/suite): one browser context per seat against the image of the `image` job, started from
   # deploy/compose.yml by e2e/suite/run.ts. Playwright runs on the runner itself, not in a container, because one test
   # replaces the API container mid-round and needs Docker. One job runs every journey; their number is capped
-  # (e2e/suite/cap.ts). Chromium only, in the bundled headless shell. One retry exists to record a trace and the config
-  # fails a test that needed it. Runs only when lane app changed.
+  # (e2e/suite/cap.ts). Chromium only, in the bundled headless shell. The first failed attempt keeps its trace and the
+  # config fails a test that needed the retry. Runs only when lane app changed.
   e2e:
     needs: [lanes, image]
     if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.image.result == 'success' && needs.lanes.outputs.app == 'true' }}

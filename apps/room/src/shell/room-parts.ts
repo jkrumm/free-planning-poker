@@ -4,10 +4,16 @@
  * name field). A chunk that fails to load reaches the route's error page, as the route's own would.
  */
 import { lazyRouteComponent } from '@tanstack/react-router'
-import { addPart } from './deferred.tsx'
+import { addPart, tracked } from './deferred.tsx'
 
-export const RoomShell = lazyRouteComponent(() => import('./room-shell.tsx'), 'RoomShell')
-export const TableStage = lazyRouteComponent(() => import('./table-stage.tsx'), 'TableStage')
+export const RoomShell = lazyRouteComponent(
+  tracked(() => import('./room-shell.tsx')),
+  'RoomShell',
+)
+export const TableStage = lazyRouteComponent(
+  tracked(() => import('./table-stage.tsx')),
+  'TableStage',
+)
 
 export const loadRoom = async (): Promise<void> => {
   await Promise.all([RoomShell.preload?.(), TableStage.preload?.()])
