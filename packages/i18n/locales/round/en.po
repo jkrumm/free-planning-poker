@@ -82,6 +82,7 @@ msgstr "Round timer, {time} left"
 msgid "Vote again"
 msgstr "Vote again"
 
+#: ../../apps/room/src/features/round/title-field.tsx
 #: ../../apps/room/src/features/round/topic-title.tsx
 msgid "Untitled topic"
 msgstr "Untitled topic"
@@ -160,7 +161,7 @@ msgstr "Time in this round"
 msgid "Everyone has voted. Reveal the cards?"
 msgstr "Everyone has voted. Reveal the cards?"
 
-#: ../../apps/room/src/features/round/topic-title.tsx
+#: ../../apps/room/src/features/round/title-field.tsx
 msgid "Topic title"
 msgstr "Topic title"
 

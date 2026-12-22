@@ -82,6 +82,7 @@ msgstr "Temporizador de ronda, quedan {time}"
 msgid "Vote again"
 msgstr "Votar de nuevo"
 
+#: ../../apps/room/src/features/round/title-field.tsx
 #: ../../apps/room/src/features/round/topic-title.tsx
 msgid "Untitled topic"
 msgstr "Tema sin título"
@@ -160,7 +161,7 @@ msgstr "Tiempo en esta ronda"
 msgid "Everyone has voted. Reveal the cards?"
 msgstr "Todos han votado. ¿Revelar las cartas?"
 
-#: ../../apps/room/src/features/round/topic-title.tsx
+#: ../../apps/room/src/features/round/title-field.tsx
 msgid "Topic title"
 msgstr "Título del tema"
 
