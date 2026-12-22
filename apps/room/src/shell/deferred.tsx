@@ -67,5 +67,11 @@ export function prefetchDeferred(): void {
 }
 
 /** Every part, loaded: a component test starts from here, so nothing it opens waits for a file. */
-export const loadDeferred = (): Promise<unknown> =>
-  Promise.all(parts.map((fetchPart) => fetchPart()))
+export async function loadDeferred(): Promise<void> {
+  // A part's module registers parts of its own as it loads (room-shell.tsx: the palette, which binds the keys).
+  for (let loaded = 0; loaded < parts.length;) {
+    const more = parts.slice(loaded)
+    loaded = parts.length
+    await Promise.all(more.map((fetchPart) => fetchPart()))
+  }
+}
