@@ -110,7 +110,7 @@ function roomStore(env: AppEnv, slug: string, typed?: string) {
     send: async (command: Command): Promise<CommandResult> => {
       if (client === null) return { ok: false, reason: 'offline' }
       const result = await client.send(command)
-      funnel.command(command, result.ok)
+      funnel.command(command, result.ok && !result.unsent)
       return result
     },
     sendFx: (fx: Fx) => client?.sendFx(fx) ?? false,

@@ -65,9 +65,13 @@ export type RoomEffect = Fx & {
   readonly at: number
 }
 
-/** A nack's reason, or why no answer will come: `offline` (not connected, not worth queueing) or `lost` (its seat or connection ended first). */
+/**
+ * A nack's reason, or why no answer will come: `offline` (not connected, not worth queueing) or `lost` (its seat or
+ * connection ended first). `unsent`: a vote or clear the client dropped before any socket carried it, so nothing was
+ * refused and the room never saw it.
+ */
 export type CommandResult =
-  | { readonly ok: true }
+  | { readonly ok: true; readonly unsent?: true }
   | { readonly ok: false; readonly reason: NackReason | 'offline' | 'lost' }
 
 export type RoomClientState = {
@@ -132,7 +136,10 @@ export type RoomClient = {
     /** The same object until the state changes. */
     readonly getSnapshot: () => RoomClientState
   }
-  /** Sends a command. A vote or a clear waits for a lost connection and is sent again after the resume; anything else is refused with `offline`. */
+  /**
+   * Sends a command. A vote or a clear waits for a lost connection and is sent after the resume, unless a later one of
+   * its round replaced it or the room already holds what it asks for; anything else is refused with `offline`.
+   */
   readonly send: (command: Command) => Promise<CommandResult>
   /**
    * Sends a reaction or a poke, which nobody answers. `false` when it did not leave: no connection, or the seat's last
@@ -825,7 +832,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       if (!entry.carried && !sending.has(round) && settleUnchanged(view, command)) {
         pending.delete(entry.id)
         if (latestVote === entry.id) latestVote = null
-        entry.resolve({ ok: true })
+        entry.resolve({ ok: true, unsent: true })
         continue
       }
       sending.add(round)
@@ -957,7 +964,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
       if (entry.carried || !isVoteKind(command) || command.payload.round !== round) continue
       since ??= entry.sentAt
       pending.delete(entry.id)
-      entry.resolve({ ok: true })
+      entry.resolve({ ok: true, unsent: true })
     }
     return since
   }
