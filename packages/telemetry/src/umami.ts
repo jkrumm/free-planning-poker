@@ -25,7 +25,8 @@ export const UMAMI = {
     location: ['hero', 'header', 'features', 'footer'],
     way: ['start', 'join', 'back'],
   },
-  // The landing page's playable round: its cards turned, or the visitor passed it for a real table.
+  // The playable round on the landing page or in the guide; Umami's page address tells them apart. Its cards turned, or the
+  // visitor passed the landing page's for a real table.
   demo_round_done: {},
   demo_skip_to_room: {},
   // A link from an article into the app, the header's action included.
