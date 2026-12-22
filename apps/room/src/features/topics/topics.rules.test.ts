@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { RUNTIME_LIMITS } from '@fpp/room-core/server'
 import type { Topic, TopicInput } from '@fpp/room-core/types'
-import { batches, placesLeft } from './topics.rules.ts'
+import { afterSend, batches, placesLeft, sendInTurn } from './topics.rules.ts'
 
 const input = (title: string, url: string | null = null): TopicInput => ({ title, url, ref: null })
 
@@ -31,4 +31,29 @@ test('200 long topics are cut into frames the room reads, in their order', () =>
     })
     expect(frame.length).toBeLessThanOrEqual(RUNTIME_LIMITS.maxFrame)
   }
+})
+
+test('batches go in turn, and a refused one stops the rest', async () => {
+  const cut = [[input('One'), input('Two')], [input('Three')], [input('Four')]]
+  const sent: (readonly TopicInput[])[] = []
+  const send = (refused: number) => async (batch: readonly TopicInput[]) => {
+    sent.push(batch)
+    return { ok: sent.length !== refused }
+  }
+  expect(await sendInTurn(cut, send(2))).toEqual({ added: 2, failed: true })
+  expect(sent).toEqual(cut.slice(0, 2))
+  sent.length = 0
+  expect(await sendInTurn(cut, send(0))).toEqual({ added: 4, failed: false })
+  expect(sent).toEqual(cut)
+})
+
+test('after a send the file keeps what did not go, and a file chosen meanwhile stays whole', () => {
+  const sent = [input('One'), input('Two'), input('Three')]
+  const read = { ok: true, topics: sent } as const
+  expect(afterSend(read, sent, sent.slice(1))).toEqual({ ok: true, topics: sent.slice(1) })
+  expect(afterSend(read, sent, null)).toBeNull()
+  const other = { ok: true, topics: [input('Four')] } as const
+  expect(afterSend(other, sent, sent.slice(1))).toBe(other)
+  expect(afterSend(other, sent, null)).toBe(other)
+  expect(afterSend(null, sent, null)).toBeNull()
 })
