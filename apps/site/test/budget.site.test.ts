@@ -36,8 +36,8 @@ const statisticsBudgetBytes = 30 * 1024
 // What a reader waits for before the first paint: the HTML as served, every stylesheet that blocks and every preloaded
 // font, together. The test above leaves islands and languages out to judge the words of a page; this one counts the bytes
 // on the line. A preloaded face competes with the stylesheet for the line (four of them were 277 kB, about a second on a
-// phone), so it counts here; a face the stylesheet only names loads after the paint and does not. 100 kB until the unused
-// CSS of the parts is gone, then 90 kB (docs/v9/evidence/budgets.md).
+// phone), so it counts here; a face the stylesheet only names loads after the paint and does not. 100 KiB until the unused
+// CSS of the parts is gone, then 90 KiB (docs/v9/evidence/budgets.md).
 const firstPaintBudgetBytes = 100 * 1024
 
 /** The files a page's head makes the first paint wait for or compete with: blocking stylesheets and preloaded fonts. */
@@ -105,7 +105,7 @@ describe.each(allOutputs)('page budget, build %s', (output) => {
     expect(sizes.filter(([, size]) => size > statisticsBudgetBytes)).toEqual([])
   })
 
-  test('HTML, blocking stylesheets and preloaded fonts of a page are at most 100 kB gzip', async () => {
+  test('HTML, blocking stylesheets and preloaded fonts of a page are at most 100 KiB gzip', async () => {
     expect(await firstPaintOver(outputRoot(output))).toEqual([])
   })
 
