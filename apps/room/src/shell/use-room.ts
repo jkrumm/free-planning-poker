@@ -9,9 +9,6 @@ import { useState, useSyncExternalStore } from 'react'
 import { type AppEnv, useAppEnv } from '../app-env.tsx'
 import { createFunnel } from './funnel.ts'
 
-/** How long after a reveal its decision is sent to Umami, so the funnel sees them in order. */
-const DECISION_AFTER_REVEAL_MS = 300
-
 export type UseRoom = {
   /** The room client this hook reads: a new number when the page moves to another room, the same through a rename. */
   readonly session: number
@@ -49,9 +46,7 @@ function roomStore(env: AppEnv, slug: string, typed?: string) {
   let unwatch: (() => void) | null = null
   /** This tab's marks as sitting in the room, one per address it is known by (`AppEnv.tabs`). */
   const holds = new Map<string, () => void>()
-  const funnel = createFunnel(
-    (run) => void env.ports.timers.setTimeout(run, DECISION_AFTER_REVEAL_MS),
-  )
+  const funnel = createFunnel()
   const open = (): RoomClient => {
     const code = typed ?? codeOf(env.hash())
     return env.createClient({

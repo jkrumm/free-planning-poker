@@ -83,6 +83,8 @@ export function umamiScriptTags(config: UmamiScriptConfig): string {
     'defer',
     `src="${UMAMI_SCRIPT_SRC}"`,
     `data-website-id="${id}"`,
+    // v1 and v9 share the website id and, at the cutover, the hostname: the tag keeps their numbers apart.
+    'data-tag="v9"',
     ...(domains === '' ? [] : [`data-domains="${domains}"`]),
     'data-exclude-search="true"',
     'data-exclude-hash="true"',

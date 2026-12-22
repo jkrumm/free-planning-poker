@@ -11,8 +11,9 @@ export const STEPS = [
   'room_created',
   'room_joined',
   'invite_copied',
+  'table_filled',
   'vote_cast',
-  'round_revealed',
+  'round_finished',
 ] as const
 
 export type Step = (typeof STEPS)[number]

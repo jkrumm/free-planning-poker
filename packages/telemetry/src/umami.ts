@@ -25,19 +25,23 @@ export const UMAMI = {
     location: ['hero', 'header', 'features', 'footer'],
     way: ['start', 'join', 'back'],
   },
-  // The playable round on the landing page or in the guide; Umami's page address tells them apart. Its cards turned, or the
-  // visitor passed the landing page's for a real table.
+  // The playable round on the landing page or in the guide, its cards turned; Umami's page address tells them apart.
   demo_round_done: {},
-  demo_skip_to_room: {},
   // A link from an article into the app, the header's action included.
   article_cta: { page_type: PAGE_TYPES },
   room_created: { activity: ACTIVITY },
   room_joined: { activity: ACTIVITY, seats: COUNT_BUCKETS },
+  // The seat that arrived alone, when a second one sits down: company came.
+  table_filled: { activity: ACTIVITY },
   invite_copied: { activity: ACTIVITY },
   vote_cast: { activity: ACTIVITY },
-  round_revealed: { activity: ACTIVITY, votes: COUNT_BUCKETS, consensus: 'boolean' },
-  topic_decided: { activity: ACTIVITY, how: ['unanimous', 'settled'] },
-  room_locked: { activity: ACTIVITY },
+  // Every seat that voted, when its view shows the result: its own first, second or a later one since the page opened.
+  round_finished: {
+    activity: ACTIVITY,
+    nth: ['first', 'second', 'later'],
+    votes: COUNT_BUCKETS,
+    consensus: 'boolean',
+  },
   summary_exported: { activity: ACTIVITY, format: ['copy', 'download'] },
 } as const satisfies Record<string, Record<string, Property>>
 
@@ -47,15 +51,13 @@ export type UmamiEvent = keyof typeof UMAMI
 export const UMAMI_EVENT = {
   landingCta: 'landing_cta',
   demoRoundDone: 'demo_round_done',
-  demoSkipToRoom: 'demo_skip_to_room',
   articleCta: 'article_cta',
   roomCreated: 'room_created',
   roomJoined: 'room_joined',
+  tableFilled: 'table_filled',
   inviteCopied: 'invite_copied',
   voteCast: 'vote_cast',
-  roundRevealed: 'round_revealed',
-  topicDecided: 'topic_decided',
-  roomLocked: 'room_locked',
+  roundFinished: 'round_finished',
   summaryExported: 'summary_exported',
 } as const satisfies Record<string, UmamiEvent>
 
