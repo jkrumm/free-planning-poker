@@ -117,6 +117,7 @@ export function tableMessages(locale: string): TableMessages {
     decideOther: t`Other…`,
     results: t`Results`,
     remove: (name) => t`Remove ${name}`,
+    poke: (name) => t`Poke ${name}`,
     react: ({ emoji, name }) => (name === null ? t`Throw ${emoji}` : t`Throw ${emoji} at ${name}`),
     reactions: REACTIONS,
     progress: ({ voted, players }) =>
@@ -183,8 +184,8 @@ export function tablePreferences(
 }
 
 /**
- * The command an intent becomes, for the round the view shows. `react` is no command but an effect (`fxOf`), so it
- * has none.
+ * The command an intent becomes, for the round the view shows. `react` and `poke` are no commands but
+ * effects (`fxOf`), so they have none.
  */
 export function commandOf(intent: Intent, view: View): Command | null {
   const round = view.activity.current
@@ -208,13 +209,14 @@ export function commandOf(intent: Intent, view: View): Command | null {
     case 'kick':
       return { type: 'seat.kick', payload: { seat: intent.seat } }
     case 'react':
+    case 'poke':
       return null
   }
 }
 
-/** The effect an intent becomes: a thrown reaction, at a seat or at the table. Every other intent is a command. */
+/** The effect an intent becomes: a reaction, thrown at a seat or at the table, or a poke. Every other is a command. */
 export function fxOf(intent: Intent): Fx | null {
-  return intent.type === 'react'
-    ? { type: 'seat.react', payload: { emoji: intent.emoji, to: intent.to } }
-    : null
+  if (intent.type === 'react')
+    return { type: 'seat.react', payload: { emoji: intent.emoji, to: intent.to } }
+  return intent.type === 'poke' ? { type: 'seat.poke', payload: { to: intent.seat } } : null
 }

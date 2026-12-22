@@ -536,6 +536,10 @@ msgstr "你的名字"
 msgid "Decided: {label}"
 msgstr "已决定：{label}"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Poke {name}"
+msgstr "戳一下 {name}"
+
 #: ../../apps/room/src/shell/use-rail.tsx
 msgid "The queue and the session summary"
 msgstr "议题队列和本场总结"

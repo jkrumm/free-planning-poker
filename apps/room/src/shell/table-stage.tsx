@@ -1,9 +1,10 @@
 import type { RoundView } from '@fpp/room-core/protocol'
-import { currentRound, NOTICE_QUIET_MS } from '@fpp/room-core/view'
+import { LIMITS } from '@fpp/room-core/types'
+import { currentRound, NOTICE_QUIET_MS, roundStatus } from '@fpp/room-core/view'
 import { cn, vars } from 'basalt-ui/core/cn'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import { useLingui } from '@lingui/react'
-import { Suspense, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../app-env.tsx'
 import { tableView } from '../own-view.ts'
 import {
@@ -178,6 +179,33 @@ function FeltPart(props: { readonly table: Shared; readonly width: number }) {
 }
 
 /**
+ * The pokes of the Votes card: offered 20 s into a round somebody still holds up (`roundStatus`). The room takes one
+ * effect per seat in 2 s, so after one poke every button rests that long; it rests too while the room is not live.
+ */
+function usePoking(table: Shared | null): Pick<TableProps, 'pokes' | 'onIntent'> | null {
+  const { room, state } = useRoomContext()
+  const { timers } = useAppEnv().ports
+  const [resting, setResting] = useState<{ readonly since: number } | null>(null)
+  useEffect(() => {
+    if (resting === null) return
+    const handle = timers.setTimeout(() => setResting(null), LIMITS.fxIntervalMs)
+    return () => timers.clearTimeout(handle)
+  }, [resting, timers])
+  const voting = table !== null && currentRound(table.view).state === 'voting'
+  // A second is close enough for the twentieth one.
+  const now = useRoomClock(voting ? 1_000 : null)
+  if (table === null || !roundStatus(table.view, now).missing) return null
+  return {
+    pokes: resting !== null || state.status !== 'live' ? 'resting' : 'ready',
+    onIntent: (intent) => {
+      const fx = intent.type === 'poke' ? fxOf(intent) : null
+      if (fx === null) return table.onIntent(intent)
+      if (room.sendFx(fx)) setResting({ since: timers.now() })
+    },
+  }
+}
+
+/**
  * The round's column: its head, where the shell mounts the features' docks (the round's bar, room-shell.tsx), over the
  * result card, which takes the rest of the window's height and scrolls inside itself (the table's `card` part). It
  * stands there while people vote (who has voted and who has not) as after the reveal.
@@ -188,6 +216,7 @@ function RoundColumn(props: { readonly table: Shared | null; readonly beside: bo
   const card = useRef<HTMLDivElement>(null)
   const size = useBoxSize(card)
   const revealed = table !== null && currentRound(table.view).state === 'revealed'
+  const poking = usePoking(table)
   return (
     <div
       className={cn(
@@ -204,7 +233,7 @@ function RoundColumn(props: { readonly table: Shared | null; readonly beside: bo
           <Suspense fallback={null}>
             {/* The suite's id means the revealed votes alone. */}
             <div data-testid={revealed ? 'result' : undefined}>
-              <Table {...table} part="card" size={size} />
+              <Table {...table} {...poking} part="card" size={size} />
             </div>
           </Suspense>
         )}

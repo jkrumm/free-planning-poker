@@ -536,6 +536,10 @@ msgstr "Votre nom"
 msgid "Decided: {label}"
 msgstr "Décidé : {label}"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Poke {name}"
+msgstr "Faire signe à {name}"
+
 #: ../../apps/room/src/shell/use-rail.tsx
 msgid "The queue and the session summary"
 msgstr "La file et le récapitulatif de la séance"

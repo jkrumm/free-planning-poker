@@ -4,14 +4,23 @@
  * with its count, the names wrapped beside it, and before the reveal a second one of the players still missing), and
  * the card of the people who watch.
  */
-import { memo, useMemo } from 'react'
-import { Coffee } from 'lucide-react'
+import { memo, useMemo, useState } from 'react'
+import { Bell, Coffee } from 'lucide-react'
 import { createFormat, type BoxSlot } from 'basalt-ui'
+import { cn, vars } from 'basalt-ui/core/cn'
+import { Button } from 'basalt-ui/ui/button'
 import { Card, CardBand, Inset } from 'basalt-ui/ui/card'
 import { DataTable, col, useDataTable, type DataTableInstance } from 'basalt-ui/table'
 import { BREAK } from '@fpp/room-core/types'
 import type { ResultMessages, TableMessages } from './contract.ts'
-import { joinNames, nameLines, type Group, type Result } from './result.ts'
+import {
+  joinNames,
+  nameLines,
+  type Group,
+  type Pokes,
+  type Result,
+  type Waiting,
+} from './result.ts'
 import styles from './panel.module.css'
 
 /** A list of names or cards, joined the way the person's language joins them. */
@@ -93,6 +102,15 @@ type Row = {
    */
   readonly reads: string
   readonly names: string
+  /** The lines of names the row keeps room for, so the list under it stays where its buttons are. */
+  readonly keeps?: number
+  /** The players still missing, each with their poke; without it the row is their names. */
+  readonly poked?: {
+    readonly players: readonly Waiting[]
+    readonly voted: ReadonlySet<number>
+    readonly self: number
+    readonly pokes: Pokes
+  }
   /** The bar at the row's start; none before the reveal, when no row has a role yet. */
   readonly tone: Tone | null
 }
@@ -112,6 +130,65 @@ const NAMES = 24
 /** As many letters of a name as a line of the names' column holds on average. */
 const LINE = { first: 27, more: 27 }
 
+/** The lines the names of everybody the round counts take. */
+const everyoneLines = (result: Result) =>
+  nameLines([...result.voted, ...result.missing], LINE).length
+
+/** A name with its bell takes the room of so many more letters, and stands on lines of 28 px. */
+const POKED = { letters: '······', line: 28 }
+
+/**
+ * The players the poke buttons stand for: everybody the round has waited for since it offered them. One whose card
+ * comes in keeps their place unseen, so no button moves under a pointer that is on its way to it.
+ */
+export function usePoked(result: Result, pokes: Pokes | null): readonly Waiting[] {
+  const [kept, setKept] = useState<readonly Waiting[]>([])
+  if (pokes === null) {
+    if (kept.length > 0) setKept([])
+    return []
+  }
+  const now = new Map(result.waiting.map((player) => [player.seat, player]))
+  const fresh = result.waiting.filter((player) => !kept.some(({ seat }) => seat === player.seat))
+  if (fresh.length > 0) setKept([...kept, ...fresh])
+  return [...kept.map((player) => now.get(player.seat) ?? player), ...fresh]
+}
+
+/** Who has not voted, each with a poke: basalt-ui's small buttons where the names were. */
+function PokeList({ poked, messages }: { poked: Row['poked'] & {}; messages: TableMessages }) {
+  const { players, voted, self, pokes } = poked
+  return (
+    <ul className={styles.pokes} data-testid="missing">
+      {players.map(({ seat, name, absent }) => (
+        <li
+          key={seat}
+          className={cn(styles.poke, voted.has(seat) && styles.pokeKept)}
+          data-testid="missing-seat"
+          data-seat={seat}
+        >
+          {seat === self ? (
+            <span>{name}</span>
+          ) : (
+            <Button
+              size="sm"
+              data-testid="poke"
+              aria-label={messages.poke?.(name)}
+              disabled={pokes.resting || absent === 'reconnecting'}
+              focusableWhenDisabled
+              onClick={() => pokes.send(seat)}
+            >
+              <Bell aria-hidden className="size-icon" />
+              {name}
+            </Button>
+          )}
+          {absent === null ? null : (
+            <span className={styles.absent}>{messages.status(absent)}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /**
  * Who voted what: one row per played card, low to high. The row starts with a bar (the people who should talk, a
  * card the room is offered or has decided on, or a quiet one), then the card as a small card with its count; the
@@ -126,6 +203,7 @@ export function useVoters({
   decided,
   compact,
   delayOf,
+  poked,
 }: {
   readonly result: Result
   readonly messages: TableMessages
@@ -133,6 +211,8 @@ export function useVoters({
   readonly decided: string | null
   readonly compact: boolean
   readonly delayOf: ((label: string) => number | undefined) | null
+  /** Beside a felt whose host offers pokes: the players the buttons stand for (`usePoked`). */
+  readonly poked: Omit<Row['poked'] & {}, 'voted'> | null
 }): readonly Voters[] {
   const words = messages.result
   const { list, number } = useFormats(messages.locale)
@@ -150,9 +230,21 @@ export function useVoters({
         reads: messages.tally({ label: heading, count }),
         names: list.format(result.missing),
         tone: null,
+        ...(poked === null
+          ? {}
+          : {
+              poked: {
+                ...poked,
+                voted: new Set(
+                  poked.players
+                    .filter(({ seat }) => !result.waiting.some((player) => player.seat === seat))
+                    .map(({ seat }) => seat as number),
+                ),
+              },
+            }),
       },
     ]
-  }, [result, heading, messages, list, number])
+  }, [result, heading, messages, list, number, poked])
   const rows: Row[] = useMemo(() => {
     if (words === undefined) return []
     if (!result.revealed)
@@ -166,6 +258,7 @@ export function useVoters({
               reads: messages.tally({ label: messages.cardBack, count: result.cast }),
               names: list.format(result.voted),
               tone: null,
+              ...(poked === null ? {} : { keeps: everyoneLines(result) }),
             },
           ]
     return result.groups.map((group) => {
@@ -180,9 +273,9 @@ export function useVoters({
         tone: toneOf(group, decided),
       }
     })
-  }, [result, decided, words, messages, list, number])
-  const columns = useColumns(words, words?.names, compact)
-  const waitedColumns = useColumns(words, heading, compact)
+  }, [result, decided, words, messages, list, number, poked])
+  const columns = useColumns(messages, words?.names, compact)
+  const waitedColumns = useColumns(messages, heading, compact)
   const shared = {
     getRowId: (row: Row) => row.id,
     // Under the table (a phone) the row keeps the sheet the table derives from its columns.
@@ -216,11 +309,8 @@ export function useVoters({
 }
 
 /** The two columns of a list: the card with its count, and the names under the list's heading. */
-function useColumns(
-  words: ResultMessages | undefined,
-  heading: string | undefined,
-  compact: boolean,
-) {
+function useColumns(messages: TableMessages, heading: string | undefined, compact: boolean) {
+  const words = messages.result
   return useMemo(
     () =>
       words === undefined
@@ -259,12 +349,20 @@ function useColumns(
               width: NAMES,
               value: (row) => row.names,
               text: (names) => names,
-              render: (names) => (
-                <span className={compact ? styles.wrapTight : styles.wrap}>{names}</span>
-              ),
+              render: (names, row) =>
+                row.poked === undefined ? (
+                  <span
+                    className={compact ? styles.wrapTight : styles.wrap}
+                    style={vars({ '--keeps': row.keeps ?? 0 })}
+                  >
+                    {names}
+                  </span>
+                ) : (
+                  <PokeList poked={row.poked} messages={messages} />
+                ),
             }),
           ],
-    [words, heading, compact],
+    [messages, words, heading, compact],
   )
 }
 
@@ -281,12 +379,21 @@ export const votersIn =
   () => <VotersTable tables={tables} />
 
 /** The height the lists will take, so a card does not grow while their rows arrive. */
-export const votersHeight = (result: Result, namesMissing: boolean) => {
+export const votersHeight = (
+  result: Result,
+  namesMissing: boolean,
+  poked: readonly Waiting[] = [],
+) => {
   const head = 32
   // A line of names is 20 px high; a row of several keeps 8 px over and under them, and its rule.
   const row = (names: readonly string[]) => Math.max(40, nameLines(names, LINE).length * 20 + 17)
   // Before the reveal each list that holds somebody is a head and one row. With nobody in either it is the table's
   // empty state (basalt-ui's, 96 px high) with the sentence that says what will stand here.
+  if (!result.revealed && namesMissing && poked.length > 0 && result.missing.length > 0) {
+    const wide = poked.map(({ name, absent }) => name + (absent ?? '') + POKED.letters)
+    const cast = result.cast === 0 ? 0 : head + Math.max(40, everyoneLines(result) * 20 + 17)
+    return cast + head + Math.max(40, nameLines(wide, LINE).length * POKED.line + 17)
+  }
   if (!result.revealed) {
     const lists = [result.voted, namesMissing ? result.missing : []].filter((l) => l.length > 0)
     return lists.length === 0 ? head + 96 : lists.reduce((sum, names) => sum + head + row(names), 0)

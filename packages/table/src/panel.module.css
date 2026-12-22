@@ -176,8 +176,43 @@ td:has(> .cardLine) {
   padding-inline-end: calc(var(--basalt-space) * 2);
 }
 
+/* While the list under it holds buttons, the names keep the room of everybody's. */
+.wrap {
+  min-block-size: calc(var(--basalt-space) * 5 * var(--keeps, 0) + var(--basalt-space) * 4);
+}
+
 .wrapTight {
   padding-block: var(--basalt-space);
+}
+
+/* Who has not voted, each a small button on a line of 28 px (POKED in voters.tsx). */
+.pokes {
+  margin: 0;
+  padding: calc(var(--basalt-space) * 1.5) 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--basalt-space) calc(var(--basalt-space) * 2);
+  list-style: none;
+}
+
+.poke {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: calc(var(--basalt-space) * 6);
+  display: flex;
+  align-items: center;
+  gap: var(--basalt-space);
+}
+
+/* Their card is in: the place stays, so no button moves. */
+.pokeKept {
+  visibility: hidden;
+}
+
+.absent {
+  color: var(--basalt-ink-muted);
+  font-size: var(--basalt-text-xs);
+  line-height: var(--basalt-text-xs-lh);
 }
 
 /* Under the table on a narrow box: who should talk, or what the room decided, in words. */

@@ -8,7 +8,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { playScript } from '@fpp/room-core/sim'
 import { MESSAGES } from '../test/messages.ts'
-import type { TableSize } from './contract.ts'
+import type { Intent, TableSize } from './contract.ts'
 import { CONTAINERS, SCENARIOS } from './scenarios.ts'
 import { PokerTable } from './table.tsx'
 
@@ -26,24 +26,34 @@ async function mount(
   {
     part,
     round = { view, now },
-  }: { part?: 'result'; round?: { view: typeof view; now: number } } = {},
+    pokes,
+    onIntent = () => undefined,
+  }: {
+    part?: 'result' | 'card'
+    round?: { view: typeof view; now: number }
+    pokes?: 'ready' | 'resting'
+    onIntent?: (intent: Intent) => void
+  } = {},
 ) {
   const host = document.body.appendChild(document.createElement('div'))
   const root = createRoot(host)
-  await act(async () => {
-    root.render(
-      <PokerTable
-        view={round.view}
-        now={round.now}
-        size={size}
-        {...(part === undefined ? {} : { part })}
-        preferences={{ calm: false, reducedMotion: true, sound: false, theme: 'light' }}
-        messages={MESSAGES}
-        onIntent={() => undefined}
-        effects={[]}
-      />,
-    )
-  })
+  const draw = (at: { view: typeof view; now: number }, poking = pokes) =>
+    act(async () => {
+      root.render(
+        <PokerTable
+          view={at.view}
+          now={at.now}
+          {...(poking === undefined ? {} : { pokes: poking })}
+          size={size}
+          {...(part === undefined ? {} : { part })}
+          preferences={{ calm: false, reducedMotion: true, sound: false, theme: 'light' }}
+          messages={MESSAGES}
+          onIntent={onIntent}
+          effects={[]}
+        />,
+      )
+    })
+  await draw(round)
   // The result card is lazy: wait for its parts, then for the render they allow.
   await act(async () => {
     await Promise.all([import('./panel.tsx'), import('./voters.tsx')])
@@ -52,7 +62,7 @@ async function mount(
     await act(async () => root.unmount())
     host.remove()
   }
-  return { host, unmount }
+  return { host, unmount, draw }
 }
 
 const click = (element: Element) => act(async () => (element as HTMLElement).click())
@@ -103,6 +113,38 @@ describe('before the reveal', () => {
       ])
       await unmount()
     })
+
+  test('a host that offers pokes gets one on every name still missing but one’s own, resting when it says so', async () => {
+    const sent: Intent[] = []
+    const { host, unmount, draw } = await mount(laptop, {
+      part: 'card',
+      round: open(2),
+      pokes: 'ready',
+      onIntent: (intent) => sent.push(intent),
+    })
+    const buttons = () => [...host.querySelectorAll<HTMLElement>('[data-testid="poke"]')]
+    const seats = () => [...host.querySelectorAll('[data-testid="missing-seat"]')]
+    expect(buttons().map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Poke Aiko',
+      'Poke Luis',
+      'Poke Ngozi',
+    ])
+    await click(buttons()[1]!)
+    expect(sent).toEqual([{ type: 'poke', seat: 3 as never }])
+    await draw(open(2), 'resting')
+    expect(buttons().map((button) => button.getAttribute('aria-disabled'))).toEqual(
+      buttons().map(() => 'true'),
+    )
+    // Aiko votes: her place stays, unseen, so nobody's button moves.
+    await draw(open(3), 'ready')
+    expect(seats().map((seat) => /pokeKept/.test(seat.className))).toEqual([true, false, false])
+    await unmount()
+
+    const own = await mount(laptop, { part: 'card', round: open(0), pokes: 'ready' })
+    expect(own.host.querySelectorAll('[data-testid="missing-seat"]')).toHaveLength(5)
+    expect(own.host.querySelectorAll('[data-testid="poke"]')).toHaveLength(4)
+    await own.unmount()
+  })
 
   test('an empty list is not drawn', async () => {
     const none = await mount(laptop, { round: open(0) })

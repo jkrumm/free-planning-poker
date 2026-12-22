@@ -273,6 +273,7 @@ const EN_INTENTS: Readonly<Record<IntentType, string>> = {
   next: 'next topic',
   react: 'react',
   kick: 'remove',
+  poke: 'poke',
 }
 
 const DE_INTENTS: Readonly<Record<IntentType, string>> = {
@@ -286,6 +287,7 @@ const DE_INTENTS: Readonly<Record<IntentType, string>> = {
   next: 'nächstes Thema',
   react: 'reagieren',
   kick: 'entfernen',
+  poke: 'anstupsen',
 }
 
 export const GALLERY_MESSAGES: Readonly<Record<Language, GalleryMessages>> = {
