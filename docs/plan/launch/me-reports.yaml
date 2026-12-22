@@ -16,5 +16,5 @@ facts:
     - Tests against a fake Umami server: a first run creates everything, a second run changes nothing, a renamed step updates one report.
     - Without a key the dry run lists 3 funnels, 2 goals and 1 board.
     - `make check-fast` passes.
-  decided: "The key is the owner's to create (Umami, a view-and-report account); an Errand asks for it once."
+  decided: "The key exists (common/umami in 1Password). Agents are denied reading it here, so the first real run is the owner's: one Errand with the exact command."
   not: "Revenue, replays, heatmaps, links and the public share address: no question needs them."

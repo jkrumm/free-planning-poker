@@ -1,0 +1,13 @@
+title: "fpp-api gets Umami's address and read key from 1Password, so the statistics page can show who visits"
+kind: chore
+seat: {role: light, moveUp: true}
+prio: 70
+repo: vps
+facts:
+  why: "The daily job of st-traffic reads Umami and skips without a key. The key exists (the owner, 2026-12-22): item umami in the vault common, fields URL and API_KEY."
+  what: "apps/fpp/compose.yml (the environment of fpp-api), .env.tpl, apps/fpp/AGENTS.md."
+  change: "Pass UMAMI_URL and UMAMI_API_KEY to fpp-api as its other secrets are passed, empty by default. No value in a file, a log or the Issue."
+  acceptance: |-
+    - The running container has both names set: print the names, never the values.
+    - make check and make verify pass.
+  decided: "If the key can write, say so on the Issue: a view-only one replaces it later without a code change."
