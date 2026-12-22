@@ -11,6 +11,7 @@
 
 .felt,
 .lying,
+.story,
 .card,
 .phone {
   overflow: hidden;
@@ -31,6 +32,24 @@
 .lying {
   inline-size: 640px;
   block-size: 400px;
+}
+
+/* The guide's table is drawn small and zoomed up, so that its names and cards are read beside the text. */
+.story {
+  inline-size: 480px;
+  block-size: 390px;
+}
+
+@container (width >= 576px) {
+  .story {
+    zoom: 1.2;
+  }
+}
+
+@container (width >= 648px) {
+  .story {
+    zoom: 1.35;
+  }
 }
 
 @container (width < 640px) {
