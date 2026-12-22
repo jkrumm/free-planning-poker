@@ -138,7 +138,7 @@ for (const width of [1280, 390])
       await end()
     })
 
-    test('a refusal from before the banner lies under it, and goes even if the room never said reconnecting', async () => {
+    test('a refusal from before the banner lies under it', async () => {
       const { world, ann, end } = await atTheTable({ width })
       await world.cut(IP)
       await ann.click(ann.byId('hand-role'))
@@ -149,8 +149,11 @@ for (const width of [1280, 390])
       world.restore()
       await world.advance(16_000)
       expect(ann.maybeById('notice')).toBeNull()
+      await end()
+    })
 
-      // A blip: live throughout, and the welcome that ends it takes the refusal along.
+    test('a refusal in a blip goes with the welcome that ends it, though the room read as live throughout', async () => {
+      const { world, ann, end } = await atTheTable({ width })
       await world.cut(IP)
       await ann.click(ann.byId('hand-role'))
       expect(ann.byId('notice')).toBeTruthy()

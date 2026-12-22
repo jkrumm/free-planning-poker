@@ -55,6 +55,10 @@ const ports: ClientPorts = {
       window.addEventListener('online', listener)
       return () => window.removeEventListener('online', listener)
     },
+    onOffline: (listener) => {
+      window.addEventListener('offline', listener)
+      return () => window.removeEventListener('offline', listener)
+    },
     onVisible: (listener) => {
       const onChange = () => {
         if (document.visibilityState === 'visible') listener()

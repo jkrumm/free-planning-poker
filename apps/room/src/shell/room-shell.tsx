@@ -11,6 +11,7 @@ import { Fragment, type ReactNode, useEffect, useRef, useState, useSyncExternalS
 import { createPortal } from 'react-dom'
 import { useAppEnv } from '../app-env.tsx'
 import { routeErrorRecorder } from '../features/errors/capture.ts'
+import { unsentCard } from '../own-view.ts'
 import { usePrefs } from '../prefs.ts'
 import { useAnnouncer } from './announcer.tsx'
 import { Help, RoomBar } from './bar.tsx'
@@ -27,7 +28,7 @@ import {
   type RoomContextValue,
 } from './room-context.tsx'
 import { RAIL_PANEL_IDS } from './rail-icons.ts'
-import { OPEN_STATUSES, SHELL_SCREENS } from './status.tsx'
+import { OPEN_STATUSES, SHELL_SCREENS, UnsentBanner } from './status.tsx'
 import { useRail } from './use-rail.tsx'
 import { useRoundBefore } from './use-round-before.ts'
 import { useRoom } from './use-room.ts'
@@ -39,7 +40,7 @@ const PanelSheet = deferred(() => import('./sheets.tsx'), 'PanelSheet')
 const SettingsSheet = deferred(() => import('./sheets.tsx'), 'SettingsSheet')
 const ToastHost = deferred(() => import('./toasts.ts'), 'ToastHost')
 
-/** How long a passing notice stays above the table. */
+/** How long a passing notice, and a refusal while the room is live, stays over the table. */
 const NOTICE_MS = 6_000
 
 /** How long the way out waits for the room to answer a leave before it goes on: a dead connection never holds the page. */
@@ -132,10 +133,12 @@ export function RoomShell(props: {
   const main = useRef<HTMLElement>(null)
   const stageWidth = Math.max(0, useBoxSize(main).width - 32)
   const noticeEnd = stageWidth > 0 && besideOf(stageWidth) ? 16 + COLUMN_PX + 16 : 16
-  // The session the refusal answers: a result that lands after a switch is not the new room's.
+  // The session the refusal answers: a result that lands after a switch is not the new room's. `under`: the connection's
+  // banner came after it and lies on top.
   const [notice, setNotice] = useState<{
-    readonly kind: 'offline' | 'refused'
+    readonly kind: 'offline' | 'refused' | 'late'
     readonly session: number
+    readonly under?: boolean
   } | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [panel, setPanel] = useState<string | null>(null)
@@ -171,6 +174,20 @@ export function RoomShell(props: {
     setSettingsOpen(false)
     setPaletteOpen(false)
   }
+  // A welcome ends every refusal: what it said of the line is over, also where the room never read as lost.
+  const { welcomedAt } = current.state
+  const [welcomeSeen, setWelcomeSeen] = useState(welcomedAt)
+  if (welcomeSeen !== welcomedAt) {
+    setWelcomeSeen(welcomedAt)
+    setNotice(null)
+  }
+  // One that comes while the room is live is read and goes; without a line it stays until the welcome.
+  const refusalPasses = notice !== null && status === 'live'
+  useEffect(() => {
+    if (!refusalPasses) return
+    const handle = timers.setTimeout(() => setNotice(null), NOTICE_MS)
+    return () => timers.clearTimeout(handle)
+  }, [notice, refusalPasses, timers])
   useEffect(() => {
     if (passing === null) return
     const handle = timers.setTimeout(() => setPassing(null), NOTICE_MS)
@@ -220,9 +237,12 @@ export function RoomShell(props: {
       return
     }
     setLeaving(false)
-    setNotice(
-      result.ok ? null : { kind: result.reason === 'offline' ? 'offline' : 'refused', session },
-    )
+    if (result.ok) return setNotice(null)
+    const late = command.type === 'poker.vote' && result.reason === 'round_closed'
+    setNotice({
+      kind: late ? 'late' : result.reason === 'offline' ? 'offline' : 'refused',
+      session,
+    })
   }
   const run: RoomContextValue['run'] = async (command) => {
     if (holding || departing) return
@@ -333,6 +353,15 @@ export function RoomShell(props: {
       : (features.find((feature) => feature.screens?.[drawnStatus] !== undefined)?.screens?.[
           drawnStatus
         ] ?? SHELL_SCREENS[drawnStatus])
+  // Over an open table a status is a banner, and a vote that waits has one before the status says why.
+  const waiting = view !== null && unsentCard(view, state.ownVote) !== null
+  const Banner = !open ? undefined : (Screen ?? (waiting ? UnsentBanner : undefined))
+  const bannered = Banner !== undefined
+  const [banneredSeen, setBanneredSeen] = useState(bannered)
+  if (banneredSeen !== bannered) {
+    setBanneredSeen(bannered)
+    if (bannered && notice !== null) setNotice({ ...notice, under: true })
+  }
   const panels = contributions(features, (feature) => feature.panel)
   const docks = contributions(features, (feature) => feature.dock)
   const dockList = docks.map(({ feature, Dock }) => <Dock key={feature} />)
@@ -375,28 +404,43 @@ export function RoomShell(props: {
         )}
       </Alert>
     )
-  // What needs the person's attention stays above the table.
-  const notices = (
-    <>
-      {notice === null || notice.session !== room.session ? null : (
+  const banner =
+    Banner === undefined ? null : (
+      <div key="banner" data-testid="connection-slot">
+        <Banner />
+      </div>
+    )
+  const refusal =
+    notice === null || notice.session !== room.session ? null : (
+      <div key="refusal">
         <Alert tone="warn" data-testid="notice">
-          {notice.kind === 'offline'
-            ? t`You are offline. Try again when the connection is back.`
-            : t`That did not go through. Try again, or reload the page.`}
+          {notice.kind === 'late'
+            ? t`The cards were revealed before your vote arrived.`
+            : notice.kind === 'offline'
+              ? t`You are offline. Try again when the connection is back.`
+              : t`That did not go through. Try again, or reload the page.`}
         </Alert>
-      )}
-      {failure === undefined ? null : (
-        <Alert tone="warn" title={t`Part of the room did not load`} data-testid="part-failed">
-          <div className="flex flex-col items-start gap-3">
-            <p>{t`Check your connection and reload the page.`}</p>
-            <Button variant="secondary" data-testid="part-reload" onClick={env.reload}>
-              {t`Reload page`}
-            </Button>
-          </div>
-        </Alert>
-      )}
+      </div>
+    )
+  // The one slot over the table, on a phone and beside the rail alike: the newer of the two on top, then what passes.
+  const slot = (
+    <>
+      {notice?.under === true ? [banner, refusal] : [refusal, banner]}
+      {passingNotice}
     </>
   )
+  // What only a reload mends stays above the table.
+  const partFailed =
+    failure === undefined ? null : (
+      <Alert tone="warn" title={t`Part of the room did not load`} data-testid="part-failed">
+        <div className="flex flex-col items-start gap-3">
+          <p>{t`Check your connection and reload the page.`}</p>
+          <Button variant="secondary" data-testid="part-reload" onClick={env.reload}>
+            {t`Reload page`}
+          </Button>
+        </div>
+      </Alert>
+    )
 
   return (
     <RoomContextProvider value={context}>
@@ -420,13 +464,8 @@ export function RoomShell(props: {
               side={side}
               notices={
                 <>
-                  {Screen === undefined ? null : (
-                    <div data-testid="connection-slot">
-                      <Screen />
-                    </div>
-                  )}
-                  {notices}
-                  {passingNotice}
+                  {slot}
+                  {partFailed}
                 </>
               }
               help={
@@ -460,19 +499,15 @@ export function RoomShell(props: {
               }
             >
               <main ref={main} className="relative flex min-w-0 flex-1 flex-col gap-4 p-4">
-                {notices}
-                {/* The connection's notice and a poke lie over the felt's top margin: nothing moves when they come or go. The
-                      alerts' tint is see-through, so each paints the page behind it. */}
+                {partFailed}
+                {/* The notices lie over the felt's top margin: nothing moves when they come or go. The alerts' tint is
+                      see-through, so each paints the page behind it. */}
                 <div
+                  data-testid="notices"
                   className="pointer-events-none absolute start-4 end-(--notice-end) top-2 z-sticky flex flex-col gap-2 *:pointer-events-auto *:rounded-inset *:bg-background"
                   style={vars({ '--notice-end': `${noticeEnd}px` })}
                 >
-                  {open && Screen !== undefined ? (
-                    <div data-testid="connection-slot">
-                      <Screen />
-                    </div>
-                  ) : null}
-                  {passingNotice}
+                  {slot}
                 </div>
                 {open ? (
                   <>

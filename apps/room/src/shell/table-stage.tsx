@@ -5,7 +5,7 @@ import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import { useLingui } from '@lingui/react'
 import { Suspense, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../app-env.tsx'
-import { tableView } from '../own-view.ts'
+import { tableView, unsentCard } from '../own-view.ts'
 import {
   commandOf,
   fxOf,
@@ -75,6 +75,7 @@ export function useTable(): Shared | null {
     effects: tableEffects(state.effects),
     docked: true,
     before: room.roundBefore,
+    unsent: unsentCard(view, state.ownVote),
     ...(keyboard && round !== null ? { keyHints: tableKeyHints(round.deck) } : {}),
     ...(quietUntil === null ? {} : { quietUntil }),
     ...(Center === undefined ? {} : { center: <Center /> }),

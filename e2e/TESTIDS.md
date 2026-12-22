@@ -44,8 +44,10 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `settings-more` | button in a group: show or hide what is needed seldom (`aria-expanded`); `data-group` is `room` or `device` |
 | `settings-section` | one part of it; `data-section` is the feature (a feature may have several) |
 | `theme` | the colour scheme switch in the settings sheet (system, light, dark) |
-| `connection-slot` | the notice of a lost connection or a restarting server, over the top of the table |
-| `notice` | a command the room refused or that went nowhere offline |
+| `notices` | the one slot over the top of the table that holds `notice`, `connection-slot` (the newer of the two first) and `room-notice` |
+| `connection-slot` | the banner of a lost connection, a restarting server or a vote that waits for the line |
+| `notice` | a command the room refused, that went nowhere offline, or a vote that came after the reveal; gone with the next welcome, or after 6 s in a live room |
+| `unsent-card` | the word on the outline of the person's own card that has not reached the room |
 | `room-notice` | a passing line a feature shows above the table, such as a poke aimed at you |
 | `notice-action` | the button in it, where the line offers a step (the summary once the queue is estimated) |
 | **Home (/room)** | |
@@ -89,10 +91,10 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `code-refused` | alert: wrong password |
 | `code-paused` | alert: too many wrong passwords, with the seconds until the next try |
 | `accept-new-room` | button: take the address as a new room (status `changed-hands`) |
-| `to-rooms` | link: to /room instead (status `changed-hands` or `no-room`) |
+| `to-rooms` | link: to /room instead (status `changed-hands` or `no-room`, or `connecting` for over 10 s) |
 | `rejoin` | button: take a seat again (status `kicked` or `gone`) |
 | `no-room-create` | button: make the room at this address, or a new one where the address is no name (status `no-room`) |
-| `reload` | button: reload (status `reload-required`) |
+| `reload` | button: reload (status `reload-required`, or `connecting` for over 10 s) |
 | **Seats** | |
 | `seats` | the list |
 | `seat` | one seat; `data-seat` (index), `data-role`, `data-presence`, `data-state` (`thinking`, `voted`, `revealed`, `spectator`), `data-self` |

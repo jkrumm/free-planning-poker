@@ -7,6 +7,7 @@ import { memoryStorage } from '@fpp/test-kit/storage'
 import {
   createLocalStore,
   createRoomClient,
+  NO_SIGNALS,
   type ClientPorts,
   type LocalStore,
   type StorageLike,
@@ -152,7 +153,7 @@ export function joinGuest(
         setTimeout: (run, ms) => world.clock.schedule(world.clock.now() + ms, run),
         clearTimeout: world.clock.cancel,
       },
-      signals: { onOnline: () => () => {}, onVisible: () => () => {}, onHidden: () => () => {} },
+      signals: NO_SIGNALS,
       random: random(options.ip.length + options.name.length).next,
     },
   })
@@ -320,7 +321,7 @@ export async function openSeat(
     WebSocket: socketsOf(world, options.ip, sockets),
     storage,
     timers,
-    signals: { onOnline: () => () => {}, onVisible: () => () => {}, onHidden: () => () => {} },
+    signals: NO_SIGNALS,
     random: randomFloat,
     ...(options.lookup === undefined ? {} : { lookup: options.lookup }),
   }

@@ -66,6 +66,10 @@ msgstr "Menú de la sala"
 msgid "People"
 msgstr "Personas"
 
+#: ../../apps/room/src/shell/status-screens.tsx
+msgid "This is taking longer than usual. Some company networks block live connections."
+msgstr "Está tardando más de lo normal. Algunas redes de empresa bloquean las conexiones en vivo."
+
 #: ../../apps/room/src/shell/phone-frame.tsx
 msgid "More"
 msgstr "Más"
@@ -260,6 +264,10 @@ msgstr "Salir de la sala"
 #: ../../apps/room/src/shell/seat-switch.tsx
 msgid "Spectate"
 msgstr "Observar"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Not sent yet"
+msgstr "Aún sin enviar"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/status-screens.tsx
@@ -483,6 +491,10 @@ msgstr "Sin acuerdo: de {low} a {high}"
 msgid "The server is restarting"
 msgstr "El servidor se está reiniciando"
 
+#: ../../apps/room/src/shell/status-screens.tsx
+msgid "Go to your rooms"
+msgstr "Ir a tus salas"
+
 #: ../../apps/room/src/table-entry.ts
 msgid "Decided"
 msgstr "Decidido"
@@ -666,6 +678,10 @@ msgstr "Volver a tomar asiento"
 msgid "No room here"
 msgstr "Aquí no hay ninguna sala"
 
+#: ../../apps/room/src/shell/status-screens.tsx
+msgid "Your vote is sent when the connection is back."
+msgstr "Tu voto se envía cuando vuelva la conexión."
+
 #: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "Connecting to the room…"
@@ -759,6 +775,10 @@ msgstr "Ronda {no}"
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "This page is out of date. Reload it to continue."
 msgstr "Esta página está desactualizada. Recárgala para continuar."
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "The cards were revealed before your vote arrived."
+msgstr "Las cartas se revelaron antes de que llegara tu voto."
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Other…"

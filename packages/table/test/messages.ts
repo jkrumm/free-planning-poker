@@ -10,6 +10,7 @@ export const MESSAGES: TableMessages = {
   status: (status) => status,
   card: label,
   cardBack: 'Face-down card',
+  unsent: 'Not sent yet',
   hand: 'Your cards',
   voteFor: ({ card, selected }) => `Vote ${card.label}${selected ? ', selected' : ''}`,
   clear: 'Take back my vote',

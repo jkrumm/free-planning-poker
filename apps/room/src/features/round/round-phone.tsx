@@ -7,7 +7,7 @@ import { Button, Pressable } from 'basalt-ui/ui/button'
 import { MenuItem } from 'basalt-ui/ui/menu'
 import { ArrowRight, Eye, RotateCcw, Undo2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { tableView } from '../../own-view.ts'
+import { holdsCard, tableView } from '../../own-view.ts'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { useRoomClock } from '../../shell/use-room-clock.ts'
 import { tableMessages } from '../../table-entry.ts'
@@ -207,16 +207,15 @@ export function RoundPrimary(props: { readonly sheet?: boolean }) {
 /** The round's other steps, in the dock's menu. */
 export function RoundMore() {
   const { t } = useLingui()
-  const { run } = useRoomContext()
+  const { run, state } = useRoomContext()
   const found = useRound(null)
   if (found === null) return null
   const { view, round, status } = found
   const id = round.id
   const voting = round.state === 'voting'
-  const voted = status.voters.some((voter) => voter.seat.index === view.self && voter.voted)
   return (
     <>
-      {voting && voted ? (
+      {voting && holdsCard(view, state.ownVote) ? (
         <MenuItem
           data-testid="clear-vote"
           className="justify-start"

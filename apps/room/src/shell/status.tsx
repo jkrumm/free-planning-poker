@@ -68,6 +68,9 @@ export function StatusChip({ steady }: { readonly steady: boolean }) {
 
 const screens = () => import('./status-screens.tsx')
 
+/** The banner of a vote that waits before the status says that the line is lost. */
+export const UnsentBanner = deferred(screens, 'Unsent')
+
 /**
  * The shell's own screen of each status, a chunk of its own as the first seat draws none; a feature's screen for a status
  * replaces it. `live` has none.

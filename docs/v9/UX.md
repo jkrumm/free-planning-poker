@@ -48,6 +48,7 @@ What a team estimates is a **topic**: typed, pasted as a list, or left unnamed. 
 | voted | a face-down card slides into the slot |
 | away (tab hidden 30 s) | dimmed; does not block auto reveal |
 | reconnecting | outline pulse, after 3 s of lost connection |
+| your own card, not sent yet | a dashed outline with "Not sent yet"; no count holds it, and the hand still marks the card |
 | spectator | sits in the rail beside the table, no card slot, every control of the round |
 | you | accent ring, always at the bottom centre |
 
