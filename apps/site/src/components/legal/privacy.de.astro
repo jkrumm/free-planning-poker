@@ -29,7 +29,7 @@ const href = (path: string) => localizedHref('de', path, target)
     vollständige Quellcode liegt auf <a href="https://github.com/jkrumm/free-planning-poker" target="_blank" rel="noopener noreferrer">GitHub</a>,
     sodass sich nachprüfen lässt, was die App tut.
   </p>
-  <p><small>Zuletzt aktualisiert: 11. Dezember 2026</small></p>
+  <p><small>Zuletzt aktualisiert: 22. Dezember 2026</small></p>
 
   <section id="summary">
     <h2>Kurz gesagt</h2>
@@ -181,8 +181,9 @@ const href = (path: string) => localizedHref('de', path, target)
       <li><code>basalt:panel:rail:width</code>: wie breit du das Seitenfeld gezogen hast.</li>
     </ul>
     <p>
-      Die Raum-App schreibt diese Werte, während du sie nutzt; die übrigen Seiten nur <code>basalt:scheme</code>, wenn
-      du ein Farbschema wählst. Name, Avatar, Geräte-ID, Platzgeheimnis und der Zugangscode eines Raums gehen beim
+      Die Raum-App schreibt diese Werte, während du sie nutzt. Die übrigen Seiten schreiben zwei Dinge:
+      <code>basalt:scheme</code>, wenn du ein Farbschema wählst, und die Sprache einer übersetzten Seite in
+      <code>prefs</code>, wenn du von ihr in einen Raum gehst und noch keine Sprache gespeichert ist. Name, Avatar, Geräte-ID, Platzgeheimnis und der Zugangscode eines Raums gehen beim
       Betreten eines Raums an unseren Server. Aus der früheren Version werden Name, Einstellungen, letzter Raum und
       Geräte-ID einmalig in diese Schlüssel kopiert; ihre eigenen Schlüssel bleiben, bis du sie entfernst. Löschst du die
       Websitedaten deines Browsers, verlierst du deine Plätze und deine zuletzt besuchten Räume.

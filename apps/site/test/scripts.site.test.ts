@@ -85,6 +85,8 @@ test('every allowlist entry names its page and gives a reason', () => {
     'how-it-is-built.html: <script>(function(){let e=[`pointerover`,`focusin`,`touchstart`]',
     '_astro/dist.',
     '_astro/page.astro_astro_type_script_index_0_lang.',
+    '_astro/room-language.',
+    '.html: <script type="module" src="/_astro/room-language.astro_astro_type_script_index_0_lang.',
     '_astro/umami.',
     '_astro/article-frame.astro_astro_type_script_index_0_lang.',
     '.html: <script type="module" src="/_astro/article-frame.astro_astro_type_script_index_0_lang.',

@@ -140,6 +140,17 @@ export const allowlist: readonly AllowedScript[] = [
       "v9-site-landing: the landing page's ways-in script (src/components/landing/ways.client.ts), emitted as a file because it shares the room's value parsers with the islands. Loaded at first paint, not when an island is in view.",
   },
   {
+    match: '_astro/room-language.',
+    reason:
+      "la-visitor-language: a translated page's language goes along into the room (src/scripts/room-language.ts): the script of components/room-language.astro and the chunk it shares with the ways in. On translated pages only.",
+  },
+  {
+    match:
+      '.html: <script type="module" src="/_astro/room-language.astro_astro_type_script_index_0_lang.',
+    reason:
+      'la-visitor-language: the tag of that script, on every translated page. Without it the links work and the room follows the browser.',
+  },
+  {
     match: '_astro/umami.',
     reason:
       "land-fpp-events: the registry of Umami's events and the track facade, one chunk shared by the landing page's scripts and the articles'.",
