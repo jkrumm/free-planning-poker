@@ -32,7 +32,8 @@ export default defineConfig({
   // browser, and a test holds one context per seat (rules/browser.md).
   fullyParallel: true,
   workers: Number(process.env['E2E_WORKERS'] ?? 2),
-  // One retry exists to record a trace; failOnFlakyTests keeps a test that needed it red. No flake is tolerated.
+  // The failed first attempt keeps its trace; the one retry says whether it failed twice. failOnFlakyTests keeps a test
+  // that needed it red. No flake is tolerated.
   retries: ci ? 1 : 0,
   failOnFlakyTests: true,
   // Off CI a red run stops after a few failures: a broken stack fails each test at its own timeout (60 s here, 300 s in the polish
@@ -53,7 +54,7 @@ export default defineConfig({
     locale: 'en-US',
     timezoneId: 'UTC',
     colorScheme: 'light',
-    trace: 'on-first-retry',
+    trace: 'retain-on-first-failure',
   },
   // restart.e2e.ts replaces the API (in image mode: a second compose project and a replaced container), and Docker's
   // network changes make Chrome fail an in-flight navigation of any other test with ERR_NETWORK_CHANGED. It runs alone,

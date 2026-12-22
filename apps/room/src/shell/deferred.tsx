@@ -9,7 +9,8 @@ import { type FunctionComponent, type ReactNode, useEffect, useSyncExternalStore
  */
 const parts: (() => Promise<void>)[] = []
 
-const failures = new Map<() => Promise<void>, unknown>()
+// By the part's own fetch, or by the event of a chunk Vite announced (watchChunkFailures).
+const failures = new Map<object, unknown>()
 const watchers = new Set<() => void>()
 const changed = () => {
   for (const watcher of watchers) watcher()
@@ -19,6 +20,20 @@ const watch = (watcher: () => void) => {
   return () => void watchers.delete(watcher)
 }
 const firstFailure = (): unknown => failures.values().next().value
+
+/**
+ * Hears every chunk Vite failed to load, also one no `deferred` asked for: basalt-ui's rail fetches its icons and
+ * panel itself and draws nothing when that fails. The error still reaches its asker and the error reporting.
+ */
+export function watchChunkFailures(page: EventTarget): void {
+  page.addEventListener('vite:preloadError', (event) => {
+    failures.set(event, (event as Event & { readonly payload: unknown }).payload)
+    changed()
+  })
+}
+
+/** Why a part is missing, outside a component. */
+export const partFailure = firstFailure
 
 /** Why a part is missing, while one is. */
 export const usePartFailure = (): unknown => useSyncExternalStore(watch, firstFailure)

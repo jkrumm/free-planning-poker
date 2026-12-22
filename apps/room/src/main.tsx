@@ -21,6 +21,7 @@ import { activatorOf, i18n } from './i18n.ts'
 import type { Catalogue } from './merged-catalogue.ts'
 import { schemeOf } from './prefs.ts'
 import { createAppRouter } from './router.ts'
+import { watchChunkFailures } from './shell/deferred.tsx'
 import { loadRoom } from './shell/room-parts.ts'
 
 const origin = window.location.origin
@@ -40,6 +41,7 @@ const telemetry = createBrowserTelemetry({
   schedule: (run, ms) => void window.setTimeout(run, ms),
 })
 captureGlobalErrors(window, telemetry)
+watchChunkFailures(window)
 
 const router = createAppRouter({ caught: routeErrorRecorder(telemetry) })
 const randomFloat = (): number => crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32
