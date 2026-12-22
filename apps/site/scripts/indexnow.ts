@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   batches,
@@ -12,7 +12,8 @@ import { siteOrigin } from '../src/lib/site.ts'
 import { target } from '../src/lib/target.ts'
 
 // Pings IndexNow with the production URLs that are new or changed since the last deploy: the diff of this build's
-// sitemap and the live one, which is the previous deploy's. --dry-run prints the list and sends nothing.
+// sitemap and the live one as it was before the deploy. --snapshot <file> saves that one before the deploy, --since <file>
+// reads it after; without --since the live one is fetched now. --dry-run prints the list and sends nothing.
 
 function fail(message: string): never {
   console.error(`indexnow: ${message}`)
@@ -24,6 +25,26 @@ if (target === 'beta') {
   process.exit(0)
 }
 
+const option = (name: string): string | undefined => {
+  const at = process.argv.indexOf(name)
+  return at === -1 ? undefined : (process.argv[at + 1] ?? fail(`${name} names no file`))
+}
+
+/** The sitemap the apex serves now, empty when it has none. */
+async function liveSitemap(): Promise<string> {
+  const live = await fetch(`${siteOrigin}/sitemap-0.xml`)
+  if (!live.ok && live.status !== 404)
+    fail(`the live sitemap answered ${live.status}; nothing sent`)
+  return live.ok ? live.text() : ''
+}
+
+const snapshot = option('--snapshot')
+if (snapshot !== undefined) {
+  await writeFile(snapshot, await liveSitemap())
+  console.log(`indexnow: saved the live sitemap to ${snapshot}`)
+  process.exit(0)
+}
+
 const built = join(import.meta.dir, '..', 'dist', 'production', 'sitemap-0.xml')
 const current = sitemapEntries(
   await readFile(built, 'utf8').catch(() =>
@@ -31,9 +52,10 @@ const current = sitemapEntries(
   ),
 )
 
-const live = await fetch(`${siteOrigin}/sitemap-0.xml`)
-if (!live.ok && live.status !== 404) fail(`the live sitemap answered ${live.status}; nothing sent`)
-const previous = live.ok ? sitemapEntries(await live.text()) : new Map<string, string | undefined>()
+const since = option('--since')
+const previous = sitemapEntries(
+  since === undefined ? await liveSitemap() : await readFile(since, 'utf8'),
+)
 
 const urls = changedUrls(previous, current)
 if (urls.length === 0) {

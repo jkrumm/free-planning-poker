@@ -109,6 +109,12 @@ jobs:
           FPP_UMAMI_WEBSITE_ID: 2c456a08-9a68-41e9-aece-b59250f9b6e6
           FPP_UMAMI_DOMAINS: free-planning-poker.com
         run: bun run --filter '@fpp/site' build:production
+      # IndexNow is told what changed against the sitemap the apex served before this deploy.
+      - name: Save the live sitemap
+        if: github.event_name != 'pull_request'
+        env:
+          FPP_SITE_TARGET: ${{ vars.SITE_APEX_ROUTES == 'on' && 'production' || 'beta' }}
+        run: make indexnow SNAPSHOT="$RUNNER_TEMP/live-sitemap.xml"
       - name: Deploy
         shell: bash
         env:
@@ -117,7 +123,7 @@ jobs:
           # The cutover's switch (docs/shipping.md, Site): on creates the apex's routes, anything else deletes them.
           SITE_APEX_ROUTES: ${{ vars.SITE_APEX_ROUTES }}
         run: make site-deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"
-      - run: make indexnow
+      - run: make indexnow SINCE="$RUNNER_TEMP/live-sitemap.xml"
         if: github.event_name != 'pull_request'
         env:
           # Nothing is submitted while the apex still serves v1.
