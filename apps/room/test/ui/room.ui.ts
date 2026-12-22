@@ -11,10 +11,12 @@ import {
   ALL_CASES,
   nameOf,
   pullRequestCases,
+  ROUND_STATES,
   selectCases,
   SETTINGS_STATES,
   type Case,
 } from './cases.ts'
+import { SCENARIOS } from '@fpp/table/scenarios'
 import { mount } from './mount.ts'
 import { overflowFindings } from '@fpp/test-kit/overflow'
 import { markBaseline, MODE, SHOTS_DIR } from './paths.ts'
@@ -290,12 +292,19 @@ async function openKick(page: Page, item: Case) {
   await page.getByTestId('kick-dialog').waitFor()
 }
 
+/** A round whose scenario seats people who only watch: their card stands under the result, and loads after it. */
+function hasWatchers(item: Case): boolean {
+  if (item.state.feature !== 'round') return false
+  const scenario = ROUND_STATES[item.state.name]?.scenario
+  return (SCENARIOS.find((one) => one.id === scenario)?.people.spectators.length ?? 0) > 0
+}
+
 /**
- * The result card beside the felt, and the spectators' card under it, load after the felt does, behind an empty box or
- * the table's hidden `data-pending` marker: a shot taken then misses them. A room with no view yet draws neither,
- * behind its status screen.
+ * The result card beside the felt load after the felt does, behind an empty box or the table's hidden `data-pending`
+ * marker: a shot taken then misses them. A room with no view yet draws neither, behind its status screen. The spectators'
+ * card is a lazy chunk of its own, so a round with watchers also waits for the card itself: a shot never misses it.
  */
-async function waitForResultCard(page: Page) {
+async function waitForResultCard(page: Page, item: Case) {
   await page.waitForFunction(() => {
     const box = document.querySelector('[data-testid=table-result]')
     if (box === null || box.querySelector('section') !== null) {
@@ -304,6 +313,7 @@ async function waitForResultCard(page: Page) {
     const felt = document.querySelector('[data-testid=table] > *')
     return felt === null && document.querySelector('[data-testid=status-screen]') !== null
   })
+  if (hasWatchers(item)) await page.getByTestId('spectators').waitFor({ state: 'attached' })
 }
 
 // Only a comparison is cut to the pull request's set: a named state wants its whole overflow sweep, the nightly asks for
@@ -342,7 +352,7 @@ for (const item of selected) {
     await openSeatMenu(page, item)
     await openKick(page, item)
     await expectOneScreen(page, item)
-    await waitForResultCard(page)
+    await waitForResultCard(page, item)
     if (item.shot || MODE === 'shots') {
       const png = await capture(page, item, join(SHOTS_DIR, `${name}.png`))
       if (item.shot && MODE !== 'shots') {
