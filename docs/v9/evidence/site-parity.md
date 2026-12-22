@@ -8,7 +8,7 @@ Row `v9-site-parity`. `make parity` asks a host for what the cutover must keep (
 make parity
 ```
 
-The target reads Umami's address and key from 1Password itself, through `secrets-run` and the references in `e2e/parity/umami.env.tpl`; agents run it (the owner, 2026-12-22). `make umami-visits MINUTES=<n>` prints what Umami stored of the beta host's visits, `make beta-refresh` replaces the beta's data by a fresh import of v1.
+The target reads Umami's address and key from 1Password itself, through `secrets-run` with a template of the owner's private dotfiles (`UMAMI_ENV_TPL`); agents run it (the owner, 2026-12-22). `make umami-visits MINUTES=<n>` prints what Umami stored of the beta host's visits, `make beta-refresh` replaces the beta's data by a fresh import of v1.
 
 | Variable | Default | |
 |-|-|-|
