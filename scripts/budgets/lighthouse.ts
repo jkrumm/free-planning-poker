@@ -2,7 +2,7 @@
 /**
  * The lab budgets (docs/v9/evidence/budgets.md): Lighthouse CI over the built site, served statically from its beta
  * build, or over the room shell, served by the API image from deploy/compose.yml. Prints each URL's median beside its
- * limit and exits 1 when Lighthouse CI's assertions (lighthouserc.cjs) fail. `bun scripts/budgets/lighthouse.ts
+ * limit and exits 1 when Lighthouse CI's assertions (lighthouserc.cjs, and the slowed line in lighthouserc.line.cjs) fail. `bun scripts/budgets/lighthouse.ts
  * site|room`; `make lab-site`, `make lab-room`. NO_BUILD=1 starts the image that is already there (FPP_IMAGE).
  * A mobile run's CPU slowdown is calibrated to the host first (calibration.ts).
  */
