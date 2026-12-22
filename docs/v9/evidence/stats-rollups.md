@@ -10,6 +10,7 @@ Every metric is named in `apps/api/src/core/stat-metrics.ts` with its dimension 
 |-|-|-|-|
 | `rounds` | none | rounds | rounds revealed on the day; also the marker of a rolled day, written as 0 where none |
 | `votes` | none | votes | votes in those rounds, special cards included; a round imported from v1 adds its summary's count (v9-importer) |
+| `spectator_seats` | none | seats | spectators at those rounds, v1's included; with `votes` it is `totals.estimates`, and no rate or average reads it |
 | `rounds_consensus` | none | rounds | rounds in which every voter played the same estimate, one-voter rounds included; written for the release before, read by nothing since st-metrics |
 | `rounds_by_voters` | `<2, 3-4, 5-6, 7-9, 10+>/<agreed, split>` | rounds | rounds with two or more votes, custom decks left out |
 | `rounds_by_spread` | `0`, `1`, `2`, `more` | rounds | of rounds with two or more votes for a card of a built-in deck: deck positions between the lowest and highest |

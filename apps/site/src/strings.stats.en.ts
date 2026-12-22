@@ -9,9 +9,8 @@ export const statsStrings = {
   sameDays: 'Same days last week',
   allTime: 'All time',
   estimates: {
-    allTime: 'Estimates, all time',
-    counted:
-      'All-time estimates count everybody at the table in revealed rounds, spectators included',
+    text: 'Estimates',
+    counted: 'Everybody at the table in a revealed round, spectators included',
   },
   consensusRate: {
     text: 'Consensus rate',
