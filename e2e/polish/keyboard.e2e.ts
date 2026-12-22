@@ -1,7 +1,7 @@
 /**
  * A whole round with the keyboard alone (docs/v9/UX.md, Accessibility): join, vote by digit, take the vote back,
- * reset, reveal with its confirmation, vote again, cancel an automatic reveal, decide in the hand, move on, throw a
- * reaction, remove a seat, copy the invite link, open and close the settings. Every action a table offers
+ * poke who is missing, reset, reveal with its confirmation, vote again, cancel an automatic reveal, decide in the hand,
+ * move on, throw a reaction, remove a seat, copy the invite link, open and close the settings. Every action a table offers
  * (@fpp/table's intents) is reached by Tab and pressed with Enter. At every step the focused control shows that it is
  * focused: its pixels differ from the same control without the focus.
  */
@@ -101,6 +101,14 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await page.keyboard.press('Enter')
     await expect(card(page, '5')).toHaveAttribute('aria-pressed', 'true')
 
+    // The missing names turn into pokes 20 s into the round, which began with the room.
+    const poke = page.getByRole('button', { name: 'Poke Cleo' })
+    await expect(poke).toBeVisible({ timeout: 25_000 })
+    await tabTo(page, poke, 'Poke Cleo')
+    await expectFocusSeen(page, 'Poke Cleo')
+    await page.keyboard.press('Enter')
+    await expect.poll(() => sent.filter((frame) => frame.includes('"seat.poke"'))).toHaveLength(1)
+
     const reset = page.getByTestId('centre-reset')
     await tabTo(page, reset, 'Reset')
     await expectFocusSeen(page, 'Reset')
@@ -161,7 +169,11 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await tabTo(page, reaction, 'a reaction')
     await expectFocusSeen(page, 'a reaction')
     await page.keyboard.press('Enter')
-    await expect.poll(() => sent.filter((frame) => frame.includes('"frame":"fx"'))).toHaveLength(1)
+    await expect
+      .poll(() =>
+        sent.filter((frame) => frame.includes('"frame":"fx"') && !frame.includes('"seat.poke"')),
+      )
+      .toHaveLength(1)
 
     // Another person's plate opens their menu; removing them stands last in it, and asks first.
     const plate = stage.getByRole('button', { name: 'Cleo', exact: true })
