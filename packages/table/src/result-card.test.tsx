@@ -163,6 +163,13 @@ describe('before the reveal', () => {
 })
 
 describe('beside the table', () => {
+  test('the lists offer no column resizing', async () => {
+    const { host, unmount } = await mount(laptop)
+    expect(host.querySelector('thead')).not.toBeNull()
+    expect(host.querySelector('[data-slot="table-resize"]')).toBeNull()
+    await unmount()
+  })
+
   test('a click on a row opens no dialog', async () => {
     const { host, unmount } = await mount(laptop)
     await click(host.querySelector('tbody tr td')!)
