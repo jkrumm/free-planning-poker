@@ -43,7 +43,7 @@ import { Celebration } from './celebration.tsx'
 import { useFeel } from './feel.ts'
 import { dockRow, handCountsOf, layoutOf, playfulOf, type Point, type TextStep } from './layout.ts'
 import { useMarks, type Marks } from './memory.ts'
-import { DELAY, lineAt, motionVars, type Vars } from './motion.ts'
+import { DELAY, lineAt, motionRoles, type Vars } from './motion.ts'
 import { Plain } from './plain.tsx'
 import { joinNames, resultOf, type PanelProps } from './result.ts'
 import styles from './table.module.css'
@@ -284,7 +284,11 @@ function Alone({
   const words = messages.result
   const decide = useCallback((card: Card) => onIntent({ type: 'settle', card }), [onIntent])
   return (
-    <section className={cx(styles.alone, styles.side)} aria-label={words?.title ?? messages.table}>
+    <section
+      className={cx(styles.alone, styles.side)}
+      style={motionRoles(true)}
+      aria-label={words?.title ?? messages.table}
+    >
       <Panel
         result={result}
         messages={messages}
@@ -347,7 +351,14 @@ function Beside({
   return (
     <section
       className={cx(styles.alone, styles.beside)}
-      style={{ '--bw': px(size.width), '--w': px(width), '--h': px(size.height) } as Vars}
+      style={
+        {
+          ...motionRoles(preferences.reducedMotion),
+          '--bw': px(size.width),
+          '--w': px(width),
+          '--h': px(size.height),
+        } as Vars
+      }
       aria-label={words?.title ?? messages.table}
     >
       <ScrollArea className="max-h-full" fit="wrap" aria-label={words?.title ?? messages.table}>
@@ -528,14 +539,8 @@ function Felt({
   const sweptStack = potOf(true, false).stack
   const sweptLast = swept === null ? -1 : Math.max(-1, ...swept.cards.map((card) => card.seat))
 
-  const roles = motionVars(!play)
   const rootVars: Vars = {
-    '--m-move': roles.move,
-    '--m-land': roles.land,
-    '--m-flip': roles.flip,
-    '--m-lift': roles.lift,
-    '--m-enter': roles.enter,
-    '--m-fast': roles.fast,
+    ...motionRoles(!play),
     '--bw': px(box.w),
     '--bh': px(box.h),
     '--zoom': layout.zoom,
@@ -571,80 +576,65 @@ function Felt({
       ) : null
     }
     const self = seat.index === view.self
+    // One element from the moment a card lands to the end of its round: what changes on it (its place, its face) is
+    // seen to change. Face down, one's own is also the way to take the vote back.
     const shown = revealed ? vote.card : null
-    if (shown === null) {
-      // Face down. A card that landed while the table watched travels from the hand (the viewer's own) or from its
-      // plate; the viewer's card is also the way to take the vote back.
-      const landed = play && marks.dealt.has(seat.index)
-      const nth = self && mine !== null ? hand.findIndex((card) => card.label === mine.label) : -1
-      const from = layout.hand.cards[nth]
-      const style: Vars = {
-        '--x': rest.x,
-        '--y': rest.y,
-        '--tilt': rest.tilt,
-        '--fv': print.fv,
-        '--lat': print.lat,
-        '--ci': print.ci,
-        '--fx': px(from === undefined ? 0 : from.x - spot.x),
-        '--fy': px(from === undefined ? 0 : from.y - spot.y),
-        '--fs': from === undefined ? 0.4 : thousandth(layout.hand.face.w / step.cardW),
-        '--fo': from === undefined ? 0 : 1,
-      }
-      const body = (
-        <>
-          <span className={styles.cardShadow} />
-          <span className={styles.lift}>
-            <span className={styles.flipper}>
-              <Back key="back" />
-            </span>
-          </span>
-        </>
-      )
-      const className = cx(styles.atMid, styles.card, landed && styles.dealt)
-      return self ? (
-        <span className={cx(className, styles.mine)} style={style}>
-          <Pressable
-            className="w-full"
-            aria-label={messages.clear}
-            onClick={() => onIntent({ type: 'clear' })}
-          >
-            {body}
-          </Pressable>
-        </span>
-      ) : (
-        <figure className={className} style={style} aria-label={messages.cardBack}>
-          {body}
-        </figure>
-      )
-    }
-    // Face up. On a consensus the card leaves its spot for the one stack in the middle.
+    // A card that landed while the table watched travels from the hand (the viewer's own) or from its plate.
+    const landed = shown === null && play && marks.dealt.has(seat.index)
+    const inHand = self && mine !== null ? hand.findIndex((card) => card.label === mine.label) : -1
+    const from = landed ? layout.hand.cards[inHand] : undefined
+    // On a consensus the card leaves its spot for the one stack in the middle.
+    const gathers = shown !== null && consensus
     const nth = round.votes.findIndex((candidate) => candidate.seat === seat.index)
-    const home = consensus ? stacked(stack, spot, nth, seat.index === lastVoter) : rest
+    const home = gathers ? stacked(stack, spot, nth, seat.index === lastVoter) : rest
     const style: Vars = {
       '--x': home.x,
       '--y': home.y,
       '--tilt': home.tilt,
-      '--gd': consensus && turning ? DELAY.gather(order, ring.length) : DELAY.none,
+      '--gd': gathers && turning ? DELAY.gather(order, ring.length) : DELAY.none,
       '--fv': print.fv,
       '--lat': print.lat,
       '--ci': print.ci,
       '--d': turning ? DELAY.turn(order, ring.length) : DELAY.none,
+      ...(landed
+        ? {
+            '--fx': px(from === undefined ? 0 : from.x - spot.x),
+            '--fy': px(from === undefined ? 0 : from.y - spot.y),
+            '--fs': from === undefined ? 0.4 : thousandth(layout.hand.face.w / step.cardW),
+            '--fo': from === undefined ? 0 : 1,
+          }
+        : {}),
     }
     return (
       <figure
-        className={cx(styles.atMid, styles.card, styles.up, turning && styles.turning)}
+        className={cx(
+          styles.atMid,
+          styles.card,
+          landed && styles.dealt,
+          self && shown === null && styles.mine,
+          shown !== null && turning && styles.turning,
+        )}
         style={style}
-        aria-label={messages.card(shown)}
-        data-card={shown.label}
-        data-card-of={seat.index}
+        aria-label={shown === null ? messages.cardBack : messages.card(shown)}
+        data-card={shown?.label}
+        data-card-of={shown === null ? undefined : seat.index}
       >
         <span className={styles.cardShadow} />
         <span className={styles.lift}>
           <span className={styles.flipper}>
-            <Face key="face" label={shown.label} />
-            {turning ? <Back key="back" /> : null}
+            {shown === null ? null : <Face key="face" label={shown.label} />}
+            {shown === null || turning ? <Back key="back" /> : null}
           </span>
         </span>
+        {self && shown === null ? (
+          <span className={styles.take}>
+            <Pressable
+              className="w-full"
+              aria-label={messages.clear}
+              onClick={() => onIntent({ type: 'clear' })}
+            />
+          </span>
+        ) : null}
       </figure>
     )
   }

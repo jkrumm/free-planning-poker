@@ -5,8 +5,8 @@
  *
  * The reveal, from the moment the round turns (ms): the cards turn in one wave around the table (the first at 80, the
  * last at 440 at the latest, 500 each); each value's line of the summary appears as the first card that played it
- * shows its face (260 after that turn began); the result's chart rises from 450 and stands at 700, when the outcome
- * and the next steps land and the result's foot is written. A consensus gathers the cards into one stack (420 after
+ * shows its face (260 after that turn began); the result's chart rises as the last value shows its face (700 at the
+ * latest), so no bar stands before its card; at 700 the outcome and the next steps land and the result's foot is written. A consensus gathers the cards into one stack (420 after
  * each turn, home by 1360) and plays its one celebration from 900 to 1500. The table, the names and the card spots
  * never move. Nothing moves after 1.5 s.
  *
@@ -40,8 +40,21 @@ const turnAt = (order: number, seats: number) =>
  */
 export const lineAt = (order: number, seats: number) => Math.round(turnAt(order, seats) + 260)
 
-/** The roles the stylesheet reads. Springs for everything that travels; plain eases for what only appears. */
-export function motionVars(still: boolean) {
+/** The roles the stylesheets read (`--m-*`), for the root of every part: one without them moves nothing at all. */
+export function motionRoles(still: boolean): Vars {
+  const roles = motionVars(still)
+  return {
+    '--m-move': roles.move,
+    '--m-land': roles.land,
+    '--m-flip': roles.flip,
+    '--m-lift': roles.lift,
+    '--m-enter': roles.enter,
+    '--m-fast': roles.fast,
+  }
+}
+
+/** The roles by name. Springs for everything that travels; plain eases for what only appears. */
+function motionVars(still: boolean) {
   if (still)
     return {
       move: '0ms',
@@ -75,8 +88,8 @@ export const DELAY = {
   line: (order: number, seats: number) => beat(turnAt(order, seats) + 260),
   /** A card leaving its seat for the stack of a consensus, once it has turned. */
   gather: (order: number, seats: number) => beat(turnAt(order, seats) + 420),
-  /** The result's chart rising into its place: it stands when the outcome lands. */
-  chart: beat(450),
+  /** The result's chart rising into its place, once every value it draws has shown a face (`lineAt`, in ms). */
+  chart: (faces: readonly number[]) => beat(Math.max(0, ...faces)),
   /** The outcome line and the next steps. */
   outcome: beat(OUTCOME_AT),
   /** A card of the round that ended turning face down and going back to its seat, in table order, within 240 ms. */

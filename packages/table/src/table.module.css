@@ -574,8 +574,14 @@
   transition-delay: var(--gd, 0s);
 }
 
-/* A card you can press holds basalt-ui's own button, which fills it. */
-.mine,
+/* A card you can press holds basalt-ui's own button, which fills it; on the felt it lies over the card. */
+.take {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  border-radius: var(--basalt-radius-chip);
+}
+
 .handCard,
 .reaction {
   display: flex;

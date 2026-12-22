@@ -101,13 +101,13 @@ function Distribution({
  * drawing a chart anew would cost the reveal a frame.
  */
 const chartOf =
-  (drawn: Drawn, state: 'idle' | 'shown' | 'arriving'): BoxSlot =>
+  (drawn: Drawn, state: 'idle' | 'shown' | 'arriving', delay: string): BoxSlot =>
   () => (
     <div
       className={
         state === 'idle' ? styles.chartIdle : state === 'arriving' ? styles.chartIn : styles.chart
       }
-      style={{ '--d': DELAY.chart } as Vars}
+      style={{ '--d': delay } as Vars}
       inert={state === 'idle'}
     >
       <Distribution {...drawn} idle={state === 'idle'} />
@@ -186,6 +186,8 @@ export function ResultPanel({
   }
 
   const charted = split
+  // No bar before its card: the chart comes as one, once every value it draws has shown a face.
+  const faces = delayOf === null ? [] : result.groups.map((group) => delayOf(group.label) ?? 0)
   const drawn: Drawn = {
     bars,
     most: Math.max(1, ...result.groups.map((group) => group.count)),
@@ -228,7 +230,11 @@ export function ResultPanel({
           chart={{
             label: words.votesPerCard,
             height: charted ? CHART.box : 0,
-            chart: chartOf(drawn, !charted ? 'idle' : delayOf === null ? 'shown' : 'arriving'),
+            chart: chartOf(
+              drawn,
+              !charted ? 'idle' : delayOf === null ? 'shown' : 'arriving',
+              DELAY.chart(faces),
+            ),
           }}
           bodySize={{ height: votersHeight(result, words.missing !== undefined) }}
           body={votersIn(tables)}
