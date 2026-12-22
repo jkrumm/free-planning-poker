@@ -111,13 +111,13 @@ msgstr "Zurücksetzen"
 msgid "Round timer"
 msgstr "Rundentimer"
 
-#: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "Reset sound, calm mode, vibration and notices? The room's settings stay."
-msgstr "Ton, Ruhemodus, Vibration und Hinweise zurücksetzen? Die Einstellungen des Raums bleiben."
-
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Animals"
 msgstr "Tiere"
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Reset sound, calm mode, vibration and notices? The room's settings stay."
+msgstr "Ton, Ruhemodus, Vibration und Hinweise zurücksetzen? Die Einstellungen des Raums bleiben."
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Fibonacci"

@@ -111,13 +111,13 @@ msgstr "Reiniciar"
 msgid "Round timer"
 msgstr "Temporizador de ronda"
 
-#: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "Reset sound, calm mode, vibration and notices? The room's settings stay."
-msgstr "¿Restablecer sonido, modo tranquilo, vibración y avisos? Los ajustes de la sala no cambian."
-
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Animals"
 msgstr "Animales"
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Reset sound, calm mode, vibration and notices? The room's settings stay."
+msgstr "¿Restablecer sonido, modo tranquilo, vibración y avisos? Los ajustes de la sala no cambian."
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Fibonacci"
