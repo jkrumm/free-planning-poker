@@ -94,7 +94,7 @@ const vs = section === 'vs' && entry ? (entry.data as VsData) : undefined
 const relatedList = vs && entry ? await relatedPosts({ section: 'vs', id: entry.id, tool: vs.tool }, locale, strings) : undefined
 // A term leads up to the glossary; the same trail as the page's BreadcrumbList.
 const trail =
-  section === 'glossary' && entry
+  section === 'glossary' && entry && !entry.data.draft
     ? breadcrumbs(Astro.url.pathname, entry.data.title, strings, locale).map((crumb, index, all) => ({
         label: crumb.name,
         href: crumb.path,
