@@ -1,0 +1,20 @@
+title: "A lost line is known at once and a vote that never left does not look cast: offline without delay, one notice at a time, and a slow connection that says why"
+kind: bug
+seat: {tier: opus, effort: high, why: "Connection state, pending votes and notices meet here, and the last fix in this area left a hidden refusal behind."}
+prio: 60
+repo: free-planning-poker
+after: [ax-storage]
+facts:
+  why: "With one line cut, the voter reads \"2 of 3 voted\" and \"Your seat and your vote are kept\" while the others read \"1 of 3\"; after the reveal the room refuses the vote with \"The room did not accept that\". The client listens for online and not for offline, so the room plays on for up to 26 s. A refusal sits hidden under the banner as an empty bar and pushes the table down 56 px. Behind a proxy that blocks WebSockets the card \"The table appears in a moment\" never ends."
+  what: "packages/room-client/src/client.ts and backoff.ts, apps/room/src/shell/status.tsx, room-shell.tsx, the own card in packages/table/src/table.tsx, packages/i18n, apps/site/src/content/docs/connection.md with translations, apps/room/test/ui cases."
+  change: |-
+    1. The browser's offline event counts as a loss without the grace.
+    2. After 2 s pending, or at once when the line is not live, the own card is an outline with "Not sent yet", the own count leaves it out, and the banner says "Your vote is sent when the connection is back."
+    3. A vote refused with round_closed reads "The cards were revealed before your vote arrived."
+    4. Banner and refusal share one slot over the felt, newest on top; nothing moves down; a refusal goes when the room is live.
+    5. After 10 s of connecting: "This is taking longer than usual. Some company networks block live connections." with Reload page and Go to your rooms.
+  acceptance: |-
+    - A simulator seed with a cut line: the voter's own count never exceeds what the others see by more than 2 s.
+    - Client tests for the offline signal and a socket that never answers; a shell test that no refusal survives live.
+    - Shots of both notices and of the slow connection at 1280 and 390.
+    - `make check-fast` and `make ui-test` pass.

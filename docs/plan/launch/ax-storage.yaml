@@ -1,0 +1,13 @@
+title: "The room opens with browser storage blocked: storage falls back to memory instead of leaving a blank page"
+kind: bug
+seat: {role: lead, moveUp: true}
+prio: 70
+repo: free-planning-poker
+facts:
+  why: "apps/room/src/main.tsx reads window.localStorage while it starts. A browser that blocks site data throws there and nothing is drawn (reproduced with a throwing getter: empty body, SecurityError). storage.ts already survives a failing store but is never reached."
+  what: "apps/room/src/main.tsx, the storage module it hands the store to, the site scripts that read storage (apps/site/src/components/landing/ways.client.ts), their tests."
+  change: "Take localStorage and sessionStorage through one guard that falls back to a store in memory. The room says once, in a notice, that this browser keeps nothing, so a reload loses the seat. Six languages."
+  acceptance: |-
+    - A browser test with a throwing localStorage reaches the name field, sits down and votes; it fails today.
+    - The landing page runs with the same browser and logs no error.
+    - `make check-fast` passes.
