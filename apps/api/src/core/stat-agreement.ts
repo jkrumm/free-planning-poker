@@ -2,7 +2,7 @@
  * How closely one round's voters agreed, as the two dimensions `stat_daily` counts it under. Pure, and the one rule for
  * the rollup job and the importer. A round with fewer than two votes is in neither, as is a round of a custom deck.
  */
-import { DECKS, type BuiltInDeckId } from '@fpp/room-core/types'
+import { DECKS, distance, type BuiltInDeckId } from '@fpp/room-core/types'
 import { CUSTOM_DECK } from './stat-metrics.ts'
 
 /** Votes in the round, special cards included. */
@@ -37,12 +37,17 @@ const voterBucket = (voters: number): VoterBucket => {
 }
 
 /** The distance between the lowest and the highest card of the deck played by two votes at least. */
-function spreadBucket(deck: string, played: AgreementRound['distribution']): SpreadBucket | null {
-  const order = DECKS[deck as BuiltInDeckId]?.cards.map((card) => card.label) ?? []
-  const ranked = played.filter(({ label, count }) => count > 0 && order.includes(label))
+function spreadBucket(name: string, played: AgreementRound['distribution']): SpreadBucket | null {
+  const deck = DECKS[name as BuiltInDeckId]
+  if (deck === undefined) return null
+  // A special card, or a value off the deck, is at no distance from anything, itself included.
+  const ranked = played.filter(
+    ({ label, count }) => count > 0 && distance(deck, label, label) !== null,
+  )
   if (ranked.reduce((sum, { count }) => sum + count, 0) < 2) return null
-  const places = ranked.map(({ label }) => order.indexOf(label))
-  const apart = Math.max(...places) - Math.min(...places)
+  const apart = Math.max(
+    ...ranked.flatMap((a) => ranked.map((b) => distance(deck, a.label, b.label) ?? 0)),
+  )
   return apart > 2 ? 'more' : (String(apart) as SpreadBucket)
 }
 
