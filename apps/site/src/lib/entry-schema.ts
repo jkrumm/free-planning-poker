@@ -18,7 +18,7 @@ export const entrySchema = z.object({
 
 export type EntryData = z.infer<typeof entrySchema>
 
-/** The pillar guide: its h1 is always written out above the byline, so `heading` is required; `title` names it in tabs and trails. */
+/** The pillar guide: its h1 is always written out above the byline, so `heading` is required; `title` also names it in trails and navigation. */
 export const pillarSchema = entrySchema.extend({
   heading: z.string(),
 })
