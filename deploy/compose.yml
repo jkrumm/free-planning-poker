@@ -44,6 +44,11 @@ services:
     # Loopback by default: put a reverse proxy in front, or set FPP_BIND=0.0.0.0 to publish the port.
     ports:
       - '${FPP_BIND:-127.0.0.1}:${FPP_PORT:-7740}:7740'
+    # The API listens above port 1024 as an unprivileged user, so it needs no capability and can gain none.
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     init: true
     mem_limit: 512m
     # The app drains in 20 s; the rest is slack for the runtime.
