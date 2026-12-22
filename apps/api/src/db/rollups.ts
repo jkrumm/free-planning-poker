@@ -32,6 +32,8 @@ import {
   SPLIT,
 } from '../core/stat-agreement.ts'
 import {
+  ACTIVATION_DAYS,
+  ACTIVATION_VOTERS,
   CUSTOM_DECK,
   cardDimension,
   hourDimension,
@@ -66,6 +68,28 @@ const unwrapped = (column: SQL) =>
 
 const num = (value: unknown): number => Number(value ?? 0)
 
+/**
+ * The rooms created on `day` that are activated (`rooms_activated`). A round's voters are the votes of its distribution,
+ * or of v1's summary for an imported one.
+ */
+const countActivated = (day: string) =>
+  Effect.gen(function* () {
+    const db = yield* Db
+    const { from, to } = span(day)
+    const until = span(addDays(day, ACTIVATION_DAYS - 1)).to
+    const [row] = rowsOf<{ rooms: unknown }>(
+      yield* db.execute(sql`
+      SELECT count(*) AS rooms FROM fpp.room m
+      WHERE m.created_at >= ${from} AND m.created_at < ${to} AND EXISTS (
+        SELECT 1 FROM fpp.round r
+        WHERE r.room_id = m.id AND r.revealed_at >= ${from} AND r.revealed_at < ${until}
+          AND coalesce((${unwrapped(sql`r.summary`)}->>'count')::int,
+                (SELECT sum((e->>'count')::int) FROM jsonb_array_elements(${unwrapped(sql`r.distribution`)}) AS e))
+              >= ${ACTIVATION_VOTERS})`),
+    )
+    return num(row?.rooms)
+  }).pipe(Effect.orDie)
+
 /** Every metric the job owns for one day, from the stored history. A day always has the scalar rows, a zero included. */
 export const computeDay = (day: string) =>
   Effect.gen(function* () {
@@ -95,7 +119,8 @@ export const computeDay = (day: string) =>
     WHERE r.revealed_at >= ${from} AND r.revealed_at < ${to} GROUP BY 1, 2`)
     const [created = {}] = yield* query(sql`
     SELECT count(*) AS rooms FROM fpp.room
-    WHERE origin = 'v9' AND created_at >= ${from} AND created_at < ${to}`)
+    WHERE created_at >= ${from} AND created_at < ${to}`)
+    const activated = yield* countActivated(day)
     const [devices = {}] = yield* query(sql`
     SELECT count(*) AS estimators,
            count(*) FILTER (WHERE NOT EXISTS (
@@ -136,6 +161,7 @@ export const computeDay = (day: string) =>
       { metric: METRIC.votes, dimension: '', value: num(votes['votes']) },
       { metric: METRIC.roundsConsensus, dimension: '', value: num(rounds['consensus']) },
       { metric: METRIC.roomsCreated, dimension: '', value: num(created['rooms']) },
+      { metric: METRIC.roomsActivated, dimension: '', value: activated },
       { metric: METRIC.roomsActive, dimension: '', value: num(rounds['rooms']) },
       { metric: METRIC.estimators, dimension: '', value: num(devices['estimators']) },
       { metric: METRIC.estimatorsNew, dimension: '', value: num(devices['fresh']) },
@@ -202,10 +228,10 @@ const replaceDay = (args: { readonly day: string; readonly rows: readonly StatRo
 export type ComputeDay = (day: string) => Effect.Effect<StatRow[], never, Db>
 
 /**
- * Rolls one day in one transaction, under an advisory lock so that two API containers overlapping in a handoff do not
- * both work: the one that cannot take the lock returns `false` at once and does nothing.
+ * Runs `work` in one transaction under the rollup's advisory lock, so that two API containers overlapping in a handoff do
+ * not both work: the one that cannot take the lock returns `false` at once and does nothing.
  */
-export const rollupDay = (args: { readonly day: string; readonly compute?: ComputeDay }) =>
+const locked = <E, R>(work: Effect.Effect<void, E, R>) =>
   Effect.gen(function* () {
     const transactions = yield* Transactions
     return yield* transactions.run(
@@ -217,12 +243,40 @@ export const rollupDay = (args: { readonly day: string; readonly compute?: Compu
           ),
         )
         if (lock?.locked !== true) return false
-        const rows = yield* (args.compute ?? computeDay)(args.day)
-        yield* replaceDay({ day: args.day, rows })
+        yield* work
         return true
       }),
     )
   }).pipe(Effect.orDie)
+
+/** Rolls one day. */
+export const rollupDay = (args: { readonly day: string; readonly compute?: ComputeDay }) =>
+  locked(
+    Effect.gen(function* () {
+      const rows = yield* (args.compute ?? computeDay)(args.day)
+      yield* replaceDay({ day: args.day, rows })
+    }),
+  )
+
+/**
+ * Counts `rooms_activated` again for those of `days` that are rolled, and touches no other metric: a room may activate
+ * after its day was rolled for the last time.
+ */
+export const rollupActivation = (days: readonly string[]) =>
+  locked(
+    Effect.gen(function* () {
+      const db = yield* Db
+      for (const day of days) {
+        const value = yield* countActivated(day)
+        yield* db.execute(sql`
+          INSERT INTO fpp.stat_daily (day, metric, dimension, value)
+          SELECT ${day}::date, ${METRIC.roomsActivated}, '', ${value}::float8
+          WHERE EXISTS (SELECT 1 FROM fpp.stat_daily
+                        WHERE day = ${day}::date AND metric = ${METRIC.rounds} AND dimension = '')
+          ON CONFLICT (day, metric, dimension) DO UPDATE SET value = excluded.value`)
+      }
+    }),
+  )
 
 export type DayCounts = {
   readonly rooms: number
@@ -287,6 +341,8 @@ export const firstDayToRoll = (today: string) =>
 
 /** Weeks of the `weeks` list, and the days of the heatmap and the week-over-week figures. */
 const WEEKS_SHOWN = 52
+/** Days of the rooms created and activated, today included: eight weeks. */
+const ACTIVATION_DAYS_SHOWN = 56
 /** Days of the open tables' peaks, today included. */
 const PEAK_DAYS_SHOWN = 30
 
@@ -321,6 +377,7 @@ export type RolledStats = {
   readonly heatmap: { weekday: number; hour: number; rounds: number }[]
   readonly weekOverWeek: WeekOverWeek
   readonly tablesOpenByDay: { day: string; peak: number }[]
+  readonly activationByDay: { day: string; created: number; activated: number }[]
 }
 
 const figures = (
@@ -406,6 +463,14 @@ export const readStats = (args: { readonly today: string }) =>
     WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.votes}, ${METRIC.roomsCreated}, ${METRIC.estimatorsNew})
       AND day >= ${recentFrom}::date AND day <= ${args.today}::date`)
 
+    const activation = yield* query(sql`
+    SELECT a.day::text AS day, c.value AS created, a.value AS activated
+    FROM fpp.stat_daily a
+    JOIN fpp.stat_daily c ON c.day = a.day AND c.metric = ${METRIC.roomsCreated} AND c.dimension = ''
+    WHERE a.metric = ${METRIC.roomsActivated} AND a.dimension = ''
+      AND a.day >= ${addDays(args.today, 1 - ACTIVATION_DAYS_SHOWN)}::date AND a.day <= ${args.today}::date
+    ORDER BY a.day`)
+
     const peaks = yield* query(sql`
     SELECT day::text AS day, value FROM fpp.stat_daily
     WHERE metric = ${METRIC.tablesOpenPeak} AND dimension = ''
@@ -476,6 +541,11 @@ export const readStats = (args: { readonly today: string }) =>
             a.deck.localeCompare(b.deck) || b.votes - a.votes || a.label.localeCompare(b.label),
         ),
       heatmap,
+      activationByDay: activation.map((row) => ({
+        day: String(row['day']),
+        created: num(row['created']),
+        activated: num(row['activated']),
+      })),
       tablesOpenByDay: peaks.map((row) => ({ day: String(row['day']), peak: num(row['value']) })),
       weekOverWeek: { workingDays: spans.workingDays, ...comparison(recentRows, spans) },
     } satisfies RolledStats

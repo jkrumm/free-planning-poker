@@ -78,6 +78,13 @@ const StatsBody = t.Object({
   heatmap: t.Array(t.Object({ weekday: t.Integer(), hour: t.Integer(), rounds: t.Number() })),
   /** Rooms with a live runtime on the process that answered, as of `computedAt`. */
   tablesOpen: t.Integer(),
+  /**
+   * Rooms created per UTC day over the last eight weeks, oldest first, today included, and those of them with a round two
+   * or more voted in within seven days; the last seven days are still filling. A day not rolled is not listed.
+   */
+  activationByDay: t.Array(
+    t.Object({ day: t.String(), created: t.Integer(), activated: t.Integer() }),
+  ),
   /** The peak of open tables per UTC day over the last 30 days, oldest first; a day nothing sampled is not listed. */
   tablesOpenByDay: t.Array(t.Object({ day: t.String(), peak: t.Integer() })),
   weekOverWeek: t.Object({ workingDays: t.Integer(), ...comparison }),

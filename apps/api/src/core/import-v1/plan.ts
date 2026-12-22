@@ -14,7 +14,13 @@ import { DECKS, DEFAULT_DECK_ID, parseSlug, parseV1Address } from '@fpp/room-cor
 import type { AddressKind } from '../address.ts'
 import { agreementOf } from '../stat-agreement.ts'
 import { addDays } from '../stat-calendar.ts'
-import { cardDimension, hourDimension, METRIC } from '../stat-metrics.ts'
+import {
+  ACTIVATION_DAYS,
+  ACTIVATION_VOTERS,
+  cardDimension,
+  hourDimension,
+  METRIC,
+} from '../stat-metrics.ts'
 import { hashVisitor, utcDay } from '../visitor.ts'
 import { countRetention } from './retention.ts'
 import type { DayCounts, V1Data, V1Room, V1Vote } from './v1-reader.ts'
@@ -322,7 +328,20 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
     if (agreement.spread !== null)
       day.spread.set(agreement.spread, (day.spread.get(agreement.spread) ?? 0) + 1)
   }
-  for (const room of data.rooms) dayOf(utcDay(room.firstUsedAt)).created += 1
+  const createdOn = new Map(data.rooms.map((room) => [room.id, utcDay(room.firstUsedAt)]))
+  for (const day of createdOn.values()) dayOf(day).created += 1
+  const activated = new Set<number>()
+  for (const vote of data.votes) {
+    const created = createdOn.get(vote.roomId)
+    if (created === undefined || vote.count < ACTIVATION_VOTERS) continue
+    const day = utcDay(vote.votedAt)
+    if (day >= created && day <= addDays(created, ACTIVATION_DAYS - 1)) activated.add(vote.roomId)
+  }
+  const activatedOn = new Map<string, number>()
+  for (const id of activated) {
+    const day = createdOn.get(id) ?? ''
+    activatedOn.set(day, (activatedOn.get(day) ?? 0) + 1)
+  }
   const all = [
     ...days.keys(),
     ...data.cards.keys(),
@@ -368,6 +387,7 @@ function planStats(data: V1Data): { stats: PlannedStat[]; days: Plan['days'] } {
     push(day, METRIC.votes, '', of?.votes ?? 0)
     push(day, METRIC.roundsConsensus, '', of?.consensus ?? 0)
     push(day, METRIC.roomsCreated, '', of?.created ?? 0)
+    push(day, METRIC.roomsActivated, '', activatedOn.get(day) ?? 0)
     push(day, METRIC.roomsActive, '', of?.rooms.size ?? 0)
     push(day, METRIC.estimators, '', voters.size)
     push(day, METRIC.estimatorsNew, '', fresh)

@@ -13,7 +13,8 @@ export type StatsSpan = Omit<Span, 'from' | 'to' | 'estimatorsNew'> & {
 
 type WeekOverWeek = StatsBody['weekOverWeek']
 
-export type Stats = Omit<StatsBody, 'weekOverWeek' | 'agreement' | 'last7'> & {
+/** `agreement`, `last7` and `activationByDay` are on the API for readers other than this page. */
+export type Stats = Omit<StatsBody, 'weekOverWeek' | 'agreement' | 'last7' | 'activationByDay'> & {
   weekOverWeek: {
     workingDays: WeekOverWeek['workingDays']
     current: StatsSpan
