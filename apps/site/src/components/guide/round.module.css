@@ -43,17 +43,27 @@
   margin: 0;
   padding: calc(var(--basalt-space) * 3) calc(var(--basalt-space) * 2);
   border: calc(var(--basalt-space) * 1.5) solid var(--basalt-table-rail);
-  border-radius: 9999px;
+  border-radius: var(--basalt-radius-card);
   background: var(--basalt-table-felt);
 
   & > span:has(i) {
+    position: relative;
     display: grid;
     justify-items: center;
+    inline-size: var(--card);
     gap: calc(var(--basalt-space) * 1);
   }
 
-  & i {
+  /* On a phone only the two the text is about have the room. */
+  & > :not(:first-child, :last-child) i {
     display: none;
+  }
+
+  & i {
+    position: absolute;
+    inset-block-start: 100%;
+    padding-block-start: calc(var(--basalt-space) * 1);
+    white-space: nowrap;
     font-size: var(--basalt-text-xs);
     line-height: var(--basalt-text-xs-lh);
     font-style: normal;
@@ -125,13 +135,16 @@
 @container (width >= 40rem) {
   .row {
     gap: 0;
+    border-radius: 9999px;
 
     & > span:has(i) {
       inline-size: calc(var(--basalt-space) * 20);
     }
 
-    & i {
+    & > :nth-child(n) i {
+      position: static;
       display: block;
+      padding: 0;
     }
   }
 
@@ -144,6 +157,11 @@
 @container (width >= 64rem) {
   @media screen and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
+      /* The room of the two quotes is kept at every step, so that the table stands still. */
+      .stage {
+        grid-template-rows: auto minmax(calc(var(--basalt-space) * 25), auto);
+      }
+
       .table {
         display: block;
       }

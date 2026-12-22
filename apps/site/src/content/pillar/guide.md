@@ -62,7 +62,7 @@ Friederike then moves up to the 5 and Pål comes down to the 8. The team looks a
 
 <!-- stage:hidden -->
 
-The effect is called anchoring. In an experiment from 1974, a wheel of fortune was spun in front of people, who then estimated how many of the countries in the United Nations are African. [The number on the wheel pulled their answers](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf), although it had nothing to do with the question.
+The effect is called anchoring. In an experiment from 1974, a wheel of fortune was spun in front of people, who then estimated what percentage of the countries in the United Nations are African. [The number on the wheel pulled their answers](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf), although it had nothing to do with the question.
 
 <!-- stage:wheel -->
 
