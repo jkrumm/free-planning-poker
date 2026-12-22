@@ -1,6 +1,6 @@
 # apps/room
 
-The room app: a Vite SPA, client only, served by the API under `/room` and `/_room` (`docs/v9/ARCHITECTURE.md`, Topology and Client). A room is one screen under one bar, drawn as a game (`docs/v9/UX.md`, The frame and its look). `src/shell` is that frame and draws what the features registered in `src/features/index.ts` contribute. Its `data-testid`s outlive every redesign: `e2e/TESTIDS.md`.
+The room app: a Vite SPA, client only, served by the API under `/room` and `/_room`. A room is one screen under one bar, drawn as a game (`docs/v9/UX.md`, The frame and its look). `src/shell` is that frame and draws what the features registered in `src/features/index.ts` contribute. `data-testid`s outlive redesigns: `e2e/TESTIDS.md`.
 
 ## Where things are
 
@@ -26,13 +26,13 @@ The room app: a Vite SPA, client only, served by the API under `/room` and `/_ro
 
 - **The topic queue is a panel, never a settings section** (`features/topics`). A `topic.add` stays under the runtime's 16 KiB frame (`topics.rules.ts`); a longer frame closes the socket.
 - **Layout follows the room's container, never the viewport.** The breakpoints are the constants of `src/shell/layout.ts`; the table's size and its stages (`table-stage.tsx`, `phone-frame.tsx`; the rail from 700 px is basalt-ui's `PanelRail`, fed by `use-rail.tsx`) follow `docs/v9/UX.md`, Layout by size, and the matrix `docs/v9/evidence/room-layout.md`: from 700 px the stage is the felt with its hand beside the round's column (the features' docks over the result card, `setRoundColumn`), and `test/ui/layout.ui.ts` holds them. A part wider than the screen widens a mobile browser's viewport.
-- **One voice, and focus stays.** Lines for a screen reader go through `announce` (`src/shell/announcer.tsx`, a queued log); no other part gets a live region for the round. A control that replaces the focused one needs an entry in `src/shell/use-round-focus.ts` if focus should follow to it.
+- **One voice**: a round's lines go through `announce`, never a live region of a part; focus follows `use-round-focus.ts`.
 - **The table is docked** (`TableProps.docked`): the round dock (`features/round`) owns the topic and timer; the table draws the cards, hand, reactions, result card and Decide. Each step stands once: the room's felt holds Reveal and Reset (`centre-*` ids), and the round dock draws vote again, next topic and any step the felt on screen has none of (`feltSteps`, set by `table-stage.tsx`); a phone's felt draws none while people vote.
 - **Every visible string is a message**, in all six languages in the same change (`.claude/rules/strings.md`). A message takes a named value (`const name = seat.name`, `Remove ${name}`).
 - **No number that could be a card outside the hand.** The privacy check searches the page for 8, 13 and 21 as tokens, SVG path data included: a lucide icon whose path holds one (`UserX`, `House`) fails it. Check new icons.
 - **Nothing reads `window` or storage but `main.tsx`**; a component takes `useAppEnv()`, so the tests run the app on the simulator's network and clock.
-- **A new element a person can use gets a `data-testid`** and a row in `e2e/TESTIDS.md`; `test/rules.test.ts` reads the source.
-- **Lint** is basalt-ui's preset (`basalt-ui lint`); a waiver ends in `-- <why>`, and `.basalt/record.txt` is regenerated with `basalt-ui lint --stats`. The room's `h1` is the switcher's `Heading` (`BarTitle` on a phone); a sentence as a card title is `CardBand wrap`.
+- **A new element a person can use gets a `data-testid`** and a row in `e2e/TESTIDS.md`.
+- **Lint** is basalt-ui's preset (`basalt-ui lint`); a waiver ends in `-- <why>`, and `.basalt/record.txt` is regenerated with `basalt-ui lint --stats`. The room's `h1` is the switcher's `Heading`; a sentence as a card title is `CardBand wrap`.
 
 ## Rules
 
@@ -54,4 +54,4 @@ Design review of one state (`basalt-design-reviewer`): `cd apps/room && bunx --n
 - **One render test file per feature, beside its code**: `src/features/<name>/<name>.test.tsx`, the shell's in `src/shell`. A file over its limit (40 ms per test, 3 s at least; `scripts/unit-times.ts`) splits by part (`<name>-<part>.test.tsx`). 
 - **A page has one toast queue, and the last mounted `ToastHost` takes it.** A test that reads toasts opens one app, seats the others with `joinGuest`, and runs the host's timers on Bun's fake ones (`src/features/presence/presence.test.tsx`).
 - `openSeat(world, { features })` takes another registry (`test/sample-features`).
-- Time moves with `world.advance(ms)`; no test sleeps. Type with `seat.type`, submit with `seat.submit`: happy-dom does not submit a form on a button's click. A sheet or palette renders outside the seat: query `document`.
+- Time moves with `world.advance(ms)`; no test sleeps. Type with `seat.type`, submit with `seat.submit`: happy-dom does not submit a form on a button's click. Sheets and the palette render outside the seat: query `document`.
