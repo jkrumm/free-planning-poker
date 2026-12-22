@@ -19,10 +19,6 @@ msgstr "Aún sin votos"
 msgid "Refresh summary"
 msgstr "Actualizar resumen"
 
-#: ../../apps/room/src/features/summary/offer.tsx
-msgid "No topic is waiting. The summary is in the Topics panel."
-msgstr "No queda ningún tema en espera. El resumen está en el panel Temas."
-
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Copy as Markdown"
 msgstr "Copiar como Markdown"
@@ -40,6 +36,10 @@ msgstr "Dispersión de {0} a {1}"
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "The summary could not be loaded. Refresh it to try again."
 msgstr "No se pudo cargar el resumen. Actualízalo para volver a intentarlo."
+
+#: ../../apps/room/src/features/summary/offer.tsx
+msgid "Open summary"
+msgstr "Abrir resumen"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Export as CSV"
@@ -74,6 +74,10 @@ msgstr "Valor final {value}"
 #: ../../apps/room/src/features/summary/use-export.ts
 msgid "Summary copied as Markdown."
 msgstr "Resumen copiado como Markdown."
+
+#: ../../apps/room/src/features/summary/offer.tsx
+msgid "All topics estimated"
+msgstr "Todos los temas estimados"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 #: ../../apps/room/src/features/summary/use-export.ts

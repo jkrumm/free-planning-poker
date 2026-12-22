@@ -20,6 +20,9 @@ export const NO_FELT_STEPS: FeltSteps = { reveal: false, next: false }
  */
 export type CommandGate = (command: Command, send: () => Promise<void>) => boolean
 
+/** The step a passing line offers, as a button in it: taking it ends the line. */
+export type NoticeAction = { readonly label: string; readonly run: () => void }
+
 /** What the shell gives every feature: the room, the own seat, the device's preferences and the live region. */
 export type RoomContextValue = {
   /**
@@ -44,8 +47,8 @@ export type RoomContextValue = {
   readonly leaveFor: ((to: string | null) => Promise<void>) | null
   /** Registers a gate in front of `run` and returns its removal; an effect's job. */
   readonly addGate: (gate: CommandGate) => () => void
-  /** Shows a passing line above the table and says it in the live region. */
-  readonly showNotice: (text: string) => void
+  /** Shows a passing line above the table, with the one step it offers if any, and says the line in the live region. */
+  readonly showNotice: (text: string, action?: NoticeAction) => void
   readonly prefs: Prefs
   readonly setPrefs: (change: Partial<Prefs>) => void
   /**

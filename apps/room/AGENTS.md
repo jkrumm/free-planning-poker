@@ -20,7 +20,7 @@ The room app: a Vite SPA, client only, served by the API under `/room` and `/_ro
 1. `src/features/<name>/feature.tsx`: `export const feature = defineFeature({ id: '<name>', ... })`. It may contribute header items, a panel, a settings section, screens by connection status, commands, `keys`, a `dock`, the table's `center` and an `observer`; `src/shell/feature.ts` documents each.
 2. One line in `src/features/index.ts`, in directory order. Duplicate ids, status screens or command ids fail at load.
 3. `bun run i18n` gives the directory its catalogue, `packages/i18n/locales/<name>/`; fill `de`, `es`, `fr`, `zh` and `pt-BR`. A feature with no message goes in `WITHOUT_STRINGS` (`packages/i18n/lingui.config.ts`).
-4. Components take `useRoomContext()` (`src/shell/room-context.tsx`) and never open a client. `addGate` (`room-shell.tsx`) takes a command over before `run` sends it; `showNotice` shows a line over the table's top margin.
+4. Components take `useRoomContext()` (`src/shell/room-context.tsx`) and never open a client. `addGate` (`room-shell.tsx`) takes a command over before `run` sends it; `showNotice` shows a line over the table's top margin, with one button if you give it an action.
 
 ## Conventions
 
