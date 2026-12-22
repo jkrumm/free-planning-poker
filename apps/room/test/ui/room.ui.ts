@@ -313,7 +313,7 @@ function hasWatchers(item: Case): boolean {
 async function waitForResultCard(page: Page, item: Case) {
   await page.waitForFunction(() => {
     const box = document.querySelector('[data-testid=table-result]')
-    if (box === null || box.querySelector('section') !== null) {
+    if (box === null || box.querySelector('[data-slot="scroll-area"], section') !== null) {
       return document.querySelector('[data-pending]') === null
     }
     const felt = document.querySelector('[data-testid=table] > *')

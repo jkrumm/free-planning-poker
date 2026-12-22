@@ -184,6 +184,24 @@ describe('the hand by keyboard', () => {
   })
 })
 
+describe('the reactions by keyboard', () => {
+  test('are one tab stop, moved along by the arrows', async () => {
+    const { world, seats, close } = await table(['Ann'], 75)
+    const [ann] = seats as [Tab]
+    const reactions = () =>
+      [...ann.byId('stage').querySelectorAll<HTMLElement>('[data-roving-item]')].filter(
+        (item) => item.dataset['testid'] !== 'card',
+      )
+    const stops = () => reactions().map((item) => item.tabIndex)
+    expect(stops()).toEqual([0, -1, -1, -1, -1])
+    await flush(async () => reactions()[0]!.focus())
+    await press(world, 'ArrowRight')
+    expect(document.activeElement).toBe(reactions()[1]!)
+    expect(stops()).toEqual([-1, 0, -1, -1, -1])
+    await close()
+  })
+})
+
 describe('the single keys, switched off (WCAG 2.1.4)', () => {
   test('R, N, the letters and the digits do nothing; Enter still reveals', async () => {
     const { world, seats, close } = await table(['Ann'], 74)
