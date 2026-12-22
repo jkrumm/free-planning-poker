@@ -1,8 +1,10 @@
 title: "CI proves a change once: the closed arena leaves it, Lighthouse runs at night, the image is published only when it changed, and polish starts at once"
 kind: chore
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 prio: 60
 repo: free-planning-poker
+issue: 9379
+outcome: done
 facts:
   why: "The arena closed on 2026-12-07 and still scores every change of the table (46 of 121 runs, 180 s each). The two Lighthouse jobs took 339 minutes in 30 days and were red only for planted faults. publish-image runs on every documentation commit. Polish was the last job in 50 of 87 green runs because it waits for an image it does not use."
   what: ".github/workflows/ci.yml, nightly.yml and publish-image.yml, .github/arena.sh, .github/lanes, .github/gate.sh and gate.test.ts, e2e/polish/keyboard.e2e.ts, docs/development.md."
