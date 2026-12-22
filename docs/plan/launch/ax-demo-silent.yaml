@@ -1,0 +1,13 @@
+title: "The landing page's demo is silent for screen readers while it plays itself"
+kind: bug
+seat: {role: light, moveUp: true}
+prio: 40
+repo: free-planning-poker
+facts:
+  why: "The demo changes visible live regions 34 times in its first minute (\"1 of 4 players voted\", \"Revealing in 2 seconds\") without being asked, although docs/design/landing.md says it is silent. The live line of packages/table/src/table.tsx:794 does it."
+  what: "packages/table/src/table.tsx and contract.ts, apps/site/src/components/landing/game.tsx, e2e/site."
+  change: "The table takes an optional preference quiet that turns its live lines off. The demo sets it until a visitor takes over."
+  acceptance: |-
+    - A test in `e2e/site` counts no live change in 20 s untouched, and one after a visitor's vote; it fails today.
+    - `make check-fast` passes.
+  not: "The speakers of the room (ax-voice, planned after the round's design lands)."
