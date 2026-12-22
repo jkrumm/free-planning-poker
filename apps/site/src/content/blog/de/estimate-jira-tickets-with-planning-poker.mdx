@@ -1,16 +1,16 @@
 ---
-title: "Jira-Tickets mit Planning Poker schätzen"
-description: "Ticketzeilen einfügen oder die CSV in einen Raum ziehen, im Team schätzen und die Werte zurückkopieren: Eine Integration spart nur das Kopieren."
+title: 'Jira-Tickets mit Planning Poker schätzen'
+description: 'Ticketzeilen einfügen oder die CSV in einen Raum ziehen, im Team schätzen und die Werte zurückkopieren: Eine Integration spart nur das Kopieren.'
 published: 2026-12-16
 updated: 2026-12-22
 figure: voting
 questions:
-  - question: "Schreibt es die Schätzung in Jira zurück?"
-    answer: "Nein. Kopiere die Zusammenfassung als Markdown oder exportiere sie als CSV und trag die Werte selbst in den Tracker ein."
-  - question: "Welche Exporte kann ich hineinziehen?"
-    answer: "Den CSV-Export von Jira, Linear und Azure DevOps und die tabulatorgetrennten View-Daten von GitHub Projects, als CSV- oder TSV-Datei von höchstens 5 MB."
-  - question: "Wie viele Tickets passen in einen Raum?"
-    answer: "Die Warteschlange fasst 200 Themen, die warten oder gerade geschätzt werden."
+  - question: 'Schreibt es die Schätzung in Jira zurück?'
+    answer: 'Nein. Kopiere die Zusammenfassung als Markdown oder exportiere sie als CSV und trag die Werte selbst in den Tracker ein.'
+  - question: 'Welche Exporte kann ich hineinziehen?'
+    answer: 'Den CSV-Export von Jira, Linear und Azure DevOps und die tabulatorgetrennten View-Daten von GitHub Projects, als CSV- oder TSV-Datei von höchstens 5 MB.'
+  - question: 'Wie viele Tickets passen in einen Raum?'
+    answer: 'Die Warteschlange fasst 200 Themen, die warten oder gerade geschätzt werden.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -21,13 +21,16 @@ export const fmt = createFormat({ locale: 'de' })
 export const { limits, linearCap } = post
 export const [jira, linear, github, azure] = post.trackers
 export const connects = [
-  "Jira, GitHub, Azure DevOps, Linear; schreibt zurück",
-  "Linear nativ, Jira über ein Plugin",
-  "Jira und Linear; schreibt zurück",
+  'Jira, GitHub, Azure DevOps, Linear; schreibt zurück',
+  'Linear nativ, Jira über ein Plugin',
+  'Jira und Linear; schreibt zurück',
 ]
 
 <Lead>
-  Du brauchst keine Integration, um Jira-Tickets mit Planning Poker zu schätzen. Füge die Ticketzeilen ein oder zieh den CSV-Export in einen Raum, schätzt im Team und kopiert die Werte aus der Zusammenfassung zurück. Eine Integration spart das Zurückschreiben, und bei einem wöchentlichen Refinement ist das einmal Kopieren und Einfügen.
+  Du brauchst keine Integration, um Jira-Tickets mit Planning Poker zu schätzen. Füge die
+  Ticketzeilen ein oder zieh den CSV-Export in einen Raum, schätzt im Team und kopiert die Werte aus
+  der Zusammenfassung zurück. Eine Integration spart das Zurückschreiben, und bei einem
+  wöchentlichen Refinement ist das einmal Kopieren und Einfügen.
 </Lead>
 
 ## Die Tickets hereinholen
@@ -40,9 +43,9 @@ Oder zieh den Export des Trackers hinein. Der Raum findet jede Spalte an ihrer �
   label="Tracker-Exporte, die der Raum liest"
   locale="de"
   columns={[
-    { key: 'tracker', label: "Tracker", rowHeader: true },
-    { key: 'menu', label: "Export-Eintrag" },
-    { key: 'columns', label: "Spalten, die der Raum liest", wrap: true },
+    { key: 'tracker', label: 'Tracker', rowHeader: true },
+    { key: 'menu', label: 'Export-Eintrag' },
+    { key: 'columns', label: 'Spalten, die der Raum liest', wrap: true },
   ]}
   rows={post.trackers.map((row) => ({
     tracker: row.tracker,
@@ -66,7 +69,8 @@ Führe die Runde wie immer: Raum öffnen, Link teilen, alle wählen eine Karte, 
 Der Tracker behält das Ticket, der Raum das Gespräch darüber. Eine 3 neben einer 13 heißt meist, dass sich zwei Leute verschiedene Arbeit vorstellen, und das herauszufinden ist der Sinn der Runde. Legt den Endwert am Thema fest, sobald das Team sich einig ist, und macht mit dem nächsten Ticket weiter.
 
 <SiteCallout tone="neutral">
-  Ticketschlüssel und Link bleiben die ganze Runde am Thema, niemand stimmt also über einen nackten Titel ab. Alle sehen, zu welchem Ticket die Zahl gehört.
+  Ticketschlüssel und Link bleiben die ganze Runde am Thema, niemand stimmt also über einen nackten
+  Titel ab. Alle sehen, zu welchem Ticket die Zahl gehört.
 </SiteCallout>
 
 <Figure caption="Die Warteschlange.">
@@ -98,16 +102,17 @@ Die CSV öffnet sich in einer Tabellenkalkulation, wo sich eine Spalte mit Endwe
 Zurückschreiben ist das eine, was diesem Weg fehlt. Ein Team, das hunderte Tickets pro Sprint schätzt oder ein Feld ohne Handarbeit synchron halten muss, ist mit einem Tool besser dran, das zurückschreibt. Zieh die Grenze beim Kopieren selbst: Solange das Einfügen der Werte eines Refinements weniger Zeit kostet als die Runde, ist die Integration nur ein weiteres Ding zum Pflegen. Vierhundert Werte pro Sprint, per Skript geprüft, sind ein Job für Software. Die Seiten unten nennen, womit sich jedes Tool verbindet.
 
 <SiteCallout tone="warn" title="Was v9 fehlt">
-  v9, die Version, die dieser Beitrag beschreibt, hat keine Verbindung zu einem Tracker und schreibt nichts zurück. Der Raum liest, was du einfügst oder hineinziehst, und schreibt nichts zurück.
+  v9, die Version, die dieser Beitrag beschreibt, hat keine Verbindung zu einem Tracker und schreibt
+  nichts zurück. Der Raum liest, was du einfügst oder hineinziehst, und schreibt nichts zurück.
 </SiteCallout>
 
 <SiteDataTable
   label="Tools mit Tracker-Anbindung"
   locale="de"
   columns={[
-    { key: 'tool', label: "Tool", rowHeader: true },
-    { key: 'connects', label: "Tracker-Anbindung", wrap: true },
-    { key: 'page', label: "Vergleich" },
+    { key: 'tool', label: 'Tool', rowHeader: true },
+    { key: 'connects', label: 'Tracker-Anbindung', wrap: true },
+    { key: 'page', label: 'Vergleich' },
   ]}
   rows={post.tools.map((row, at) => ({
     tool: row.tool,

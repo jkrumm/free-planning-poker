@@ -1,16 +1,16 @@
 ---
-title: "用计划扑克估算 Jira 工单"
-description: "把工单行粘进房间或拖入 CSV，团队估算后把数值复制回去：集成只多了自动回写这一步。"
+title: '用计划扑克估算 Jira 工单'
+description: '把工单行粘进房间或拖入 CSV，团队估算后把数值复制回去：集成只多了自动回写这一步。'
 published: 2026-12-16
 updated: 2026-12-22
 figure: voting
 questions:
-  - question: "它会把估算写回 Jira 吗？"
-    answer: "不会。把总结复制为 Markdown 或导出 CSV，然后自己把数值填进项目工具。"
-  - question: "能拖入哪些导出文件？"
-    answer: "Jira、Linear、Azure DevOps 的 CSV 导出，以及 GitHub Projects 的制表符分隔视图数据，CSV 或 TSV 文件，最大 5 MB。"
-  - question: "一个房间能放多少工单？"
-    answer: "队列最多容纳 200 个等待中或估算中的议题。"
+  - question: '它会把估算写回 Jira 吗？'
+    answer: '不会。把总结复制为 Markdown 或导出 CSV，然后自己把数值填进项目工具。'
+  - question: '能拖入哪些导出文件？'
+    answer: 'Jira、Linear、Azure DevOps 的 CSV 导出，以及 GitHub Projects 的制表符分隔视图数据，CSV 或 TSV 文件，最大 5 MB。'
+  - question: '一个房间能放多少工单？'
+    answer: '队列最多容纳 200 个等待中或估算中的议题。'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -21,13 +21,14 @@ export const fmt = createFormat({ locale: 'zh-CN' })
 export const { limits, linearCap } = post
 export const [jira, linear, github, azure] = post.trackers
 export const connects = [
-  "Jira、GitHub、Azure DevOps、Linear；可回写",
-  "原生支持 Linear，Jira 需插件",
-  "Jira 和 Linear；可回写",
+  'Jira、GitHub、Azure DevOps、Linear；可回写',
+  '原生支持 Linear，Jira 需插件',
+  'Jira 和 Linear；可回写',
 ]
 
 <Lead>
-  用计划扑克估算 Jira 工单并不需要集成。把工单行粘进房间，或拖入 CSV 导出文件，团队一起估算，再从总结里把数值复制回去。集成多出的只是回写，而对每周一次的梳理来说，那不过是复制一次、粘贴一次。
+  用计划扑克估算 Jira 工单并不需要集成。把工单行粘进房间，或拖入 CSV
+  导出文件，团队一起估算，再从总结里把数值复制回去。集成多出的只是回写，而对每周一次的梳理来说，那不过是复制一次、粘贴一次。
 </Lead>
 
 ## 把工单带进来
@@ -40,9 +41,9 @@ export const connects = [
   label="房间能读取的项目工具导出"
   locale="zh-CN"
   columns={[
-    { key: 'tracker', label: "工具", rowHeader: true },
-    { key: 'menu', label: "导出菜单项" },
-    { key: 'columns', label: "房间读取的列", wrap: true },
+    { key: 'tracker', label: '工具', rowHeader: true },
+    { key: 'menu', label: '导出菜单项' },
+    { key: 'columns', label: '房间读取的列', wrap: true },
   ]}
   rows={post.trackers.map((row) => ({
     tracker: row.tracker,
@@ -105,9 +106,9 @@ CSV 在电子表格里打开，一列最终值一次就能粘过去。在评论�
   label="能连接项目工具的产品"
   locale="zh-CN"
   columns={[
-    { key: 'tool', label: "工具", rowHeader: true },
-    { key: 'connects', label: "项目工具连接", wrap: true },
-    { key: 'page', label: "对比" },
+    { key: 'tool', label: '工具', rowHeader: true },
+    { key: 'connects', label: '项目工具连接', wrap: true },
+    { key: 'page', label: '对比' },
   ]}
   rows={post.tools.map((row, at) => ({
     tool: row.tool,

@@ -1,16 +1,16 @@
 ---
-title: "Ist Agile tot?"
-description: "Das Etikett ist müde und die Rituale verblassen, kleine Schritte, schnelles Feedback und gemeinsames Schätzen nicht: Behaltet das Gespräch."
+title: 'Ist Agile tot?'
+description: 'Das Etikett ist müde und die Rituale verblassen, kleine Schritte, schnelles Feedback und gemeinsames Schätzen nicht: Behaltet das Gespräch.'
 published: 2026-12-19
 updated: 2026-12-22
 figure: split
 questions:
-  - question: "Ist Planning Poker nicht einfach ein Scrum-Ritual?"
-    answer: "Nein. James Grenning beschrieb es 2002 für die Release-Planung. Es braucht eine Story und ein paar Karten, keine Sprints und keine Rollen."
-  - question: "Wenn jede Story klein ist, wozu überhaupt schätzen?"
-    answer: "Vielleicht gar nicht. Eine Runde lohnt sich bei Storys, die noch nicht klein sind oder die niemand auf einen Blick einschätzen kann."
-  - question: "Reicht ein kleines Experiment?"
-    answer: "Nein. Es zeigt einen Mechanismus, nämlich dass vergessene Arbeit in der Gruppe auftaucht, nicht dessen Größe. Probiert eine Runde aus und seht, was euer Team findet."
+  - question: 'Ist Planning Poker nicht einfach ein Scrum-Ritual?'
+    answer: 'Nein. James Grenning beschrieb es 2002 für die Release-Planung. Es braucht eine Story und ein paar Karten, keine Sprints und keine Rollen.'
+  - question: 'Wenn jede Story klein ist, wozu überhaupt schätzen?'
+    answer: 'Vielleicht gar nicht. Eine Runde lohnt sich bei Storys, die noch nicht klein sind oder die niemand auf einen Blick einschätzen kann.'
+  - question: 'Reicht ein kleines Experiment?'
+    answer: 'Nein. Es zeigt einen Mechanismus, nämlich dass vergessene Arbeit in der Gruppe auftaucht, nicht dessen Größe. Probiert eine Runde aus und seht, was euer Team findet.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -26,32 +26,29 @@ export const [scrumThen, scrumNow, hybrid] = post.adoption.rows.map((row) => row
 export const [alone, together] = post.estimates.rows.map((row) => row.hours)
 export const groupSize = post.estimates.participants / post.estimates.groups
 export const claims = [
-  "Behält die Werte, streicht das Wort.",
-  "Als Etikett gewonnen, in der Praxis gescheitert.",
-  "Der Prozess kam vor den Menschen; holt das Wort zurück.",
-  "KI ändert die Werkzeuge, nicht die Notwendigkeit, sich anzupassen.",
-  "Die Ideen leben unter anderen Namen weiter.",
+  'Behält die Werte, streicht das Wort.',
+  'Als Etikett gewonnen, in der Praxis gescheitert.',
+  'Der Prozess kam vor den Menschen; holt das Wort zurück.',
+  'KI ändert die Werkzeuge, nicht die Notwendigkeit, sich anzupassen.',
+  'Die Ideen leben unter anderen Namen weiter.',
 ]
 export const adoption = [
-  "Teams mit Scrum, State of Agile 2022",
-  "Teams mit Scrum, State of Agile 2024",
-  "Hybride, gemischte oder selbst gebaute Modelle, 18. Report",
+  'Teams mit Scrum, State of Agile 2022',
+  'Teams mit Scrum, State of Agile 2024',
+  'Hybride, gemischte oder selbst gebaute Modelle, 18. Report',
 ]
-export const groups = [
-  "Elite-Teams",
-  "Schwache Teams",
-]
-export const reported = [
-  "Weniger als ein Tag",
-  "Ein bis sechs Monate",
-]
+export const groups = ['Elite-Teams', 'Schwache Teams']
+export const reported = ['Weniger als ein Tag', 'Ein bis sechs Monate']
 export const estimates = [
-  "Durchschnitt aus 20 Einzelschätzungen",
-  "Durchschnitt aus 5 Gruppenschätzungen",
+  'Durchschnitt aus 20 Einzelschätzungen',
+  'Durchschnitt aus 5 Gruppenschätzungen',
 ]
 
 <Lead>
-  Agile als Etikett ist müde, und die Zeremonien darum herum sterben. Agile als Idee nicht. Kleine Schritte, schnelles Feedback und ein Team, das Arbeit gemeinsam schätzt, halten noch. Streicht die Rituale, die niemand nutzt. Behaltet das eine Gespräch, das versteckte Arbeit findet, und genau das ist eine Planning-Poker-Runde.
+  Agile als Etikett ist müde, und die Zeremonien darum herum sterben. Agile als Idee nicht. Kleine
+  Schritte, schnelles Feedback und ein Team, das Arbeit gemeinsam schätzt, halten noch. Streicht die
+  Rituale, die niemand nutzt. Behaltet das eine Gespräch, das versteckte Arbeit findet, und genau
+  das ist eine Planning-Poker-Runde.
 </Lead>
 
 ## Das Etikett ist abgenutzt
@@ -62,9 +59,9 @@ export const estimates = [
   label="Fünf Beiträge, die Agile für tot erklären"
   locale="de"
   columns={[
-    { key: 'author', label: "Wer", rowHeader: true },
-    { key: 'published', label: "Erschienen" },
-    { key: 'claim', label: "Worum es geht", wrap: true },
+    { key: 'author', label: 'Wer', rowHeader: true },
+    { key: 'published', label: 'Erschienen' },
+    { key: 'claim', label: 'Worum es geht', wrap: true },
   ]}
   rows={post.debate.map((row, at) => ({
     author: { value: row.author, href: row.url },
@@ -100,8 +97,8 @@ DORA rät Teams weiterhin, Arbeit in Stunden bis wenigen Tagen abzuschließen. K
   label="Durchlaufzeit für Änderungen, DORA 2019"
   locale="de"
   columns={[
-    { key: 'group', label: "Gruppe", rowHeader: true },
-    { key: 'leadTime', label: "Durchlaufzeit, Stunden für das Verhältnis", wrap: true },
+    { key: 'group', label: 'Gruppe', rowHeader: true },
+    { key: 'leadTime', label: 'Durchlaufzeit, Stunden für das Verhältnis', wrap: true },
   ]}
   rows={post.leadTime.rows.map((row, at) => ({
     group: groups[at],

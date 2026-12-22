@@ -1,16 +1,16 @@
 ---
-title: "O Agile morreu?"
-description: "O rótulo cansou e os rituais somem, mas lotes pequenos, feedback rápido e dimensionar junto não: guarde a conversa que acha trabalho oculto."
+title: 'O Agile morreu?'
+description: 'O rótulo cansou e os rituais somem, mas lotes pequenos, feedback rápido e dimensionar junto não: guarde a conversa que acha trabalho oculto.'
 published: 2026-12-19
 updated: 2026-12-22
 figure: split
 questions:
-  - question: "Planning poker não é só um ritual do Scrum?"
-    answer: "Não. James Grenning o descreveu em 2002 para o planejamento de releases. Precisa de uma história e algumas cartas, não de sprints nem papéis."
-  - question: "Se toda história é pequena, para que estimar?"
-    answer: "Talvez nem precise. Uma rodada vale o tempo em histórias que ainda não são pequenas ou que ninguém consegue dimensionar de cara."
-  - question: "Um experimento pequeno basta?"
-    answer: "Não. Ele mostra um mecanismo, trabalho esquecido aparecendo em grupo, não o tamanho dele. Faça uma rodada e veja o que o seu time encontra."
+  - question: 'Planning poker não é só um ritual do Scrum?'
+    answer: 'Não. James Grenning o descreveu em 2002 para o planejamento de releases. Precisa de uma história e algumas cartas, não de sprints nem papéis.'
+  - question: 'Se toda história é pequena, para que estimar?'
+    answer: 'Talvez nem precise. Uma rodada vale o tempo em histórias que ainda não são pequenas ou que ninguém consegue dimensionar de cara.'
+  - question: 'Um experimento pequeno basta?'
+    answer: 'Não. Ele mostra um mecanismo, trabalho esquecido aparecendo em grupo, não o tamanho dele. Faça uma rodada e veja o que o seu time encontra.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -26,32 +26,26 @@ export const [scrumThen, scrumNow, hybrid] = post.adoption.rows.map((row) => row
 export const [alone, together] = post.estimates.rows.map((row) => row.hours)
 export const groupSize = post.estimates.participants / post.estimates.groups
 export const claims = [
-  "Fica com os valores, abandona a palavra.",
-  "Venceu como rótulo, falhou na prática.",
-  "O processo veio antes das pessoas; retomem a palavra.",
-  "A IA muda as ferramentas, não a necessidade de se adaptar.",
-  "As ideias seguem vivas com outros nomes.",
+  'Fica com os valores, abandona a palavra.',
+  'Venceu como rótulo, falhou na prática.',
+  'O processo veio antes das pessoas; retomem a palavra.',
+  'A IA muda as ferramentas, não a necessidade de se adaptar.',
+  'As ideias seguem vivas com outros nomes.',
 ]
 export const adoption = [
-  "Times usando Scrum, State of Agile 2022",
-  "Times usando Scrum, State of Agile 2024",
-  "Modelos híbridos, misturados ou caseiros, 18º relatório",
+  'Times usando Scrum, State of Agile 2022',
+  'Times usando Scrum, State of Agile 2024',
+  'Modelos híbridos, misturados ou caseiros, 18º relatório',
 ]
-export const groups = [
-  "Times de elite",
-  "Times de baixo desempenho",
-]
-export const reported = [
-  "Menos de um dia",
-  "De um a seis meses",
-]
-export const estimates = [
-  "Média de 20 estimativas individuais",
-  "Média de 5 estimativas em grupo",
-]
+export const groups = ['Times de elite', 'Times de baixo desempenho']
+export const reported = ['Menos de um dia', 'De um a seis meses']
+export const estimates = ['Média de 20 estimativas individuais', 'Média de 5 estimativas em grupo']
 
 <Lead>
-  O Agile como rótulo cansou, e as cerimônias montadas em volta dele estão morrendo. O Agile como ideia, não. Lotes pequenos, feedback rápido e um time que dimensiona o trabalho junto continuam de pé. Largue os rituais que ninguém usa. Guarde a única conversa que acha trabalho escondido, que é exatamente o que é uma rodada de planning poker.
+  O Agile como rótulo cansou, e as cerimônias montadas em volta dele estão morrendo. O Agile como
+  ideia, não. Lotes pequenos, feedback rápido e um time que dimensiona o trabalho junto continuam de
+  pé. Largue os rituais que ninguém usa. Guarde a única conversa que acha trabalho escondido, que é
+  exatamente o que é uma rodada de planning poker.
 </Lead>
 
 ## O rótulo está gasto
@@ -62,9 +56,9 @@ export const estimates = [
   label="Cinco posts que dizem que o Agile morreu"
   locale="pt-BR"
   columns={[
-    { key: 'author', label: "Autor", rowHeader: true },
-    { key: 'published', label: "Publicado" },
-    { key: 'claim', label: "O que defende", wrap: true },
+    { key: 'author', label: 'Autor', rowHeader: true },
+    { key: 'published', label: 'Publicado' },
+    { key: 'claim', label: 'O que defende', wrap: true },
   ]}
   rows={post.debate.map((row, at) => ({
     author: { value: row.author, href: row.url },
@@ -100,8 +94,8 @@ O DORA ainda orienta terminar o trabalho em horas ou em uns dois dias. Diz que l
   label="Lead time para mudanças, DORA 2019"
   locale="pt-BR"
   columns={[
-    { key: 'group', label: "Grupo", rowHeader: true },
-    { key: 'leadTime', label: "Lead time, horas usadas na razão", wrap: true },
+    { key: 'group', label: 'Grupo', rowHeader: true },
+    { key: 'leadTime', label: 'Lead time, horas usadas na razão', wrap: true },
   ]}
   rows={post.leadTime.rows.map((row, at) => ({
     group: groups[at],

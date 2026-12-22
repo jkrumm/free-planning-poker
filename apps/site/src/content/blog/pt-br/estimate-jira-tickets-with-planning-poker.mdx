@@ -1,16 +1,16 @@
 ---
-title: "Como estimar tickets do Jira com planning poker"
-description: "Cole as linhas dos tickets ou solte o CSV numa sala, estimem em time e copiem os valores de volta: a integração só acrescenta a escrita de volta."
+title: 'Como estimar tickets do Jira com planning poker'
+description: 'Cole as linhas dos tickets ou solte o CSV numa sala, estimem em time e copiem os valores de volta: a integração só acrescenta a escrita de volta.'
 published: 2026-12-16
 updated: 2026-12-22
 figure: voting
 questions:
-  - question: "Ele grava a estimativa de volta no Jira?"
-    answer: "Não. Copie o resumo como Markdown ou exporte como CSV e coloque os valores no tracker você mesmo."
-  - question: "Quais exportações posso soltar?"
-    answer: "A exportação CSV do Jira, Linear e Azure DevOps e os dados de visão separados por tabulação do GitHub Projects, em arquivo CSV ou TSV de no máximo 5 MB."
-  - question: "Quantos tickets cabem numa sala?"
-    answer: "A fila comporta 200 tópicos esperando ou sendo estimados."
+  - question: 'Ele grava a estimativa de volta no Jira?'
+    answer: 'Não. Copie o resumo como Markdown ou exporte como CSV e coloque os valores no tracker você mesmo.'
+  - question: 'Quais exportações posso soltar?'
+    answer: 'A exportação CSV do Jira, Linear e Azure DevOps e os dados de visão separados por tabulação do GitHub Projects, em arquivo CSV ou TSV de no máximo 5 MB.'
+  - question: 'Quantos tickets cabem numa sala?'
+    answer: 'A fila comporta 200 tópicos esperando ou sendo estimados.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -21,13 +21,16 @@ export const fmt = createFormat({ locale: 'pt-BR' })
 export const { limits, linearCap } = post
 export const [jira, linear, github, azure] = post.trackers
 export const connects = [
-  "Jira, GitHub, Azure DevOps, Linear; sincroniza de volta",
-  "Linear nativo, Jira por um plugin",
-  "Jira e Linear; envia de volta",
+  'Jira, GitHub, Azure DevOps, Linear; sincroniza de volta',
+  'Linear nativo, Jira por um plugin',
+  'Jira e Linear; envia de volta',
 ]
 
 <Lead>
-  Você não precisa de integração para estimar tickets do Jira com planning poker. Cole as linhas dos tickets ou solte a exportação CSV numa sala, estimem em time e copiem os valores de volta do resumo. O que a integração acrescenta é a escrita de volta, e para um refinamento semanal isso é copiar uma vez e colar uma vez.
+  Você não precisa de integração para estimar tickets do Jira com planning poker. Cole as linhas dos
+  tickets ou solte a exportação CSV numa sala, estimem em time e copiem os valores de volta do
+  resumo. O que a integração acrescenta é a escrita de volta, e para um refinamento semanal isso é
+  copiar uma vez e colar uma vez.
 </Lead>
 
 ## Traga os tickets
@@ -40,9 +43,9 @@ Ou solte a exportação do tracker. A sala acha cada coluna pelo cabeçalho e mo
   label="Exportações de trackers que a sala lê"
   locale="pt-BR"
   columns={[
-    { key: 'tracker', label: "Tracker", rowHeader: true },
-    { key: 'menu', label: "Opção de exportação" },
-    { key: 'columns', label: "Colunas que a sala lê", wrap: true },
+    { key: 'tracker', label: 'Tracker', rowHeader: true },
+    { key: 'menu', label: 'Opção de exportação' },
+    { key: 'columns', label: 'Colunas que a sala lê', wrap: true },
   ]}
   rows={post.trackers.map((row) => ({
     tracker: row.tracker,
@@ -66,7 +69,8 @@ Conduza a rodada como sempre: abra a sala, compartilhe o link, todos escolhem um
 O tracker guarda o ticket e a sala guarda a conversa sobre ele. Um 3 ao lado de um 13 geralmente significa que duas pessoas imaginam um trabalho diferente, e descobrir isso é o sentido da rodada. Defina o valor final no tópico quando o time concordar e siga para o próximo ticket.
 
 <SiteCallout tone="neutral">
-  A chave e o link do ticket ficam no tópico durante a rodada, então ninguém vota num título solto. Todos veem a qual ticket o número pertence.
+  A chave e o link do ticket ficam no tópico durante a rodada, então ninguém vota num título solto.
+  Todos veem a qual ticket o número pertence.
 </SiteCallout>
 
 <Figure caption="A fila.">
@@ -98,16 +102,17 @@ O CSV abre numa planilha, onde uma coluna de valores finais cola de uma vez. Acr
 Escrever de volta é a única coisa que falta neste caminho. Um time que estima centenas de tickets por sprint, ou precisa manter um campo sincronizado sem passo humano, fica melhor com uma ferramenta que grava de volta. Trace a linha na própria cópia: enquanto colar os valores de um refinamento levar menos tempo que a rodada, a integração é mais uma coisa para manter. Quatrocentos valores por sprint, conferidos por um script, são trabalho para software. As páginas abaixo dizem a que cada uma se conecta.
 
 <SiteCallout tone="warn" title="O que falta no v9">
-  O v9, versão que este post descreve, não tem conexão com tracker nem escrita de volta. A sala lê o que você cola ou solta e não grava nada de volta.
+  O v9, versão que este post descreve, não tem conexão com tracker nem escrita de volta. A sala lê o
+  que você cola ou solta e não grava nada de volta.
 </SiteCallout>
 
 <SiteDataTable
   label="Ferramentas que se conectam a um tracker"
   locale="pt-BR"
   columns={[
-    { key: 'tool', label: "Ferramenta", rowHeader: true },
-    { key: 'connects', label: "Conexão com o tracker", wrap: true },
-    { key: 'page', label: "Comparação" },
+    { key: 'tool', label: 'Ferramenta', rowHeader: true },
+    { key: 'connects', label: 'Conexão com o tracker', wrap: true },
+    { key: 'page', label: 'Comparação' },
   ]}
   rows={post.tools.map((row, at) => ({
     tool: row.tool,

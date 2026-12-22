@@ -1,18 +1,18 @@
 ---
-title: "为什么还要估算？"
-description: "估算的价值在于它逼出的对话，而不是数字：每个故事盲投一次，在分歧最大处花五分钟。"
+title: '为什么还要估算？'
+description: '估算的价值在于它逼出的对话，而不是数字：每个故事盲投一次，在分歧最大处花五分钟。'
 published: 2026-12-19
 updated: 2026-12-22
 figure: voting
 questions:
-  - question: "估算不就变成截止日期了吗？"
-    answer: "可能会，这正是 #NoEstimates 指出的危害。让数字留在团队内部，绝不把它累加成日期，把分歧当作产出。"
-  - question: "为什么不直接数工单？"
-    answer: "要日期就数工单：上面的研究发现差别不大。但计数看不出两个人设想的是不同的工作，而这正是一轮投票的用处。"
-  - question: "如果资深者的一票左右了全场怎么办？"
-    answer: "所以牌要扣着。每个人在看到任何数字之前先表态，第一个声音就设不了锚。"
-  - question: "每个故事都需要一轮吗？"
-    answer: "不需要。一两天能做完的工作用不着。把这五分钟花在没人能一眼估出大小的故事上。"
+  - question: '估算不就变成截止日期了吗？'
+    answer: '可能会，这正是 #NoEstimates 指出的危害。让数字留在团队内部，绝不把它累加成日期，把分歧当作产出。'
+  - question: '为什么不直接数工单？'
+    answer: '要日期就数工单：上面的研究发现差别不大。但计数看不出两个人设想的是不同的工作，而这正是一轮投票的用处。'
+  - question: '如果资深者的一票左右了全场怎么办？'
+    answer: '所以牌要扣着。每个人在看到任何数字之前先表态，第一个声音就设不了锚。'
+  - question: '每个故事都需要一轮吗？'
+    answer: '不需要。一两天能做完的工作用不着。把这五分钟花在没人能一眼估出大小的故事上。'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -25,14 +25,11 @@ export const fmt = createFormat({ locale: 'zh-CN' })
 export const hours = (value) => `${fmt.number(value)} h`
 export const { countVersusPoints, correlation } = post.forecast
 export const [lowAnchor, noAnchor, highAnchor] = post.anchors.rows.map((row) => row.hours)
-export const barLabels = [
-  "被告知客户预期 50 小时",
-  "什么都没告知",
-  "被告知客户预期 1,000 小时",
-]
+export const barLabels = ['被告知客户预期 50 小时', '什么都没告知', '被告知客户预期 1,000 小时']
 
 <Lead>
-  估算的价值在于它逼出的对话，而不在它给出的数字。#NoEstimates 说得对：变成承诺的数字会造成伤害。它说团队该停止追问谁看到了什么，这就错了。保留最省事的版本：每个故事盲投一次，然后在分歧最大处花五分钟。
+  估算的价值在于它逼出的对话，而不在它给出的数字。#NoEstimates
+  说得对：变成承诺的数字会造成伤害。它说团队该停止追问谁看到了什么，这就错了。保留最省事的版本：每个故事盲投一次，然后在分歧最大处花五分钟。
 </Lead>
 
 ## 数字会变成承诺
@@ -45,8 +42,8 @@ Scrum 指南也不要求用点数。它只说做这项工作的开发者负责�
   label="批评者和 Scrum 指南怎么说估算"
   locale="zh-CN"
   columns={[
-    { key: 'who', label: "谁", rowHeader: true },
-    { key: 'said', label: "原话", wrap: true },
+    { key: 'who', label: '谁', rowHeader: true },
+    { key: 'said', label: '原话', wrap: true },
   ]}
   rows={post.quotes.map((row) => ({
     who: { value: row.who, href: row.url },
@@ -64,20 +61,20 @@ Scrum 指南也不要求用点数。它只说做这项工作的开发者负责�
   label="#NoEstimates 背后的两项研究"
   locale="zh-CN"
   columns={[
-    { key: 'study', label: "研究", rowHeader: true },
-    { key: 'found', label: "发现", wrap: true },
-    { key: 'limit', label: "局限", wrap: true },
+    { key: 'study', label: '研究', rowHeader: true },
+    { key: 'found', label: '发现', wrap: true },
+    { key: 'limit', label: '局限', wrap: true },
   ]}
   rows={[
     {
       study: { value: 'Little 和 Verhoef', href: countVersusPoints.url },
       found: `在 ${countVersusPoints.projects} 个项目上，计数和点数预测得一样（比值 ${fmt.number(countVersusPoints.ratio)}）`,
-      limit: "事后回顾，基于最终总数",
+      limit: '事后回顾，基于最终总数',
     },
     {
-      study: { value: "Tawosi 等人", href: correlation.url },
+      study: { value: 'Tawosi 等人', href: correlation.url },
       found: `在 ${fmt.number(correlation.issues)} 个工单上，点数与时间的相关系数为 ${fmt.number(correlation.spearman)}`,
-      limit: "经过时间，开源项目",
+      limit: '经过时间，开源项目',
     },
   ]}
 />

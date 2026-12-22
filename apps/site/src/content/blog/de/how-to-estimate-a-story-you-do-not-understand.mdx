@@ -1,18 +1,18 @@
 ---
-title: "Wie schätzt du eine unverstandene Story?"
-description: "Noch gar nicht: Eine Zahl lässt eine unklare Story reif wirken. Benenne das Unbekannte, teile oder spike es und stimm über das Gelernte ab."
+title: 'Wie schätzt du eine unverstandene Story?'
+description: 'Noch gar nicht: Eine Zahl lässt eine unklare Story reif wirken. Benenne das Unbekannte, teile oder spike es und stimm über das Gelernte ab.'
 published: 2026-12-19
 updated: 2026-12-22
 figure: split
 questions:
-  - question: "Ist eine ?-Karte nicht nur ein Weg, der Schätzung auszuweichen?"
-    answer: "Nur, wenn nichts darauf folgt. Die Karte eröffnet eine Frage, die jemand beantwortet, und die Abstimmung kommt zurück, sobald sie beantwortet ist."
-  - question: "Können wir einen Spike in den Sprint nehmen?"
-    answer: "Ja, als Stundenbudget mit einer Frage und einem Ergebnis. Er trägt keine Story Points und endet mit einer Entscheidung, nicht mit ausgeliefertem Code."
-  - question: "Und wenn der Product Owner heute eine Zahl braucht?"
-    answer: "Gib eine grobe Größe an und sag, wie weit sie streut. Lass sie nicht für Klarheit herhalten, wenn die Story für den nächsten Sprint ansteht."
-  - question: "Braucht jede unklare Story einen Spike?"
-    answer: "Nein. Mountain Goat Software nennt Übernutzung einen häufigen Fehler: Ein Spike verzögert den Nutzen, also behaltet ihn für übermäßige Unsicherheit."
+  - question: 'Ist eine ?-Karte nicht nur ein Weg, der Schätzung auszuweichen?'
+    answer: 'Nur, wenn nichts darauf folgt. Die Karte eröffnet eine Frage, die jemand beantwortet, und die Abstimmung kommt zurück, sobald sie beantwortet ist.'
+  - question: 'Können wir einen Spike in den Sprint nehmen?'
+    answer: 'Ja, als Stundenbudget mit einer Frage und einem Ergebnis. Er trägt keine Story Points und endet mit einer Entscheidung, nicht mit ausgeliefertem Code.'
+  - question: 'Und wenn der Product Owner heute eine Zahl braucht?'
+    answer: 'Gib eine grobe Größe an und sag, wie weit sie streut. Lass sie nicht für Klarheit herhalten, wenn die Story für den nächsten Sprint ansteht.'
+  - question: 'Braucht jede unklare Story einen Spike?'
+    answer: 'Nein. Mountain Goat Software nennt Übernutzung einen häufigen Fehler: Ein Spike verzögert den Nutzen, also behaltet ihn für übermäßige Unsicherheit.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -22,18 +22,55 @@ import post from '../../../data/posts/how-to-estimate-a-story-you-do-not-underst
 
 export const fmt = createFormat({ locale: 'de' })
 export const { low, high } = post.rough.cone
-export const cardNames = ["Eine ?-Karte","Eine sehr große Karte","Weit auseinander liegende Karten"]
-export const cardSays = ["Ich verstehe das nicht gut genug, um zu schätzen.","Gerade zu groß, um sinnvoll zu schätzen.","Das Team stimmt vielleicht über verschiedene Storys ab."]
-export const cardNext = ["Fragt, was fehlt. Bleibt es offen, notiert die Frage und lasst die Story ungeschätzt.","Teilt sie, macht einen Spike oder wartet, bis der Product Owner den Umfang geklärt hat.","Schickt sie zurück und teilt nach Ursache oder Umfang."]
-export const unknowns = ["Ziel, Umfang oder Annahmen","Was „fertig“ heißt","Der Umfang: Er versteckt mehrere Ergebnisse","Ursache oder Größe: Niemand hat das je gemacht"]
-export const unknownFix = ["Bittet den Product Owner zu entscheiden oder verfeinert die Story.","Fragt, was wahr sein muss, damit die Story als abgeschlossen zählt, und schreibt es auf.","Teilt in vertikale Schnitte.","Macht einen zeitlich begrenzten Spike und schätzt dann die eigentliche Story."]
-export const spikeLabels = ["Eine Frage","Eine Uhr","Ein Ergebnis"]
-export const spikeTexts = ["Das eine, was das Team nicht weiß. Ohne Frage ist es eine ungeschätzte Story mit Extraschritten.","Eine feste Stundenzahl. Läuft sie ab, entscheidet jemand, und die Entscheidung darf mehr Stunden heißen.","Wissen: eine Notiz, ein Prototyp, eine Empfehlung oder eine Messung. Nicht das ausgelieferte Feature."]
-export const roughWhen = ["Roadmap oder Backlog ordnen","Arbeit für den nächsten Sprint","Alltägliche, gewöhnliche Unsicherheit"]
-export const roughFine = ["Eine große, grobe Zahl reicht.","Klärt zuerst die Story; eine grobe Zahl ersetzt das nicht.","Stimmt ab und macht weiter. Ein Spike ist nur für extreme Unsicherheit."]
+export const cardNames = [
+  'Eine ?-Karte',
+  'Eine sehr große Karte',
+  'Weit auseinander liegende Karten',
+]
+export const cardSays = [
+  'Ich verstehe das nicht gut genug, um zu schätzen.',
+  'Gerade zu groß, um sinnvoll zu schätzen.',
+  'Das Team stimmt vielleicht über verschiedene Storys ab.',
+]
+export const cardNext = [
+  'Fragt, was fehlt. Bleibt es offen, notiert die Frage und lasst die Story ungeschätzt.',
+  'Teilt sie, macht einen Spike oder wartet, bis der Product Owner den Umfang geklärt hat.',
+  'Schickt sie zurück und teilt nach Ursache oder Umfang.',
+]
+export const unknowns = [
+  'Ziel, Umfang oder Annahmen',
+  'Was „fertig“ heißt',
+  'Der Umfang: Er versteckt mehrere Ergebnisse',
+  'Ursache oder Größe: Niemand hat das je gemacht',
+]
+export const unknownFix = [
+  'Bittet den Product Owner zu entscheiden oder verfeinert die Story.',
+  'Fragt, was wahr sein muss, damit die Story als abgeschlossen zählt, und schreibt es auf.',
+  'Teilt in vertikale Schnitte.',
+  'Macht einen zeitlich begrenzten Spike und schätzt dann die eigentliche Story.',
+]
+export const spikeLabels = ['Eine Frage', 'Eine Uhr', 'Ein Ergebnis']
+export const spikeTexts = [
+  'Das eine, was das Team nicht weiß. Ohne Frage ist es eine ungeschätzte Story mit Extraschritten.',
+  'Eine feste Stundenzahl. Läuft sie ab, entscheidet jemand, und die Entscheidung darf mehr Stunden heißen.',
+  'Wissen: eine Notiz, ein Prototyp, eine Empfehlung oder eine Messung. Nicht das ausgelieferte Feature.',
+]
+export const roughWhen = [
+  'Roadmap oder Backlog ordnen',
+  'Arbeit für den nächsten Sprint',
+  'Alltägliche, gewöhnliche Unsicherheit',
+]
+export const roughFine = [
+  'Eine große, grobe Zahl reicht.',
+  'Klärt zuerst die Story; eine grobe Zahl ersetzt das nicht.',
+  'Stimmt ab und macht weiter. Ein Spike ist nur für extreme Unsicherheit.',
+]
 
 <Lead>
-  Schätze sie noch nicht. Eine Zahl lässt eine unklare Story reif wirken, und der Plan behandelt sie dann so. Benennt zuerst, was unbekannt ist, dann fragt nach, teilt oder macht einen Spike. Stimmt ab, sobald sich das Team dieselbe Arbeit vorstellt. Eine Planning-Poker-Runde hilft beim ersten Schritt: Auch eine ?-Karte ist eine Stimme.
+  Schätze sie noch nicht. Eine Zahl lässt eine unklare Story reif wirken, und der Plan behandelt sie
+  dann so. Benennt zuerst, was unbekannt ist, dann fragt nach, teilt oder macht einen Spike. Stimmt
+  ab, sobald sich das Team dieselbe Arbeit vorstellt. Eine Planning-Poker-Runde hilft beim ersten
+  Schritt: Auch eine ?-Karte ist eine Stimme.
 </Lead>
 
 ## Warum eine Zahl hier schadet
@@ -46,9 +83,9 @@ Die ehrliche Antwort auf eine unverstandene Story ist eine Karte, die das sagt. 
   label="Was eine ungewöhnliche Karte in einer Runde sagt"
   locale="de"
   columns={[
-    { key: 'card', label: "Karte", rowHeader: true },
-    { key: 'says', label: "Sie sagt", wrap: true },
-    { key: 'next', label: "Nächster Schritt", wrap: true },
+    { key: 'card', label: 'Karte', rowHeader: true },
+    { key: 'says', label: 'Sie sagt', wrap: true },
+    { key: 'next', label: 'Nächster Schritt', wrap: true },
   ]}
   rows={post.cards.map((row, at) => ({
     card: { value: cardNames[at], href: row.url },
@@ -67,8 +104,8 @@ Mehr Details lösen es selten. TeamRetros Urteil ist deutlich: Ihr bekommt ein l
   label="Was unbekannt ist und was dagegen zu tun ist"
   locale="de"
   columns={[
-    { key: 'unknown', label: "Was unbekannt ist", rowHeader: true, wrap: true },
-    { key: 'fix', label: "Was zu tun ist", wrap: true },
+    { key: 'unknown', label: 'Was unbekannt ist', rowHeader: true, wrap: true },
+    { key: 'fix', label: 'Was zu tun ist', wrap: true },
   ]}
   rows={post.unknowns.map((row, at) => ({
     unknown: { value: unknowns[at], href: row.url },
@@ -112,8 +149,8 @@ Achtet auch auf die Breite. McConnell schreibt, dass eine erste Schätzung in be
   label="Wann eine grobe Zahl reicht"
   locale="de"
   columns={[
-    { key: 'when', label: "Wann", rowHeader: true, wrap: true },
-    { key: 'fine', label: "Was zu tun ist", wrap: true },
+    { key: 'when', label: 'Wann', rowHeader: true, wrap: true },
+    { key: 'fine', label: 'Was zu tun ist', wrap: true },
   ]}
   rows={post.rough.rows.map((row, at) => ({
     when: { value: roughWhen[at], href: row.url },
