@@ -66,7 +66,7 @@ jobs:
           context: .
 
       # The rollout returns before the new container serves: wait until the beta names this commit, then play one round
-      # over a real socket (make e2e-beta, its rooms booked under E2E_ROOM_PREFIX).
+      # over a real socket (make e2e-beta; its rooms come from /room/new).
       - name: Wait until the beta names this commit
         run: |
           want=$(echo "$GITHUB_SHA" | cut -c1-7)

@@ -328,12 +328,10 @@ e2e-polish: ## The polish suite against a stack of its own, in a slot (POLISH=fu
 		$(call step,polish suite (stack + playwright),$(call slot,e2e-polish) env E2E_CONFIG=e2e/polish/playwright.config.ts POLISH=$(POLISH) bun e2e/suite/run.ts $(E2E_ARGS)); fi
 
 # The tests tagged @smoke against a running host (the beta host), never production: they need no Docker.
-# The rooms of a journey on a running host are booked under this prefix, so the statistics can leave them out.
-E2E_ROOM_PREFIX ?= e2e-beta-
 e2e-beta: ## Smoke tests against a running host: make e2e-beta E2E_BASE_URL=<origin of the beta host>
 	@test -n "$(E2E_BASE_URL)" || { echo "usage: make e2e-beta E2E_BASE_URL=<origin of the beta host>"; exit 2; }
 	@$(call step,e2e browser (headless shell),e2e/node_modules/.bin/playwright install --only-shell chromium >/dev/null)
-	@$(call step,e2e smoke (playwright),E2E_BASE_URL=$(E2E_BASE_URL) E2E_ROOM_PREFIX=$(E2E_ROOM_PREFIX) e2e/node_modules/.bin/playwright test -c e2e/suite/playwright.config.ts --grep @smoke $(E2E_ARGS))
+	@$(call step,e2e smoke (playwright),E2E_BASE_URL=$(E2E_BASE_URL) e2e/node_modules/.bin/playwright test -c e2e/suite/playwright.config.ts --grep @smoke $(E2E_ARGS))
 
 # Stage 3's exit and the cutover's check (e2e/parity, docs/v9/evidence/site-parity.md): the v1 paths, the room paths and
 # the crawl files over HTTP, then one scripted funnel session read back from Umami (UMAMI_URL and UMAMI_API_KEY from the
