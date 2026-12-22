@@ -1,0 +1,13 @@
+title: "The weekly telemetry review reads small products: no request floor where an upkeep plan exists, and services that send logs only are read by error pattern"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: agent-workflows
+facts:
+  why: "telemetry-review/gather.ts drops a service under 500 root spans a day (MIN_REQUESTS_PER_DAY). A product with 60 sessions a working day never passes it, and a browser service that sends only logs is not found at all, so the review that should catch slow faults skips them."
+  what: "telemetry-review/gather.ts and its tests, the review's documentation."
+  change: "A service whose product has an upkeep plan is read whatever its volume. Services are also found through logs; for those, error and warning patterns are gathered in place of spans. The cost cap per run stays."
+  acceptance: |-
+    - A fixture with 100 requests a day and one new browser error yields one finding.
+    - A fixture of a product without an upkeep plan stays under the floor.
+    - A dry run over the last seven days lists the services of free-planning-poker as read; quote it.
+    - `make check` passes.

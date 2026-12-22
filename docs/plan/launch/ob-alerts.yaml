@@ -1,0 +1,18 @@
+title: "One fault of v9 is enough to raise an alert that reaches this product: the standard server set, one error in an hour, browser errors by session, and a route for each"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: vps
+facts:
+  why: "Two of the six v9 alerts cannot see what they watch: the handoff alert has 276 stored samples in 14 days and reads 0, and \"3 errors in 15 minutes\" misses a job that fails every hour for weeks. At this traffic a rate never fires. The alert \"fpp-room browser errors\" and the uptime monitor of the beta have no door route, so the factory would file them elsewhere."
+  what: "observability/services.yaml, observability/alerts/fpp-*.json, observability/dashboards/free-planning-poker-v9.json, the generated standard set, AGENTS.md where it lists them."
+  change: |-
+    1. fpp-api becomes standard: basalt-server; the hand-written error, silence and handoff alerts go in favour of the generated ones.
+    2. "fpp-api recorded error >= 1 (1h)" over error logs and fpp.room.lost; "fpp-room errors in >= 2 sessions (1d)", or the longest window HyperDX has, replaces the count of 20.
+    3. Every v9 alert and both v9 uptime monitors get the door route of free-planning-poker.
+    4. The dashboard answers four questions in four rows (up, fast, used, broken) with about 12 tiles.
+  acceptance: |-
+    - `factory door routes` lists each v9 alert for free-planning-poker.
+    - A drill with a lowered threshold files one Issue in this product, closed again in the row; quote its id.
+    - Every tile of the dashboard returns data for the last 14 days, or is listed as waiting for its event.
+    - `make check` and `make telemetry-lint` pass.
+  not: "The counters' first value after a deploy (ob-server-counters)."
