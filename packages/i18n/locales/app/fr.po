@@ -325,7 +325,7 @@ msgstr "Votée par"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Near consensus: {low} to {high}"
-msgstr "Quasi-consensus : de {low} à {high}"
+msgstr "Presque d’accord : de {low} à {high}"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "Panels"

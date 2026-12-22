@@ -57,7 +57,7 @@ msgstr "Annuler"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Join and leave notices"
-msgstr "Avis d’arrivée et de départ"
+msgstr "Notifications d’arrivée et de départ"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "{count, plural, one {# second} other {# seconds}}"
@@ -117,7 +117,7 @@ msgstr "Animaux"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Reset sound, calm mode, vibration and notices? The room's settings stay."
-msgstr "Réinitialiser le son, le mode calme, la vibration et les avis ? Les réglages de la salle ne changent pas."
+msgstr "Réinitialiser le son, le mode calme, la vibration et les notifications ? Les réglages de la salle ne changent pas."
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Fibonacci"

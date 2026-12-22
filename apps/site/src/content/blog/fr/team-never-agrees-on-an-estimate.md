@@ -21,13 +21,14 @@ Que faire quand une équipe n’est jamais d’accord sur une estimation ? Vér
 
 Je ne compte pas un 5 à côté d’un 8 comme un conflit. Les cartes sont voisines sur l’échelle : choisissez-en une et avancez. Un 3 à côté d’un 13 mérite discussion, car deux personnes se représentent un travail différent.
 
-Si votre rétrospective dit « on n’est jamais d’accord », comptez d’abord. Sur les deux dernières séances, combien d’éléments ont fini à plus d’une carte d’écart après le deuxième vote ? En gros, deux sur vingt désignent deux tickets flous, et douze sur vingt un schéma.
+Si votre rétrospective dit « on n’est jamais d’accord », comptez d’abord. Sur les deux dernières séances, combien d’éléments ont fini à plus d’une carte d’écart après le deuxième vote ? En gros, deux sur vingt désignent deux tickets flous, et douze sur vingt une tendance.
 
 ## Un élément bloqué
 
 **Laissez parler les extrêmes.** Les votes le plus bas et le plus haut s’expriment d’abord. La carte haute cache souvent un risque, la basse un raccourci. N’argumentez pas pour imposer un nombre : demandez ce que ces personnes ont vu.
 
-**Nommez l’hypothèse.** Deux questions fonctionnent bien : que faudrait-il qu’il soit vrai pour que ce soit un 3, et pour que ce soit un 13 ? Mountain Goat Software propose exactement cela ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/getting-better-story-point-estimates)).
+**Nommez l’hypothèse.** Deux questions fonctionnent bien : qu’est-ce qui devrait être vrai pour que ce soit un 3, et pour que ce soit un 13 ? Mountain Goat Software propose exactement cela ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/getting-better-story-point-estimates)).
+
 **Votez encore une fois.** Deuxième ou troisième vote, mais le dernier. Si les cartes diffèrent toujours, proposez une valeur et demandez si chacun peut la soutenir. Soutenir est plus faible qu’approuver : cela signifie que les inquiétudes ont été entendues et que le nombre suffit pour la décision. Mountain Goat Software préfère cela à la moyenne, et indique que lorsqu’une équipe tient à une formule, la médiane vaut mieux que la moyenne ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)).
 
 **Ou mettez-le de côté.** L’article original de Grenning est détendu là-dessus : sans consensus, pas d’inquiétude, c’est une story parmi d’autres. Reportez-la, découpez-la ou prenez l’estimation basse ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Un élément mis de côté avec une question écrite est honnête. Un nombre auquel personne ne croit finit dans un plan.
@@ -78,10 +79,10 @@ Pour la méthode du début à la fin, voyez le [guide du planning poker](/guide)
 
 Lu le 2026-12-09.
 
-- [James Grenning : Planning Poker, ou comment éviter la paralysie par l’analyse en planifiant une version (2002)](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)
-- [Mountain Goat Software : ne faites pas la moyenne au planning poker](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)
-- [Mountain Goat Software : de meilleures estimations en story points](https://www.mountaingoatsoftware.com/agile/story-points/getting-better-story-point-estimates)
-- [Mountain Goat Software : les repères en story points](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)
+- [James Grenning: Planning Poker or How to avoid analysis paralysis while release planning (2002)](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)
+- [Mountain Goat Software: Don't Average During Planning Poker](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)
+- [Mountain Goat Software: Getting Better Story Point Estimates](https://www.mountaingoatsoftware.com/agile/story-points/getting-better-story-point-estimates)
+- [Mountain Goat Software: Story Point Baselines: How to Anchor Relative Estimates](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)
 - [Agile Alliance : Planning poker](https://agilealliance.org/glossary/planning-poker/)
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
 - [Moløkken-Østvold, Haugen, Benestad : Using planning poker for combining expert estimates in software projects (2008)](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)

@@ -9,7 +9,7 @@ guide: decks
 related: [story-points, consensus, spread, anchoring]
 ---
 
-Le Planning Poker est une technique d’estimation en équipe dans laquelle chaque membre choisit une carte en privé avant que toutes soient retournées en même temps. Si elles diffèrent, les personnes qui ont joué la carte la plus basse et la plus haute expliquent leur raisonnement, l’équipe discute et revote. James Grenning l’a imaginé en 2002, alors qu’une réunion de planification s’enlisait : les deux personnes les plus expérimentées échangeaient des idées pendant que les autres attendaient. Mike Cohn l’a ensuite popularisé.
+Le Planning Poker est une technique d’estimation en équipe dans laquelle chaque membre choisit une carte en privé, puis toutes sont retournées en même temps. Si elles diffèrent, les personnes qui ont joué la carte la plus basse et la plus haute expliquent leur raisonnement, l’équipe discute et revote. James Grenning l’a imaginé en 2002, alors qu’une réunion de planification s’enlisait : les deux personnes les plus expérimentées échangeaient des idées pendant que les autres attendaient. Mike Cohn l’a ensuite popularisé.
 
 La méthode fonctionne parce qu’elle associe réflexion individuelle et discussion. Chacun prend position avant d’entendre les autres, et l’écart entre les positions est ce dont l’équipe parle. Les équipes l’emploient surtout avec les story points, mais les jours idéaux ou toute autre unité conviennent aussi. Les personnes qui feront le travail estiment. Le product owner explique l’élément et répond aux questions, mais ne joue aucune carte.
 

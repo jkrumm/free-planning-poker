@@ -42,7 +42,7 @@ msgstr "Pas de valeur finale"
 #. placeholder {0}: outcome.overflow
 #: ../../apps/room/src/features/topics/use-add-topics.ts
 msgid "{0, plural, one {# topic did not fit: the queue is full.} other {# topics did not fit: the queue is full.}}"
-msgstr "{0, plural, one {# sujet n’a pas tenu : la file est pleine.} many {# sujets n’ont pas tenu : la file est pleine.} other {# sujets n’ont pas tenu : la file est pleine.}}"
+msgstr "{0, plural, one {# sujet non ajouté : la file est pleine.} many {# sujets non ajoutés : la file est pleine.} other {# sujets non ajoutés : la file est pleine.}}"
 
 #: ../../apps/room/src/features/topics/add-form.tsx
 msgid "One per line. Enter adds them, Shift and Enter start a new line."

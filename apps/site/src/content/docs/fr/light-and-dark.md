@@ -9,7 +9,7 @@ questions:
     answer: "Non. Chacun choisit le sien."
 ---
 
-Dans les réglages de la salle, sous **Cet appareil**, choisissez **Couleurs, langue et plus**, puis **Système**, **Clair** ou **Sombre** sous **Palette**. **Système** suit votre appareil.
+Dans les réglages de la salle, sous **Cet appareil**, choisissez **Couleurs, langue et plus**, puis **Système**, **Clair** ou **Sombre** sous **Thème**. **Système** suit votre appareil.
 
 <figure><img src="/docs/img/settings-device.webp" alt="Cet appareil dans les réglages, étape ouverte : le sélecteur de palette avec Système, Clair et Sombre, la langue et le mode calme" width="1280" height="800" loading="lazy" /></figure>
 
