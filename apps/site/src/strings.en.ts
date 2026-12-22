@@ -145,6 +145,7 @@ export const strings = {
     caption: 'What {tool} says about itself, and what Free Planning Poker does on the same point',
     topicHeading: 'Topic',
     aheadHeading: 'Ahead',
+    aheadLabel: 'Ahead:',
     even: 'Even',
     readOn: 'Read on',
   },

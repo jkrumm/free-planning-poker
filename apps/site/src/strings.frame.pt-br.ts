@@ -84,6 +84,7 @@ export const article: ArticleWords = {
     caption: 'O que o {tool} diz sobre si e o que o Free Planning Poker faz no mesmo ponto',
     topicHeading: 'Tema',
     aheadHeading: 'Na frente',
+    aheadLabel: 'Na frente:',
     even: 'Empate',
     readOn: 'Lido em',
   },
