@@ -235,7 +235,7 @@ site: ## Build apps/site for production and beta, then test the output (lane sit
 site-run:
 	@$(call step,site build (production, beta, fixtures),ASTRO_TELEMETRY_DISABLED=1 bun run --filter '@fpp/site' build)
 	@$(MAKE) --no-print-directory size-site
-	@$(call step,site tests,bun test apps/site $(TEST_BAIL) --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,site))
+	@$(call step,site tests,bun test apps/site e2e/parity/probe.site.test.ts $(TEST_BAIL) --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,site))
 
 site-beta: ## Build apps/site's beta target only, what lab-site measures (nightly.yml's job lab-site)
 	@$(call step,site build (beta),$(call slot,site) env ASTRO_TELEMETRY_DISABLED=1 bun run --filter '@fpp/site' build:beta)
@@ -338,7 +338,7 @@ e2e-beta: ## Smoke tests against a running host: make e2e-beta E2E_BASE_URL=<ori
 # environment, given by secrets-run; FUNNEL=0 leaves it out).
 PARITY_BASE ?= $(NEXT_ORIGIN)
 FUNNEL ?= 1
-parity: ## v1 URLs, room paths, noindex, crawl files and the funnel on PARITY_BASE (default the beta host; FUNNEL=0)
+parity: ## v1 URLs, room paths, noindex, crawl files, on production the whole sitemap, and the funnel on PARITY_BASE (default the beta host; FUNNEL=0)
 	@$(call step,e2e browser (headless shell),e2e/node_modules/.bin/playwright install --only-shell chromium >/dev/null)
 	@$(call step,parity (probe + funnel),PARITY_BASE=$(PARITY_BASE) PARITY_FUNNEL=$(FUNNEL) $(call slot,parity) bun e2e/parity/run.ts)
 
