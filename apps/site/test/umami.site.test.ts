@@ -28,10 +28,10 @@ describe.each(['fixture-production', 'fixture-beta'] as const)(
       expect(wrong).toEqual([])
     })
 
-    test('the tracker is told the website, the host, no query, no fragment, and the hook', async () => {
+    test('the tracker is told the website, the host, no fragment, loading speed, and the hook', async () => {
       const html = await readText(root, 'index.html')
       expect(html).toContain(
-        `<script defer src="/api/u/p.js" data-website-id="${ID}" data-tag="v9" data-domains="next.example.com" data-exclude-search="true" data-exclude-hash="true" data-before-send="${BEFORE_SEND_GLOBAL}"></script>`,
+        `<script defer src="/api/u/p.js" data-website-id="${ID}" data-tag="v9" data-domains="next.example.com" data-exclude-hash="true" data-performance="true" data-before-send="${BEFORE_SEND_GLOBAL}"></script>`,
       )
     })
 
@@ -51,6 +51,9 @@ describe.each(['fixture-production', 'fixture-beta'] as const)(
       })
       expect(hook('event', { url: '/room/123456?x=1', referrer: '/b' })).toMatchObject({
         url: '/room/:slug',
+      })
+      expect(hook('event', { url: '/?source=google_ads&gclid=x', referrer: '/c' })).toMatchObject({
+        url: '/?utm_source=google_ads',
       })
     })
   },
