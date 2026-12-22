@@ -46,3 +46,30 @@ test('no og:url: every room has its own address and the access code stays in the
 test('the title stays for the runtime to replace', () => {
   expect(html).toContain('<title>Free Planning Poker</title>')
 })
+
+/** What is painted before any file has come: inside #root, so the app's first screen takes its place. */
+const frame = /<div id="root">([\s\S]*)<\/div>\s*<script type="module"/.exec(html)?.[1] ?? ''
+
+test('the page draws the header bar and the join card before the app, without a word', () => {
+  expect(frame).toContain('class="frame-bar"')
+  expect(frame).toContain('class="frame-card"')
+  expect(frame).toContain('<svg')
+  expect(frame).toContain('aria-hidden="true"')
+  expect(
+    frame
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<[^>]*>/g, '')
+      .trim(),
+  ).toBe('')
+})
+
+test('the drawn table has the colours of the real one in both schemes', () => {
+  const tokens = readFileSync(join(import.meta.dirname, '../src/basalt.tokens.css'), 'utf8')
+  for (const name of ['felt', 'rail'])
+    for (const [, colour] of tokens.matchAll(
+      new RegExp(`--basalt-table-${name}: (#[0-9a-f]+)`, 'g'),
+    ))
+      expect(html).toContain(colour!)
+  expect(html).toContain("[data-theme='dark']")
+  expect(html).toContain('prefers-color-scheme: dark')
+})
