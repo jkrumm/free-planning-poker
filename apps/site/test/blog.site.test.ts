@@ -79,7 +79,7 @@ describe('fixture content, beta build', () => {
 })
 
 describe('real content', () => {
-  // Every post is published today: a new draft goes into betaPosts and is left out of this list.
+  // Every post is published today. A new draft needs its own list here: in betaPosts, absent from production.
   const publishedPosts = betaPosts
 
   test('production has exactly the published posts, in its index and its feed', async () => {
