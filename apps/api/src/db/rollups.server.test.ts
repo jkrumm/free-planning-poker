@@ -15,8 +15,10 @@ import { postgresStats } from '../app/stats.ts'
 import { rollupTick } from '../jobs/rollup.ts'
 import { computeDay, readStats, recordOpenTables, rollupDay } from './rollups.ts'
 import { rowsOf } from './sql.ts'
+import { createRoom } from './rooms.ts'
+import { insertRound } from './rounds.ts'
 import { METRIC } from '../core/stat-metrics.ts'
-import { upsertDailyStat } from '../../test/db/fixtures.ts'
+import { upsertDailyStat, upsertTopics } from '../../test/db/fixtures.ts'
 import { addDays } from '../core/stat-calendar.ts'
 import { EXPECTED, FIXTURE_DAYS, seedFixture, type DayFigures } from '../../test/stat-fixture.ts'
 import {
@@ -95,7 +97,7 @@ describe('the daily rollup', () => {
 
     for (const day of FIXTURE_DAYS) expect(await client.run(rollupDay({ day }))).toBe(true)
     expect(await statRows()).toEqual(first)
-    // Eight scalars a day, the sparse hours and the cards (the retention metrics have their own fixture below).
+    // Nine scalars a day, the sparse hours and the cards (the retention metrics have their own fixture below).
     const sparse = Object.values(EXPECTED).reduce(
       (n, d) =>
         n +
@@ -103,7 +105,7 @@ describe('the daily rollup', () => {
       0,
     )
     expect(first.filter((row) => !RETENTION_METRICS.has(row.metric))).toHaveLength(
-      FIXTURE_DAYS.length * 8 + sparse,
+      FIXTURE_DAYS.length * 9 + sparse,
     )
     // A day always has the six retention scalars, a zero included.
     for (const day of FIXTURE_DAYS)
@@ -250,7 +252,13 @@ describe('the public figures', () => {
     for (const day of FIXTURE_DAYS) await client.run(rollupDay({ day }))
     const stats = await client.run(readStats({ today: '2026-06-10' }))
     // Of the ten rounds, one had a single voter and one a custom deck: 3 of the other 8 agreed.
-    expect(stats.totals).toEqual({ rounds: 10, votes: 23, roomsCreated: 3, consensusRounds: 3 })
+    expect(stats.totals).toEqual({
+      rounds: 10,
+      votes: 23,
+      roomsCreated: 3,
+      consensusRounds: 3,
+      estimates: 23,
+    })
     expect(stats.consensusRate).toBe(3 / 8)
     expect(stats.agreement).toEqual({
       byVoters: [
@@ -566,5 +574,72 @@ describe('the day that closed', () => {
       '2027-01-04': FEW_PEOPLE,
     })
     expect(lows(events)).toEqual([`2027-01-04 ${EVENT.DAY_LOW}`])
+  })
+})
+
+const BACKFILL = new URL(
+  '../../drizzle/20261222131311_spectator_seats_backfill/migration.sql',
+  import.meta.url,
+)
+
+/** One revealed round of a room of its own. */
+async function seedRound(
+  client: TestDb,
+  round: { at: string; voters: number; spectators: number },
+) {
+  const revealedAt = new Date(round.at)
+  const roomId = await client.run(createRoom({ createdAt: revealedAt }))
+  const [topic] = await client.run(
+    upsertTopics({ roomId, topics: [{ id: Bun.randomUUIDv7(), position: 1, title: 'x' }] }),
+  )
+  const votes = Array.from({ length: round.voters }, (_, seat) => ({ seat, label: '5', value: 5 }))
+  await client.run(
+    insertRound({
+      round: {
+        id: Bun.randomUUIDv7(),
+        roomId,
+        topicId: topic!.id,
+        no: 1,
+        attempt: 1,
+        deck: { id: 'fibonacci' },
+        startedAt: revealedAt,
+        revealedAt,
+        players: round.voters,
+        spectators: round.spectators,
+        distribution: [{ label: '5', value: 5, count: round.voters }],
+        consensus: true,
+        autoReveal: false,
+      },
+      votes,
+    }),
+  )
+}
+
+describe('everybody at the table', () => {
+  let table: TestDb
+
+  beforeAll(async () => {
+    table = await startDb({ max: 4 })
+  }, 60_000)
+
+  afterAll(async () => {
+    await table?.stop()
+  })
+
+  test('a round with four votes and two spectators adds six to estimates and four to votes', async () => {
+    const day = '2026-07-01'
+    await seedRound(table, { at: `${day}T10:00:00Z`, voters: 4, spectators: 2 })
+    expect(await table.run(rollupDay({ day }))).toBe(true)
+    const { totals } = await table.run(readStats({ today: day }))
+    expect([totals.estimates, totals.votes]).toEqual([6, 4])
+  })
+
+  test('the migration counts the spectators of the days rolled before the metric existed', async () => {
+    await table.db.execute(sql`DELETE FROM fpp.stat_daily WHERE metric = 'spectator_seats'`)
+    const backfill = sql.raw(await Bun.file(BACKFILL).text())
+    await table.db.execute(backfill)
+    await table.db.execute(backfill)
+    const { totals } = await table.run(readStats({ today: '2026-07-01' }))
+    expect(totals.estimates).toBe(6)
   })
 })
