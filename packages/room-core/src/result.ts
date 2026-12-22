@@ -68,9 +68,10 @@ export function distribution(
   return [...counts.values()].toSorted((a, b) => rank(a.label) - rank(b.label))
 }
 
-/** Everyone who voted played the same card, and it is an estimate. */
+/** Everyone who voted played the same card, it is an estimate, and two or more people voted: one vote agrees with itself. */
 export function isConsensus(counts: readonly ResultCount[]): boolean {
-  return counts.length === 1 && counts[0]?.value !== null
+  const voters = counts.reduce((sum, entry) => sum + entry.count, 0)
+  return counts.length === 1 && counts[0]?.value !== null && voters >= 2
 }
 
 /** What history stores of a revealed round: the counts the builder produced, not the votes they came from. */
