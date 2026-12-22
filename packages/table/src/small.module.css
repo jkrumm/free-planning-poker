@@ -1,0 +1,181 @@
+/*
+ * The table in small (small.tsx), in the colours of table.module.css. The drawing scales with its box; the plate and the
+ * words on the felt are the page's own type and do not.
+ */
+
+.small {
+  --chalk: var(--basalt-table-chalk);
+
+  position: relative;
+  container-type: inline-size;
+  inline-size: 100%;
+  color: var(--chalk);
+  user-select: none;
+}
+
+.drawing {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 9999px;
+  box-shadow: var(--basalt-shadow-raised);
+}
+
+.dimmed .drawing {
+  opacity: 0.45;
+}
+
+.rail {
+  fill: var(--basalt-table-rail);
+}
+
+.felt {
+  fill: var(--basalt-table-felt);
+  stroke: color-mix(in srgb, var(--basalt-scrim) 36%, transparent);
+}
+
+.lit {
+  stop-color: color-mix(in srgb, var(--chalk) 18%, transparent);
+}
+
+.half {
+  stop-color: color-mix(in srgb, var(--chalk) 8%, transparent);
+}
+
+/* The lamp over the table: it turns up under the pointer where the table is a room to open, and nothing moves. */
+.light {
+  opacity: 0.6;
+  transition: opacity var(--basalt-dur-fast) var(--basalt-ease);
+}
+
+li:hover .light,
+li:focus-within .light {
+  opacity: 1;
+}
+
+.unlit {
+  stop-color: transparent;
+}
+
+.place {
+  fill: none;
+  stroke: color-mix(in srgb, var(--chalk) 30%, transparent);
+}
+
+/* The place that waits for the person reading: a step brighter than the others. */
+.ownPlace {
+  fill: color-mix(in srgb, var(--chalk) 8%, transparent);
+  stroke: color-mix(in srgb, var(--chalk) 80%, transparent);
+}
+
+.shadow {
+  fill: var(--basalt-scrim);
+  opacity: 0.3;
+}
+
+.edge {
+  fill: var(--basalt-table-cardFace);
+  stroke: color-mix(in srgb, var(--chalk) 45%, transparent);
+}
+
+.back {
+  fill: var(--basalt-table-cardBack);
+}
+
+.medal {
+  fill: none;
+  stroke: color-mix(in srgb, var(--chalk) 80%, transparent);
+  stroke-width: 1.5;
+}
+
+/* A card is laid down where somebody sits: from just above its place, one after the other. */
+.card {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: small-land var(--basalt-dur-base) var(--basalt-ease-enter) backwards;
+  animation-delay: calc(var(--basalt-stagger) * var(--beat));
+}
+
+.ownCard {
+  animation: small-land var(--basalt-spring-bouncy) backwards;
+}
+
+@keyframes small-land {
+  from {
+    opacity: 0;
+    transform: translateY(-30%) scale(1.15);
+  }
+}
+
+/* The viewer's plate on the rail, as at the big table. */
+.plate {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  display: flex;
+  align-items: center;
+  max-inline-size: 46%;
+  block-size: calc(var(--basalt-space) * 6);
+  padding-inline: calc(var(--basalt-space) * 3);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-table-cardBack);
+  box-shadow: var(--basalt-shadow-raised);
+  color: var(--chalk);
+  font-size: var(--basalt-text-sm);
+  font-weight: var(--basalt-weight-strong);
+  line-height: var(--basalt-text-sm-lh);
+  transform: translate(-50%, 28%);
+}
+
+.plate:dir(rtl) {
+  transform: translate(50%, 28%);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The words on the felt, clear of the cards round it. */
+.middle {
+  position: absolute;
+  inset-block: 27%;
+  inset-inline: 17%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--basalt-space) * 1);
+  font-size: var(--basalt-text-sm);
+  line-height: var(--basalt-text-sm-lh);
+  text-align: center;
+}
+
+/* A heading on the felt is chalk in both schemes, and grows with the table. */
+.middle h1 {
+  color: var(--chalk);
+}
+
+@container (min-width: 28rem) {
+  .middle {
+    font-size: var(--basalt-text-md);
+    line-height: var(--basalt-text-md-lh);
+  }
+
+  .middle h1 {
+    font-size: var(--basalt-text-display);
+    line-height: var(--basalt-text-display-lh);
+  }
+}
+
+/* As a thumbnail it says one thing, how many sit there: larger cards and no empty places. */
+@container (max-width: 10rem) {
+  .place {
+    display: none;
+  }
+
+  .card {
+    scale: 1.4;
+  }
+}
