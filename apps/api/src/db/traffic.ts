@@ -16,7 +16,8 @@ import { ranked } from '../core/traffic.ts'
 import type { StatRow } from './rollups.ts'
 
 const LOCK_NAMESPACE = 1_718_775_904
-const LOCK_UMAMI = 2
+/** Beside the rollup's 1 and the migrations' 2 (`client.ts`). */
+const LOCK_UMAMI = 3
 
 /** Replaces one day's Umami rows; `false` when another process holds the lock. */
 export const replaceUmamiDay = (day: string, rows: readonly StatRow[]) =>
