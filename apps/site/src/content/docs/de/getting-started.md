@@ -26,7 +26,7 @@ Solange du allein am Tisch sitzt, steht der Einladungslink in der Mitte des Tisc
 
 <figure><img src="/docs/img/invite-your-team.webp" alt="Ein neuer Raum mit einem Spieler: In der Tischmitte steht Lade dein Team ein, darunter der Link mit dem Button Link teilen" width="660" height="720" loading="lazy" /></figure>
 
-Ein Raum hat Platz für 30 Spieler und 20 Zuschauer. Die 31. Person ist zunächst Zuschauer, bis ein Platz frei ist, und wählt dann unter **Personen** **Spieler werden**.
+Ein Raum hat Platz für 30 Spieler und 20 Zuschauer. Die 31. Person ist zunächst Zuschauer, bis ein Platz frei ist, und wählt dann unter **Personen** die Option **Spieler werden**.
 
 ## 3. Abstimmen
 
@@ -38,4 +38,4 @@ Wähle **Karten aufdecken** oder drücke die Eingabetaste. Wenn noch jemand übe
 
 ## 5. Entscheiden und weiter
 
-Haben alle dieselbe Karte gespielt, ist das der Endwert. Wenn nicht, sprecht über die höchste und die niedrigste Karte. Wähle dann einen Wert unter **Entscheiden** oder **Neu abstimmen**. **Nächstes Thema** startet die nächste Runde.
+Haben alle dieselbe Karte gespielt, ist das der Endwert. Wenn nicht, sprecht über die höchste und die niedrigste Karte. Wähle dann unter **Entscheiden** einen Wert oder klicke auf **Neu abstimmen**. **Nächstes Thema** startet die nächste Runde.

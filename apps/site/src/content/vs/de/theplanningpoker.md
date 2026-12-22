@@ -6,7 +6,7 @@ published: 2026-12-11
 updated: 2026-12-22
 draft: false
 checked: 2026-12-22
-verdict: "Free Planning Poker behält den Verlauf deiner Schätzungen und lässt sich selbst hosten. Nimm The Planning Poker, wenn deinem Team die Titel nach einer Sitzung wichtig sind."
+verdict: "Free Planning Poker behält den Verlauf deiner Schätzungen und lässt sich selbst hosten. Nimm The Planning Poker, wenn deinem Team die Titel wichtig sind, die das Tool nach einer Sitzung vergibt."
 tool:
   name: "The Planning Poker"
   url: "https://theplanningpoker.com/en"

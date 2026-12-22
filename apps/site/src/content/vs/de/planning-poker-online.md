@@ -26,7 +26,7 @@ facts:
     source: "https://planningpokeronline.com/pricing/"
     read: 2026-12-09
     ahead: us
-    ours: "Keine Grenze für abgestimmte Themen. Die Themen-Warteschlange fasst bis zu 200 Themen, und lässt sich mit einer eingefügten Liste oder dem CSV-Export eines Trackers füllen."
+    ours: "Keine Grenze für abgestimmte Themen. Die Themen-Warteschlange fasst bis zu 200 Themen und lässt sich mit einer eingefügten Liste oder dem CSV-Export eines Trackers füllen."
   - topic: "Spieler"
     claim: "„Unlimited players“ in Basic."
     source: "https://planningpokeronline.com/pricing/"

@@ -17,7 +17,7 @@ Ein Kartenset, das jeden Wert verdoppelt, würde dich zwingen, eine Aufgabe exak
 
 ## Beispiel
 
-Das Team nimmt ein fertiges Login-Formular als Referenz mit 3. Ein Zurücksetzen des Passworts wirkt deutlich größer, aber niemand erwartet doppelt so viel Arbeit. Die Karten bieten 5 und 8 als nächste Schritte. Die meisten spielen 5, eine Person 8, weil der Mailversand ungetestet ist. Sie sprechen über den Mailversand, sind sich einig, dass er schon steht, und notieren 5.
+Das Team nimmt ein fertiges Login-Formular als Referenz für eine 3. Eine Funktion zum Zurücksetzen des Passworts wirkt deutlich größer, aber niemand erwartet doppelt so viel Arbeit. Die Karten bieten 5 und 8 als nächste Schritte. Die meisten spielen 5, eine Person 8, weil der Mailversand ungetestet ist. Sie sprechen über den Mailversand, sind sich einig, dass er schon steht, und notieren 5.
 
 ## Im Raum
 
