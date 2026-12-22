@@ -324,7 +324,7 @@ export const landingEs: LandingWords = {
     },
     tools: {
       kollabe: {
-        account: 'Ninguna para unirse',
+        account: 'Ninguna para entrar',
         rounds: '4 reuniones al mes',
         ads: 'Sin anuncios',
         cookies: 'Sí, Microsoft Clarity',

@@ -1,6 +1,6 @@
 ---
 title: "Tus salas"
-description: "Las salas que has visitado en este dispositivo, quién está en ellas ahora y cómo unirte con enlace, número o nombre."
+description: "Las salas que has visitado en este dispositivo, quién está en ellas ahora y cómo entrar con enlace, número o nombre."
 published: 2026-12-07
 order: 9
 feature: home

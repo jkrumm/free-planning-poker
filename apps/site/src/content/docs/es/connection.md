@@ -21,7 +21,7 @@ Una recarga o un corte breve de red no te cuestan el asiento. La sala se reconec
 | **Reiniciando** | Espera; el servidor se está actualizando |
 | **Desactualizada** | Pulsa **Recargar página** |
 | **Bloqueada** | Escribe la contraseña o abre el enlace de invitación |
-| **Retirado** | Alguien te ha retirado; **Volver a tomar asiento** |
+| **Fuera de la sala** | Alguien te ha quitado; **Volver a tomar asiento** |
 | **Sin asiento** | Estuviste fuera más de lo que la sala conserva un asiento; **Volver a tomar asiento** |
 
 ## Si se queda en Conectando
