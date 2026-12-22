@@ -41,6 +41,10 @@ export const ATTR = {
   ACTION: 'fpp.action',
   SEVERITY: 'fpp.severity',
   EVENT_NAME: 'event.name',
+  /** What the day just closed brought, as counts: `fpp.day.closed` and `fpp.day.low`. */
+  DAY_ROOMS: 'fpp.day.rooms',
+  DAY_ROUNDS: 'fpp.day.rounds',
+  DAY_ESTIMATORS: 'fpp.day.estimators',
   /** A browser's session: random, held in memory for one page load, never stored. */
   SESSION_ID: 'session.id',
   /** The connection state a browser left and the one it entered. */
@@ -68,6 +72,14 @@ export type Severity = (typeof SEVERITIES)[number]
 
 /** Log-based domain events: records with `event.name`, emitted by the adapter from the runtime's output. */
 export const EVENT = {
+  /** `/api/health` turned degraded: the API lost Postgres. One per outage and process. */
+  HEALTH_DEGRADED: 'fpp.health.degraded',
+  /** Postgres answers again after `fpp.health.degraded`. */
+  HEALTH_RESTORED: 'fpp.health.restored',
+  /** A UTC day is over and rolled up, with what it brought. */
+  DAY_CLOSED: 'fpp.day.closed',
+  /** Two working days in a row stayed far below normal. */
+  DAY_LOW: 'fpp.day.low',
   ROOM_LOADED: 'fpp.room.loaded',
   ROOM_RELEASED: 'fpp.room.released',
   ROOM_LOST: 'fpp.room.lost',

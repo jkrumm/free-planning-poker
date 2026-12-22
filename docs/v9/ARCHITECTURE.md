@@ -377,6 +377,17 @@ Server metrics: `fpp.ws.connections.active`, `fpp.room.active`, `fpp.room.seats`
 
 Seat events are log records, not metrics: `fpp.seat.joined`, `fpp.seat.left`, `fpp.seat.kicked` and `fpp.seat.reconnected`, with no attribute but the event name, so a table's presence is counted with no name, room or seat index (invariant 11).
 
+The API also says when it cannot work and what a day brought. `fpp.health.degraded` (error) and `fpp.health.restored` are recorded once each as `/api/health` turns degraded and back. The rollup's first tick of a UTC day records `fpp.day.closed` for the day before, with its rooms (those with a revealed round), rounds and estimators, and `fpp.day.low` when that day and the working day before it each stayed under 19 estimators or 21 rounds; weekends and the days from 24 December to 3 January are left out.
+
+Four service levels:
+
+| Service level | Target |
+|-|-|
+| Room open | p95 under 300 ms |
+| Vote to fan-out | p99 under 100 ms |
+| Back after a deploy | p95 under 5 s |
+| Rooms lost to another process | none |
+
 Browser telemetry is errors and connection state only: uncaught exceptions, rejected promises and the connection state changes of `@fpp/room-client`, sent as OTLP logs to `/api/otel` with a session id that lives in memory for one page load. No replay, no field web vitals; performance is held by lab budgets in CI.
 
 **Retention on the host.** Browser error reports are deleted after 30 days. Server logs and traces in ClickStack are deleted after 30 days. Both are the vps repo's `compose.monitoring.yml` (`HYPERDX_OTEL_EXPORTER_LOGS_TTL` and `_TRACES_TTL`). Traefik traces a tenth of the requests, and behind the tunnel neither its traces nor its access log hold a visitor's address; the proxy's access log is capped at 30 MB, three files of 10 MB, not by days (Docker's log options on the host). The mail gateway deletes the mails it rendered after 30 days. Its submission and send records are deleted after 180 days. `/privacy` prints these figures (`apps/site/src/lib/privacy-facts.ts`), so a change on the host changes this paragraph.
