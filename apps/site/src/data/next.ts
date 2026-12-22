@@ -59,6 +59,11 @@ export const plans = [
         summary: 'Rounds that people can answer in their own time, not only all at once.',
       },
       {
+        title: 'The room as an installable app',
+        summary:
+          'The room on a phone home screen, for the one voter in fifteen who votes on a phone.',
+      },
+      {
         title: 'More languages',
         summary:
           'Further languages, chosen by what visitors speak, and guides translated into them.',
