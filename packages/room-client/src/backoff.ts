@@ -7,8 +7,12 @@ export const WAITS = {
   stableMs: 60_000,
   /** After close 4002 the room moves: a uniform wait up to this. */
   drainMaxMs: 2_000,
-  /** The status says `reconnecting` only after this long without a connection. */
+  /** The status says `reconnecting` only after this long without a connection, unless the device says it is offline. */
   reconnectingAfterMs: 3_000,
+  /** A vote with no answer after this long is shown as not sent: nobody else has seen it. */
+  unsentAfterMs: 2_000,
+  /** A room still `connecting` after this long says so: a network that blocks WebSockets never answers. */
+  slowAfterMs: 10_000,
   /** A lookup with no answer after this long is skipped, as a failed one is: the socket says what the room is. */
   lookupMs: 5_000,
   /** A socket with no `welcome` after this long is given up. */

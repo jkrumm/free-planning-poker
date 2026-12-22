@@ -33,9 +33,10 @@ export type Timers = {
   readonly clearTimeout: (handle: unknown) => void
 }
 
-/** Window events: the device regained its network, the page became visible or hidden. */
+/** Window events: the device regained or lost its network, the page became visible or hidden. */
 export type Signals = {
   readonly onOnline: (listener: () => void) => () => void
+  readonly onOffline: (listener: () => void) => () => void
   readonly onVisible: (listener: () => void) => () => void
   readonly onHidden: (listener: () => void) => () => void
 }
@@ -43,6 +44,7 @@ export type Signals = {
 /** No signal ever arrives: for a client that runs outside a browser. */
 export const NO_SIGNALS: Signals = {
   onOnline: () => () => {},
+  onOffline: () => () => {},
   onVisible: () => () => {},
   onHidden: () => () => {},
 }

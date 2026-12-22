@@ -83,11 +83,18 @@ export type RoomClientState = {
     readonly round: RoundId
     readonly card: string
     readonly pending: boolean
+    /**
+     * Pending, and nobody else can have seen it: the line is not live, or no answer came for `WAITS.unsentAfterMs`. The
+     * interface shows it as waiting and counts it for nobody.
+     */
+    readonly unsent: boolean
   } | null
   /** The code of the last close, `null` before any. */
   readonly closeCode: number | null
   /** The build the server named in its last `welcome`, `null` before any. */
   readonly build: string | null
+  /** In status `connecting`: the room has not answered for `WAITS.slowAfterMs`. */
+  readonly slow: boolean
   /** In status `locked`: a code was sent and refused (as against none held). */
   readonly codeRefused: boolean
   /** In status `locked`: until when, on the client's clock, the room takes no password after too many wrong ones. */
@@ -164,6 +171,7 @@ export const INITIAL: RoomClientState = {
   welcomedAt: null,
   kickedSeats: [],
   clockOffset: 0,
+  slow: false,
   codeRefused: false,
   pausedUntil: null,
   changedHands: null,
@@ -220,8 +228,15 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   /** The expiry of each effect held, by its id: a cut effect's expiry is cleared with it. */
   const effectTimers = new Map<string, unknown>()
   let latestVote: string | null = null
-  /** The latest vote or clear not yet acknowledged: `card` is the label voted, `null` for a clear. */
-  let pendingVote: { readonly round: RoundId; readonly card: string | null } | null = null
+  /**
+   * The latest vote or clear not yet acknowledged: `card` is the label voted, `null` for a clear, and `since` when the
+   * oldest one still waiting was made, so that another card never starts its wait over.
+   */
+  let pendingVote: {
+    readonly round: RoundId
+    readonly card: string | null
+    readonly since: number
+  } | null = null
   /**
    * The own vote the server holds, as far as this tab knows, and nobody cleared. `sent` marks one this tab sent: it
    * alone asserts it again when a welcome of the same round lacks it without saying it was taken back. A tab that only
@@ -253,6 +268,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   let lossTimer: unknown = null
   let stableTimer: unknown = null
   let connectTimer: unknown = null
+  let slowTimer: unknown = null
+  let unsentTimer: unknown = null
   let pingTimer: unknown = null
   let pongTimer: unknown = null
 
@@ -260,16 +277,27 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     if (handle !== null) timers.clearTimeout(handle)
   }
 
+  /** When the waiting vote's answer is overdue: a welcome sends it again, so its wait starts anew there. */
+  const unsentAt = (since: number, welcomedAt: number | null) =>
+    Math.max(since, welcomedAt ?? 0) + WAITS.unsentAfterMs
+
   function ownVoteOf(next: RoomClientState): RoomClientState['ownVote'] {
     const { view } = next
     if (pendingVote !== null)
       return pendingVote.card === null
         ? null
-        : { round: pendingVote.round, card: pendingVote.card, pending: true }
+        : {
+            round: pendingVote.round,
+            card: pendingVote.card,
+            pending: true,
+            unsent:
+              next.status !== 'live' ||
+              timers.now() >= unsentAt(pendingVote.since, next.welcomedAt),
+          }
     if (confirmed === null || view === null) return null
     const round = currentRound(view)
     if (round.id !== confirmed.round || round.state !== 'voting') return null
-    return { round: round.id, card: confirmed.card, pending: false }
+    return { round: round.id, card: confirmed.card, pending: false, unsent: false }
   }
 
   function apply(change: Partial<RoomClientState>) {
@@ -306,12 +334,17 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   function publishPending() {
     const entries = Array.from(pending.values())
     pendingVote = null
+    const since = entries.find(({ command }) => isVoteKind(command))?.sentAt ?? 0
     for (const { command } of entries) {
       if (command.type === 'poker.vote')
-        pendingVote = { round: command.payload.round, card: command.payload.card }
+        pendingVote = { round: command.payload.round, card: command.payload.card, since }
       else if (command.type === 'poker.clearVote')
-        pendingVote = { round: command.payload.round, card: null }
+        pendingVote = { round: command.payload.round, card: null, since }
     }
+    clear(unsentTimer)
+    unsentTimer = null
+    const wait = unsentAt(since, state.welcomedAt) - timers.now()
+    if (pendingVote !== null && wait > 0) unsentTimer = timers.setTimeout(() => set({}), wait)
     set({
       pending: entries.map(({ id, command, sentAt, traceparent }) => ({
         id,
@@ -527,14 +560,28 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   /** Shows `reconnecting` only when the loss has lasted. */
   function startLossTimer() {
     if (lossTimer !== null || state.view === null) return
-    lossTimer = timers.setTimeout(() => {
-      lossTimer = null
-      if (state.status === 'live' || state.status === 'draining') set({ status: 'reconnecting' })
-    }, WAITS.reconnectingAfterMs)
+    lossTimer = timers.setTimeout(showLoss, WAITS.reconnectingAfterMs)
+  }
+
+  /** The grace is over: the loss is one the person can see. */
+  function showLoss() {
+    clear(lossTimer)
+    lossTimer = null
+    if (state.status === 'live' || state.status === 'draining') set({ status: 'reconnecting' })
+  }
+
+  function startSlowTimer() {
+    clear(slowTimer)
+    slowTimer = timers.setTimeout(() => {
+      slowTimer = null
+      if (state.status === 'connecting') set({ slow: true })
+    }, WAITS.slowAfterMs)
   }
 
   function stop(status: ClientStatus) {
     halted = true
+    clear(slowTimer)
+    slowTimer = null
     clear(reconnectTimer)
     clear(lossTimer)
     clear(stableTimer)
@@ -542,7 +589,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     lossTimer = null
     stableTimer = null
     failPending('lost')
-    set({ status })
+    set({ status, slow: false })
   }
 
   function closed(closeCode: number, reason = '') {
@@ -681,6 +728,8 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     leaving = false
     clear(connectTimer)
     connectTimer = null
+    clear(slowTimer)
+    slowTimer = null
     if (pingTimer === null) schedulePing(generation)
     clear(lossTimer)
     lossTimer = null
@@ -712,6 +761,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
         typeof frame.serverNow === 'number'
           ? Math.round(frame.serverNow - (helloAt + arrivedAt) / 2)
           : 0,
+      slow: false,
       codeRefused: false,
       build: typeof frame.build === 'string' ? frame.build : null,
     })
@@ -932,8 +982,10 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     halted = false
     started = true
     attempt = 0
+    startSlowTimer()
     set({
       status: 'connecting',
+      slow: false,
       codeRefused: false,
       pausedUntil: null,
       view: token === null ? null : state.view,
@@ -947,6 +999,16 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     closeSocket()
     startLossTimer()
     openSocket()
+  }
+
+  /**
+   * The device lost its network: a loss without the grace. The signal can be wrong (a network adapter that comes and
+   * goes), so the client keeps trying as after any other loss.
+   */
+  function onOffline() {
+    if (halted || !started) return
+    if (socket !== null) dropped()
+    showLoss()
   }
 
   // Presence: the room is told only by a live socket; a refusal changes nothing here.
@@ -988,6 +1050,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   }
 
   const offOnline = ports.signals.onOnline(onOnline)
+  const offOffline = ports.signals.onOffline(onOffline)
   const offVisible = ports.signals.onVisible(onVisible)
   const offHidden = ports.signals.onHidden(onHidden)
 
@@ -995,6 +1058,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     if (disposed) return
     disposed = true
     offOnline()
+    offOffline()
     offVisible()
     offHidden()
     clear(awayTimer)
@@ -1002,9 +1066,11 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     clear(reconnectTimer)
     clear(lossTimer)
     clear(stableTimer)
+    clear(slowTimer)
     for (const handle of effectTimers.values()) clear(handle)
     effectTimers.clear()
     failPending('offline')
+    clear(unsentTimer)
     listeners.clear()
     clear(publishTimer)
   }
@@ -1030,6 +1096,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     proceed()
   }
 
+  if (slug !== undefined) startSlowTimer()
   if (slug === undefined) stop('no-room')
   else if (ports.lookup === undefined) proceed()
   else {
