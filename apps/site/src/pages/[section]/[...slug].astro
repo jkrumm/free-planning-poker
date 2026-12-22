@@ -92,9 +92,9 @@ const vsPosts: SitePost[] =
 const vs = section === 'vs' && entry ? (entry.data as VsData) : undefined
 // A comparison is mostly its table, which is frontmatter: its cells are read too.
 const relatedList = vs && entry ? await relatedPosts({ section: 'vs', id: entry.id, tool: vs.tool }, locale, strings) : undefined
-// A term leads up to the glossary; the same trail as the page's BreadcrumbList.
+// A term leads up to the glossary on every build; a draft's beta copy shows the trail too, and its BreadcrumbList is left out with the page (base.astro).
 const trail =
-  section === 'glossary' && entry && !entry.data.draft
+  section === 'glossary' && entry
     ? breadcrumbs(Astro.url.pathname, entry.data.title, strings, locale).map((crumb, index, all) => ({
         label: crumb.name,
         href: crumb.path,
