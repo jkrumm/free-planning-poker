@@ -29,6 +29,11 @@ export type Preferences = {
   readonly theme: Theme
   /** A short vibration when the person's own card lands, where the device can. Absent: none. */
   readonly haptics?: boolean
+  /**
+   * No live announcements: the lines that change as people vote and the reveal comes (the round's progress and its
+   * countdown, the outcome) are not read out. The table still draws them. Absent: false.
+   */
+  readonly quiet?: boolean
 }
 
 /**

@@ -34,6 +34,24 @@ const wake = (page: Page) => page.locator('[data-hero]').hover()
 const heroHydrated = (page: Page) =>
   expect(page.locator('[data-hero] astro-island[ssr]')).toHaveCount(0)
 
+/** Counts the changes a screen reader would hear in the demo: text that changes inside one of its live regions. */
+const listen = (page: Page) =>
+  page.evaluate(() => {
+    const game = document.querySelector('[data-hero] [data-game]')
+    if (game === null) throw new Error('the demo is not in the page')
+    const heard = { count: 0 }
+    ;(window as unknown as { heard: typeof heard }).heard = heard
+    new MutationObserver((records) => {
+      for (const record of records) {
+        const node = record.target instanceof Element ? record.target : record.target.parentElement
+        const live = node?.closest('[aria-live]')
+        if (live && game.contains(live)) heard.count += 1
+      }
+    }).observe(game, { subtree: true, childList: true, characterData: true })
+  })
+const heard = (page: Page) =>
+  page.evaluate(() => (window as unknown as { heard: { count: number } }).heard.count)
+
 test.use({ viewport: { width: 1280, height: 800 } })
 
 test('on a phone the action stands in the first screen', async ({ page }) => {
@@ -69,6 +87,27 @@ test('the demo runs by itself until a visitor reaches for it', async ({ page }) 
   await wake(page)
   await expect(game(page)).not.toHaveAttribute('data-auto', '')
   await expect(game(page)).toHaveAttribute('data-step', 'voting')
+})
+
+test("the demo says nothing to a screen reader while it plays by itself, and a visitor's vote is heard", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.clock.install()
+  await serve(page, away)
+  await page.goto(`${origin}/`)
+  await heroHydrated(page)
+  await expect(game(page)).toHaveAttribute('data-auto', '')
+  await listen(page)
+  // Twenty seconds of its own rounds, with nobody at the table: the topic moves on, and no line of the table changes.
+  await page.clock.runFor(20_000)
+  await expect(game(page)).not.toHaveAttribute('data-topic', '0')
+  await expect(game(page)).toHaveAttribute('data-auto', '')
+  expect(await heard(page)).toBe(0)
+  await wake(page)
+  await expect(game(page)).not.toHaveAttribute('data-auto', '')
+  await card(page, '1').click()
+  await expect.poll(() => heard(page)).toBeGreaterThan(0)
 })
 
 test.describe('without JavaScript', () => {

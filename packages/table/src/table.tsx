@@ -830,7 +830,7 @@ function Felt(
         <p
           className={cx(styles.verdict, turning && styles.fadeIn)}
           style={{ '--lines': px(verdictH), '--d': turning ? DELAY.outcome : DELAY.none } as Vars}
-          aria-live="polite"
+          aria-live={preferences.quiet === true ? undefined : 'polite'}
         >
           {/* The card in the middle shows the value: the words say it to a reader only. */}
           {decided === null ? null : (
@@ -871,7 +871,7 @@ function Felt(
         <p
           className={cx(styles.progress, left !== null && styles.counting, clearing)}
           style={after}
-          aria-live="polite"
+          aria-live={preferences.quiet === true ? undefined : 'polite'}
         >
           {hostCounts ? <span className={styles.unseen}>{progress}</span> : progress}
           {/* The ring on the reveal button shows the countdown; its words are for a reader only, so the felt does not
