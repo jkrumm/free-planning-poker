@@ -24,6 +24,7 @@ export async function mount(
   await page.emulateMedia({
     colorScheme: item.theme,
     reducedMotion: item.motion === 'full' ? 'no-preference' : 'reduce',
+    contrast: item.contrast ?? 'no-preference',
   })
   await page.clock.setFixedTime(CLOCK)
   const query = new URLSearchParams({

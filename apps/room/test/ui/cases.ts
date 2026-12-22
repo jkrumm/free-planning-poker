@@ -304,11 +304,13 @@ export type Case = {
   readonly width: Width
   readonly theme: Theme
   readonly locale: Locale
+  /** `prefers-contrast: more`, the setting under which the app's tokens change; unset, the person asked for nothing. */
+  readonly contrast?: 'more'
   /** A screenshot with a committed baseline; without it the PNG is written by `ui-shots` and compared with nothing. */
   readonly shot: boolean
 }
 
-/** `<feature>--<state>--<width>--<theme>[--<locale>]`: the test's name and the PNG's. */
+/** `<feature>--<state>--<width>--<theme>[--<locale>][--contrast]`: the test's name and the PNG's. */
 export const nameOf = (item: Omit<Case, 'shot'>): string =>
   [
     item.state.feature,
@@ -316,6 +318,7 @@ export const nameOf = (item: Omit<Case, 'shot'>): string =>
     item.width,
     item.theme,
     ...(item.locale === 'en' ? [] : [item.locale]),
+    ...(item.contrast === undefined ? [] : ['contrast']),
   ].join('--')
 
 const stateOf = (id: string): State => {
@@ -385,6 +388,8 @@ const SHOTS: readonly Case[] = [
   shot('room--9-split-reveal', 1280, 'light', 'en'),
   shot('room--9-split-reveal', 1920, 'dark', 'en'),
   shot('room--9-settled', 360, 'dark', 'en'),
+  /** The table with higher contrast, where the light scheme's darker inks once met the felt. */
+  { ...shot('room--9-split-reveal', 1280, 'light', 'en'), contrast: 'more' as const },
   /** The open menu with the rest of the deck, under the felt and in a phone's dock: light says it. */
   shot('round--decide-other', 360, 'light', 'en'),
   shot('round--decide-other', 1280, 'light', 'en'),
