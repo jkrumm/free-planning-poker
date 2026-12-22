@@ -11,6 +11,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { extname, join, resolve } from 'node:path'
 import { cpuSlowdown, FASTEST, SLOWEST } from './calibration'
+import { asEdge } from './edge'
 import config from './lighthouserc.cjs'
 
 const root = resolve(import.meta.dir, '../..')
@@ -45,9 +46,6 @@ type Target = {
   readonly stop: () => Promise<void>
 }
 
-/** Text goes out gzipped, as the edge sends it: Lighthouse counts the bytes on the wire. */
-const COMPRESSED = new Set(['.html', '.css', '.js', '.json', '.svg', '.txt'])
-
 function site(): Target {
   const dist = join(root, 'apps/site/dist/beta')
   if (!existsSync(join(dist, 'index.html')))
@@ -60,15 +58,7 @@ function site(): Target {
       const name = path === '/' ? '/index.html' : extname(path) === '' ? `${path}.html` : path
       const file = Bun.file(join(dist, name))
       if (!(await file.exists())) return new Response('not found', { status: 404 })
-      const headers = { 'content-type': file.type }
-      if (
-        !COMPRESSED.has(extname(name)) ||
-        !request.headers.get('accept-encoding')?.includes('gzip')
-      )
-        return new Response(file, { headers })
-      return new Response(Bun.gzipSync(await file.bytes()), {
-        headers: { ...headers, 'content-encoding': 'gzip' },
-      })
+      return asEdge(request, new Response(file, { headers: { 'content-type': file.type } }))
     },
   })
   return {
@@ -96,11 +86,26 @@ async function room(): Promise<Target> {
   const probe = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: () => new Response() })
   const port = probe.port
   await probe.stop(true)
+  // In front of the stack, what stands in front of the public one: an edge that compresses. The pages here open no socket.
+  const edge = Bun.serve({
+    port: 0,
+    hostname: '127.0.0.1',
+    async fetch(request) {
+      const { pathname, search } = new URL(request.url)
+      const answer = await fetch(`http://127.0.0.1:${port}${pathname}${search}`, {
+        method: request.method,
+        headers: request.headers,
+        body: request.body,
+        redirect: 'manual',
+      })
+      return asEdge(request, answer)
+    },
+  })
   const build = (process.env['NO_BUILD'] ?? '') === ''
   const image = build
     ? `fpp-api:budgets-${process.pid}`
     : (process.env['FPP_IMAGE'] ?? 'fpp-api:local')
-  const origin = `http://127.0.0.1:${port}`
+  const origin = `http://127.0.0.1:${edge.port}`
   const stack = {
     V9_PROJECT: `fpp-budgets-${process.pid}`,
     FPP_PORT: String(port),
@@ -115,6 +120,7 @@ async function room(): Promise<Target> {
   let removal: Promise<void> | undefined
   const stop = () => {
     removal ??= (async () => {
+      await edge.stop(true)
       await make('v9-down', stack)
       if (build) await Bun.spawn(['docker', 'image', 'rm', '--force', image]).exited
     })()
