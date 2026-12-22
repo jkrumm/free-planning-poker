@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { gzipSync } from 'bun'
+import { join } from 'node:path'
 import { allOutputs, listFiles, outputRoot, readText, withoutLanguageLinks } from './output.ts'
 import { outsideIslands } from '../scripts/page-scripts.ts'
 
@@ -29,6 +30,34 @@ test('the language links of a page are left out of its size, nothing else', () =
 // browser; a series written into the page breaks this first.
 const statisticsBudgetBytes = 30 * 1024
 
+// What a reader waits for before the first paint: the HTML as served, every stylesheet that blocks and every preloaded
+// font, together. The test above leaves islands and languages out to judge the words of a page; this one counts the bytes
+// on the line. A preloaded face competes with the stylesheet for the line (four of them were 277 kB, about a second on a
+// phone), so it counts here; a face the stylesheet only names loads after the paint and does not. 100 kB until the unused
+// CSS of the parts is gone, then 90 kB (docs/v9/evidence/budgets.md).
+const firstPaintBudgetBytes = 100 * 1024
+
+/** The files a page's head makes the first paint wait for or compete with: blocking stylesheets and preloaded fonts. */
+export function firstPaintFiles(html: string): string[] {
+  return [...html.matchAll(/<link\b[^>]*>/g)].flatMap(([tag]) => {
+    const attribute = (name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1]
+    const rel = attribute('rel')
+    const blocks = rel === 'stylesheet' && attribute('media') !== 'print'
+    const font = rel === 'preload' && attribute('as') === 'font'
+    const href = attribute('href')
+    return (blocks || font) && href !== undefined ? [href] : []
+  })
+}
+
+test('blocking stylesheets and preloaded fonts delay the first paint, nothing else', () => {
+  const html = [
+    '<link rel="stylesheet" href="/a.css"><link href="/b.woff2" rel="preload" as="font" crossorigin>',
+    '<link rel="stylesheet" media="print" href="/print.css"><link rel="modulepreload" href="/c.js">',
+    '<link rel="preload" as="image" href="/d.png"><link rel="icon" href="/favicon.ico">',
+  ].join('')
+  expect(firstPaintFiles(html)).toEqual(['/a.css', '/b.woff2'])
+})
+
 describe.each(allOutputs)('page budget, build %s', (output) => {
   test('the statistics page is at most 30 kB gzip with its islands, in every language', async () => {
     const root = outputRoot(output)
@@ -38,6 +67,25 @@ describe.each(allOutputs)('page budget, build %s', (output) => {
       pages.map(async (rel) => [rel, gzipSync(await readText(root, rel)).length] as const),
     )
     expect(sizes.filter(([, size]) => size > statisticsBudgetBytes)).toEqual([])
+  })
+
+  test('HTML, blocking stylesheets and preloaded fonts of a page are at most 100 kB gzip', async () => {
+    const root = outputRoot(output)
+    const sizes = new Map<string, number>()
+    const sizeOf = async (href: string) => {
+      const size = sizes.get(href) ?? gzipSync(await Bun.file(join(root, href)).bytes()).length
+      sizes.set(href, size)
+      return size
+    }
+    const over: string[] = []
+    for (const rel of await listFiles(root)) {
+      if (!rel.endsWith('.html')) continue
+      const html = await readText(root, rel)
+      let size = gzipSync(html).length
+      for (const href of firstPaintFiles(html)) size += await sizeOf(href)
+      if (size > firstPaintBudgetBytes) over.push(`${rel}: ${size} bytes`)
+    }
+    expect(over).toEqual([])
   })
 
   test('every page is at most 21 kB gzip', async () => {
