@@ -23,9 +23,11 @@ const bound = (): string[] =>
   [...new Glob('**/*.{ts,tsx}').scanSync(src)]
     .filter((file) => !file.includes('.test.'))
     .flatMap((file) =>
-      [...readFileSync(join(src, file), 'utf8').matchAll(/\bchord: '((?:\\.|[^'\\])+)'/g)].map(
-        ([, chord]) => chord!.replaceAll('\\\\', '\\'),
-      ),
+      [
+        ...readFileSync(join(src, file), 'utf8').matchAll(
+          /\b(?:chord: |bound\()'((?:\\.|[^'\\])+)'/g,
+        ),
+      ].map(([, chord]) => chord!.replaceAll('\\\\', '\\')),
     )
 
 /** The first column of the page's last table, the one of the keys. */

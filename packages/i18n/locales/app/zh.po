@@ -743,6 +743,10 @@ msgstr "无法创建房间。请检查网络连接后重试。"
 msgid "Loading this page."
 msgstr "正在加载页面。"
 
+#: ../../apps/room/src/shell/phone-frame.tsx
+msgid "Your controls"
+msgstr "你的操作区"
+
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "Connection lost"
 msgstr "连接已断开"

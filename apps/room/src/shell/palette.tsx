@@ -6,6 +6,7 @@ import type { KeyProps } from './feature.ts'
 import { useFeatures } from './registry.ts'
 import { SWAP_LABEL, swapRole } from './role.ts'
 import type { RoomContextValue } from './room-context.tsx'
+import { isCharacterKey, useShortcuts } from './use-shortcuts.ts'
 
 const OPEN_SETTINGS = msg`Open settings`
 const OPEN_PEOPLE = msg`Open people`
@@ -23,6 +24,15 @@ function Key({ chord, onPress }: KeyProps) {
 }
 
 /**
+ * basalt-ui binds `?` to its list of keys itself and takes no switch for it (upstream issue_9626): with the single keys
+ * off this takes the press first, and basalt-ui leaves a press somebody has taken.
+ */
+function MuteHelpKey() {
+  useHotkey({ key: '?' }, (event) => event.preventDefault(), { capture: true, ignoreInputs: true })
+  return null
+}
+
+/**
  * Every feature's commands as one basalt-ui command set: listed in the palette (Mod+K, and `?` for the keys), each bound
  * to its chord. The set is built again with the room, the features and the language, so a command sees the room as it is.
  */
@@ -36,6 +46,7 @@ export function RoomPalette(props: {
   const { i18n } = useLingui()
   const features = useFeatures()
   const { room, onBound } = props
+  const shortcuts = useShortcuts()
   // After the palette's own effects, which bind the chords.
   const told = useRef(false)
   useEffect(() => {
@@ -43,50 +54,54 @@ export function RoomPalette(props: {
     told.current = true
     onBound()
   }, [onBound])
+  const bound = (chord: string | undefined) =>
+    chord === undefined || (!shortcuts && isCharacterKey(chord)) ? {} : { chord }
   const commands = defineCommands(
     Object.fromEntries([
       // The rail's keys (use-rail.tsx names them in the tips): P, T, I and S open a panel, backslash closes it. Below 700 px each opens
       // its sheet.
       [
         'room.people',
-        { label: i18n._(OPEN_PEOPLE), chord: 'P', run: () => room.openPanel('people') },
+        { label: i18n._(OPEN_PEOPLE), ...bound('P'), run: () => room.openPanel('people') },
       ],
       [
         'room.topics',
-        { label: i18n._(OPEN_TOPICS), chord: 'T', run: () => room.openPanel('topics') },
+        { label: i18n._(OPEN_TOPICS), ...bound('T'), run: () => room.openPanel('topics') },
       ],
       [
         'room.insights',
-        { label: i18n._(OPEN_INSIGHTS), chord: 'I', run: () => room.openPanel('insights') },
+        { label: i18n._(OPEN_INSIGHTS), ...bound('I'), run: () => room.openPanel('insights') },
       ],
       [
         'room.settings',
-        { label: i18n._(OPEN_SETTINGS), chord: 'S', run: () => room.openSettings() },
+        { label: i18n._(OPEN_SETTINGS), ...bound('S'), run: () => room.openSettings() },
       ],
       [
         'room.close-panel',
-        { label: i18n._(CLOSE_PANEL), chord: '\\', run: () => room.closePanel() },
+        { label: i18n._(CLOSE_PANEL), ...bound('\\'), run: () => room.closePanel() },
       ],
       // The own seat's swap, named by the role it has now; the hand holds its button (seat-switch.tsx).
       [
         'room.role',
         {
           label: i18n._(SWAP_LABEL[room.self?.role ?? 'player']),
-          chord: 'W',
+          ...bound('W'),
           run: () => swapRole(room),
         },
       ],
       ...features.flatMap((feature) =>
-        (feature.commands ?? []).map((command) => {
-          const { chord } = command
-          return [
+        (feature.commands ?? []).flatMap((command) => {
+          // A command that only names keys (the digits) has nothing to list once they are off.
+          if (command.keysOnly === true && !shortcuts) return []
+          const entry = [
             `${feature.id}.${command.id}`,
             {
               label: i18n._(command.label),
               run: () => command.run(room),
-              ...(chord === undefined ? {} : { chord }),
+              ...bound(command.chord),
             },
           ] as const
+          return [entry]
         }),
       ),
     ]),
@@ -94,8 +109,9 @@ export function RoomPalette(props: {
   return (
     <>
       <CommandPalette commands={commands} open={props.open} onOpenChange={props.onOpenChange} />
+      {shortcuts ? null : <MuteHelpKey />}
       {features.map(({ id, keys: Keys }) =>
-        Keys === undefined ? null : <Keys key={id} Key={Key} />,
+        Keys === undefined || !shortcuts ? null : <Keys key={id} Key={Key} />,
       )}
     </>
   )

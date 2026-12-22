@@ -11,6 +11,7 @@ import { prefField } from '../features/settings/prefs-fields.ts'
 import { deferred } from './deferred.tsx'
 import { RAIL_ICON_IDS, RAIL_PANEL_IDS, type RailIconId } from './rail-icons.ts'
 import { useFeatures } from './registry.ts'
+import { useShortcuts } from './use-shortcuts.ts'
 import type { RoomContextValue } from './room-context.tsx'
 
 // The bodies of the two panels no feature owns follow the table, as the sheets do.
@@ -52,6 +53,7 @@ export function useRail(input: {
   const features = useFeatures()
   const { store } = useAppEnv()
   const [stored, setStored] = useControl(prefField(store, 'panel'))
+  const shortcuts = useShortcuts()
   const { view } = input
   const spectatorCount = view?.seats.filter((seat) => seat.role === 'spectator').length ?? 0
   const openTopics = view?.topics.filter((topic) => topic.final === null).length ?? 0
@@ -107,7 +109,9 @@ export function useRail(input: {
       id,
       label: label[id],
       description: line[id],
-      ...ICON_OF[id],
+      icon: ICON_OF[id].icon,
+      buttonAttributes: ICON_OF[id].buttonAttributes,
+      ...(shortcuts ? { shortcut: ICON_OF[id].shortcut } : {}),
       ...(count === undefined ? {} : { badge: count }),
       render: () => body(id),
     }

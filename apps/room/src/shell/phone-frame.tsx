@@ -38,6 +38,7 @@ export function PhoneFrame(props: {
   /** The route's content: the table, whose felt fills the box and whose hand goes to the dock. */
   readonly children: ReactNode
 }) {
+  const { t } = useLingui()
   const features = useFeatures()
   const docks = phoneDocks(features)
   const [slot, setSlot] = useState<HTMLElement | null>(null)
@@ -74,7 +75,9 @@ export function PhoneFrame(props: {
           {props.notices}
         </div>
       </div>
-      <div
+      {/* A landmark of its own: the hand and the next step lie outside the felt's `main`. */}
+      <section
+        aria-label={t`Your controls`}
         data-testid="phone-dock"
         // Larger controls under a thumb, in the room's own token steps.
         data-density="comfortable"
@@ -98,7 +101,7 @@ export function PhoneFrame(props: {
           )}
           <ActionBar side={props.side} />
         </div>
-      </div>
+      </section>
     </div>
   )
 }

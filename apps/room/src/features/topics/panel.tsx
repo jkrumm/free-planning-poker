@@ -23,7 +23,7 @@ export function TopicsPanel() {
     <div className="flex flex-col gap-4">
       <Queue view={view} />
       <Card>
-        <CardBand title={t`Session summary`} />
+        <CardBand title={t`Session summary`} headingLevel={2} />
         <div className="px-4 pb-4">
           <SummaryPanel />
         </div>

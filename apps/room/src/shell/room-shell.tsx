@@ -31,6 +31,7 @@ import {
 import { RAIL_PANEL_IDS } from './rail-icons.ts'
 import { OPEN_STATUSES, SHELL_SCREENS, UnsentBanner } from './status.tsx'
 import { useRail } from './use-rail.tsx'
+import { useRailLandmark } from './use-rail-landmark.ts'
 import { useRoundBefore } from './use-round-before.ts'
 import { useRoom } from './use-room.ts'
 import place from './place.module.css'
@@ -127,6 +128,7 @@ export function RoomShell(props: {
   const side = short && width > 0 && width <= SIDE_PX
   const layout = side ? 'narrow' : layoutOf(width)
   const rail = useRail({ view, deepLink: props.panel })
+  useRailLandmark(frame, t`Panels`)
   // The rail stands wherever the room is no phone's; a box not measured yet counts as wide (layout.ts).
   const railed = layout !== 'narrow'
   // The stage's width, the main box less its padding: a notice lies over the table column, never over the round's

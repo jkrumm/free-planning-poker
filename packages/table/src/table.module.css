@@ -17,7 +17,6 @@
   --fpp-card-back: var(--basalt-table-cardBack);
   --fpp-glow: var(--basalt-table-glow);
   --chalk: var(--basalt-table-chalk);
-  --chalk-soft: color-mix(in srgb, var(--chalk) 74%, transparent);
   --chalk-line: color-mix(in srgb, var(--chalk) 34%, transparent);
   --edge: color-mix(in srgb, var(--basalt-ink) 14%, transparent);
 
@@ -232,6 +231,16 @@
   pointer-events: none;
 }
 
+/*
+ * The result's two lists take no resizing: a handle is a tab stop of its own, and nobody widens a column of two.
+ * DataTable has no option for it (upstream issue_9625), so its handles are taken out here.
+ */
+/* stylelint-disable-next-line selector-disallowed-list -- upstream:9625 */
+.root [data-slot='table-resize'],
+.alone [data-slot='table-resize'] {
+  display: none;
+}
+
 .felt {
   position: absolute;
   inset: var(--rail);
@@ -265,8 +274,9 @@
   color: var(--chalk);
 }
 
+/* The felt's quiet words take the full chalk too: thinned, they read under 4.5:1 on the light felt's glow. */
 .progress {
-  color: var(--chalk-soft);
+  color: var(--chalk);
   text-wrap: balance;
 }
 
@@ -328,7 +338,7 @@
 
 /* Quiet, but read on the felt: chalk, not the page's ink. */
 .reset > button {
-  color: var(--chalk-soft);
+  color: var(--chalk);
 }
 
 .reset > button:hover {
@@ -393,7 +403,7 @@
 
 /* A round that did not agree: its average, quietly. */
 .figures {
-  color: var(--chalk-soft);
+  color: var(--chalk);
   font-size: var(--basalt-text-base);
   line-height: var(--basalt-text-base-lh);
   font-variant-numeric: tabular-nums;

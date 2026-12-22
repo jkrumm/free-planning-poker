@@ -41,6 +41,7 @@ describe('adopting v1', () => {
       language: null,
       panel: null,
       notices: true,
+      shortcuts: true,
     })
     expect(store.deviceId()).toBe(V1.userId)
     expect(store.recent.list()).toEqual([
@@ -70,6 +71,7 @@ describe('adopting v1', () => {
       language: 'de',
       panel: null,
       notices: true,
+      shortcuts: true,
     })
     open(storage).recent.remove('team-alpha')
     const again = open(storage)
@@ -99,6 +101,7 @@ describe('adopting v1', () => {
       language: 'fr',
       panel: null,
       notices: true,
+      shortcuts: true,
     })
     store.prefs.set({ ...store.prefs.get(), haptics: false })
     expect(json(storage, 'fpp:v9:prefs')).toMatchObject({ v: 5, haptics: false, calm: true })

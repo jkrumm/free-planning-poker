@@ -743,6 +743,10 @@ msgstr "Der Raum konnte nicht erstellt werden. Prüfe deine Verbindung und versu
 msgid "Loading this page."
 msgstr "Diese Seite wird geladen."
 
+#: ../../apps/room/src/shell/phone-frame.tsx
+msgid "Your controls"
+msgstr "Deine Bedienung"
+
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "Connection lost"
 msgstr "Verbindung verloren"

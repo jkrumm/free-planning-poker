@@ -18,6 +18,7 @@ import type { HeaderSlot } from './feature.ts'
 import { contributions, useFeatures } from './registry.ts'
 import { useRoomContext } from './room-context.tsx'
 import { StatusChip } from './status.tsx'
+import { useShortcuts } from './use-shortcuts.ts'
 
 /** Whether a press on a link moves this page: a new tab, a new window or a download is no leave from it. */
 export const movesThisPage = (event: MouseEvent): boolean =>
@@ -86,9 +87,14 @@ export function Help(props: {
   readonly onOpenPalette: () => void
 }) {
   const { t } = useLingui()
+  const shortcuts = useShortcuts()
   const { feedback } = props
   return (
-    <RichTooltip title={t`Help`} description={t`Shortcuts and feedback`} shortcut="?">
+    <RichTooltip
+      title={t`Help`}
+      description={t`Shortcuts and feedback`}
+      {...(shortcuts ? { shortcut: '?' } : {})}
+    >
       <Menu>
         <MenuTrigger
           render={<Button shape="icon" variant="ghost" aria-label={t`Help`} data-testid="help" />}
@@ -138,6 +144,7 @@ export function RoomBar(props: {
   readonly onOpenPalette: () => void
 }) {
   const { t } = useLingui()
+  const shortcuts = useShortcuts()
   const { openSettings, title } = useRoomContext()
   const features = useFeatures()
   const named = features.some((feature) => feature.header?.some((item) => item.slot === 'title'))
@@ -155,7 +162,11 @@ export function RoomBar(props: {
         {/* Below 700 px an open room is the phone frame, so this bar stands over status screens only. */}
         <StatusChip steady={!props.narrow} />
         {props.settings ? (
-          <RichTooltip title={t`Settings`} description={t`The room and this device`} shortcut="S">
+          <RichTooltip
+            title={t`Settings`}
+            description={t`The room and this device`}
+            {...(shortcuts ? { shortcut: 'S' } : {})}
+          >
             <Button
               shape="icon"
               variant="ghost"
