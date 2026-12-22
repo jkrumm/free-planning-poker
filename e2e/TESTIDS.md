@@ -46,6 +46,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `connection-slot` | the notice of a lost connection or a restarting server, over the top of the table |
 | `notice` | a command the room refused or that went nowhere offline |
 | `room-notice` | a passing line a feature shows above the table, such as a poke aimed at you |
+| `notice-action` | the button in it, where the line offers a step (the summary once the queue is estimated) |
 | **Home (/room)** | |
 | `start` | button: create a room and open it; on the empty table while the device knows no room |
 | `create-name-open` | button: show or hide the field for a name (`aria-expanded`) |

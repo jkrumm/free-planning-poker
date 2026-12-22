@@ -19,10 +19,6 @@ msgstr "还没有投票"
 msgid "Refresh summary"
 msgstr "刷新总结"
 
-#: ../../apps/room/src/features/summary/offer.tsx
-msgid "No topic is waiting. The summary is in the Topics panel."
-msgstr "没有待估算的议题。总结在议题面板中。"
-
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Copy as Markdown"
 msgstr "复制为 Markdown"
@@ -40,6 +36,10 @@ msgstr "跨度 {0} 到 {1}"
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "The summary could not be loaded. Refresh it to try again."
 msgstr "无法加载总结。请刷新后重试。"
+
+#: ../../apps/room/src/features/summary/offer.tsx
+msgid "Open summary"
+msgstr "打开总结"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 msgid "Export as CSV"
@@ -74,6 +74,10 @@ msgstr "最终值 {value}"
 #: ../../apps/room/src/features/summary/use-export.ts
 msgid "Summary copied as Markdown."
 msgstr "总结已复制为 Markdown。"
+
+#: ../../apps/room/src/features/summary/offer.tsx
+msgid "All topics estimated"
+msgstr "所有议题均已估算"
 
 #: ../../apps/room/src/features/summary/panel.tsx
 #: ../../apps/room/src/features/summary/use-export.ts

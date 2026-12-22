@@ -22,6 +22,7 @@ import { contributions, useFeatures } from './registry.ts'
 import {
   type CommandGate,
   NO_FELT_STEPS,
+  type NoticeAction,
   RoomContextProvider,
   type RoomContextValue,
 } from './room-context.tsx'
@@ -152,7 +153,10 @@ export function RoomShell(props: {
   }, [failure, env.telemetry])
   const gates = useRef(new Set<CommandGate>())
   // A new notice is a new object, so the same words said twice stay another full while.
-  const [passing, setPassing] = useState<{ readonly text: string } | null>(null)
+  const [passing, setPassing] = useState<{
+    readonly text: string
+    readonly action: NoticeAction | undefined
+  } | null>(null)
   // A switch to another room starts with none of the last room's notices, panels or sheets. The state above is not
   // drawn anew with the room, so it is reset here, as the render happens, before anything of the old room paints.
   const [sessionSeen, setSessionSeen] = useState(room.session)
@@ -287,8 +291,8 @@ export function RoomShell(props: {
       gates.current.add(gate)
       return () => void gates.current.delete(gate)
     },
-    showNotice: (text) => {
-      setPassing({ text })
+    showNotice: (text, action) => {
+      setPassing({ text, action })
       announce(text)
     },
     prefs,
@@ -349,7 +353,23 @@ export function RoomShell(props: {
   const passingNotice =
     passing === null ? null : (
       <Alert tone="info" data-testid="room-notice">
-        {passing.text}
+        {passing.action === undefined ? (
+          passing.text
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            {passing.text}
+            <Button
+              size="sm"
+              data-testid="notice-action"
+              onClick={() => {
+                setPassing(null)
+                passing.action?.run()
+              }}
+            >
+              {passing.action.label}
+            </Button>
+          </div>
+        )}
       </Alert>
     )
   // What needs the person's attention stays above the table.
