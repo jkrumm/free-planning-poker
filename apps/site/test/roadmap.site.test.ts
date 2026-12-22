@@ -1,9 +1,9 @@
 import { BEFORE_SEND_GLOBAL, UMAMI_SCRIPT_SRC } from '@fpp/telemetry/umami-script'
 import { describe, expect, test } from 'bun:test'
-import { readdirSync, readFileSync } from 'node:fs'
-import { coming, next } from '../src/data/next.ts'
-import { parseChangelog } from '../src/lib/changelog.ts'
-import { outputRoot, readText, realOutputs, textOf } from './output.ts'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { coming, plans } from '../src/data/next.ts'
+import { leadParagraphs, parseChangelog } from '../src/lib/changelog.ts'
+import { outputRoot, readText, realOutputs, sectionsOf, visibleText } from './output.ts'
 import { executableIn, isSearchIsland } from './scripts.ts'
 
 const newest =
@@ -23,9 +23,12 @@ const pendingBodies = readdirSync(unreleased)
       .trim()
   })
 
-// `coming` is kept by hand: a fragment that lands after the release it named would print under that old version.
-test('the pending notes are headed with a version newer than the newest release', () => {
-  if (pendingBodies.length > 0) expect(Bun.semver.order(`${coming}.0`, newest)).toBe(1)
+const leadFile = new URL('lead.md', unreleased)
+const lead = existsSync(leadFile) ? leadParagraphs(readFileSync(leadFile, 'utf8')) : []
+
+// `coming` is kept by hand: a lead written after the release it named would print under that old version.
+test('a pending lead is headed with a version newer than the newest release', () => {
+  if (lead.length > 0) expect(Bun.semver.order(`${coming}.0`, newest)).toBe(1)
 })
 
 describe.each(realOutputs)('roadmap, build %s', (output) => {
@@ -34,14 +37,32 @@ describe.each(realOutputs)('roadmap, build %s', (output) => {
     expect(await readText(outputRoot(output), 'roadmap.html')).toContain(`>${newest}<`)
   })
 
-  test('prints every pending fragment under "Coming in", only while one is pending', async () => {
+  test('prints the pending lead under "Coming in", and no pending fragment', async () => {
     const html = await readText(outputRoot(output), 'roadmap.html')
-    const coming = /<h2[^>]*>Coming in [^<]*<\/h2>([\s\S]*?)<h2/.exec(html)?.[1]
-    expect(coming !== undefined).toBe(pendingBodies.length > 0)
-    const printed = [...(coming ?? '').matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((match) =>
-      textOf(match[1] ?? ''),
+    const section = sectionsOf(html).find(([heading]) => heading === `Coming in ${coming}`)
+    expect(section?.[1]).toBe(lead.length > 0 ? lead.join(' ') : undefined)
+    const page = visibleText(html)
+    const released = readFileSync(new URL('../../../CHANGELOG.md', import.meta.url), 'utf8')
+    expect(pendingBodies.filter((body) => !released.includes(body) && page.includes(body))).toEqual(
+      [],
     )
-    expect(printed.toSorted()).toEqual(pendingBodies.toSorted())
+  })
+
+  test('is short: under 700 words, no observer seat', async () => {
+    const page = visibleText(await readText(outputRoot(output), 'roadmap.html'))
+    expect(page.split(' ').length).toBeLessThan(700)
+    expect(page).not.toMatch(/observer/i)
+  })
+
+  test('shows at most twelve notes of the newest release, older ones one line each', async () => {
+    const html = await readText(outputRoot(output), 'roadmap.html')
+    const releases = /<h2[^>]*>Releases<\/h2>([\s\S]*?)<h2/.exec(html)?.[1] ?? ''
+    const [newestMarkup = '', olderMarkup = ''] = releases.split('</section>')
+    const notes = newestMarkup.match(/<li[\s>]/g)?.length ?? 0
+    expect(notes).toBeGreaterThan(0)
+    expect(notes).toBeLessThanOrEqual(12)
+    expect(olderMarkup).toMatch(/<li[\s>]/)
+    expect(olderMarkup).not.toMatch(/<(h3|h4)[\s>]/)
   })
 
   test('links no commit', async () => {
@@ -64,11 +85,15 @@ describe.each(realOutputs)('roadmap, build %s', (output) => {
     ).toEqual([])
   })
 
-  test('names every item of next.ts with its sentence', async () => {
+  test('names every plan of next.ts, in its group, and says none has a date', async () => {
     const html = await readText(outputRoot(output), 'roadmap.html')
-    for (const item of next) {
-      expect(html).toContain(item.title)
-      expect(html).toContain(item.summary)
+    const [, text = ''] = sectionsOf(html).find(([heading]) => heading === 'What is next') ?? []
+    expect(plans.map((group) => group.title)).toEqual(['Next', 'Later', 'Maybe'])
+    expect(plans.flatMap((group) => group.items)).toHaveLength(10)
+    expect(text).toContain('None of them has a date.')
+    for (const group of plans) {
+      expect(html).toMatch(new RegExp(`<h3[^>]*>${group.title}</h3>`))
+      for (const item of group.items) expect(text).toContain(`${item.title} ${item.summary}`)
     }
   })
 })
