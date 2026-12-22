@@ -33,12 +33,14 @@ Free Planning Poker is the simplest way for an agile team to run planning poker:
 
 The color of a metric is authored once, as a `{ light, dark }` pair under `series.<group>.<key>` in
 apps/room/src/basalt.tokens.ts; a chart takes the pair, an HTML mark `groupTokens('<group>', …)`'s variable. A
-series earns a hue for a trend, a status or a split a reader must tell apart; the rest stay neutral.
+series earns a hue for a trend, a status or a split a reader must tell apart; the rest stay neutral. A counted thing
+keeps its one hue everywhere (group `counts`); page views stay neutral.
 
 | Series | Key | Why it earned a hue |
 |-|-|-|
-| `insights` | `rounds` | the Insights panel's line of rounds per session, the trend a reader follows |
-| `insights` | `wins` | the bars of the cards that won, a count of another kind than the line above |
+| `counts` | `users` | users, on the site's charts and in the room |
+| `counts` | `estimates` | votes and rounds: the site's history, the Insights panel's rounds line and winning-card bars |
+| `counts` | `rooms` | rooms, told apart from users where one chart draws both |
 | `table` | `chalk` | white on the felt in every scheme; a brand fill's ink turns dark under higher contrast |
 | `table` | `felt` | the table's felt (packages/table), the game's one authored colour |
 | `table` | `rail` | the table's flat brown rail, the owner's pick (docs/v9/evidence/table-pick.md) |

@@ -111,7 +111,7 @@ for (const e of document.querySelectorAll('[data-astro-source-file]')) {
   </head>
   <body id="top" class="flex min-h-svh flex-col bg-background text-foreground">
     {/* With the search, the bar's items and actions need 64 rem; the landing pages have none. */}
-    <SiteHeader links={links} navLabel={chrome.navLabel} menuLabel={chrome.menuLabel} inlineFrom={landing ? '50rem' : '64rem'}>
+    <SiteHeader links={links} navLabel={chrome.navLabel} menuLabel={chrome.menuLabel} skipLabel={chrome.skipLabel} inlineFrom={landing ? '50rem' : '64rem'}>
       <a slot="brand" href={language.path} class="inline-flex items-center gap-2">
         <img src="/favicon.svg" alt="" width="28" height="28" />{strings.siteName}
       </a>
@@ -127,11 +127,11 @@ for (const e of document.querySelectorAll('[data-astro-source-file]')) {
     {draft && <p>{chrome.draftLine}</p>}
     {
       landing || article ? (
-        <main class="@container flex-1">
+        <main class="@container flex-1" id="main">
           <slot />
         </main>
       ) : (
-        <main class="mx-auto w-full max-w-[80rem] flex-1 px-4 py-8 @regular:px-6 [&_h1]:font-head [&_h1]:text-display [&_h1]:font-semibold [&_h1]:text-balance [&_h1]:text-foreground">
+        <main class="mx-auto w-full max-w-[80rem] flex-1 px-4 py-8 @regular:px-6 [&_h1]:font-head [&_h1]:text-display [&_h1]:font-semibold [&_h1]:text-balance [&_h1]:text-foreground" id="main">
           <Prose>
             <slot />
           </Prose>

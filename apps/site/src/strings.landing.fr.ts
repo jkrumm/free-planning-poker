@@ -10,6 +10,7 @@ export const chromeFr: ChromeStrings = {
   footerLabel: 'Pied de page',
   draftLine: 'Brouillon : cette page n’est pas encore publiée.',
   menuLabel: 'Menu',
+  skipLabel: 'Aller au contenu',
   theme: {
     group: 'Jeu de couleurs',
     options: {

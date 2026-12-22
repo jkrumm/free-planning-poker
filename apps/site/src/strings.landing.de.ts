@@ -10,6 +10,7 @@ export const chromeDe: ChromeStrings = {
   footerLabel: 'Fußzeile',
   draftLine: 'Entwurf: Diese Seite ist noch nicht veröffentlicht.',
   menuLabel: 'Menü',
+  skipLabel: 'Zum Inhalt springen',
   theme: {
     group: 'Farbschema',
     options: {

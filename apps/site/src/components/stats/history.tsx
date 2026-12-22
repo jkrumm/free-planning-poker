@@ -10,10 +10,18 @@ import {
   type HistoryMetric,
   type HistoryRow,
 } from './model.ts'
-import { accumulatedColor, seriesColor } from './series.ts'
+import { estimatesColor, roomsColor, usersColor } from './series.ts'
 import './stats.css'
 
 const options = historyMetrics.map((value) => ({ value, label: words.history.metrics[value] }))
+
+/** The hue of what a metric counts. */
+const metricColor = {
+  votes: estimatesColor,
+  rounds: estimatesColor,
+  estimatorsNew: usersColor,
+  roomsCreated: roomsColor,
+} satisfies Record<HistoryMetric, typeof usersColor>
 
 const average = (value: number) => format.number(value, { maximumFractionDigits: 1 })
 
@@ -33,7 +41,7 @@ const historyChart =
           mark: 'bar',
           key: 'bar',
           label: `${words.history.metrics[metric]} ${words.history.perWorkingDay}`,
-          color: seriesColor,
+          color: metricColor[metric],
           opacity: () => 0.45,
           y: (row: HistoryRow) => row.bar,
           format: (value: number) => format.number(value),
@@ -42,7 +50,7 @@ const historyChart =
           mark: 'line',
           key: 'average',
           label: words.history.average,
-          color: seriesColor,
+          color: metricColor[metric],
           weight: 'strong',
           gaps: 'connect',
           y: (row: HistoryRow) => row.average,
@@ -52,7 +60,7 @@ const historyChart =
           mark: 'line',
           key: 'accumulated',
           label: `${words.history.accumulated} ${words.history.metrics[metric].toLowerCase()}`,
-          color: accumulatedColor,
+          color: metricColor[metric],
           dash: true,
           axis: 'right',
           y: (row: HistoryRow) => row.accumulated,

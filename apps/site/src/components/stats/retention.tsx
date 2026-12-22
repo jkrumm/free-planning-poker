@@ -4,7 +4,7 @@ import { filterSlot, spec, useLocalControl } from 'basalt-ui/controls'
 import { statsStrings as words } from '../../strings.stats.en.ts'
 import { useHistory, type HistoryState } from './live.ts'
 import { format, retentionRows, type RetentionRow } from './model.ts'
-import { roomsColor, seriesColor } from './series.ts'
+import { roomsColor, usersColor } from './series.ts'
 import './stats.css'
 
 const count = (value: number) => format.number(value)
@@ -33,7 +33,7 @@ const retentionChart =
           mark: 'line',
           key: 'users',
           label: words.retention.users,
-          color: seriesColor,
+          color: usersColor,
           weight: 'strong',
           y: (row: RetentionRow) => row.users,
           format: count,

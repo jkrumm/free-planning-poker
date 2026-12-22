@@ -12,10 +12,11 @@
 //   } as const
 export default {
   series: {
-    // The Insights panel (features/insights): the line of rounds per session and the bars of the cards that won.
-    insights: {
-      rounds: { light: '#2871c7', dark: '#5190f7' },
-      wins: { light: '#1f7a63', dark: '#4cc3a3' },
+    // One hue per counted thing, the same on the site and in the room; votes and rounds are both estimates.
+    counts: {
+      users: { light: '#2871c7', dark: '#5190f7' },
+      estimates: { light: '#1f7a63', dark: '#4cc3a3' },
+      rooms: { light: '#ca6e00', dark: '#ca864d' },
     },
     // The table's own colours (packages/table, docs/v9/evidence/table-pick.md): felt and rail are the game's; the card
     // face is basalt's inset (light) and raised (dark), the back basalt's brand fill mixed into ink (44 %) or canvas

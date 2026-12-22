@@ -1,9 +1,9 @@
 /*
  * The landing page (page.astro), as the owner's design sitting left it. Both night bands, the hero and the close, carry
- * v1's spotlights over its faint grid (v56, .lights and .sky below); subtle cards drift in them, their value in the middle only (v49); the band ends on a grey edge the vote stacks stand
+ * v1's spotlights over its faint grid (v56, basalt's `spotlight` on .sky below); subtle cards drift in them, their value in the middle only (v49); the band ends on a grey edge the vote stacks stand
  * on (v50); the bento's tiles lie open on the page and light their edge under the pointer (basalt's border-light, which
  * its site script follows through data-basalt-follow; no island) and move a little inside. Every colour is a basalt
- * token but the spotlights' brand ink, waived until basalt-ui issue_9228. Container queries key on <main>. Motion runs inside prefers-reduced-motion: no-preference, and the pause control
+ * token. Container queries key on <main>. Motion runs inside prefers-reduced-motion: no-preference, and the pause control
  * stops every loop (WCAG 2.2.2) through basalt's data-motion="reduced", which sets every duration token to zero; the
  * resting style is the finished page.
  */
@@ -21,13 +21,9 @@
 }
 
 /*
- * The sky: v1's spotlights, as free-planning-poker.com draws them (the owner, 2026-12-21: "exactly those"; v1's
- * components/index/sportlight.tsx with index.tsx's gradients). Two groups hang from the top corners, each three soft
- * radial beams turned 45 degrees towards the middle: they fade in once and sway sideways in opposite phase. v1's light
- * is a pale blue at 1 to 4 percent; here it is the night band's brand ink (#a2c3f0, v1's hsl(210 100% 85%) within a
- * few degrees) at the same percentages. Under them v1's faint grid, the band's ink at 1.2 percent on 8 steps, fading
- * out towards the foot. basalt-ui's spotlight (3.41.0) is a different, stronger recipe: issue_9228 asks for this one;
- * until it ships, the beams paint the brand ink behind the waivers below, which name it.
+ * The sky: basalt-ui's `spotlight` (page.astro adds the class), which draws v1's beams as free-planning-poker.com does
+ * (the owner, 2026-12-21: "exactly those"): two groups of soft beams from the top corners, fading in once and swaying in
+ * opposite phase. Under them v1's faint grid, the band's ink at 1.2 percent on 8 steps, fading out towards the foot.
  */
 .sky {
   position: absolute;
@@ -48,104 +44,6 @@
     );
   background-size: calc(var(--basalt-space) * 8) calc(var(--basalt-space) * 8);
   mask: linear-gradient(var(--basalt-ink) 20%, transparent);
-}
-
-.lights {
-  position: absolute;
-  inset: 0;
-
-  & > i {
-    position: absolute;
-    inset-block-start: 0;
-    inline-size: 100%;
-    block-size: 100%;
-  }
-
-  & > i:first-child {
-    inset-inline-start: 0;
-  }
-
-  & > i:last-child {
-    inset-inline-end: 0;
-  }
-
-  & b {
-    position: absolute;
-    inset-block-start: 0;
-    block-size: 1794px;
-  }
-
-  /* The wide beam: 728 by 1794 px, lifted 500 px. */
-  & b:nth-child(1) {
-    inline-size: 728px;
-    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- v1's spotlight, the owner's "exactly those" (2026-12-21); upstream:issue_9228 */
-    background: radial-gradient(
-      68.54% 68.72% at 55.02% 31.46%,
-      color-mix(in srgb, var(--basalt-brand) 4%, transparent) 0,
-      color-mix(in srgb, var(--basalt-brand-fill) 1%, transparent) 50%,
-      transparent 80%
-    );
-  }
-
-  /* The two narrow ones, 288 px wide, turned about their top corner. */
-  & b:nth-child(2) {
-    inline-size: 288px;
-    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- v1's spotlight, the owner's "exactly those" (2026-12-21); upstream:issue_9228 */
-    background: radial-gradient(
-      50% 50% at 50% 50%,
-      color-mix(in srgb, var(--basalt-brand) 2.5%, transparent) 0,
-      color-mix(in srgb, var(--basalt-brand-fill) 1%, transparent) 80%,
-      transparent 100%
-    );
-  }
-
-  & b:nth-child(3) {
-    inline-size: 288px;
-    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- v1's spotlight, the owner's "exactly those" (2026-12-21); upstream:issue_9228 */
-    background: radial-gradient(
-      50% 50% at 50% 50%,
-      color-mix(in srgb, var(--basalt-brand) 1.2%, transparent) 0,
-      color-mix(in srgb, var(--basalt-brand-fill) 1%, transparent) 80%,
-      transparent 100%
-    );
-  }
-
-  /* Physical sides on purpose, as v1's: the pair is symmetric, and a mirrored page would turn the beams outward. */
-  & > i:first-child b {
-    left: 0;
-  }
-
-  & > i:first-child b:nth-child(1) {
-    transform: translateY(-500px) rotate(-45deg);
-  }
-
-  & > i:first-child b:nth-child(2) {
-    transform-origin: top left;
-    transform: rotate(-45deg) translate(5%, -50%);
-  }
-
-  & > i:first-child b:nth-child(3) {
-    transform-origin: top left;
-    transform: rotate(-45deg) translate(-180%, -70%);
-  }
-
-  & > i:last-child b {
-    right: 0;
-  }
-
-  & > i:last-child b:nth-child(1) {
-    transform: translateY(-500px) rotate(45deg);
-  }
-
-  & > i:last-child b:nth-child(2) {
-    transform-origin: top right;
-    transform: rotate(45deg) translate(-5%, -50%);
-  }
-
-  & > i:last-child b:nth-child(3) {
-    transform-origin: top right;
-    transform: rotate(45deg) translate(180%, -70%);
-  }
 }
 
 /* A card: its value in the middle, as the game's cards (v49); a custom deck's card adds its number in two corners. */
@@ -1594,25 +1492,6 @@ ol.list a::before {
   }
 }
 
-/* v1's spotlights: a 5 s fade in, then a 9 s sway of 170 px there and back, the two sides in opposite phase. */
-@keyframes dawn {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes sway {
-  50% {
-    translate: 170px 0;
-  }
-}
-
-@keyframes sway-back {
-  50% {
-    translate: -170px 0;
-  }
-}
-
 @keyframes now {
   0%,
   22% {
@@ -1675,15 +1554,6 @@ ol.list a::before {
   .band:not(.close) {
     animation: edge calc(var(--basalt-dur-slow) * 3) var(--basalt-ease-enter)
       calc(var(--basalt-dur-slow) * 2) both;
-  }
-  .lights {
-    animation: dawn calc(var(--basalt-dur-slow) * 12.5) var(--basalt-ease) both;
-  }
-  .lights > i {
-    animation: sway calc(var(--basalt-dur-slow) * 22.5) var(--basalt-ease) infinite alternate;
-  }
-  .lights > i:last-child {
-    animation-name: sway-back;
   }
   .round li {
     animation: float calc(var(--basalt-dur-slow) * 14) var(--basalt-ease) infinite;

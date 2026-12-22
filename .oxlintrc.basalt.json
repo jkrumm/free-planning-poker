@@ -1090,10 +1090,9 @@
                 "deny": [
                   "h-*",
                   "min-h-*",
-                  "size-*",
                   "display"
                 ],
-                "message": "Ring owns its height and display: eject it (basalt-ui eject progress) to change them."
+                "message": "Ring owns its height and display: size the bare arc (label={false}) with size-*, or eject it (basalt-ui eject progress)."
               },
               {
                 "pattern": "^QuickPicks$",
@@ -2880,10 +2879,9 @@
                 "deny": [
                   "h-*",
                   "min-h-*",
-                  "size-*",
                   "display"
                 ],
-                "message": "Ring owns its height and display: eject it (basalt-ui eject progress) to change them."
+                "message": "Ring owns its height and display: size the bare arc (label={false}) with size-*, or eject it (basalt-ui eject progress)."
               },
               {
                 "pattern": "^QuickPicks$",

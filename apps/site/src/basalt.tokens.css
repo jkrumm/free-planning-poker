@@ -1,9 +1,10 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
-/* basalt-ui 3.41.0 — `basalt-ui tokens:css --extra <file>` */
+/* basalt-ui 3.42.0 — `basalt-ui tokens:css --extra <file>` */
 :root,
 :root[data-theme='light'] {
-  --basalt-insights-rounds: #2871c7;
-  --basalt-insights-wins: #1f7a63;
+  --basalt-counts-users: #2871c7;
+  --basalt-counts-estimates: #1f7a63;
+  --basalt-counts-rooms: #ca6e00;
   --basalt-table-felt: #2f6b4f;
   --basalt-table-rail: #8a6950;
   --basalt-table-cardFace: #ececf0;
@@ -13,8 +14,9 @@
 }
 @media not print {
   :root[data-theme='dark'] {
-    --basalt-insights-rounds: #5190f7;
-    --basalt-insights-wins: #4cc3a3;
+    --basalt-counts-users: #5190f7;
+    --basalt-counts-estimates: #4cc3a3;
+    --basalt-counts-rooms: #ca864d;
     --basalt-table-felt: #1f4a37;
     --basalt-table-rail: #5f4838;
     --basalt-table-cardFace: #38383b;
@@ -26,8 +28,9 @@
 @media not print {
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
-      --basalt-insights-rounds: #5190f7;
-      --basalt-insights-wins: #4cc3a3;
+      --basalt-counts-users: #5190f7;
+      --basalt-counts-estimates: #4cc3a3;
+      --basalt-counts-rooms: #ca864d;
       --basalt-table-felt: #1f4a37;
       --basalt-table-rail: #5f4838;
       --basalt-table-cardFace: #38383b;

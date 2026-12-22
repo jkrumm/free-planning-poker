@@ -10,6 +10,7 @@ export const chromePtBr: ChromeStrings = {
   footerLabel: 'Rodapé',
   draftLine: 'Rascunho: esta página ainda não foi publicada.',
   menuLabel: 'Menu',
+  skipLabel: 'Pular para o conteúdo',
   theme: {
     group: 'Esquema de cores',
     options: {

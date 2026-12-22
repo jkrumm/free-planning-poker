@@ -10,6 +10,7 @@ export const chromeZh: ChromeStrings = {
   footerLabel: '页脚',
   draftLine: '草稿：本页面尚未发布。',
   menuLabel: '菜单',
+  skipLabel: '跳到正文',
   theme: {
     group: '配色方案',
     options: {
