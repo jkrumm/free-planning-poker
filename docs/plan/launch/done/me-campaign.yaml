@@ -1,8 +1,10 @@
 title: "Umami keeps which campaign a visit came from (utm_source, utm_medium, utm_campaign, and v1's ?source=) and nothing else of the query, and measures loading speed of real visitors again"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [me-events]
+after: [ me-events ]
+issue: 9333
+outcome: done
 facts:
   why: "data-exclude-search empties the address before the hook sees it, so a visit with ?source=google_ads is stored without a source. In v1 that mark stood on 300 of 2,612 new devices in 90 days, ten times what Google search brought. After the switch a paid click would look like a search."
   what: "packages/telemetry/src/umami-script.ts (the before-send hook and the tag's attributes) and its tests, apps/site/test/umami.site.test.ts, the sentence on query strings on both privacy pages."
