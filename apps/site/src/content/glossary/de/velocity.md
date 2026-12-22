@@ -1,6 +1,6 @@
 ---
 title: Velocity
-description: "Velocity ist die Arbeit, die ein Team in einem Sprint abschließt, meist in Storypoints. Sie dient der Prognose, nicht der Bewertung."
+description: "Velocity ist die Arbeit, die ein Team in einem Sprint abschließt, meist in Story Points. Sie dient der Prognose, nicht der Bewertung."
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
@@ -9,7 +9,7 @@ guide: decks
 related: [story-points, sprint-planning]
 ---
 
-Velocity ist die Menge an Arbeit, die ein Team in einem Sprint abschließt, meist gezählt in Storypoints. Mit dem Durchschnitt über mehrere Sprints plant ein Team: 60 Points in 3 Sprints sind eine Velocity von 20. Nur fertige Einträge zählen, eine zu 90 % fertige Story bringt also erst in dem Sprint etwas, in dem sie abgeschlossen wird.
+Velocity ist die Menge an Arbeit, die ein Team in einem Sprint abschließt, meist gezählt in Story Points. Mit dem Durchschnitt über mehrere Sprints plant ein Team: 60 Points in 3 Sprints sind eine Velocity von 20. Nur fertige Einträge zählen, eine zu 90 % fertige Story bringt also erst in dem Sprint etwas, in dem sie abgeschlossen wird.
 
 Velocity beschreibt, was passiert ist, und ist kein Ziel. An Boni oder Beurteilungen geknüpft, lädt sie zu aufgeblähten Schätzungen ein. Zwei Teams zu vergleichen sagt nichts aus, denn jedes schätzt auf seiner eigenen Skala. Eine stabile Velocity ist ein besseres Zeichen als eine steigende. Nimm mindestens drei bis fünf Sprints, bevor du dem Durchschnitt traust, und passe die Prognose an Urlaub und Ausfälle an, die die Velocity nicht sehen kann.
 

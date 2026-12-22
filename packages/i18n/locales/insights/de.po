@@ -21,7 +21,7 @@ msgstr "Auswertung"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Total time to reveal"
-msgstr "Gesamte Zeit bis zur Aufdeckung"
+msgstr "Gesamtzeit bis zum Aufdecken"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds with consensus"

@@ -32,4 +32,4 @@ Oben stehen vier Kennzahlen:
 | Runden pro Sitzung | Aufgedeckte Runden an jedem Tag |
 | Stimmen pro Runde | Die durchschnittliche Zahl der Stimmen |
 | Zuschauer pro Runde | Die durchschnittliche Zahl der Zuschauer |
-| Gesamte Zeit bis zur Aufdeckung | Die Zeit aller Runden zusammen |
+| Gesamtzeit bis zum Aufdecken | Die Zeit aller Runden zusammen |
