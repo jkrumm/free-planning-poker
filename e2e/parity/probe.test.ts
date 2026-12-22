@@ -11,7 +11,7 @@ const site: Record<string, string> = {
   '/': page('/'),
   '/guide': page('/guide'),
   [ROOM]: '<div id="root"></div><script src="/_room/a.js"></script>',
-  '/robots.txt': `User-agent: *\nAllow: /\nDisallow: /room\n\nSitemap: ${PRODUCTION_ORIGIN}/sitemap-index.xml\n`,
+  '/robots.txt': `User-agent: *\nAllow: /\nDisallow: /_room/\nDisallow: /api/\n\nSitemap: ${PRODUCTION_ORIGIN}/sitemap-index.xml\n`,
   '/sitemap-index.xml': `<sitemapindex><sitemap><loc>${PRODUCTION_ORIGIN}/sitemap-0.xml</loc></sitemap></sitemapindex>`,
   '/sitemap-0.xml': `<urlset><url><loc>${PRODUCTION_ORIGIN}/guide</loc></url></urlset>`,
   '/llms.txt': '# Free Planning Poker\n',
@@ -55,16 +55,22 @@ test('production with noindex on a page fails', async () => {
   ])
 })
 
-test('a wrong canonical, an indexed room and a robots.txt that lets rooms in fail', async () => {
+test('a room without noindex on production fails', async () => {
+  expect(await failed(PRODUCTION_ORIGIN, serving(site, {}))).toEqual([
+    `${ROOM}: no X-Robots-Tag: noindex on production`,
+  ])
+})
+
+test('a wrong canonical, an indexed room and a robots.txt that blocks the room fail', async () => {
   const broken = {
     ...site,
     '/guide': page('/guides'),
-    '/robots.txt': `User-agent: *\nAllow: /\n\nSitemap: ${PRODUCTION_ORIGIN}/sitemap-index.xml\n`,
+    '/robots.txt': `User-agent: *\nAllow: /\nDisallow: /room\n\nSitemap: ${PRODUCTION_ORIGIN}/sitemap-index.xml\n`,
     '/sitemap-0.xml': `<urlset><url><loc>${PRODUCTION_ORIGIN}${ROOM}</loc></url></urlset>`,
   }
   expect(await failed(BETA, serving(broken))).toEqual([
     `/guide: canonical is ${PRODUCTION_ORIGIN}/guides, not ${PRODUCTION_ORIGIN}/guide`,
-    `/robots.txt: does not disallow ${ROOM}`,
+    `/robots.txt: disallows ${ROOM}, so no crawler reads its noindex`,
     `/sitemap-0.xml: lists room addresses: ${ROOM}`,
   ])
 })

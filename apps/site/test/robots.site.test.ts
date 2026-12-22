@@ -3,7 +3,7 @@ import { crawlers } from '../src/lib/robots.ts'
 import { outputRoot, readText, realOutputs } from './output.ts'
 
 const origin = 'https://free-planning-poker.com'
-const blocked = ['Disallow: /room', 'Disallow: /_room/', 'Disallow: /api/']
+const blocked = ['Disallow: /_room/', 'Disallow: /api/']
 
 // The groups of a robots.txt: each block that opens with a User-agent line, with the rules under it.
 function groupsOf(text: string): Map<string, string[]> {
@@ -22,11 +22,17 @@ describe.each(realOutputs)('robots.txt, build %s', (output) => {
     for (const token of crawlers) expect(groups.get(token), token).toContain('Allow: /')
   })
 
-  test('every group, the catch-all included, disallows the room, its key path and the API', async () => {
+  test('every group, the catch-all included, disallows the app key path and the API, not the room', async () => {
     const groups = groupsOf(await readText(outputRoot(output), 'robots.txt'))
     expect(groups.has('*')).toBe(true)
-    for (const [agent, rules] of groups)
+    for (const [agent, rules] of groups) {
       for (const rule of blocked) expect(rules, agent).toContain(rule)
+      // A crawler has to fetch a room address to read its noindex, so no group may disallow it.
+      expect(
+        rules.filter((rule) => rule.startsWith('Disallow: /room')),
+        agent,
+      ).toEqual([])
+    }
   })
 
   test('one Sitemap line names the production sitemap', async () => {
