@@ -1,5 +1,6 @@
 ---
 import { readFile } from 'node:fs/promises'
+import { SiteArticle } from 'basalt-ui/static'
 import Base from '../layouts/base.astro'
 import { imprintBlock, ownerAddress, ownerEmail } from '../lib/owner.ts'
 
@@ -11,8 +12,8 @@ const owner = standIn
 const imprint = imprintBlock(owner.address, owner.email)
 ---
 
-<Base title="Imprint" description="Who runs Free Planning Poker, how to reach the maintainer, the project licence and donations.">
-  <h1>Imprint (Impressum)</h1>
+<Base article title="Imprint" description="Who runs Free Planning Poker, how to reach the maintainer, the project licence and donations.">
+  <SiteArticle title="Imprint (Impressum)">
   <p lang="de">Angaben gemäß § 5 DDG und § 18 Abs. 1 MStV</p>
   <section>
     <h2>Operated by</h2>
@@ -40,4 +41,5 @@ const imprint = imprintBlock(owner.address, owner.email)
     <p>The donation link is purely an option for those who voluntarily choose to financially support the continued upkeep and development of this tool. Any funds received are not formal, tax-deductible donations, nor a commercial transaction involving an exchange of goods or services. They are supportive contributions toward the further development of the tool. As such, these arrangements are not governed by the German Civil Code (BGB) or the Consumer Rights Directive (2011/83/EU). The use of the term donation here is common terminology on online platforms and is not linked to the laws and regulations governing formal, registered charity donations.</p>
     <p><a target="_blank" rel="noopener noreferrer" href="https://paypal.me/johanneskrum">Donate</a></p>
   </section>
+  </SiteArticle>
 </Base>

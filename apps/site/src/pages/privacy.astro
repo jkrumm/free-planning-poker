@@ -1,6 +1,7 @@
 ---
 import { readFile } from 'node:fs/promises'
 import { identity } from '../components/schema/identity.ts'
+import { SiteArticle } from 'basalt-ui/static'
 import Base from '../layouts/base.astro'
 import { ownerAddress, ownerEmail } from '../lib/owner.ts'
 import { privacyFacts as f } from '../lib/privacy-facts.ts'
@@ -15,8 +16,9 @@ const owner = standIn
 <Base
   title="Privacy"
   description="What Free Planning Poker stores about your team, what it measures and how, who receives data, how long it is kept, and how to have it deleted."
+  article
 >
-  <h1>Privacy</h1>
+  <SiteArticle title="Privacy">
   <p>
     This page says in plain words what Free Planning Poker stores, what it measures, who receives data and for how
     long it is kept. There is no account and no consent banner, and we do not set a cookie. The full source code is
@@ -296,4 +298,5 @@ const owner = standIn
       also contact the authority of your habitual residence.
     </p>
   </section>
+  </SiteArticle>
 </Base>
