@@ -105,4 +105,4 @@ Kollabe lässt sich mit deinem Tracker verbinden. Bezahlte Tarife importieren Th
 
 ## Wo Free Planning Poker besser ist
 
-Kostenlos passen hier mehr Leute rein. Der kostenlose Tarif von Kollabe endet bei 10 Spielern und 4 Planning-Poker-Meetings im Monat, mit 7 Tagen Verlauf. Hier fasst ein Raum 30 Spieler, die Zahl der Sitzungen ist nicht begrenzt, und der Verlauf bleibt.
+Kostenlos passen hier mehr Leute in einen Raum. Der kostenlose Tarif von Kollabe endet bei 10 Spielern und 4 Planning-Poker-Meetings im Monat, mit 7 Tagen Verlauf. Hier fasst ein Raum 30 Spieler, die Zahl der Sitzungen ist nicht begrenzt, und der Verlauf bleibt.

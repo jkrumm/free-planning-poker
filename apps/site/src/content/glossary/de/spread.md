@@ -12,7 +12,7 @@ related: [consensus, re-vote, planning-poker]
 
 Die Streuung ist der Abstand zwischen der niedrigsten und der höchsten Karte einer Runde. Eine Streuung von 3 bis 13 sagt dem Team mehr als ein Durchschnitt von 7, denn der Durchschnitt verdeckt die Uneinigkeit, während die Streuung auf die zwei Personen zeigt, die zuerst reden sollten.
 
-Eine große Streuung ist eine Information. Meist heißt sie, dass das Team verschiedene Arbeit sieht: Eine Person kennt ein Risiko, eine andere eine Abkürzung, oder die Beschreibung lässt zwei Lesarten zu. Beginne mit den Personen mit der niedrigsten und der höchsten Schätzung und lass sie erklären. Schließt sich die Lücke nicht in etwa drei Runden, muss das Thema meist geklärt, aufgeteilt oder vom Product Owner entschieden werden. Eine kleine Streuung wie 5 und 8 braucht oft gar keine zweite Runde.
+Eine große Streuung ist eine Information. Meist heißt sie, dass das Team verschiedene Arbeit sieht: Eine Person kennt ein Risiko, eine andere eine Abkürzung, oder die Beschreibung lässt zwei Lesarten zu. Beginne mit den Personen mit der niedrigsten und der höchsten Schätzung und lass sie ihre Wahl erklären. Schließt sich die Lücke nicht in etwa drei Runden, muss das Thema meist geklärt, aufgeteilt oder vom Product Owner entschieden werden. Eine kleine Streuung wie 5 und 8 braucht oft gar keine zweite Runde.
 
 ## Beispiel
 

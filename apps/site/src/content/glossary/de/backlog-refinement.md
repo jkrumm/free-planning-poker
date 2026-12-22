@@ -16,7 +16,7 @@ Beim Schätzen zeigt das Refinement, was noch unklar ist. Eine Story, die zu gro
 
 ## Beispiel
 
-Im Backlog steht „Kunden sollen ihre Daten exportieren können“. Die Developer zeigen 3, 8 und 21. Das Gespräch zeigt, dass einer eine CSV der Bestellungen meint und ein anderer jeden Datensatz, den die Firma speichert. Der Product Owner nimmt zuerst den Bestellexport. Der Rest wird ein eigener Eintrag, und über den Bestellexport wird ein zweites Mal abgestimmt und landet bei 5.
+Im Backlog steht „Kunden sollen ihre Daten exportieren können“. Die Developer zeigen 3, 8 und 21. Das Gespräch zeigt, dass einer eine CSV der Bestellungen meint und ein anderer jeden Datensatz, den die Firma speichert. Der Product Owner nimmt zuerst den Bestellexport. Der Rest wird ein eigener Eintrag, und über den Bestellexport wird ein zweites Mal abgestimmt, er landet bei 5.
 
 ## Im Raum
 

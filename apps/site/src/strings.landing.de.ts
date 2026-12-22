@@ -362,7 +362,7 @@ export const landingDe: LandingWords = {
       'planningpoker-live': {
         account: 'Keines',
         rounds: '1 Credit je Raum',
-        ads: 'Während der Start-Credits',
+        ads: 'Bei den Start-Credits',
         cookies: 'Ja, Google Analytics',
         seats: 'Unbegrenzt',
       },
