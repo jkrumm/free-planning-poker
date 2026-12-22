@@ -40,21 +40,11 @@ const turnAt = (order: number, seats: number) =>
  */
 export const lineAt = (order: number, seats: number) => Math.round(turnAt(order, seats) + 260)
 
-/** The roles the stylesheets read (`--m-*`), for the root of every part: one without them moves nothing at all. */
-export function motionRoles(still: boolean): Vars {
-  const roles = motionVars(still)
-  return {
-    '--m-move': roles.move,
-    '--m-land': roles.land,
-    '--m-flip': roles.flip,
-    '--m-lift': roles.lift,
-    '--m-enter': roles.enter,
-    '--m-fast': roles.fast,
-  }
-}
-
-/** The roles by name. Springs for everything that travels; plain eases for what only appears. */
-function motionVars(still: boolean) {
+/**
+ * The roles the stylesheets read (`--m-*`): every part that moves sets them on its own root (a part without them moves
+ * nothing at all, reveal.test.tsx). Springs for everything that travels; plain eases for what only appears.
+ */
+export function motionVars(still: boolean) {
   if (still)
     return {
       move: '0ms',
