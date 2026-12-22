@@ -4,6 +4,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createFormat } from 'basalt-ui'
 import figures from '../src/data/figures.json'
+import { translatedLocales } from '../src/lib/content-index.ts'
 import { outputRoot, readText, visibleText } from './output.ts'
 
 const format = createFormat({ locale: 'en', timeZone: 'UTC' })
@@ -73,6 +74,29 @@ describe('our figures', () => {
       const text = visibleText(await readText(root, `${page}.html`))
       expect(text, page).toContain(day(figures.period.from))
       expect(text, page).toContain(day(figures.period.to))
+    }
+  })
+
+  test("a translated post prints the period in its language's dates", async () => {
+    const root = outputRoot('beta')
+    const names = await readdir(content, { recursive: true })
+    const withFigures = (await englishSources()).filter(
+      ({ name, text }) => name.startsWith('blog/') && text.includes('lib/guide-figures'),
+    )
+    const posts = names.filter((name) =>
+      withFigures.some((post) =>
+        translatedLocales.some(
+          (locale) => name === `blog/${locale}/${post.name.slice('blog/'.length)}.mdx`,
+        ),
+      ),
+    )
+    expect(posts).toHaveLength(withFigures.length * translatedLocales.length)
+    for (const name of posts) {
+      const [, locale = '', slug = ''] = name.replace(/\.mdx$/, '').split('/')
+      const dates = createFormat({ locale: locale === 'pt-br' ? 'pt-BR' : locale, timeZone: 'UTC' })
+      const text = visibleText(await readText(root, `${locale}/blog/${slug}.html`))
+      for (const iso of [figures.period.from, figures.period.to])
+        expect(text, name).toContain(dates.date(iso as `${number}-${number}-${number}`))
     }
   })
 

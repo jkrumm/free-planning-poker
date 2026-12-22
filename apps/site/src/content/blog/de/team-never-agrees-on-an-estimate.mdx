@@ -1,0 +1,184 @@
+---
+title: 'Was tun, wenn sich das Team beim Schätzen nie einig wird?'
+description: 'Eine festgefahrene Story ist normal. Ein Team, das bei den meisten festhängt, hat ein anderes Problem. Wie oft Runden einig sind und wie du die Ursache findest.'
+published: 2026-12-09
+figure: split
+updated: 2026-12-22
+draft: false
+questions:
+  - question: 'Müssen wir uns auf eine Zahl einigen?'
+    answer: 'Nein. Einigkeit zur Pflicht zu machen, kann die Information löschen, die eine große Streuung trägt. Das Team braucht einen Wert, mit dem es für die anstehende Entscheidung leben kann, oder eine offene Frage, die zuerst zu beantworten ist.'
+  - question: 'Sollten wir den Durchschnitt nehmen?'
+    answer: 'Besser nicht. Spielt eine weitere Runde und fragt dann, wer eine vorgeschlagene Zahl mittragen kann. Besteht ein Team auf Rechnen, ist der Median besser als der Mittelwert.'
+  - question: 'Was tun mit einer Story, auf die sich niemand einigt?'
+    answer: 'Parkt sie mit der offenen Frage, teilt sie oder bittet den Product Owner zu entscheiden, was zum Umfang gehört.'
+  - question: 'Warum sind wir bei fast jeder Story uneinig?'
+    answer: 'Meist, weil das Team mit Verschiedenem vergleicht: keine gemeinsamen Referenzstorys, keine gemeinsame Definition of Done oder Storys, die unvorbereitet ankommen.'
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import ArticleBars from '../../../components/article-bars.astro'
+import ArticleShot from '../../../components/article-shot.astro'
+import { figuresIn } from '../../../lib/guide-figures.ts'
+
+export const { agreementByVoters, countedRounds, guidePeriod } = figuresIn('de', {
+  voters: (from, to) => `${from} bis ${to}`,
+  period: (from, to) => `${from} bis ${to}`,
+})
+
+<Lead>
+  Bei der ersten Abstimmung uneinig zu sein ist normal, umso mehr, je mehr Leute abstimmen. Ein
+  Team, das auch nach dem Reden bei fast jeder Story auseinanderliegt, hat ein anderes Problem: Es
+  misst an verschiedenen Dingen.
+</Lead>
+
+## Wie oft Runden einig sind
+
+Über {countedRounds} Runden mit mindestens zwei Stimmen, gespielt auf Free Planning Poker vom{' '}
+{guidePeriod.text}, so oft haben alle dieselbe Karte gewählt. Größere Gruppen sind viel seltener einig,
+miss dein Team also an seiner eigenen Größe, nicht an der Stille.
+
+<Figure
+  caption={`Runden, in denen alle dieselbe Karte spielten, nach Zahl der Abstimmenden, ${guidePeriod.text}.`}
+>
+  <ArticleBars
+    rows={agreementByVoters.map((row) => ({
+      label: `${row.label} Abstimmende`,
+      value: row.share,
+      text: row.text,
+    }))}
+  />
+</Figure>
+
+Einig heißt genau dieselbe Karte. Eine 5 neben einer 8 zählt hier als daneben, obwohl beide Nachbarn
+sind und eine davon reicht. Eine 3 neben einer 13 ist etwas anderes: Zwei Leute stellen sich
+verschiedene Arbeit vor. Die [Datenseite](/data) erklärt die Methode.
+
+## Eine festgefahrene Story beenden
+
+**Lass die Enden erklären.** Die niedrigste und die höchste Stimme sprechen zuerst. Hinter der hohen
+Karte steckt oft ein Risiko, hinter der niedrigen eine Abkürzung. Frag, was sie gesehen haben, statt
+jemanden zu einer Zahl zu überreden.
+
+**Benenne die Annahme.** Was müsste stimmen, damit es eine 3 ist, und was für eine 13? Die Antworten
+sind meist Fakten, die man prüfen kann, und eine Prüfung beendet den Streit oft schneller als eine
+dritte Abstimmung. Frag auch, ob die Antwort zählt: Ist die Reihenfolge im Backlog bei 5 und 8 gleich,
+hört auf.
+
+**Noch einmal abstimmen, dann Schluss.** Liegen die Karten noch auseinander, schlag einen Wert vor und
+frag, wer ihn mittragen kann. Mittragen ist schwächer als zustimmen: Die Bedenken wurden gehört, und
+die Zahl ist gut genug für die Entscheidung.
+
+**Oder parken.** Grennings ursprüngliches Papier sagt, man solle sich nicht an einer von vielen Storys
+abarbeiten: aufschieben, teilen oder die niedrige Schätzung nehmen
+([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Lass die niedrige Schätzung weg, wenn an der Story eine Deadline hängt. Eine
+geparkte Story mit aufgeschriebener Frage ist ehrlich.
+
+<Figure caption="Das Ergebnis markiert die niedrigste und die höchste Karte.">
+  <ArticleShot id="result" />
+</Figure>
+
+## Uneinigkeit bei den meisten Storys
+
+<SiteDataTable
+  label="Ursachen wiederholter Uneinigkeit"
+  locale="de"
+  columns={[
+    { key: 'see', label: 'Was du siehst', rowHeader: true, wrap: true },
+    { key: 'cause', label: 'Wahrscheinliche Ursache', wrap: true },
+    { key: 'fix', label: 'Abhilfe', wrap: true },
+  ]}
+  rows={[
+    {
+      see: 'Zahlen liegen je nach Person hoch oder niedrig',
+      cause: 'Keine gemeinsamen Referenzstorys',
+      fix: 'Die Werte zweier fertiger Storys festlegen',
+    },
+    {
+      see: '„Fertig“ heißt Verschiedenes',
+      cause: 'Keine Definition of Done',
+      fix: 'Aufschreiben und dagegen schätzen',
+    },
+    {
+      see: 'Fragen füllen das Meeting',
+      cause: 'Storys kommen unvorbereitet an',
+      fix: 'Vor dem Schätzen verfeinern',
+    },
+    {
+      see: 'Fachleute stimmen getrennt ab',
+      cause: 'Jede Person bemisst nur ihren Teil',
+      fix: 'Die ganze Story schätzen',
+    },
+    {
+      see: 'Streit um Stunden',
+      cause: 'Manche denken in Zeit, manche in Größe',
+      fix: 'Eine Einheit wählen',
+    },
+  ]}
+/>
+
+**Referenzstorys** helfen zuerst. Nenne eine kleine fertige Story eine 2, damit darunter Platz bleibt,
+und eine klar größere eine 8. Haltet beide beim Abstimmen sichtbar
+([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)). Die Frage wird zu „eher wie die 2 oder wie die 8?“.
+
+**Eine Definition of Done** klärt, ob Testen, Review und Deployment in der Zahl stecken. Der Scrum Guide
+verlangt von jedem Team eine ([Scrum Guide](https://scrumguides.org/scrum-guide.html)). Ein Bildschirm reicht, und er sollte offen
+sein, während das Team abstimmt.
+
+**Die ganze Story** ist das, was die Zahl abdeckt. Die 8 aus dem Test und die 2 aus der Entwicklung
+können dasselbe Ticket beschreiben, also zählt das Testen auch für die, die es nicht machen.
+
+## Wenn Uneinigkeit gewollt ist
+
+Ein Team, das bei der ersten Abstimmung bei allem einig ist, könnte verankert sein. Die Karten sind
+verdeckt, damit sich Meinungen bilden, bevor jemand redet. Die Agile Alliance führt erzwungene
+Annäherung als Fallstrick auf ([Agile Alliance](https://agilealliance.org/glossary/planning-poker/)).
+
+Die Forschung stützt das Reden, mit einer Grenze. In einem Softwareprojekt waren Gruppenschätzungen aus
+Planning Poker genauer als der Durchschnitt der Einzelschätzungen
+([Moløkken-Østvold, Haugen und Benestad](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)). Studierendenteams wurden zu optimistisch, während
+Fachleute besser abschnitten als mit einem bloßen Durchschnitt
+([Mahnič und Hovelja](https://dl.acm.org/doi/10.1016/j.jss.2012.04.005)). Diskussion hilft am meisten, wenn die Redenden die Arbeit kennen. Ist
+die Codebasis für alle neu, investiert eine Stunde in einen Spike.
+
+## Nach der Sitzung prüfen
+
+Liste die geparkten Storys samt Grund auf: Das ist eure Refinement-Agenda. Die Auswertung des Raums zeigt
+den Anteil der Runden mit Einigkeit und die typische Streuung. Bewegen sich die nicht, nachdem die
+Referenzstorys stehen, schaut als Nächstes auf die Tickets, denn die Karten berichten nur, was die
+Tickets offen gelassen haben.
+
+## Quellen
+
+Unsere Zahlen: Runden vom {guidePeriod.text}, siehe [die Datenseite](/data). Der Rest gelesen am 2026-12-09.
+
+<SiteCallout tone="neutral">
+  <ul>
+    <li>
+      <a href="https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf">
+        James Grenning: Planning Poker (2002)
+      </a>
+    </li>
+    <li>
+      <a href="https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines">
+        Mountain Goat Software: Story point baselines
+      </a>
+    </li>
+    <li>
+      <a href="https://agilealliance.org/glossary/planning-poker/">
+        Agile Alliance: Planning poker
+      </a>
+    </li>
+    <li>
+      <a href="https://scrumguides.org/scrum-guide.html">The Scrum Guide (2020)</a>
+    </li>
+    <li>
+      <a href="https://dl.acm.org/doi/10.1016/j.jss.2008.03.058">
+        Moløkken-Østvold, Haugen, Benestad (2008)
+      </a>
+    </li>
+    <li>
+      <a href="https://dl.acm.org/doi/10.1016/j.jss.2012.04.005">Mahnič, Hovelja (2012)</a>
+    </li>
+  </ul>
+</SiteCallout>

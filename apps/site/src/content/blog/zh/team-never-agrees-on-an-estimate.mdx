@@ -1,0 +1,147 @@
+---
+title: '团队估算总也谈不拢怎么办？'
+description: '一个卡住的故事很正常，多数故事都卡住则是另一个问题。回合多久能达成一致，以及如何找出分歧的原因。'
+published: 2026-12-09
+figure: split
+updated: 2026-12-22
+draft: false
+questions:
+  - question: '一定要对一个数字达成一致吗？'
+    answer: '不必。把共识当成义务，会抹掉大跨度所携带的信息。团队需要的是一个对眼下的决定可以接受的值，或一个需要先回答的待解问题。'
+  - question: '应该对投票取平均吗？'
+    answer: '最好不要。再投一轮，然后问谁能支持某个建议的数字。团队坚持要算的话，中位数比平均值好。'
+  - question: '没人能达成一致的故事怎么办？'
+    answer: '带着写下的待解问题搁置、拆分，或请产品负责人决定哪些在范围内。'
+  - question: '为什么几乎每个故事都有分歧？'
+    answer: '通常是因为团队在拿不同的东西做比较：没有共同的参照故事，没有共同的完成定义，或故事没有准备好就拿来了。'
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import ArticleBars from '../../../components/article-bars.astro'
+import ArticleShot from '../../../components/article-shot.astro'
+import { figuresIn } from '../../../lib/guide-figures.ts'
+
+export const { agreementByVoters, countedRounds, guidePeriod } = figuresIn('zh', {
+  voters: (from, to) => `${from}–${to}`,
+  period: (from, to) => `${from}至${to}`,
+})
+
+<Lead>
+  第一次投票不一致很正常，投票的人越多越是如此。讨论之后仍几乎每个故事都有分歧的团队，问题在别处：大家在拿不同的东西做衡量。
+</Lead>
+
+## 回合多久能达成一致
+
+以下是{guidePeriod.text}在 Free Planning Poker 上至少有两票的 {countedRounds} 个回合中，所有人选同一张牌的比例。人数越多的组达成一致的频率低得多，所以要按团队自身的规模来评判，而不是以鸦雀无声为标准。
+
+<Figure caption={`按投票人数划分的全员同牌回合，${guidePeriod.text}。`}>
+  <ArticleBars
+    rows={agreementByVoters.map((row) => ({
+      label: `${row.label} 人投票`,
+      value: row.share,
+      text: row.text,
+    }))}
+  />
+</Figure>
+
+一致是指完全相同的牌。5 挨着 8 在这里算不一致，尽管两者相邻、用哪个都行。3 挨着 13 就不同了：两个人想的是不同的工作。方法见[数据页面](/data)。
+
+## 了结一个卡住的故事
+
+**让两端解释。** 投得最低和最高的人先讲。高牌常常藏着风险，低牌藏着捷径。问他们看到了什么，而不是把谁劝到某个数字上。
+
+**说出假设。** 要成立什么它才是 3，什么情况下是 13？答案通常是可以核实的事实，核实一下往往比第三次投票更快结束争论。也问一问答案是否重要：如果是 5 还是 8 待办顺序都一样，就停。
+
+**再投一次，然后打住。** 牌面仍不同时，提一个值，问谁能支持它。支持比同意弱：顾虑已被听到，这个数字对决定来说够用了。
+
+**或者搁置。** Grenning 的原文说不要为众多故事中的一个死磕：推迟、拆分，或采用低估值（[Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)）。当故事背后有截止日期时，不要用低估值。带着书面问题搁置是诚实的做法。
+
+<Figure caption="结果标出最低和最高的牌。">
+  <ArticleShot id="result" />
+</Figure>
+
+## 多数故事都卡住
+
+<SiteDataTable
+  label="反复出现分歧的原因"
+  locale="zh"
+  columns={[
+    { key: 'see', label: '你看到的', rowHeader: true, wrap: true },
+    { key: 'cause', label: '可能的原因', wrap: true },
+    { key: 'fix', label: '解法', wrap: true },
+  ]}
+  rows={[
+    {
+      see: '数字偏高偏低因人而异',
+      cause: '没有共同的参照故事',
+      fix: '给两个已完成的故事定下数值',
+    },
+    {
+      see: '“完成”各有各的理解',
+      cause: '没有完成定义',
+      fix: '写下来，并据此估算',
+    },
+    {
+      see: '提问占掉大半个会',
+      cause: '故事没准备好就拿来了',
+      fix: '先梳理再估算',
+    },
+    {
+      see: '各专长的人投得分开',
+      cause: '每人只评估自己那部分',
+      fix: '估算整个故事',
+    },
+    { see: '在争论小时数', cause: '有人按时间想，有人按规模想', fix: '统一一个单位' },
+  ]}
+/>
+
+**参照故事**最先见效。把一个已完成的小故事定为 2，给下面留出余地，把明显更大的定为 8。投票时让两者一直可见（[Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)）。问题就变成“更像那个 2 还是那个 8？”。
+
+**完成定义**解决测试、评审和部署是否算在数字里。Scrum Guide 要求每个团队都有一份（[Scrum Guide](https://scrumguides.org/scrum-guide.html)）。一屏就够，团队投票时应该打开着。
+
+**整个故事**才是数字所覆盖的范围。测试者的 8 和开发者的 2 可能描述的是同一张工单，所以即使不由自己做，测试也要算进去。
+
+## 当分歧才是意义所在
+
+第一次投票就事事一致的团队可能被锚定了。牌是暗的，正是为了让意见在任何人开口之前形成。Agile Alliance 把强行求同列为一个陷阱（[Agile Alliance](https://agilealliance.org/glossary/planning-poker/)）。
+
+研究支持讨论，但有限度。在一个软件项目中，计划扑克得出的小组估算比个人估算的平均值更准确（[Moløkken-Østvold、Haugen 和 Benestad](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)）。学生团队变得过于乐观，而专家比单纯取平均做得更好（[Mahnič 和 Hovelja](https://dl.acm.org/doi/10.1016/j.jss.2012.04.005)）。发言者熟悉工作时，讨论帮助最大。如果代码库对所有人都是新的，花一个小时做一次探针。
+
+## 会后检查
+
+列出搁置的故事及原因：这就是你们的梳理议程。房间的统计分析显示达成共识的回合占比和典型跨度。如果参照故事就位后它们没有变化，接下来就看工单，因为牌只是在反映工单没说清的东西。
+
+## 来源
+
+我们的数据：{guidePeriod.text}的回合，见[数据页面](/data)。其余阅读于 2026-12-09。
+
+<SiteCallout tone="neutral">
+  <ul>
+    <li>
+      <a href="https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf">
+        James Grenning: Planning Poker (2002)
+      </a>
+    </li>
+    <li>
+      <a href="https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines">
+        Mountain Goat Software: Story point baselines
+      </a>
+    </li>
+    <li>
+      <a href="https://agilealliance.org/glossary/planning-poker/">
+        Agile Alliance: Planning poker
+      </a>
+    </li>
+    <li>
+      <a href="https://scrumguides.org/scrum-guide.html">The Scrum Guide (2020)</a>
+    </li>
+    <li>
+      <a href="https://dl.acm.org/doi/10.1016/j.jss.2008.03.058">
+        Moløkken-Østvold, Haugen, Benestad (2008)
+      </a>
+    </li>
+    <li>
+      <a href="https://dl.acm.org/doi/10.1016/j.jss.2012.04.005">Mahnič, Hovelja (2012)</a>
+    </li>
+  </ul>
+</SiteCallout>

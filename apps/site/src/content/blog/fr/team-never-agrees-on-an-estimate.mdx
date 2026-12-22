@@ -1,0 +1,184 @@
+---
+title: 'Que faire quand l’équipe n’est jamais d’accord sur une estimation ?'
+description: 'Une story bloquée, c’est normal. Une équipe bloquée sur la plupart a un autre problème. À quelle fréquence les tours s’accordent et comment trouver la cause.'
+published: 2026-12-09
+figure: split
+updated: 2026-12-22
+draft: false
+questions:
+  - question: 'Faut-il se mettre d’accord sur un nombre ?'
+    answer: 'Non. Faire du consensus une obligation peut effacer l’information que porte un grand écart. L’équipe a besoin d’une valeur avec laquelle elle peut vivre pour la décision en jeu, ou d’une question ouverte à résoudre d’abord.'
+  - question: 'Faut-il faire la moyenne des votes ?'
+    answer: 'Plutôt non. Jouez un tour de plus, puis demandez qui peut soutenir un nombre proposé. Si l’équipe tient à l’arithmétique, la médiane vaut mieux que la moyenne.'
+  - question: 'Que faire d’une story sur laquelle personne ne s’accorde ?'
+    answer: 'Mettez-la de côté avec la question ouverte écrite, découpez-la ou demandez au product owner de décider ce qui entre dans le périmètre.'
+  - question: 'Pourquoi sommes-nous en désaccord sur presque chaque story ?'
+    answer: 'En général parce que l’équipe compare à des choses différentes : pas de stories de référence communes, pas de définition de terminé commune, ou des stories qui arrivent non préparées.'
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import ArticleBars from '../../../components/article-bars.astro'
+import ArticleShot from '../../../components/article-shot.astro'
+import { figuresIn } from '../../../lib/guide-figures.ts'
+
+export const { agreementByVoters, countedRounds, guidePeriod } = figuresIn('fr', {
+  voters: (from, to) => `${from} à ${to}`,
+  period: (from, to) => `du ${from} au ${to}`,
+})
+
+<Lead>
+  Ne pas être d’accord au premier vote est normal, d’autant plus que les votants sont nombreux. Une
+  équipe encore divisée sur presque chaque story après discussion a un autre problème : elle mesure
+  avec des étalons différents.
+</Lead>
+
+## À quelle fréquence les tours s’accordent
+
+Sur {countedRounds} tours comptant au moins deux votes, joués sur Free Planning Poker{' '}
+{guidePeriod.text}, voici à quelle fréquence tout le monde a choisi la même carte. Les grands groupes
+s’accordent bien moins souvent : jugez votre équipe à sa propre taille, pas au silence.
+
+<Figure
+  caption={`Tours où tout le monde a joué la même carte, selon le nombre de votants, ${guidePeriod.text}.`}
+>
+  <ArticleBars
+    rows={agreementByVoters.map((row) => ({
+      label: `${row.label} votants`,
+      value: row.share,
+      text: row.text,
+    }))}
+  />
+</Figure>
+
+L’accord, c’est la carte exactement identique. Un 5 à côté d’un 8 compte ici comme un échec, bien que les
+deux soient voisins et que l’un des deux convienne. Un 3 à côté d’un 13 est autre chose : deux personnes
+imaginent un travail différent. La [page des données](/data) explique la méthode.
+
+## Débloquer une story
+
+**Laissez les extrêmes expliquer.** La voix la plus basse et la plus haute parlent en premier. La carte
+haute cache souvent un risque, la basse un raccourci. Demandez ce qu’ils ont vu au lieu d’amener quelqu’un
+à un nombre.
+
+**Nommez l’hypothèse.** Que faudrait-il pour que ce soit un 3, et pour que ce soit un 13 ? Les réponses
+sont en général des faits que quelqu’un peut vérifier, et une vérification clôt souvent le débat plus vite
+qu’un troisième vote. Demandez aussi si la réponse compte : si l’ordre du backlog est le même pour un 5 ou
+un 8, arrêtez.
+
+**Votez encore une fois, puis arrêtez.** Si les cartes diffèrent toujours, proposez une valeur et demandez
+qui peut la soutenir. Soutenir est moins fort qu’être d’accord : les réserves ont été entendues, et le
+nombre suffit pour la décision.
+
+**Ou mettez-la de côté.** L’article d’origine de Grenning dit de ne pas s’acharner sur une story parmi
+tant d’autres : la différer, la découper ou retenir l’estimation basse
+([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Écartez l’estimation basse quand une échéance dépend de la story. Une story mise de
+côté avec sa question écrite est honnête.
+
+<Figure caption="Le résultat marque la carte la plus basse et la plus haute.">
+  <ArticleShot id="result" />
+</Figure>
+
+## Bloqués sur la plupart des stories
+
+<SiteDataTable
+  label="Causes d’un désaccord répété"
+  locale="fr"
+  columns={[
+    { key: 'see', label: 'Ce que vous voyez', rowHeader: true, wrap: true },
+    { key: 'cause', label: 'Cause probable', wrap: true },
+    { key: 'fix', label: 'Remède', wrap: true },
+  ]}
+  rows={[
+    {
+      see: 'Les nombres sont hauts ou bas selon la personne',
+      cause: 'Pas de stories de référence communes',
+      fix: 'Fixer les valeurs de deux stories terminées',
+    },
+    {
+      see: '« Terminé » a plusieurs sens',
+      cause: 'Pas de définition de terminé',
+      fix: 'L’écrire et estimer par rapport à elle',
+    },
+    {
+      see: 'Les questions prennent la réunion',
+      cause: 'Les stories arrivent non préparées',
+      fix: 'Raffiner avant d’estimer',
+    },
+    {
+      see: 'Les spécialistes votent à part',
+      cause: 'Chacun ne dimensionne que sa partie',
+      fix: 'Estimer la story entière',
+    },
+    {
+      see: 'Débats sur les heures',
+      cause: 'Certains pensent en temps, d’autres en taille',
+      fix: 'Choisir une unité',
+    },
+  ]}
+/>
+
+**Les stories de référence** aident d’abord. Appelez 2 une petite story terminée, pour garder de la place
+en dessous, et 8 une story nettement plus grosse. Gardez les deux visibles pendant le vote
+([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)). La question devient « plutôt comme le 2 ou comme le 8 ? ».
+
+**Une définition de terminé** règle la question de savoir si les tests, la relecture et le déploiement
+sont dans le nombre. Le Guide Scrum exige que chaque équipe en ait une ([Scrum Guide](https://scrumguides.org/scrum-guide.html)). Un
+écran suffit, et il devrait rester ouvert pendant le vote.
+
+**La story entière** est ce que couvre le nombre. Le 8 d’un testeur et le 2 d’un développeur peuvent
+décrire le même ticket : les tests comptent donc même pour qui ne les fera pas.
+
+## Quand le désaccord est le but
+
+Une équipe d’accord sur tout dès le premier vote est peut-être ancrée. Les cartes sont cachées pour que les
+avis se forment avant que quiconque parle. L’Agile Alliance cite la convergence forcée comme un écueil
+([Agile Alliance](https://agilealliance.org/glossary/planning-poker/)).
+
+La recherche soutient la discussion, avec une limite. Dans un projet logiciel, les estimations de groupe
+issues du planning poker étaient plus justes que la moyenne des estimations individuelles
+([Moløkken-Østvold, Haugen et Benestad](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)). Des équipes d’étudiants sont devenues trop optimistes,
+tandis que les experts faisaient mieux qu’avec une simple moyenne
+([Mahnič et Hovelja](https://dl.acm.org/doi/10.1016/j.jss.2012.04.005)). La discussion aide le plus quand ceux qui parlent connaissent le travail.
+Si le code est nouveau pour tous, consacrez une heure à un spike.
+
+## Vérifiez après la séance
+
+Dressez la liste des stories mises de côté et pourquoi : c’est votre ordre du jour de raffinement. Les
+statistiques de la salle montrent la part des tours avec consensus et l’écart typique. S’ils ne bougent pas
+une fois les stories de référence en place, regardez les tickets, car les cartes ne font que rapporter ce
+que les tickets ont laissé ouvert.
+
+## Sources
+
+Nos chiffres : tours {guidePeriod.text}, voir [la page des données](/data). Le reste consulté le 2026-12-09.
+
+<SiteCallout tone="neutral">
+  <ul>
+    <li>
+      <a href="https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf">
+        James Grenning: Planning Poker (2002)
+      </a>
+    </li>
+    <li>
+      <a href="https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines">
+        Mountain Goat Software: Story point baselines
+      </a>
+    </li>
+    <li>
+      <a href="https://agilealliance.org/glossary/planning-poker/">
+        Agile Alliance: Planning poker
+      </a>
+    </li>
+    <li>
+      <a href="https://scrumguides.org/scrum-guide.html">The Scrum Guide (2020)</a>
+    </li>
+    <li>
+      <a href="https://dl.acm.org/doi/10.1016/j.jss.2008.03.058">
+        Moløkken-Østvold, Haugen, Benestad (2008)
+      </a>
+    </li>
+    <li>
+      <a href="https://dl.acm.org/doi/10.1016/j.jss.2012.04.005">Mahnič, Hovelja (2012)</a>
+    </li>
+  </ul>
+</SiteCallout>

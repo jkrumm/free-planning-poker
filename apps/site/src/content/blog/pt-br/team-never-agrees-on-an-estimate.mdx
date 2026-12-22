@@ -1,0 +1,180 @@
+---
+title: 'O que fazer quando o time nunca concorda em uma estimativa'
+description: 'Uma história travada é normal. Travar na maioria é outro problema. Com que frequência as rodadas concordam e como achar a causa do desacordo.'
+published: 2026-12-09
+figure: split
+updated: 2026-12-22
+draft: false
+questions:
+  - question: 'Precisamos concordar em um número?'
+    answer: 'Não. Transformar consenso em obrigação pode apagar a informação que uma dispersão grande carrega. O time precisa de um valor com o qual consiga conviver para a decisão em questão, ou de uma pergunta em aberto para responder antes.'
+  - question: 'Devemos tirar a média dos votos?'
+    answer: 'Melhor não. Façam outra rodada e perguntem quem consegue apoiar um número sugerido. Se o time insistir em aritmética, a mediana é melhor que a média.'
+  - question: 'O que fazer com uma história em que ninguém concorda?'
+    answer: 'Deixem de lado com a pergunta em aberto anotada, dividam ou peçam ao product owner que decida o que está no escopo.'
+  - question: 'Por que discordamos em quase toda história?'
+    answer: 'Geralmente porque o time compara com coisas diferentes: sem histórias de referência em comum, sem uma definição de pronto em comum ou com histórias que chegam sem preparo.'
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import ArticleBars from '../../../components/article-bars.astro'
+import ArticleShot from '../../../components/article-shot.astro'
+import { figuresIn } from '../../../lib/guide-figures.ts'
+
+export const { agreementByVoters, countedRounds, guidePeriod } = figuresIn('pt-BR', {
+  voters: (from, to) => `${from} a ${to}`,
+  period: (from, to) => `de ${from} a ${to}`,
+})
+
+<Lead>
+  Não concordar no primeiro voto é normal, e mais ainda quanto mais gente vota. Um time que continua
+  distante em quase toda história depois de conversar tem outro problema: mede contra coisas
+  diferentes.
+</Lead>
+
+## Com que frequência as rodadas concordam
+
+Em {countedRounds} rodadas com pelo menos dois votos, jogadas no Free Planning Poker {guidePeriod.text},
+esta é a frequência em que todos escolheram a mesma carta. Grupos maiores concordam muito menos, então
+julgue o time pelo próprio tamanho, não pelo silêncio.
+
+<Figure
+  caption={`Rodadas em que todos jogaram a mesma carta, por número de votantes, ${guidePeriod.text}.`}
+>
+  <ArticleBars
+    rows={agreementByVoters.map((row) => ({
+      label: `${row.label} votantes`,
+      value: row.share,
+      text: row.text,
+    }))}
+  />
+</Figure>
+
+Concordar é jogar exatamente a mesma carta. Um 5 ao lado de um 8 conta aqui como erro, embora os dois sejam
+vizinhos e um deles sirva. Um 3 ao lado de um 13 é outra coisa: duas pessoas imaginam trabalhos diferentes.
+A [página de dados](/data) explica o método.
+
+## Como destravar uma história
+
+**Deixe as pontas explicarem.** Quem votou mais baixo e quem votou mais alto fala primeiro. A carta alta
+muitas vezes esconde um risco, a baixa um atalho. Perguntem o que viram em vez de empurrar alguém para um
+número.
+
+**Nomeiem a premissa.** O que precisaria ser verdade para isso ser um 3, e o que para um 13? As respostas
+costumam ser fatos que alguém pode verificar, e verificar um muitas vezes encerra a discussão antes de um
+terceiro voto. Perguntem também se a resposta importa: se a ordem do backlog é a mesma com 5 ou 8, parem.
+
+**Votem mais uma vez e parem.** Se as cartas ainda divergirem, sugira um valor e pergunte quem consegue
+apoiá-lo. Apoiar é menos que concordar: as preocupações foram ouvidas e o número basta para a decisão.
+
+**Ou deixem de lado.** O texto original de Grenning diz para não sofrer com uma história entre muitas:
+adiar, dividir ou ficar com a estimativa baixa ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Pule a estimativa baixa quando um
+prazo depender da história. Uma história deixada de lado com a pergunta escrita é honesta.
+
+<Figure caption="O resultado marca a carta mais baixa e a mais alta.">
+  <ArticleShot id="result" />
+</Figure>
+
+## Travados na maioria das histórias
+
+<SiteDataTable
+  label="Causas do desacordo repetido"
+  locale="pt-BR"
+  columns={[
+    { key: 'see', label: 'O que você vê', rowHeader: true, wrap: true },
+    { key: 'cause', label: 'Causa provável', wrap: true },
+    { key: 'fix', label: 'Solução', wrap: true },
+  ]}
+  rows={[
+    {
+      see: 'Os números saem altos ou baixos conforme a pessoa',
+      cause: 'Sem histórias de referência em comum',
+      fix: 'Fixar os valores de duas histórias concluídas',
+    },
+    {
+      see: '“Pronto” significa coisas diferentes',
+      cause: 'Sem definição de pronto',
+      fix: 'Escrevê-la e estimar de acordo com ela',
+    },
+    {
+      see: 'Perguntas ocupam a reunião',
+      cause: 'Histórias chegam sem preparo',
+      fix: 'Refinar antes de estimar',
+    },
+    {
+      see: 'Especialistas votam separado',
+      cause: 'Cada um dimensiona só a sua parte',
+      fix: 'Estimar a história inteira',
+    },
+    {
+      see: 'Debates sobre horas',
+      cause: 'Uns pensam em tempo, outros em tamanho',
+      fix: 'Escolher uma unidade',
+    },
+  ]}
+/>
+
+**Histórias de referência** são o que mais ajuda primeiro. Chame de 2 uma história pequena concluída, para
+sobrar espaço abaixo, e de 8 uma claramente maior. Deixem as duas visíveis durante o voto
+([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)). A pergunta vira “parece mais com o 2 ou com o 8?”.
+
+**Uma definição de pronto** resolve se teste, revisão e deploy entram no número. O Scrum Guide exige que
+cada time tenha uma ([Scrum Guide](https://scrumguides.org/scrum-guide.html)). Uma tela basta, e ela deve ficar aberta enquanto o time
+vota.
+
+**A história inteira** é o que o número cobre. O 8 de quem testa e o 2 de quem desenvolve podem descrever o
+mesmo ticket, então o teste conta mesmo para quem não vai fazê-lo.
+
+## Quando o desacordo é o objetivo
+
+Um time que concorda em tudo no primeiro voto pode estar ancorado. As cartas ficam escondidas para que as
+opiniões se formem antes de alguém falar. A Agile Alliance lista forçar a convergência como armadilha
+([Agile Alliance](https://agilealliance.org/glossary/planning-poker/)).
+
+A pesquisa apoia conversar, com um limite. Em um projeto de software, estimativas de grupo do Planning Poker
+foram mais precisas que a média das individuais
+([Moløkken-Østvold, Haugen e Benestad](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)). Times de estudantes ficaram otimistas demais, enquanto
+especialistas se saíram melhor que com uma média simples
+([Mahnič e Hovelja](https://dl.acm.org/doi/10.1016/j.jss.2012.04.005)). A discussão ajuda mais quando quem fala conhece o trabalho. Se o código é novo
+para todos, gastem uma hora num spike.
+
+## Confira depois da sessão
+
+Liste as histórias deixadas de lado e o motivo: essa é a pauta de refinamento. As análises da sala mostram a
+parcela de rodadas com consenso e a dispersão típica. Se não mudarem depois que as histórias de referência
+estiverem no lugar, olhem os tickets, porque as cartas só relatam o que os tickets deixaram em aberto.
+
+## Fontes
+
+Nossos números: rodadas {guidePeriod.text}, veja [a página de dados](/data). O restante lido em 2026-12-09.
+
+<SiteCallout tone="neutral">
+  <ul>
+    <li>
+      <a href="https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf">
+        James Grenning: Planning Poker (2002)
+      </a>
+    </li>
+    <li>
+      <a href="https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines">
+        Mountain Goat Software: Story point baselines
+      </a>
+    </li>
+    <li>
+      <a href="https://agilealliance.org/glossary/planning-poker/">
+        Agile Alliance: Planning poker
+      </a>
+    </li>
+    <li>
+      <a href="https://scrumguides.org/scrum-guide.html">The Scrum Guide (2020)</a>
+    </li>
+    <li>
+      <a href="https://dl.acm.org/doi/10.1016/j.jss.2008.03.058">
+        Moløkken-Østvold, Haugen, Benestad (2008)
+      </a>
+    </li>
+    <li>
+      <a href="https://dl.acm.org/doi/10.1016/j.jss.2012.04.005">Mahnič, Hovelja (2012)</a>
+    </li>
+  </ul>
+</SiteCallout>
