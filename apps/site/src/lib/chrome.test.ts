@@ -6,8 +6,8 @@ import { chromeEs } from '../strings.landing.es.ts'
 import { chromeFr } from '../strings.landing.fr.ts'
 import { chromePtBr } from '../strings.landing.pt-br.ts'
 import { chromeZh } from '../strings.landing.zh.ts'
-import { builtWithParts, footerGroups, headerLinks } from './chrome.ts'
-import type { PageIndex } from './translations.ts'
+import { builtWithParts, footerGroups, headerLinks, languageMenu } from './chrome.ts'
+import { withPublished, type PageIndex } from './translations.ts'
 
 const none = { blog: false, docs: false, glossary: false, vs: false }
 const items = (visible: typeof none) =>
@@ -122,4 +122,40 @@ test('every language carries both names exactly once in its stack line', () => {
     expect(words.builtWith.match(/\{basalt\}/g)).toHaveLength(1)
     expect(words.builtWith.match(/\{rollhook\}/g)).toHaveLength(1)
   }
+})
+
+const versions: PageIndex = new Map([
+  [
+    '/guide',
+    new Map([
+      ['en', { draft: false }],
+      ['de', { draft: false }],
+    ]),
+  ],
+  ['/roadmap', new Map([['en', { draft: false }]])],
+])
+
+test('the header lists the versions of a page by their own names, the current one marked', () => {
+  const published = withPublished('de')
+  expect(languageMenu('/de/guide', 'de', 'production', 'Sprachen', versions, published)).toEqual({
+    label: 'DE',
+    menu: [
+      {
+        title: 'Sprachen',
+        entries: [
+          { href: '/guide', label: 'English' },
+          { href: '/de/guide', label: 'Deutsch', current: true },
+        ],
+      },
+    ],
+  })
+})
+
+test('the header offers no language on a page this build has in one only', () => {
+  expect(
+    languageMenu('/roadmap', 'en', 'beta', 'Languages', versions, withPublished('de')),
+  ).toBeUndefined()
+  expect(
+    languageMenu('/guide', 'en', 'production', 'Languages', versions, withPublished(undefined)),
+  ).toBeUndefined()
 })
