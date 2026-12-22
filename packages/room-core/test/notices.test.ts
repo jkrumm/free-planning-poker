@@ -199,6 +199,7 @@ describe('cues', () => {
 
   test('a reveal, with the consensus only when everyone played one estimate', () => {
     expect(cuesBetween(voted, revealed([five, five]), [], ctx())).toEqual(['reveal', 'consensus'])
+    expect(cuesBetween(voted, revealed([five]), [], ctx())).toEqual(['reveal'])
     expect(cuesBetween(voted, revealed([five, SPECIAL_CARDS[0]!]), [], ctx())).toEqual(['reveal'])
     expect(cuesBetween(revealed([five]), revealed([five]), [], ctx())).toEqual([])
   })

@@ -657,7 +657,7 @@ class RevealCommand implements fc.Command<Model, Real> {
     else {
       model.revealed = true
       const labels = new Set(model.votes.values())
-      model.decided = labels.size === 1 && !labels.has('?')
+      model.decided = model.votes.size >= 2 && labels.size === 1 && !labels.has('?')
     }
     agree(model, real)
   }

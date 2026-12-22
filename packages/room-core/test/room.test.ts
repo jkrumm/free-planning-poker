@@ -684,8 +684,9 @@ describe('auto reveal', () => {
   })
 
   test('a countdown of 0 reveals at once', () => {
-    const { room, players } = auto(1, 0)
-    expect(types(vote(room, players[0]!, '5'))).toEqual([
+    const { room, players } = auto(2, 0)
+    vote(room, players[0]!, '5')
+    expect(types(vote(room, players[1]!, '5'))).toEqual([
       'poker.voted',
       'poker.revealed',
       'topic.decided',
@@ -734,10 +735,11 @@ describe('the timer', () => {
   })
 
   test('a reveal cancels a running timer', () => {
-    const { room, players } = table(1)
+    const { room, players } = table(2)
     settings(room, players[0]!, { timer: 60 })
     next(room, players[0]!)
     vote(room, players[0]!, '5')
+    vote(room, players[1]!, '5')
     const revealed = reveal(room, players[0]!)
     expect(revealed.ok && revealed.effects.map((e) => e.type)).toEqual([
       'cancel',
