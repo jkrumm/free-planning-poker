@@ -22,6 +22,15 @@ const body: StatsBody = {
   computedAt: '2026-06-10T12:00:00.000Z',
   totals: { rounds: 10, votes: 30, roomsCreated: 2, consensusRounds: 5, users: 20_000 },
   consensusRate: 0.5,
+  agreement: {
+    byVoters: [{ voters: '2', rounds: 4, agreed: 2 }],
+    bySpread: [{ apart: '0', rounds: 4 }],
+  },
+  last7: {
+    current: { from: '2026-06-03', to: '2026-06-09', ...figures },
+    previous: { from: '2026-05-27', to: '2026-06-02', ...figures },
+    change: { rounds: 0, votes: null, roomsCreated: null, estimatorsNew: null },
+  },
   weeks: [{ week: '2026-06-08', rounds: 3, consensus: 2 }],
   cards: [{ deck: 'fibonacci', label: '5', votes: 9 }],
   heatmap: [{ weekday: 1, hour: 9, rounds: 2 }],
@@ -61,6 +70,8 @@ test('GET /api/stats carries the documented fields and a public Cache-Control', 
   const json = (await response.json()) as StatsBody
   expect(Object.keys(json).toSorted()).toEqual(
     [
+      'agreement',
+      'last7',
       'cards',
       'computedAt',
       'consensusRate',

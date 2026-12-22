@@ -134,6 +134,9 @@ export type DayFigures = {
   rounds: number
   votes: number
   consensus: number
+  /** Rounds with two or more votes, by table size and agreement, and by distance; a custom deck is in neither. */
+  voters: Record<string, number>
+  spread: Record<string, number>
   created: number
   active: number
   estimators: number
@@ -146,6 +149,8 @@ const none: DayFigures = {
   rounds: 0,
   votes: 0,
   consensus: 0,
+  voters: {},
+  spread: {},
   created: 0,
   active: 0,
   estimators: 0,
@@ -160,6 +165,8 @@ export const EXPECTED: Record<string, DayFigures> = {
     rounds: 3,
     votes: 9,
     consensus: 1,
+    voters: { '3-4/agreed': 1, '3-4/split': 2 },
+    spread: { '0': 1, '1': 2 },
     created: 1,
     active: 1,
     estimators: 2,
@@ -172,6 +179,8 @@ export const EXPECTED: Record<string, DayFigures> = {
     rounds: 2,
     votes: 5,
     consensus: 1,
+    voters: { '2/agreed': 1, '3-4/split': 1 },
+    spread: { '0': 2 },
     created: 1,
     active: 2,
     estimators: 2,
@@ -191,6 +200,8 @@ export const EXPECTED: Record<string, DayFigures> = {
   '2026-06-05': none,
   '2026-06-06': {
     ...none,
+    voters: { '2/split': 1 },
+    spread: { '2': 1 },
     rounds: 1,
     votes: 2,
     active: 1,
@@ -205,6 +216,8 @@ export const EXPECTED: Record<string, DayFigures> = {
     rounds: 2,
     votes: 4,
     consensus: 1,
+    voters: { '2/agreed': 1, '2/split': 1 },
+    spread: { '0': 1, '1': 1 },
     active: 1,
     estimators: 1,
     hours: { '08': 2 },

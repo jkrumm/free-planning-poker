@@ -137,6 +137,21 @@ describe('figures', () => {
     expect(figures.seconds).toBe(120)
   })
 
+  test('a round one person voted in is no consensus and no split', () => {
+    const solo = figuresOf(
+      {
+        rounds: [
+          ...day(0, { consensus: true, voters: 1 }, { consensus: false, voters: 2 }),
+          ...day(1, { consensus: true, voters: 1 }),
+        ],
+        finals: [],
+      },
+      { timeZone: 'UTC' },
+    )
+    expect(solo.consensusShare).toBe(0)
+    expect(solo.sessions.map((session) => session.consensusShare)).toEqual([0, null])
+  })
+
   test('the share of consensus and the typical spread and time', () => {
     expect(figures.consensusShare).toBe(0.5)
     // Spreads 0, 2, 0 and 4: the median is 1.

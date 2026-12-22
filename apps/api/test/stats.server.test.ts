@@ -58,7 +58,7 @@ test('the job rolls the seeded days at start, and GET /api/stats answers from th
   const stats = (await first.json()) as StatsBody
   expect(stats.version).toBe(1)
   expect(stats.computedAt).toBe('2026-06-10T12:00:00.000Z')
-  expect(stats.totals).toEqual({ rounds: 10, votes: 23, roomsCreated: 2, consensusRounds: 5 })
+  expect(stats.totals).toEqual({ rounds: 10, votes: 23, roomsCreated: 2, consensusRounds: 3 })
   expect(stats.heatmap).toHaveLength(168)
   expect(stats.weeks).toHaveLength(52)
   expect(stats.tablesOpen).toBe(0)
