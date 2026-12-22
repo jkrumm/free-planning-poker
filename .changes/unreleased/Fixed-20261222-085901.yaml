@@ -1,3 +1,0 @@
-kind: Fixed
-body: A lost connection shows at once when your device goes offline, and a vote that has not reached the room says "Not sent yet" and is not counted until it does. A vote that arrives after the reveal says so.
-time: 2026-12-22T08:59:01+01:00

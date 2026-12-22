@@ -1,3 +1,0 @@
-kind: Fixed
-body: The server reports its build version (welcome and /api/version) instead of dev, so builds can be told apart
-time: 2026-12-03T14:30:41.846098+01:00

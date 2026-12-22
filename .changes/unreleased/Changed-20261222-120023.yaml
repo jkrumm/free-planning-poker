@@ -1,0 +1,3 @@
+kind: Changed
+body: 'A room number stays with its room for 3 months after the last visit, and a booked name for 6 months. After that it can be given to a new room.'
+time: 2026-12-22T12:00:23+01:00

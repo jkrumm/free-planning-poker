@@ -1,0 +1,3 @@
+kind: Changed
+body: 'Room statistics are now the Insights panel, showing consensus, typical spread and time to reveal. A summary of all topics copies as Markdown or exports as CSV.'
+time: 2026-12-22T12:00:17+01:00
