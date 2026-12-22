@@ -717,6 +717,7 @@ describe('the live queue written through', () => {
           roomId,
           topics: [queued(c, 1, { title: 'Renamed' })],
           removed: [a, b],
+          queue: [c],
         }),
       ),
     )
