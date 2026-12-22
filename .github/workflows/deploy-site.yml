@@ -4,8 +4,10 @@ name: Deploy site
 # Worker code. v1's site on Vercel is not touched.
 #
 #   push to master, dispatch on master  -> stage prod: the beta host, https://next.free-planning-poker.com, with the
-#                                          routes with no Worker for /room*, /_room/* and /api/*; then make indexnow
-#                                          (which skips on the beta target), make verify-next and make site-bot-probe
+#                                          routes with no Worker for /room*, /_room/* and /api/*; then stage apex: the
+#                                          production Worker, with no route until the repository variable
+#                                          SITE_APEX_ROUTES is on; then make indexnow (skips until that variable is on),
+#                                          make verify-next and make site-bot-probe
 #   pull request                        -> stage pr-<n>: a preview on workers.dev, its URL posted as a comment
 #   pull request closed                 -> that stage is destroyed
 #
@@ -69,6 +71,8 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+      # scripts/ci-proven.ts reads ci.yml's runs.
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,26 +81,47 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
+      # On master, a green ci.yml run of this very tree has built and tested it (scripts/ci-proven.ts): only the builds
+      # that are deployed follow. Without one, or on a failed lookup, make site runs first. A preview never needs it: ci.yml
+      # judges its head.
+      - name: Look for a green run of this tree
+        id: proven
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        run: bun scripts/ci-proven.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: make site
-      # The deployed build carries Umami's tag, as deploy-next.yml builds it into the room (docs/v9/ARCHITECTURE.md,
-      # Measurement). It is built again after the tests, which hold a build without the variable to no tracker. Both values
-      # are public; data-domains keeps a preview on workers.dev from sending.
+        if: github.event_name != 'pull_request' && steps.proven.outputs.run == ''
+      # The deployed builds carry Umami's tag, as deploy-next.yml builds it into the room (docs/v9/ARCHITECTURE.md,
+      # Measurement). They are built after the tests, which hold a build without the variable to no tracker. The values
+      # are public; data-domains keeps a preview on workers.dev, and either Worker on the other's host, from sending.
       - name: Build the beta site with Umami's tag
         env:
           ASTRO_TELEMETRY_DISABLED: '1'
           FPP_UMAMI_WEBSITE_ID: 2c456a08-9a68-41e9-aece-b59250f9b6e6
           FPP_UMAMI_DOMAINS: next.free-planning-poker.com
         run: bun run --filter '@fpp/site' build:beta
+      - name: Build the production site with Umami's tag
+        if: github.event_name != 'pull_request'
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+          FPP_UMAMI_WEBSITE_ID: 2c456a08-9a68-41e9-aece-b59250f9b6e6
+          FPP_UMAMI_DOMAINS: free-planning-poker.com
+        run: bun run --filter '@fpp/site' build:production
       - name: Deploy
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # The cutover's switch (docs/shipping.md, Site): on creates the apex's routes, anything else deletes them.
+          SITE_APEX_ROUTES: ${{ vars.SITE_APEX_ROUTES }}
         run: make site-deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"
       - run: make indexnow
         if: github.event_name != 'pull_request'
         env:
-          FPP_SITE_TARGET: beta
+          # Nothing is submitted while the apex still serves v1.
+          FPP_SITE_TARGET: ${{ vars.SITE_APEX_ROUTES == 'on' && 'production' || 'beta' }}
       - run: make verify-next
         if: github.event_name != 'pull_request'
       - name: Probe /guide as the crawlers

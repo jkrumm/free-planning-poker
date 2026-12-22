@@ -56,10 +56,10 @@ jobs:
         with:
           url: https://rollhook.jkrumm.com
           image_name: fpp-api
-          # The two Umami values are public: the id of the website named Free Planning Poker in Umami; the hostname changes at the cutover.
+          # The two Umami values are public: the id of the website named Free Planning Poker in Umami; both hosts, so the image counts before and after the cutover.
           build_args: |
             OTEL_SERVICE_VERSION=${{ steps.version.outputs.short_sha }}
             FPP_UMAMI_WEBSITE_ID=2c456a08-9a68-41e9-aece-b59250f9b6e6
-            FPP_UMAMI_DOMAINS=next.free-planning-poker.com
+            FPP_UMAMI_DOMAINS=next.free-planning-poker.com,free-planning-poker.com
           dockerfile: apps/api/Dockerfile
           context: .

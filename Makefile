@@ -410,11 +410,23 @@ verify-next: ## Probe the beta host (v9): /api/health answers 200; /, /guide and
 SITE_STAGE ?= prod
 SITE_CREDENTIALS = test -n "$$CLOUDFLARE_API_TOKEN" && test -n "$$CLOUDFLARE_ACCOUNT_ID" || { echo "==> CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID unset: the site deploys from CI (deploy-site.yml)"; exit 2; }
 
-site-deploy: ## Deploy apps/site's beta build: SITE_STAGE=prod (the beta host) or pr-<n> (CI only; after make site)
+# The production Worker (stage apex, after the beta) is deployed only from a build that is ready for the apex: Umami's tag
+# for that host and no noindex. Its routes exist only with SITE_APEX_ROUTES=on, the cutover's switch (docs/shipping.md, Site).
+site-deploy: ## Deploy apps/site: SITE_STAGE=prod (the beta host, then the production Worker) or pr-<n> (CI only; after the build)
 	@$(SITE_CREDENTIALS)
-	@test -f apps/site/dist/beta/_headers || { echo "==> no beta build at apps/site/dist/beta: run make site first"; exit 2; }
+	@test -f apps/site/dist/beta/_headers || { echo "==> no beta build at apps/site/dist/beta: build it first"; exit 2; }
+	@if [ "$(SITE_STAGE)" = prod ]; then \
+		grep -q 'data-domains="free-planning-poker.com"' apps/site/dist/production/index.html && \
+		! grep -q 'noindex' apps/site/dist/production/index.html && \
+		! awk '/^[^ ]/{all=($$0=="/*")} all' apps/site/dist/production/_headers | grep -qi noindex && \
+		echo "==> production build: Umami data-domains=\"free-planning-poker.com\", no noindex" || \
+		{ echo "==> apps/site/dist/production is missing, lacks Umami's tag for the apex, or says noindex"; exit 2; }; \
+	fi
 	@$(call step,arena gallery into the beta build (/arena/),bun run --filter '@fpp/arena' build && rm -rf apps/site/dist/beta/arena && cp -R apps/arena/dist apps/site/dist/beta/arena)
 	@$(call step,alchemy deploy ($(SITE_STAGE)),bun run alchemy deploy infra/alchemy.run.ts --stage "$(SITE_STAGE)" --yes --force)
+	@if [ "$(SITE_STAGE)" = prod ]; then \
+		$(call step,alchemy deploy (apex),bun run alchemy deploy infra/alchemy.run.ts --stage apex --yes --force); \
+	fi
 
 site-destroy: ## Remove a preview: make site-destroy SITE_STAGE=pr-<n> (CI only; any other stage is refused)
 	@printf '%s\n' "$(SITE_STAGE)" | grep -qE '^pr-[0-9]+$$' || { echo "==> refusing to destroy stage '$(SITE_STAGE)'"; exit 2; }
