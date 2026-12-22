@@ -100,8 +100,9 @@ Scope: `packages/i18n/locales/*/de.po`, `apps/site/src/strings*.de.ts` and every
 | Fourth reader | ten pages | 6 | 17 |
 | Majors-only sweep (two readers) | the 45 files read once | 4 | not asked |
 | Fifth reader | ten pages | 2 | 21 |
+| Second reader again, after all fixes | its ten pages | 2, then 0 | not asked |
 
-Every major finding was fixed, and most minor ones. No reader after the last fix has confirmed zero.
+Every major finding was fixed, and most minor ones. The second reader re-read its ten pages at the end and found no major error.
 
 The largest class was not wording: the posts on round length and on never agreeing, and the guides on decks, large rooms, remote estimation and splitting, translated an older English text. They were written again from today's English. The translation check compares dates, links and figures, not prose, so it did not catch this.
 
