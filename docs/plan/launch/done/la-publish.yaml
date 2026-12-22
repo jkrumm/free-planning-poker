@@ -1,8 +1,10 @@
 title: "Every page offers its languages in the header, by name, one tap away"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [la-lines, la-articles, la-guide, se-titles, se-switch-gate]
+after: [ la-lines, la-articles, la-guide, se-titles, se-switch-gate ]
+issue: 9344
+outcome: done
 facts:
   why: "The landing and index pages show no language switch, so a visitor who lands on the wrong language has no way out but the address bar."
   what: "The site header, its strings in six languages, docs/v9/UX.md section Languages."
