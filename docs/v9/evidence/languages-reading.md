@@ -123,7 +123,7 @@ The map is in `search-words/de.md`, section 3.
 | `/de/docs` | title „Dokumentation \| Free Planning Poker“ | a title must not begin with the product name (`apps/site/test/seo.ts`) |
 | `/de/guide`, `/de/guides/decks` | „Planning-Poker-…“ with hyphens | German compound spelling |
 | `/de/vs/planning-poker-online`, `/scrumpokerplay`, `/theplanningpoker` | „Alternative zu {Tool}: Free Planning Poker“ | „{Tool}-Alternative“ does not work for a name of several words |
-| `/de/vs/planningpoker-live`, `/scrumpokerplay`, `/theplanningpoker` | the description names no „Preise“ |
+| `/de/vs/planningpoker-live`, `/scrumpokerplay`, `/theplanningpoker` | the description names no „Preise“ | the page compares no price |
 | `/de/glossary/anchoring` | „… alle anderen mitzieht“ | a reader's correction: „zieht“ lacks a direction |
 | `/de/blog/team-never-agrees-on-an-estimate` | „… und bei vielen die Ursache finden“ | a reader's correction of the word order |
-| `/de/blog/how-to-estimate-a-story-you-do-not-understand` | „… Story teilen oder Spike einplanen …“ | a reader's correction: a bare noun stood in a list of verbs | the page compares no price |
+| `/de/blog/how-to-estimate-a-story-you-do-not-understand` | „… Story teilen oder Spike einplanen …“ | a reader's correction: a bare noun stood in a list of verbs |

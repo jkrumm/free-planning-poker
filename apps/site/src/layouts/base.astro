@@ -26,6 +26,8 @@ import { frameWords } from '../strings.frame.ts'
 interface Props {
   /** The page's own title, without the site's name; the home page passes none and gets the site title. */
   title?: string
+  /** The page's name at the end of its trail, where its heading differs from the search title. */
+  crumb?: string
   description: string
   /** Draft on the beta build: a draft line and robots noindex. */
   draft?: boolean
@@ -44,7 +46,7 @@ interface Props {
 }
 
 const path = canonicalPath(Astro.url.pathname)
-const { title, description, draft = false, noindex = false, landing = false, article = false, framed = false, locale = localeOfPath(path), chrome = frameWords(locale) } = Astro.props
+const { title, crumb, description, draft = false, noindex = false, landing = false, article = false, framed = false, locale = localeOfPath(path), chrome = frameWords(locale) } = Astro.props
 const language = landingLanguage(locale)
 // The page's subject comes first and the name last, left out where the title holds it already (test/seo.ts).
 const suffix = /free[ -]planning[ -]poker/i.test(title ?? '') ? '' : frameWords(locale).titleSuffix
@@ -58,7 +60,7 @@ const robots = draft || noindex ? 'noindex, nofollow' : 'index, follow'
 // social-images.ts writes the file at the end of the build, from this page's og:title and og:description.
 const socialImage = new URL(socialImagePath(Astro.url.pathname), Astro.site).href
 // A page that is kept out of every index has no trail to show.
-const crumbs = noindex || draft || landing ? [] : breadcrumbs(path, title ?? pageTitle, frameWords(locale), locale)
+const crumbs = noindex || draft || landing ? [] : breadcrumbs(path, crumb ?? title ?? pageTitle, frameWords(locale), locale)
 // The files are in public/; a browser asks the origin root for favicon.ico whatever the page says (test/favicon.site.test.ts).
 const icons = { ico: '/favicon.ico', svg: '/favicon.svg', appleTouch: '/apple-touch-icon.png', manifest: '/site.webmanifest' }
 const year = new Date().getFullYear()
