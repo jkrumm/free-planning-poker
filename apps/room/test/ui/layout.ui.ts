@@ -219,7 +219,13 @@ const ROUND = [
 ]
 
 /** Those of them whose row holds other words: the votes and "Take back my vote", then one step or two. */
-const STEPS = ['round--spectating', 'round--voting-9', 'round--revealed', 'round--decided']
+const STEPS = [
+  'round--spectating',
+  'round--voting-9',
+  'round--voting-30',
+  'round--revealed',
+  'round--decided',
+]
 const TRANSLATED = ['de', 'es', 'fr', 'zh', 'pt-BR'] as const
 
 // The row that holds the steps never becomes two, whatever the language calls them.

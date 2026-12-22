@@ -34,7 +34,7 @@ Wie leitest du eine Planning-Poker-Sitzung mit 10 bis 30 Personen? Teile die Gru
 
 Das Layout richtet sich nach der Größe des Raums. Die Plätze werden kleiner, je mehr Spieler dazukommen, und auf dem Handy lässt sich der Tisch scrollen, wenn sie nicht mehr hineinpassen. Du sitzt immer unten in der Mitte.
 
-Die Rundenleiste zeigt „7 von 9 haben abgestimmt“. Die Stimmenkarte neben dem Tisch nennt, wer fehlt, und nach 20 Sekunden kann jeder Spieler diese Person anstupsen. Ein Platz, dessen Tab seit 30 Sekunden verborgen ist, wird abgedunkelt und blockiert das automatische Aufdecken nicht. Das automatische Aufdecken startet einen Ring von drei Sekunden, sobald der letzte aktive Spieler abgestimmt hat, und jeder Spieler kann ihn abbrechen. Weil es abwesende Plätze ignoriert, bremst eine abwesende Person nie die anderen 29 aus.
+Die Rundenleiste zeigt „7 von 9 abgestimmt“. Die Stimmenkarte neben dem Tisch nennt, wer fehlt, und nach 20 Sekunden kann jeder Spieler diese Person anstupsen. Ein Platz, dessen Tab seit 30 Sekunden verborgen ist, wird abgedunkelt und blockiert das automatische Aufdecken nicht. Das automatische Aufdecken startet einen Ring von drei Sekunden, sobald der letzte aktive Spieler abgestimmt hat, und jeder Spieler kann ihn abbrechen. Weil es abwesende Plätze ignoriert, bremst eine abwesende Person nie die anderen 29 aus.
 
 ## Das Tempo halten
 
