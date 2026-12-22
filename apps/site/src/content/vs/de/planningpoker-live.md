@@ -1,7 +1,7 @@
 ---
 title: "PlanningPoker.live-Alternative: Free Planning Poker"
 heading: "PlanningPoker.live und Free Planning Poker im Vergleich"
-description: "Grenzen, Konto, Cookies von PlanningPoker.live, mit Quelle und Lesedatum."
+description: "Grenzen, Konto und Cookies von PlanningPoker.live, mit Quelle und Lesedatum."
 published: 2026-11-22
 updated: 2026-12-22
 draft: false
