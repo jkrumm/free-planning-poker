@@ -391,12 +391,14 @@ verify-production: ## Probe production health (v1: web + server + analytics)
 	@curl -fsS $(WEB_URL) >/dev/null
 	@echo "production healthy"
 
-# The health probe retries a 502/503/504: the site's deploy runs beside the API's rollout, whose old container answers
-# 503 until Traefik's next health check drops it.
+# The probes retry every error for about 50 s, not only 5xx (curl's --retry skips a 404): the site's deploy runs beside the
+# API's rollout, whose old container answers 503 until Traefik's next health check drops it, and a route the deploy has just
+# moved answers 404 for a while.
 verify-next: ## Probe the beta host (v9): /api/health answers 200; /, /guide and /arena/ answer 200 with X-Robots-Tag noindex
-	@curl -fsS --retry 4 --retry-delay 3 $(NEXT_URL) >/dev/null
+	@curl -fsS --retry 10 --retry-delay 5 --retry-all-errors $(NEXT_URL) >/dev/null
 	@for path in $(NEXT_SITE_PATHS); do \
-		headers=$$(curl -sS -o /dev/null -D - "$(NEXT_ORIGIN)$$path") || exit 1; \
+		curl -fsS --retry 10 --retry-delay 5 --retry-all-errors -o /dev/null "$(NEXT_ORIGIN)$$path" || exit 1; \
+		headers=$$(curl -fsS -o /dev/null -D - "$(NEXT_ORIGIN)$$path") || exit 1; \
 		status=$$(printf '%s\n' "$$headers" | head -n1 | tr -d '\r'); \
 		case "$$status" in *" 200"*) ;; *) echo "==> $(NEXT_ORIGIN)$$path answered $$status, not 200"; exit 1;; esac; \
 		printf '%s\n' "$$headers" | grep -qi '^x-robots-tag: *noindex' || { echo "==> $(NEXT_ORIGIN)$$path has no X-Robots-Tag: noindex"; exit 1; }; \
