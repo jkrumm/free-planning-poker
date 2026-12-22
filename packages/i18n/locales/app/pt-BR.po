@@ -315,6 +315,10 @@ msgstr "Quase consenso: de {low} a {high}"
 msgid "Panels"
 msgstr "Painéis"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Round before: {low} to {high}"
+msgstr "Rodada anterior: {low} a {high}"
+
 #: ../../apps/room/src/shell/use-rail.tsx
 msgid "{openTopics, plural, one {# open topic} other {# open topics}}"
 msgstr "{openTopics, plural, one {# tópico aberto} many {# tópicos abertos} other {# tópicos abertos}}"
@@ -396,6 +400,10 @@ msgstr "A sala e este dispositivo"
 #: ../../apps/room/src/table-entry.ts
 msgid "Untitled topic"
 msgstr "Tópico sem título"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Round before: {low}"
+msgstr "Rodada anterior: {low}"
 
 #: ../../apps/room/src/components/route-error.tsx
 #: ../../apps/room/src/shell/join.tsx
