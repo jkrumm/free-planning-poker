@@ -43,7 +43,7 @@ import { Celebration } from './celebration.tsx'
 import { useFeel } from './feel.ts'
 import { dockRow, handCountsOf, layoutOf, playfulOf, type Point, type TextStep } from './layout.ts'
 import { useMarks, type Marks } from './memory.ts'
-import { DELAY, lineAt, motionRoles, type Vars } from './motion.ts'
+import { DELAY, lineAt, motionVars, type Vars } from './motion.ts'
 import { Plain } from './plain.tsx'
 import { joinNames, resultOf, type PanelProps } from './result.ts'
 import styles from './table.module.css'
@@ -284,11 +284,7 @@ function Alone({
   const words = messages.result
   const decide = useCallback((card: Card) => onIntent({ type: 'settle', card }), [onIntent])
   return (
-    <section
-      className={cx(styles.alone, styles.side)}
-      style={motionRoles(true)}
-      aria-label={words?.title ?? messages.table}
-    >
+    <section className={cx(styles.alone, styles.side)} aria-label={words?.title ?? messages.table}>
       <Panel
         result={result}
         messages={messages}
@@ -348,12 +344,14 @@ function Beside({
       ? null
       : format.duration(Math.max(0, (round.revealedAt ?? now) - round.startedAt))
   const width = expanded ? Math.min(640, size.width * 2) : size.width
+  const roles = motionVars(preferences.reducedMotion)
   return (
     <section
       className={cx(styles.alone, styles.beside)}
       style={
         {
-          ...motionRoles(preferences.reducedMotion),
+          '--m-move': roles.move,
+          '--m-enter': roles.enter,
           '--bw': px(size.width),
           '--w': px(width),
           '--h': px(size.height),
@@ -539,8 +537,14 @@ function Felt({
   const sweptStack = potOf(true, false).stack
   const sweptLast = swept === null ? -1 : Math.max(-1, ...swept.cards.map((card) => card.seat))
 
+  const roles = motionVars(!play)
   const rootVars: Vars = {
-    ...motionRoles(!play),
+    '--m-move': roles.move,
+    '--m-land': roles.land,
+    '--m-flip': roles.flip,
+    '--m-lift': roles.lift,
+    '--m-enter': roles.enter,
+    '--m-fast': roles.fast,
     '--bw': px(box.w),
     '--bh': px(box.h),
     '--zoom': layout.zoom,
@@ -596,14 +600,10 @@ function Felt({
       '--lat': print.lat,
       '--ci': print.ci,
       '--d': turning ? DELAY.turn(order, ring.length) : DELAY.none,
-      ...(landed
-        ? {
-            '--fx': px(from === undefined ? 0 : from.x - spot.x),
-            '--fy': px(from === undefined ? 0 : from.y - spot.y),
-            '--fs': from === undefined ? 0.4 : thousandth(layout.hand.face.w / step.cardW),
-            '--fo': from === undefined ? 0 : 1,
-          }
-        : {}),
+      '--fx': px(from === undefined ? 0 : from.x - spot.x),
+      '--fy': px(from === undefined ? 0 : from.y - spot.y),
+      '--fs': from === undefined ? 0.4 : thousandth(layout.hand.face.w / step.cardW),
+      '--fo': from === undefined ? 0 : 1,
     }
     return (
       <figure
