@@ -19,4 +19,4 @@ facts:
     - A fact, a figure or a source is the same as in the English page.
     - `make site` and `make check-fast` pass, the page budgets included.
   decided: "Addresses keep their English slugs (/es/guide): titles and headings carry the search words, and a second set of slugs would cost redirects for little."
-  not: "New pages (la-posts, se-print, se-methods). Draft flags and beta marks (la-live)."
+  not: "New pages (la-posts, se-print, se-methods). Draft flags and beta marks (la-open)."

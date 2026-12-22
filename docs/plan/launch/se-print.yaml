@@ -2,7 +2,7 @@ title: "Planning poker cards to print: one page with a real PDF, in six language
 kind: feature
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
-after: [la-live]
+after: [la-open]
 facts:
   why: "People search for cards to print in German, French and Spanish ('planning poker karten pdf', 'cartes planning poker à imprimer', 'cartas planning poker'), and no page of ours has any (docs/v9/evidence/search-words/)."
   what: "apps/site/src/content/guides/printable-cards.md and its five translations, a build script for the sheets, the links from /guides/decks."

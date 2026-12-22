@@ -2,7 +2,7 @@ title: "Which estimation method when: planning poker beside affinity estimation,
 kind: docs
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
-after: [la-live]
+after: [la-open]
 facts:
   why: "Spanish, German and Chinese searches ask for the methods side by side ('tecnicas de estimacion agil', 'magic estimation vs planning poker', '计划扑克和宽带德尔菲的区别'), and no page of ours compares them (docs/v9/evidence/search-words/)."
   what: "apps/site/src/content/guides/estimation-methods.md and its five translations, links from the guide and the glossary."

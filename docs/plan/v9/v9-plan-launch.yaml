@@ -23,7 +23,7 @@ needs:
   - rd-contact
   # The importer must know spectators before the window, and the release speaks six languages (the owner, 2026-12-22).
   - st-estimates
-  - la-live
+  - la-open
 # The date gate until 2027-03-01 went on 2026-12-22: the owner asked to prepare the production rollout and signs the release himself.
 facts:
   why: "Stages 2 to 4 were written as rows on 2026-11-21, before any v9 code existed (docs/v9/PLAN.md section Rules, the rule Planned ahead, corrected later). This is a correction row, not a planning row: it runs when the owner has given his verdict on the finished room (v9-room-verdict) and every v1 URL answers on the beta host (v9-site-parity), and it corrects the rows of stage 4 from what was built before the cutover runbook is written on top of them. kind docs with an explicit lead seat because a wrong correction misleads the cutover."
