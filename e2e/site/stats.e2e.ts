@@ -247,6 +247,8 @@ test('the history switches metric and range in place and is read once', async ({
   await expect(card).toContainText('530,712')
   await expect(card).toContainText('Rounds per week')
   await expect(card).toContainText('Six-week average')
+  // A month's rounds are its days', though a week of the bars spans two months.
+  await expect.poll(() => chartText(page, 'history')).toContain('Nov 2026: 42,450')
   await page.clock.fastForward(60_000)
   expect(asked.filter((path) => path === '/api/stats/history')).toHaveLength(1)
 })

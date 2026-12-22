@@ -176,6 +176,12 @@ export function historyRows(
     : dayRows(days, metric).slice(-RANGE_DAYS[range]).map(summed())
 }
 
+/** The days a range shows, each with its own figure: what a month of it adds up to, whatever a bar stands for. */
+export function rangeDays(days: StatsHistory['days'], metric: HistoryMetric, range: HistoryRange) {
+  const values = days[metric]
+  return lastDays(days.from, values, range === 'all' ? values.length : RANGE_DAYS[range])
+}
+
 /** Replaces each row's own sum by the running total from the first row it is given. */
 function summed() {
   let accumulated = 0

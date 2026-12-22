@@ -11,6 +11,7 @@ import {
   historyMetrics,
   historyRanges,
   historyRows,
+  rangeDays,
   type HistoryMetric,
   type HistoryRange,
   type HistoryRow,
@@ -28,27 +29,27 @@ const metricColor = {
   roomsCreated: roomsColor,
 } satisfies Record<HistoryMetric, typeof usersColor>
 
-type Shown = { rows: HistoryRow[]; metric: HistoryMetric; range: HistoryRange }
+type Shown = {
+  rows: HistoryRow[]
+  days: ReturnType<typeof rangeDays>
+  metric: HistoryMetric
+  range: HistoryRange
+}
 
 /** The card's chart slot, made outside the island so no component is declared while it renders. */
 const historyChart =
-  ({ rows, metric, range }: Shown, words: Words, locale: string): BoxSlot =>
+  ({ rows, days, metric, range }: Shown, words: Words, locale: string): BoxSlot =>
   (box) => {
     const f = formatFor(locale)
     const name = words.metrics[metric]
     const bars = fill(range === 'all' ? words.perWeek : words.perWorkingDay, { metric: name })
     const color = metricColor[metric]
     const count = (value: number) => f.number(value)
-    // The running total's step is the day's own figure, weekends included.
-    const steps = rows.map((row, index) => ({
-      date: row.date,
-      value: row.accumulated - (rows[index - 1]?.accumulated ?? 0),
-    }))
     return (
       <CartesianChart
         height={box.height}
         label={`${name}: ${words.text}`}
-        summary={`${fill(words.perMonth, { metric: name })}: ${byMonth(steps, 'sum', f)}`}
+        summary={`${fill(words.perMonth, { metric: name })}: ${byMonth(days, 'sum', f)}`}
         data={rows}
         x={{ value: (row: HistoryRow) => row.date, format: (date: Date) => f.date(date) }}
         y={{ title: bars }}
@@ -105,6 +106,7 @@ function HistoryCard({ words, locale }: IslandProps<Words>) {
   const [range] = useControl(rangeControl)
   const f = formatFor(locale)
   const rows = state.status === 'ready' ? historyRows(state.data.days, metric, range) : []
+  const days = state.status === 'ready' ? rangeDays(state.data.days, metric, range) : []
   const first = rows[0]
   const last = rows.at(-1)
   return (
@@ -124,7 +126,7 @@ function HistoryCard({ words, locale }: IslandProps<Words>) {
         value: last === undefined ? null : f.number(last.accumulated),
         period: first === undefined ? undefined : fill(words.since, { day: f.date(first.date) }),
       }}
-      chart={historyChart({ rows, metric, range }, words, locale)}
+      chart={historyChart({ rows, days, metric, range }, words, locale)}
     />
   )
 }
