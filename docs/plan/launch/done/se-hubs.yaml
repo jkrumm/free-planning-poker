@@ -1,8 +1,10 @@
 title: "One guide index and a reachable glossary: /guides goes and redirects to /guide, Glossary joins the footer, guides link the terms they use, and Organization data gets a logo"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [ln-v1-links]
+after: [ ln-v1-links ]
+issue: 9327
+outcome: done
 facts:
   why: "None of the other 62 English pages links /guides or /glossary, though the breadcrumb data names both. /guides lists the same five pages as the guide's own end. Guides, glossary and comparisons have no link inside their text. Organization data has no logo, which Google shows in results."
   what: "apps/site/src/pages/[section]/[...slug].astro, apps/site/src/lib/chrome.ts (footer), the breadcrumbs, the five entries of apps/site/src/content/guides, apps/site/src/components/schema/organization.ts, apps/site/test/links.site.test.ts, apps/site/test/schema.ts, apps/site/src/integrations/headers.ts (_redirects)."
