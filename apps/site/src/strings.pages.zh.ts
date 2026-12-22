@@ -38,7 +38,7 @@ export const page: PageWords = {
     title: '联系方式',
     description:
       '关于 Free Planning Poker 的问题、建议或反馈：用本表单写给维护者，或在 GitHub 上开一个 issue。',
-    heading: '联系我们',
+    heading: '联系我',
     intro: '有问题、建议或反馈吗？很期待听到你的声音！',
     contribute:
       'Free Planning Poker 是开源项目，欢迎社区贡献。如果想帮忙，请联系我，或在 GitHub 上创建 issue。',

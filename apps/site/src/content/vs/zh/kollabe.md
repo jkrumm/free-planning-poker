@@ -1,6 +1,6 @@
 ---
 title: "Free Planning Poker 与 Kollabe 对比"
-description: "Kollabe 免费版无需注册，每个房间 10 人、每月 4 次规划扑克会议。Free Planning Poker 这两项都不限。每条事实附日期和链接。"
+description: "Kollabe 免费版无需注册，每个房间 10 人、每月 4 次计划扑克会议。Free Planning Poker 这两项都不限。每条事实附日期和链接。"
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-11
@@ -92,7 +92,7 @@ facts:
     ours: "我们不设置 Cookie，也没有任何第三方跟踪脚本。"
 questions:
   - question: "Kollabe 是免费的吗？"
-    answer: "它有无需注册的免费版：据 2026-12-09 读取的页面，每个房间最多 10 名参与者，每月最多 4 次规划扑克会议，会议历史保留 7 天。付费套餐每个 space 每月 12 美元起。"
+    answer: "它有无需注册的免费版：据 2026-12-09 读取的页面，每个房间最多 10 名参与者，每月最多 4 次计划扑克会议，会议历史保留 7 天。付费套餐每个 space 每月 12 美元起。"
   - question: "Kollabe 限制投票轮数吗？"
     answer: "2026-12-09 的定价页上没有限制：免费版和 Premium 版的投票轮数都标为无限。"
 ---
@@ -103,4 +103,4 @@ questions:
 
 ## Free Planning Poker 更强的地方
 
-免费版的空间更大。Kollabe 免费版最多 10 名玩家、每月 4 次规划扑克会议、历史保留 7 天。在这里，一个房间坐 30 人，场次不限，历史记录一直保留。
+免费版的空间更大。Kollabe 免费版最多 10 名玩家、每月 4 次计划扑克会议、历史保留 7 天。在这里，一个房间坐 30 人，场次不限，历史记录一直保留。

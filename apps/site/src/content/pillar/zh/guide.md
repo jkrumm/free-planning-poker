@@ -1,13 +1,13 @@
 ---
-title: "规划扑克完整指南"
-heading: "规划扑克：原理与玩法"
-description: "规划扑克怎么玩：一轮的步骤、牌组与故事点、跨度意味着什么、远程与大团队，以及要避免的错误。"
+title: "计划扑克完整指南"
+heading: "计划扑克：原理与玩法"
+description: "计划扑克怎么玩：一轮的步骤、牌组与故事点、跨度意味着什么、远程与大团队，以及要避免的错误。"
 published: 2026-11-22
 updated: 2026-12-16
 verdict: "每人暗中选牌，一起亮牌，差距引出讨论。"
 questions:
-  - question: "什么是规划扑克？"
-    answer: "团队估算工作的一种方法：每人暗中选牌、同时亮出，讨论最低与最高的差距后再定值。"
+  - question: "什么是计划扑克？"
+    answer: "团队估算工作的一种方法：每人暗中选牌、同时亮牌，讨论最低与最高的差距后再定值。"
   - question: "为什么牌按斐波那契数列排？"
     answer: "间隔随工作规模增大，和不确定性一样。不用争 6 还是 7，只能选 5 或 8。"
   - question: "投票相差很远时怎么办？"
@@ -18,21 +18,21 @@ questions:
     answer: "在 Free Planning Poker 不需要：开房间、发链接即可。无账号、无注册、无 Cookie 提示条。"
 ---
 
-每人暗中选牌、同时翻开、讨论差距，这就是规划扑克。讨论是重点，数字是副产品。
+每人暗中选牌、同时亮牌、讨论差距，这就是计划扑克。讨论是重点，数字是副产品。
 
 <!-- figure:split -->
 
 它也叫 scrum poker。[Scrum Guide](https://scrumguides.org/scrum-guide.html) 不指定估算方法，只说做工作的开发者负责估大小。
 
-## 规划扑克从哪里来
+## 计划扑克从哪里来
 
-James Grenning 讲过[来历](https://wingman-sw.com/articles/planning-poker)：2002 年在犹他州 American Fork 的一场 XP 计划会上，两位资深者争论不休，其他人打瞌睡，他便发了记事卡。他 [2002 年 4 月的论文](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)写明玩法：客户读故事，程序员各自写下估算，再一起翻开。
+James Grenning 讲过[来历](https://wingman-sw.com/articles/planning-poker)：2002 年在犹他州 American Fork 的一场 XP 计划会上，两位资深者争论不休，其他人打瞌睡，他便发了记事卡。他 [2002 年 4 月的论文](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)写明玩法：客户读故事，程序员各自写下估算，再一起亮牌。
 
 牌组是 1、2、3、5、7、10 天，外加表示太大的无穷大牌。目的是让全队参与，而非只有嗓门大或资深者。Grenning 称此后多数故事一分钟左右，而非 10 到 30 分钟。
 
 Mike Cohn 2005 年的书 [Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning) 让它广为人知。[Wikipedia](https://en.wikipedia.org/wiki/Planning_poker) 称它是宽带德尔菲法的变体；Grenning 说当时已忘了德尔菲法（如果知道过的话），灵感来自前东家的无声头脑风暴。
 
-## 一轮规划扑克分步走
+## 一轮计划扑克分步走
 
 一人主持，产品负责人带条目并答疑，干活的人估算。
 
@@ -62,7 +62,7 @@ Mike Cohn 2005 年的书 [Agile Estimating and Planning](https://www.mountaingoa
 
 每个牌组都有“估不了”的 `?` 牌和休息牌。
 
-为何不用 1 到 21 每个数？细台阶招细争论，没人分得清 6 和 7，所以给 [5 或 8](https://www.atlassian.com/agile/project-management/fibonacci-story-points)。为何不只翻倍？“正好两倍”精确过头：约为 5 两倍的任务只能是 [8 或 13](https://en.wikipedia.org/wiki/Planning_poker)。
+为何不用 1 到 21 每个数？刻度越细，争论越细，没人分得清 6 和 7，所以给 [5 或 8](https://www.atlassian.com/agile/project-management/fibonacci-story-points)。为何不只翻倍？“正好两倍”精确过头：约为 5 两倍的任务只能是 [8 或 13](https://en.wikipedia.org/wiki/Planning_poker)。
 
 用法一致比选哪个更重要：换刻度会丢掉预测用的历史。
 
@@ -100,11 +100,11 @@ Mike Cohn 2005 年的书 [Agile Estimating and Planning](https://www.mountaingoa
 
 别用平均抹掉。5 和 13 之间定成 8 看似公平，却在弄清分歧来由前就[丢掉了分歧](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)。
 
-在 Free Planning Poker 里，牌就地翻开，中央显示数值牌的平均值。先看结果卡片再看它：各牌票数、最低最高、各人出了什么。一致时牌聚成一摞。
+在 Free Planning Poker 里，亮牌时，牌在原位正面朝上，中央显示数值牌的平均值。先看结果卡片再看它：各牌票数、最低最高、各人出了什么。一致时牌聚成一摞。
 
 <!-- figure:spread -->
 
-## 远程规划扑克
+## 远程计划扑克
 
 远程流程相同，只是看不到谁跟丢、分心或干等。
 
@@ -115,7 +115,7 @@ Mike Cohn 2005 年的书 [Agile Estimating and Planning](https://www.mountaingoa
 
 共享房间代替实体牌：发链接，用电脑或手机加入；粘贴议题或导入 Jira、Linear、GitHub、Azure DevOps 的 CSV，结束时复制为 Markdown 或 CSV。链接不带语言，各看各的语言。
 
-## 大团队玩规划扑克
+## 大团队玩计划扑克
 
 超过十人左右，先问这是否一个团队。[Scrum Guide](https://scrumguides.org/scrum-guide.html) 称 Scrum 团队通常不超过 10 人，过大应拆成几个团队，共享产品目标和待办列表，各估各的。
 
@@ -128,7 +128,7 @@ Mike Cohn 2005 年的书 [Agile Estimating and Planning](https://www.mountaingoa
 
 一个房间最多 30 名玩家，观众在牌桌旁，从不阻止亮牌。
 
-## 规划扑克反模式
+## 计划扑克反模式
 
 - **亮牌前报数字。** 锚定全场，等于明牌。
 - **给分歧取平均。** 记下数字，什么也没学到。
@@ -141,9 +141,9 @@ Mike Cohn 2005 年的书 [Agile Estimating and Planning](https://www.mountaingoa
 
 ## 它有效吗？
 
-证据有限。2008 年的[一项软件项目研究](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)中一半任务用规划扑克，商定值比个人估算均值更不乐观、更准；单独估其他任务的专家准确度相近。
+证据有限。2008 年的[一项软件项目研究](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)中一半任务用计划扑克，商定值比个人估算均值没那么乐观，也更准确；单独估其他任务的专家准确度相近。
 
-别指望它是预测机器。该研究还发现规划扑克任务的实际工作量更多（改动更复杂，可能源于讨论中浮现的问题）。
+别指望它是预测机器。该研究还发现计划扑克任务的实际工作量更多（改动更复杂，可能源于讨论中浮现的问题）。
 
 ## 来源
 

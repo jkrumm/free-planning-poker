@@ -1,6 +1,6 @@
 ---
 title: "跨度"
-description: "跨度是一轮中最低牌与最高牌之间的范围，也是规划扑克最有用的产出。"
+description: "跨度是一轮中最低牌与最高牌之间的范围，也是计划扑克最有用的产出。"
 published: 2026-11-22
 figure: split
 updated: 2026-12-16

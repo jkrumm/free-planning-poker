@@ -41,7 +41,7 @@ msgstr "牌、历史与参与者"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Final value per decided topic"
-msgstr "每个已决定主题的最终值"
+msgstr "每个已决定议题的最终值"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Final values per card"

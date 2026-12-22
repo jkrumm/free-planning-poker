@@ -1,5 +1,5 @@
 ---
-title: "规划扑克跨度多大时该拆分故事？"
+title: "计划扑克跨度多大时该拆分故事？"
 description: "跨度大是信息而非失败。三个该拆分故事而不是重投的信号，以及 Free Planning Poker 亮牌时显示什么。"
 published: 2026-11-22
 figure: split

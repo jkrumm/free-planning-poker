@@ -139,7 +139,7 @@ msgstr "已完成"
 
 #: ../../apps/room/src/features/topics/panel.tsx
 msgid "Session summary"
-msgstr "本次会议总结"
+msgstr "本场总结"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "queued"
