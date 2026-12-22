@@ -1,8 +1,10 @@
 title: "The estimates total counts everybody at the table, spectators included, as v1's did, on the start page, /analytics and the API"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 prio: 70
 repo: free-planning-poker
+issue: 9605
+outcome: done
 facts:
   why: "v1's start page shows 173,639 estimations, v9's 149,900: v1 also counted each spectator of a round. The owner, 2026-12-22: 'I think we can also count spectators.' The total must not fall at the switch because the counter changed."
   what: "apps/api/src/core/stat-metrics.ts, the rollup job, apps/api/src/jobs/import-v1, the stats route, StatsBody in packages/room-core, apps/site/src/components/stats/contract.ts, apps/site/src/components/landing/page.astro, /analytics' all-time figure, docs/design/landing.md, project.yaml (about.figures)."
