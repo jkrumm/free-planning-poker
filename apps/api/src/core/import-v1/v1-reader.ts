@@ -1,8 +1,8 @@
 /**
  * v1's tables as the importer needs them, read from a dump in one pass (schema: origin/v1:packages/db/src/schema.ts).
  * Rooms and votes are kept as rows; estimations, page views and events only as counts per UTC day, and the user ids of
- * estimations only for the days they voted. `fpp_users` (device, browser, place) is only counted, no column of it kept;
- * `fpp_feature_flags` is never read.
+ * estimations only for the days they voted. Of `fpp_users` the device type and the country are kept, and of
+ * `fpp_page_views` the time and source, to count visits; none of it is written per person. `fpp_feature_flags` is never read.
  */
 import { readDump, type DumpValue, utcTimestamp } from './dump.ts'
 import { utcDay } from '../visitor.ts'
@@ -31,6 +31,11 @@ export type V1Vote = {
 
 export type DayCounts = Map<string, Map<string, number>>
 
+/** A device of v1: what its visits are counted by. */
+export type V1User = { readonly device: string | null; readonly country: string | null }
+
+export type V1PageView = { readonly at: number; readonly source: string | null }
+
 export type V1Data = {
   readonly rooms: V1Room[]
   readonly votes: V1Vote[]
@@ -41,6 +46,9 @@ export type V1Data = {
   /** Per day, page views by route and events by name. */
   readonly pageViews: DayCounts
   readonly events: DayCounts
+  /** By v1 user id, for the visits: the device and country, and every page view's time and source. */
+  readonly users: Map<string, V1User>
+  readonly views: Map<string, V1PageView[]>
   /** Rows read per v1 table. */
   readonly read: Record<string, number>
   /** Estimations that were no vote: a spectator's, or empty. */
@@ -72,12 +80,18 @@ export async function readV1(stream: ReadableStream<Uint8Array>): Promise<V1Data
     voters: new Map(),
     pageViews: new Map(),
     events: new Map(),
+    users: new Map(),
+    views: new Map(),
     read: {},
     notVotes: 0,
   }
   const summary = await readDump(stream, {
-    // No columns: a row is counted and its values are dropped (`read.fpp_users`).
-    fpp_users: { columns: [], row: () => {} },
+    fpp_users: {
+      columns: ['id', 'device', 'country'],
+      row: ([id, device, country]) => {
+        data.users.set(text(id ?? null), { device: device ?? null, country: country ?? null })
+      },
+    },
     fpp_rooms: {
       columns: ['id', 'number', 'name', 'first_used_at', 'last_used_at'],
       row: ([id, number, name, first, last]) =>
@@ -131,9 +145,16 @@ export async function readV1(stream: ReadableStream<Uint8Array>): Promise<V1Data
       },
     },
     fpp_page_views: {
-      columns: ['route', 'viewed_at'],
-      row: ([route, at]) =>
-        bump(data.pageViews, utcDay(utcTimestamp(at ?? null)), text(route ?? null)),
+      columns: ['user_id', 'route', 'source', 'viewed_at'],
+      row: ([user, route, source, at]) => {
+        const viewed = utcTimestamp(at ?? null)
+        bump(data.pageViews, utcDay(viewed), text(route ?? null))
+        const id = text(user ?? null)
+        const view = { at: viewed.getTime(), source: source ?? null }
+        const views = data.views.get(id)
+        if (views === undefined) data.views.set(id, [view])
+        else views.push(view)
+      },
     },
     fpp_events: {
       columns: ['event', 'event_at'],

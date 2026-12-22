@@ -1,8 +1,10 @@
 title: "/api/stats/traffic answers who visits: v1's page views, countries, devices and sources from the import, and Umami's daily aggregates from the switch on"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [st-metrics, me-activated, me-events, st-key]
+after: [ st-metrics, me-activated, me-events, st-key ]
+issue: 9349
+outcome: done
 facts:
   why: "\"I don't see any traffic then on the new analytics page\" (the owner, 2026-12-22). v1's 98,785 page views lie in stat_daily per route and day, and no route reads them. v1's country, device and source figures are not imported at all and die with its database."
   what: "apps/api/src/jobs/import-v1, apps/api/src/core/stat-metrics.ts, a new job in apps/api/src/jobs beside the rollup, apps/api/src/http/stats.ts, apps/api/src/env.ts, docs/v9/ARCHITECTURE.md (HTTP API and Measurement), apps/site/src/lib/privacy-facts.ts."

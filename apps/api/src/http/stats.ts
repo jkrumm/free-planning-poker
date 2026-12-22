@@ -130,6 +130,30 @@ const StatsHistoryBody = t.Object({
 
 export type StatsHistoryBody = Static<typeof StatsHistoryBody>
 
+const Entries = t.Array(t.Object({ name: t.String(), value: t.Number() }))
+
+const TrafficBody = t.Object({
+  version: t.Literal(STATS_VERSION),
+  /** ISO 8601: when the figures were read. */
+  computedAt: t.String(),
+  /** Columnar: entry i is the UTC day `from` plus i days; `from` is null before the first figure. */
+  days: t.Object({ from: t.Union([t.String(), t.Null()]), pageViews: Series, visits: Series }),
+  /** The day the counter changed, which both counted; null until Umami holds a day from it. */
+  switchedOn: t.Union([t.String(), t.Null()]),
+  countries: Entries,
+  devices: Entries,
+  sources: Entries,
+  pages: Entries,
+})
+
+export type TrafficBody = Static<typeof TrafficBody>
+
+const TrafficQuery = t.Object({
+  days: t.Optional(t.Union([t.Literal('30'), t.Literal('90'), t.Literal('365'), t.Literal('all')])),
+})
+
+export type TrafficDays = NonNullable<Static<typeof TrafficQuery>['days']>
+
 /** An answer of the statistics: its body, or `unavailable` while Postgres is away and no answer has been kept. */
 export type Answer<T> =
   | { readonly ok: true; readonly body: T }
@@ -138,6 +162,7 @@ export type Answer<T> =
 export type StatsApi = {
   readonly read: () => Promise<Answer<StatsBody>>
   readonly history: () => Promise<Answer<StatsHistoryBody>>
+  readonly traffic: (days: TrafficDays) => Promise<Answer<TrafficBody>>
 }
 
 const Unavailable = t.Object({ error: t.Literal('unavailable') })
@@ -158,6 +183,19 @@ export function statsRoutes(api: StatsApi) {
       { response: { 200: StatsHistoryBody, 503: Unavailable } },
       async ({ set, status }) => {
         const result = await api.history()
+        if (result.ok) {
+          set.headers['cache-control'] = STATS_HISTORY_CACHE_CONTROL
+          return status(200, result.body)
+        }
+        set.headers['cache-control'] = 'no-store'
+        return status(503, { error: result.error })
+      },
+    )
+    .get(
+      '/stats/traffic',
+      { query: TrafficQuery, response: { 200: TrafficBody, 503: Unavailable } },
+      async ({ query, set, status }) => {
+        const result = await api.traffic(query.days ?? '365')
         if (result.ok) {
           set.headers['cache-control'] = STATS_HISTORY_CACHE_CONTROL
           return status(200, result.body)

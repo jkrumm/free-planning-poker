@@ -106,6 +106,7 @@ export const JOB = {
   EXPIRY: 'expiry',
   ROLLUP: 'rollup',
   TABLES_OPEN: 'tables-open',
+  UMAMI: 'umami',
 } as const
 
 export const SPAN = {

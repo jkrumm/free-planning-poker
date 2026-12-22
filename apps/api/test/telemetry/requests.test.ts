@@ -64,6 +64,7 @@ test('a route that throws records one exception and answers 500', async () => {
       throw new Error('zq7 boom')
     },
     history: async () => ({ ok: false, error: 'unavailable' }),
+    traffic: async () => ({ ok: false, error: 'unavailable' }),
   })
   const response = await get(app, '/api/stats')
   expect(response.status).toBe(500)

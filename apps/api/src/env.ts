@@ -31,6 +31,11 @@ export type Env = {
    * `FACTORY_FEEDBACK_TOKEN`); unset, or only one of the two, the route answers 503.
    */
   readonly feedbackDoor: Upstream | undefined
+  /**
+   * Umami's address, read key and website id, for the daily traffic job (`UMAMI_URL`, a bare host gets https;
+   * `UMAMI_API_KEY`; `UMAMI_WEBSITE_ID`, set by the image); unset, or one of the three, the job does not run.
+   */
+  readonly umami: Umami | undefined
   /** The built room app the API serves under `/room` and `/_room` (`ROOM_APP_DIR`); the build of `apps/room` by default. */
   readonly roomAppDir: string
   /**
@@ -51,6 +56,11 @@ export type Env = {
 
 /** Where a message goes and what proves us to it. */
 export type Upstream = { readonly url: string; readonly secret: string }
+export type Umami = {
+  readonly url: string
+  readonly apiKey: string
+  readonly websiteId: string
+}
 /** Where `bun run build` in `apps/room` writes the app, beside the API's sources. */
 const DEFAULT_ROOM_APP_DIR = fileURLToPath(new URL('../../room/dist', import.meta.url))
 
@@ -98,6 +108,16 @@ function upstreamOf(
   return { url: url.replace(/\/+$/, ''), secret }
 }
 
+function umamiOf(source: Readonly<Record<string, string | undefined>>): Umami | undefined {
+  const address = source['UMAMI_URL']?.trim() ?? ''
+  const apiKey = source['UMAMI_API_KEY']?.trim() ?? ''
+  const websiteId = source['UMAMI_WEBSITE_ID']?.trim() ?? ''
+  if (address === '' || apiKey === '' || websiteId === '') return undefined
+  const url = /^https?:\/\//.test(address) ? address : `https://${address}`
+  if (!URL.canParse(url)) throw new Error('UMAMI_URL must be a host or an http(s) URL')
+  return { url: url.replace(/\/+$/, ''), apiKey, websiteId }
+}
+
 export function parseEnv(source: Readonly<Record<string, string | undefined>>): Env {
   const port =
     source['PORT'] === undefined || source['PORT'] === '' ? DEFAULT_PORT : Number(source['PORT'])
@@ -141,6 +161,7 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
       url: 'FACTORY_FEEDBACK_URL',
       secret: 'FACTORY_FEEDBACK_TOKEN',
     }),
+    umami: umamiOf(source),
     roomAppDir: source['ROOM_APP_DIR']?.trim() || DEFAULT_ROOM_APP_DIR,
     migrateOnStart: source['MIGRATE_ON_START'] === 'true',
     migrationsDir: source['MIGRATIONS_DIR']?.trim() || DEFAULT_MIGRATIONS_DIR,

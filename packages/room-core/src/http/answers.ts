@@ -158,3 +158,28 @@ export type SummaryBody = {
     points: number
   }
 }
+
+/** The windows of `GET /api/stats/traffic`, in days. */
+export type TrafficDays = '30' | '90' | '365' | 'all'
+
+/** An entry of a ranked list; `other` holds every entry under ten and comes last. */
+export type TrafficEntry = { name: string; value: number }
+
+/** 200 of `GET /api/stats/traffic`, version 1: who visits, v1's counter until `switchedOn` and Umami from it. */
+export type TrafficBody = {
+  version: 1
+  /** ISO 8601: when the figures were read. */
+  computedAt: string
+  /** Columnar: entry i is the UTC day `from` plus i days; `from` is null before the first figure. */
+  days: { from: string | null; pageViews: number[]; visits: number[] }
+  /** The day the counter changed, which both counted; null until Umami holds a day from it. */
+  switchedOn: string | null
+  /** Visits by ISO 3166 country code, or `unknown`. */
+  countries: TrafficEntry[]
+  /** Visits by `desktop`, `mobile`, `tablet`. */
+  devices: TrafficEntry[]
+  /** Visits by `search`, `ads`, `chat`, `sites`, `direct`. */
+  sources: TrafficEntry[]
+  /** Page views by page group (`HOME`, `ROOM`, `GUIDE`, …). */
+  pages: TrafficEntry[]
+}

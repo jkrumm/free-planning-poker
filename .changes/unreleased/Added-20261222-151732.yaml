@@ -1,0 +1,3 @@
+kind: Added
+body: 'The API answers who visits at /api/stats/traffic: page views and visits per day, countries, devices and sources.'
+time: 2026-12-22T15:17:32.730586+01:00

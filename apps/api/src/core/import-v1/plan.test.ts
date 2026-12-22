@@ -40,6 +40,8 @@ test("v1's rooms activated: two voters in a round on the day of creation or one 
     voters: new Map(),
     pageViews: new Map(),
     events: new Map(),
+    users: new Map(),
+    views: new Map(),
     read: {},
     notVotes: 0,
   }

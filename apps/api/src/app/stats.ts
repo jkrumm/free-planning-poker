@@ -8,6 +8,7 @@ import { Effect } from 'effect'
 import { DbDefect, guarded, retryBriefly } from '../db/resilience.ts'
 import type { DbServices, Run } from '../db/run.ts'
 import { readHistory, readStats } from '../db/rollups.ts'
+import { readTraffic } from '../db/traffic.ts'
 import { utcDay } from '../core/visitor.ts'
 import {
   type Answer,
@@ -16,6 +17,8 @@ import {
   type StatsApi,
   type StatsBody,
   type StatsHistoryBody,
+  type TrafficBody,
+  type TrafficDays,
 } from '../http/stats.ts'
 
 export type StatsDeps = {
@@ -92,5 +95,24 @@ export function postgresStats(deps: StatsDeps): StatsApi {
       })),
     ),
   )
-  return { read, history }
+  const windows = (['30', '90', '365', 'all'] as const).map(
+    (days) =>
+      [
+        days,
+        keepAnswer(deps, (now) =>
+          readTraffic(days).pipe(
+            Effect.map((figures): TrafficBody => ({
+              version: STATS_VERSION,
+              computedAt: now.toISOString(),
+              ...figures,
+            })),
+          ),
+        ),
+      ] as const,
+  )
+  const kept = Object.fromEntries(windows) as Record<
+    TrafficDays,
+    () => Promise<Answer<TrafficBody>>
+  >
+  return { read, history, traffic: (days) => kept[days]() }
 }

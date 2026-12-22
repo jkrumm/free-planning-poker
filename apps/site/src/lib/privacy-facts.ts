@@ -3,6 +3,7 @@
 // so a change on either side fails a check instead of leaving the page wrong.
 
 const holds = 'apps/api/src/core/holds.ts'
+const traffic = 'apps/api/src/core/traffic.ts'
 const architecture = 'docs/v9/ARCHITECTURE.md'
 
 export type PrivacyFact = {
@@ -54,6 +55,14 @@ export const privacyFacts = {
     constant: 'VISITOR_DAY_RETENTION',
     literal: '13 months',
     section: 'ARCHITECTURE.md, Data model (visitor_day)',
+  },
+  trafficMinimum: {
+    words: 'ten',
+    de: 'zehn',
+    file: traffic,
+    constant: 'LIST_MINIMUM',
+    literal: '10',
+    section: 'ARCHITECTURE.md, HTTP API (GET /stats/traffic)',
   },
   recentDropped: {
     words: 'six months',

@@ -51,7 +51,7 @@ Every version is pinned exactly; the number is in the file the middle column nam
 
 `bunfig.toml` sets the isolated linker (a package resolves only what it declares), exact pins for `bun add`, and a 3-day release-age cooldown. CI installs with `bun install --frozen-lockfile`.
 
-The API needs `DATABASE_URL` and `VISITOR_KEY` (the device hash's key, 32 characters or more) and refuses to start without them. `bun run dev` in `apps/api` loads both from `apps/api/.env.tpl` (local values, no secret) and expects a database migrated with `db:migrate`.
+The API needs `DATABASE_URL` and `VISITOR_KEY` (the device hash's key, 32 characters or more) and refuses to start without them. `UMAMI_URL` (a bare host gets https), `UMAMI_API_KEY` and `UMAMI_WEBSITE_ID` (the image sets it) are optional: with all three the traffic job reads Umami. `bun run dev` in `apps/api` loads both from `apps/api/.env.tpl` (local values, no secret) and expects a database migrated with `db:migrate`.
 
 ## Check tiers
 
