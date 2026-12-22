@@ -1,7 +1,9 @@
 title: "The API says when Postgres is away and what a day brought: one event at the outage, one at the return, and fpp.day.closed each night"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
+issue: 9355
+outcome: done
 facts:
   why: "/api/health answers 200 with \"degraded\", writes retry without a record, and rooms.ts, stats.ts and tables-open.ts report defects only: a lost database reaches nobody while people read \"unavailable\". And no signal says that a working day was far below normal, the one sign that v9 does worse than v1."
   what: "apps/api/src/app/compose.ts, apps/api/src/jobs/rollup.ts, packages/telemetry/src/names.ts, docs/v9/ARCHITECTURE.md section Measurement."
