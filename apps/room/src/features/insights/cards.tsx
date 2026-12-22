@@ -316,7 +316,7 @@ function WinsCard(props: { readonly figures: Figures }) {
   )
   return (
     <ChartCard
-      title={t`Wins per card`}
+      title={t`Final values per card`}
       subtitle={t`Final value per decided topic`}
       phase="ready"
       empty={
@@ -325,7 +325,7 @@ function WinsCard(props: { readonly figures: Figures }) {
           : null
       }
       chart={barsOf({
-        label: t`Wins per card`,
+        label: t`Final values per card`,
         name: t`Topics`,
         summary,
         wins,

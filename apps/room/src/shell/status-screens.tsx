@@ -116,7 +116,7 @@ export function Kicked() {
   const { t } = useLingui()
   return (
     <StatusCard icon={UserMinus} title={t`You were removed from the room`} action={<Rejoin />}>
-      {t`Someone at the table removed your seat.`}
+      {t`Someone at the table removed you. You can take a seat again.`}
     </StatusCard>
   )
 }

@@ -15,10 +15,6 @@ msgstr "T 恤尺码"
 msgid "Deck"
 msgstr "牌组"
 
-#: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "Set sound, calm mode, vibration and notices back to how a new device starts? The room's settings stay."
-msgstr "将声音、安静模式、振动和提示恢复为新设备的状态？房间的设置保持不变。"
-
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "Name"
 msgstr "名称"
@@ -29,7 +25,7 @@ msgstr "自定义"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Delay before auto-reveal"
-msgstr "自动揭示前的等待时间"
+msgstr "自动亮牌前的等待时间"
 
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "Save name"
@@ -93,7 +89,11 @@ msgstr "声音"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Auto-reveal when all voted"
-msgstr "全员投票后自动揭示"
+msgstr "全员投票后自动亮牌"
+
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Players can throw emoji at each other."
+msgstr "玩家可以互相扔表情。"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Type at least one card."
@@ -108,12 +108,12 @@ msgid "Reset"
 msgstr "重置"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
-msgid "Seats may throw emoji at each other."
-msgstr "牌桌上的人可以互相扔表情。"
-
-#: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Round timer"
 msgstr "轮次计时器"
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Reset sound, calm mode, vibration and notices? The room's settings stay."
+msgstr "重置声音、安静模式、振动和提示？房间的设置保持不变。"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Animals"
@@ -137,16 +137,16 @@ msgid "“{entry}” repeats a card or a number. Remove it."
 msgstr "“{entry}”与已有的牌或数字重复。请删除它。"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "“{entry}” does not work as a card. Use a number, or a name of up to 8 characters with its number, such as S=2."
+msgstr "“{entry}”不能用作牌。请使用数字，或最多 8 个字符的名称加数值，例如 S=2。"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "A deck holds at most {max} cards. Remove some."
 msgstr "一个牌组最多 {max} 张牌。请删掉一些。"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Modified Fibonacci"
 msgstr "修正斐波那契"
-
-#: ../../apps/room/src/features/settings/deck-field.tsx
-msgid "“{entry}” is no card. Use a number, or a name of up to 8 characters with its number, such as S=2."
-msgstr "“{entry}”不是有效的牌。请使用数字，或最多 8 个字符的名称加数值，例如 S=2。"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Card values"

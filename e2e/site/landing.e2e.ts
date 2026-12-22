@@ -171,7 +171,7 @@ test.describe('motion', () => {
     await expect(game(page)).toHaveAttribute('data-step', 'outcome')
     // The bots answer near the visitor's card (plays.ts, NEAR_PLAYS): 1, 1, 2 and 2.
     await expect(said(page)).toContainText('Nearly agreed.')
-    await game(page).getByRole('button', { name: 'Settle on 2' }).click()
+    await game(page).getByRole('button', { name: 'Decide on 2' }).click()
     await expect(said(page)).toContainText('That is a whole round.')
     expect(calls).toEqual([['demo_round_done', {}]])
     // The table's own next step opens the next topic, fresh.

@@ -1,6 +1,6 @@
 ---
 title: "Rounds"
-description: "Vote, reveal by hand or automatically, run a timer, poke whoever is missing, settle the final value or vote again."
+description: "Vote, reveal by hand or automatically, run a timer, poke whoever is missing, decide the final value or vote again."
 published: 2026-12-07
 order: 3
 feature: round
@@ -33,11 +33,11 @@ With **Auto-reveal when all voted** switched on in the settings, a countdown sta
 
 The room can run a timer of 30, 60 or 120 seconds. It applies from the next round. When it runs out, nothing happens unless automatic reveal is on; then the countdown starts.
 
-## Settle the value
+## Decide the value
 
 - **Everyone agrees:** that card is the final value at once.
-- **The votes differ:** **Decide** offers the cards near the middle, and the round bar holds every card of the deck (on a phone, tap the outcome above the table). Select the value the team settles on.
-- **Not settled:** **Vote again** clears the cards and keeps the topic. The button is gone once a value is decided.
+- **The votes differ:** **Decide** offers the cards near the middle, and the round bar holds every card of the deck (on a phone, tap the outcome above the table). Select the value the team decides on.
+- **Not decided:** **Vote again** clears the cards and keeps the topic. The button is gone once a value is decided.
 
 **Next topic** closes the round and starts the next one.
 

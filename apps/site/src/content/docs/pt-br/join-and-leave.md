@@ -17,4 +17,4 @@ A sala mostra uma mensagem curta na borda da tela quando alguém se senta ou vai
 
 Logo depois que você abre a sala ou se reconecta, nada é anunciado por alguns segundos.
 
-Para desativar as mensagens, abra as configurações, selecione **Cores, idioma e mais** em **Este aparelho** e desative **Avisos de entrada e saída**.
+Para desativar as mensagens, abra as configurações, selecione **Cores, idioma e mais** em **Este dispositivo** e desative **Avisos de entrada e saída**.

@@ -56,7 +56,7 @@ test('a deliberate leave shows no notice and no seat given up: the room goes to 
   await world.advance(500)
   expect(ben.address()).toBe('/room')
   expect(ben.maybeById('notice')).toBeNull()
-  expect(ben.text()).not.toContain('The room did not accept that')
+  expect(ben.text()).not.toContain('That did not go through')
   expect(ben.text()).not.toContain('while you were away')
   await ann.unmount()
   await ben.unmount()

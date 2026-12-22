@@ -1,6 +1,6 @@
 ---
 title: How do you run a remote estimation session?
-description: "Send the items ahead, vote in private, reveal at once, hear the highest and lowest first and park what is unclear. A remote planning poker session, step by step."
+description: "Send the stories ahead, vote in private, reveal at once, hear the highest and lowest first and park what is unclear. A remote planning poker session, step by step."
 published: 2026-12-09
 figure: voting
 updated: 2026-12-22
@@ -16,11 +16,11 @@ questions:
     answer: "Short and time-boxed. Atlassian suggests two hours for a first refinement session and one hour for each after it. Stop at the booked time and park what is left."
 ---
 
-How do you run a remote planning poker session? Share the items before the call. Vote in private and reveal at once. Hear the lowest and the highest voter first, and park what is still unclear after a second vote.
+How do you run a remote planning poker session? Share the stories before the call. Vote in private and reveal at once. Hear the lowest and the highest voter first, and park what is still unclear after a second vote.
 
 ## Before the call
 
-**Pick the items.** Take what the team will work on soon, make sure the product owner can answer questions about each, and send the list a day ahead.
+**Pick the stories.** Take what the team will work on soon, make sure the product owner can answer questions about each, and send the list a day ahead.
 
 **Book a fixed slot.** One hour is enough after the first refinement session, which may need two ([Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement)). Stop at the booked time and park what is left.
 
@@ -34,20 +34,20 @@ How do you run a remote planning poker session? Share the items before the call.
 
 | Question | A workable answer |
 |-|-|
-| What does a `?` card mean? | "I do not understand the item yet." The product owner explains, then the team votes again. |
+| What does a `?` card mean? | "I do not understand the story yet." The product owner explains, then the team votes again. |
 | What does the break card mean? | The team stops for five minutes. |
-| What is a small story here? | One or two finished items everybody remembers. |
+| What is a small story here? | One or two finished stories everybody remembers. |
 | Which deck? | Fibonacci, unless the team has a reason to change. |
 
-## Per item
+## Per story
 
-1. The product owner presents one item.
+1. The product owner presents one story.
 2. The team asks questions and agrees what "done" means.
 3. Everyone who will do the work picks a card in private.
 4. Reveal. Until then the server sends your card to no other browser.
 5. The lowest and the highest voter explain first.
-6. Settle a value, or vote again.
-7. Still apart? Park the item and write down the open question.
+6. Decide a value, or vote again.
+7. Still apart? Park the story and write down the open question.
 
 Aim for enough agreement to make the decision the estimate is for, not for identical cards. The room shows the topic in the round bar, and the ticket can sit in a second window.
 
@@ -69,13 +69,13 @@ People multitask, or one person talks the team into a number before the others h
 
 ## Time zones
 
-A live session needs an hour everybody can make. If there is none, split the estimation by region, with each team sizing its own items, or let developers comment on the ticket in writing and settle it in the next overlap.
+A live session needs an hour everybody can make. If there is none, split the estimation by region, with each team sizing its own stories, or let developers comment on the ticket in writing and decide it in the next overlap.
 
 ## After the call
 
-The summary lists every topic with its value, spread, rounds and duration. Copy it as Markdown or export it as CSV into your tracker: the room does not write back. The topics stay with the room, so a parked item is still there next week.
+The summary lists every topic with its value, spread, rounds and duration. Copy it as Markdown or export it as CSV into your tracker: the room does not write back. The topics stay with the room, so a parked story is still there next week.
 
-If sessions drag, check the room's Insights panel for the typical spread and the median time to reveal. A wide spread on many items points at how the tickets are written, not at the call.
+If sessions drag, check the room's Insights panel for the typical spread and the median time to reveal. A wide spread on many stories points at how the tickets are written, not at the call.
 
 ## Sources
 

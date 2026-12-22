@@ -30,7 +30,7 @@ export const article: ArticleWords = {
     blogTitle: 'Blog',
     blogDescription:
       'Artigos sobre como fazer planning poker com o seu time e sobre o que muda no Free Planning Poker.',
-    blogHeading: 'Notas sobre estimativa em equipe',
+    blogHeading: 'Notas sobre estimativa em time',
     guidesHeading: 'Guias de planning poker',
     glossaryHeading: 'Glossário de planning poker',
     vsHeading: 'Free Planning Poker em comparação',

@@ -95,7 +95,7 @@ test('a spectator edits the topic, reveals, re-votes, settles on the table and m
   // The table's own control: its `settle` intent, which the host sends as the command.
   await watcher.page
     .getByTestId('decide')
-    .getByRole('button', { name: 'Settle on 8', exact: true })
+    .getByRole('button', { name: 'Decide on 8', exact: true })
     .click()
   await everyone(seats, ({ page }) =>
     expect(page.getByTestId('final-value-result')).toHaveAttribute('data-card', '8'),

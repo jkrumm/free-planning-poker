@@ -51,6 +51,10 @@ msgstr "该名称已经指向此房间。"
 msgid "Unknown"
 msgstr "未知"
 
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Take a seat in this room to change this."
+msgstr "在此房间入座后即可更改。"
+
 #: ../../apps/room/src/features/address/address-section.tsx
 msgid "Number: {slug}"
 msgstr "编号：{slug}"
@@ -118,10 +122,6 @@ msgstr "本房间"
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Taken"
 msgstr "已占用"
-
-#: ../../apps/room/src/features/address/booking.tsx
-msgid "Only people seated in this room can change this."
-msgstr "只有在此房间入座的人才能更改。"
 
 #: ../../apps/room/src/features/address/changed-hands-screen.tsx
 msgid "Open the new room"

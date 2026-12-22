@@ -141,6 +141,10 @@ msgid "A newer version of the room is running. Reload the page to continue."
 msgstr "Une version plus récente de la salle est en service. Rechargez la page pour continuer."
 
 #: ../../apps/room/src/shell/status-screens.tsx
+msgid "Someone at the table removed you. You can take a seat again."
+msgstr "Une personne à la table vous a retiré. Vous pouvez reprendre place."
+
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "You were removed from the room"
 msgstr "Vous avez été retiré de la salle"
 
@@ -160,10 +164,6 @@ msgstr "Calme depuis un moment, mais toujours ouverte"
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connecting"
 msgstr "Connexion"
-
-#: ../../apps/room/src/table-entry.ts
-msgid "Settle on {label}"
-msgstr "Fixer {label}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{count} × {label}"
@@ -197,6 +197,10 @@ msgstr "Aide"
 msgid "Change name"
 msgstr "Changer de nom"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Decide on {label}"
+msgstr "Décider {label}"
+
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Page did not load"
 msgstr "La page ne s’est pas chargée"
@@ -216,6 +220,10 @@ msgstr "Pause"
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "The table appears in a moment."
 msgstr "La table apparaît dans un instant."
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "That did not go through. Try again, or reload the page."
+msgstr "L’action n’a pas abouti. Réessayez ou rechargez la page."
 
 #: ../../apps/room/src/shell/kick-dialog.tsx
 msgid "Cancel"
@@ -481,7 +489,7 @@ msgstr "Décidé"
 
 #: ../../apps/room/src/components/route-error.tsx
 msgid "This page did not load. Try again."
-msgstr "Cette page ne s’est pas chargée. Réessaie."
+msgstr "Cette page ne s’est pas chargée. Réessayez."
 
 #: ../../apps/room/src/shell/phone-frame.tsx
 msgid "People: {present}/{seated}"
@@ -526,10 +534,6 @@ msgstr "Ouvrir les personnes"
 #: ../../apps/room/src/shell/sheets.tsx
 msgid "This device"
 msgstr "Cet appareil"
-
-#: ../../apps/room/src/shell/status-screens.tsx
-msgid "Someone at the table removed your seat."
-msgstr "Une personne à la table a retiré votre place."
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{figure} per round"
@@ -610,10 +614,6 @@ msgstr "Retirer"
 msgid "No seat"
 msgstr "Pas de place"
 
-#: ../../apps/room/src/shell/seat-switch.tsx
-msgid "Play"
-msgstr "Jouer"
-
 #: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "Reload page"
@@ -670,10 +670,6 @@ msgstr "Connexion à la salle…"
 #: ../../apps/room/src/table-entry.ts
 msgid "{seconds, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 msgstr "{seconds, plural, one {Révélation dans # seconde} many {Révélation dans # secondes} other {Révélation dans # secondes}}"
-
-#: ../../apps/room/src/shell/room-shell.tsx
-msgid "The room did not accept that. Try again."
-msgstr "La salle ne l’a pas accepté. Réessayez."
 
 #: ../../apps/room/src/shell/phone-frame.tsx
 msgid "{present}/{seated}"
@@ -736,6 +732,7 @@ msgid "Open insights"
 msgstr "Ouvrir les statistiques"
 
 #: ../../apps/room/src/shell/role.ts
+#: ../../apps/room/src/shell/seat-switch.tsx
 msgid "Become a player"
 msgstr "Devenir joueur"
 

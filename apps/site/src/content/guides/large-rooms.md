@@ -15,7 +15,7 @@ questions:
   - question: "What happens to the table when the room fills up?"
     answer: "The seats get smaller, and on a phone the table scrolls once they no longer fit. It stays one oval table, so there is no second layout to choose."
   - question: Who presses reveal?
-    answer: "Anyone. A room has no owner, and every player may reveal, settle and move on. Agree before the session who does it, usually the person who leads the session."
+    answer: "Anyone. A room has no owner, and every player may reveal, decide and move on. Agree before the session who does it, usually the person who leads the session."
 ---
 
 How do you run planning poker with 10 to 30 people? Split the group into teams of about ten where you can, and let each team estimate its own work. Where everyone has to estimate together, one room takes up to 30 players.
@@ -24,9 +24,9 @@ How do you run planning poker with 10 to 30 people? Split the group into teams o
 
 **Split first, if the work allows it.** A Scrum Team is typically 10 or fewer people, and a team that grows too large should reorganize into several teams that share one product goal and backlog ([Scrum Guide](https://scrumguides.org/scrum-guide.html)).
 
-**Let the people who do the work estimate.** The whole team can join the discussion, also members who hold no card ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). The product owner describes each item and answers questions, and the Scrum Master leads the session ([roles](https://www.mountaingoatsoftware.com/agile/3-roles-that-need-to-be-involved-in-agile-estimating-with-planning-poker)). Everyone else joins as a spectator, in a rail beside the table that never blocks a reveal.
+**Let the people who do the work estimate.** The whole team can join the discussion, also members who hold no card ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)). The product owner describes each story and answers questions, and the Scrum Master leads the session ([roles](https://www.mountaingoatsoftware.com/agile/3-roles-that-need-to-be-involved-in-agile-estimating-with-planning-poker)). Everyone else joins as a spectator, in a rail beside the table that never blocks a reveal.
 
-**Name the person who presses reveal.** A room has no owner: every player may reveal, settle a value, move on, change settings, remove someone and lock the room. In a group of 30, agree on one name before you start.
+**Name the person who presses reveal.** A room has no owner: every player may reveal, decide a value, move on, change settings, remove someone and lock the room. In a group of 30, agree on one name before you start.
 
 **Lock the room if the link will travel.** The invite link then carries the password. Whoever has only the room's number is asked for it.
 
@@ -42,7 +42,7 @@ A long discussion costs 30 people's time. The room has an optional countdown of 
 
 When the cards differ, hear the lowest and the highest first, then decide whether the rest has anything to add. Stop discussing once the answer would not change the order of the backlog. The summary lists every topic with its value, spread, rounds and duration, to copy as Markdown or export as CSV.
 
-For the next large session, send the split first: which team sizes which items. The room for 30 is for what is left.
+For the next large session, send the split first: which team sizes which stories. The room for 30 is for what is left.
 
 ## Sources
 

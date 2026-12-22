@@ -131,7 +131,7 @@ export const ROUND_STATES: Readonly<
   'voting-2': { scenario: '2-voting' },
   'voting-9': { scenario: '9-voting' },
   'voting-30': { scenario: '30-voting' },
-  /** A spectator while people vote: "Play" stands where the cards would; a player's switch is in every voting state. */
+  /** A spectator while people vote: "Become a player" stands where the cards would; a player's switch is in every voting state. */
   spectating: { scenario: '9-voting', watching: true },
   keys: { scenario: '9-voting' },
   missing: { scenario: '9-voting', after: 25_000 },
@@ -433,7 +433,7 @@ const SHOTS: readonly Case[] = [
     ),
   /** The round before in the result card's foot: once, for a phone says it in the sheet and the set is full. */
   shot('round--second-revealed', 1280, 'light', 'en'),
-  /** A spectator's "Play" where the cards would be: one theme a width, as the pull request's set is full. */
+  /** A spectator's "Become a player" where the cards would be: one theme a width, as the pull request's set is full. */
   ...([360, 1280] as const).map((width) => shot('round--spectating', width, 'light', 'en')),
   ...['new-creating', 'new-failed', 'not-found'].map((name) =>
     shot(`lobby--${name}`, 360, 'light', 'pseudo'),

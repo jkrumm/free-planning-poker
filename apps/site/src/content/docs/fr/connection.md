@@ -21,7 +21,7 @@ Un rechargement ou une brève coupure de réseau ne vous fait pas perdre votre p
 | **Redémarrage** | Patientez : le serveur se met à jour |
 | **Pas à jour** | Choisissez **Recharger la page** |
 | **Verrouillée** | Saisissez le mot de passe ou ouvrez le lien d’invitation |
-| **Retiré** | Quelqu’un a retiré votre place : **Reprendre place** |
+| **Retiré** | Quelqu’un vous a retiré : **Reprendre place** |
 | **Pas de place** | Vous avez été absent plus longtemps que la salle ne garde une place : **Reprendre place** |
 
 ## Rapports d’erreur

@@ -93,10 +93,6 @@ msgid "{beyond, plural, one {# topic does not fit into the queue and is left out
 msgstr "{beyond, plural, other {# 个议题超出队列容量，未包含在内。}}"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
-msgid "That is no CSV file. Choose a file ending in .csv or .tsv."
-msgstr "这不是 CSV 文件。请选择 .csv 或 .tsv 文件。"
-
-#: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "Import a CSV export"
 msgstr "导入 CSV 导出文件"
 
@@ -160,6 +156,10 @@ msgstr "无法读取该文件。请另选一个。"
 #: ../../apps/room/src/features/topics/feature.tsx
 msgid "Topics"
 msgstr "议题"
+
+#: ../../apps/room/src/features/topics/csv-import.tsx
+msgid "That is not a CSV file. Choose a file ending in .csv or .tsv."
+msgstr "这不是 CSV 文件。请选择 .csv 或 .tsv 文件。"
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Edit: {name}"

@@ -137,7 +137,7 @@ function VoteMeter(props: { readonly voters: readonly Voter[]; readonly progress
     <div className="flex-auto">
       {props.voters.length === 0 ? (
         <p data-testid="vote-meter" className="text-sm text-muted-foreground">
-          {t`No players at the table`}
+          {t`No players yet. Become a player to vote.`}
         </p>
       ) : (
         <Meter

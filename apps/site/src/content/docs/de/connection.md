@@ -5,7 +5,7 @@ published: 2026-12-07
 order: 14
 feature: errors
 questions:
-  - question: "Der Raum hat das nicht angenommen. Was nun?"
+  - question: "Das hat nicht geklappt. Was nun?"
     answer: "Versuche die Aktion noch einmal. Passiert es wieder, lade die Seite neu."
 ---
 
@@ -21,7 +21,7 @@ Neuladen oder ein kurzer Netzausfall kosten dich nicht deinen Platz. Der Raum ve
 | **Neustart** | Warten; der Server wird aktualisiert |
 | **Veraltet** | **Seite neu laden** wählen |
 | **Gesperrt** | Passwort eingeben oder Einladungslink öffnen |
-| **Entfernt** | Jemand hat deinen Platz entfernt; **Wieder Platz nehmen** |
+| **Entfernt** | Jemand hat dich entfernt; **Wieder Platz nehmen** |
 | **Kein Platz** | Du warst länger weg, als der Raum einen Platz hält; **Wieder Platz nehmen** |
 
 ## Fehlerberichte

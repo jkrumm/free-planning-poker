@@ -45,7 +45,7 @@ export const MESSAGE_IDS = {
     cancel: 'Cancel the reveal',
     revote: 'Vote again',
     next: 'Next topic',
-    settle: 'Settle on {label}',
+    settle: 'Decide on {label}',
     reactAtTable: 'Throw {emoji}',
     reactAt: 'Throw {emoji} at {name}',
     progress:

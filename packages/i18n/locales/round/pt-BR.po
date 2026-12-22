@@ -34,6 +34,10 @@ msgstr "ausente"
 msgid "Edit the topic"
 msgstr "Editar o tópico"
 
+#: ../../apps/room/src/features/round/round-bar.tsx
+msgid "No players yet. Become a player to vote."
+msgstr "Ainda não há jogadores. Vire jogador para votar."
+
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Reset the round"
@@ -68,10 +72,6 @@ msgstr "Cartas reveladas. Sem estimativas."
 #: ../../apps/room/src/features/round/round-phone.tsx
 msgid "Reveal cards"
 msgstr "Revelar cartas"
-
-#: ../../apps/room/src/features/round/round-bar.tsx
-msgid "No players at the table"
-msgstr "Nenhum jogador na mesa"
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Round timer, {time} left"
@@ -161,13 +161,13 @@ msgstr "Todos votaram. Revelar as cartas?"
 msgid "Topic title"
 msgstr "Título do tópico"
 
+#: ../../apps/room/src/features/round/feature.tsx
+msgid "Type a card's value to vote"
+msgstr "Digite o valor de uma carta para votar"
+
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Everyone played {low}."
 msgstr "Cartas reveladas. Todos jogaram {low}."
-
-#: ../../apps/room/src/features/round/feature.tsx
-msgid "Vote by typed value"
-msgstr "Votar pelo valor digitado"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "{name} is waiting for your card"

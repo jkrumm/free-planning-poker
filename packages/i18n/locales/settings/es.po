@@ -15,10 +15,6 @@ msgstr "Tallas de camiseta"
 msgid "Deck"
 msgstr "Baraja"
 
-#: ../../apps/room/src/features/settings/device-settings.tsx
-msgid "Set sound, calm mode, vibration and notices back to how a new device starts? The room's settings stay."
-msgstr "¿Volver sonido, modo tranquilo, vibración y avisos al estado de un dispositivo nuevo? Los ajustes de la sala no cambian."
-
 #: ../../apps/room/src/features/settings/profile-settings.tsx
 msgid "Name"
 msgstr "Nombre"
@@ -95,6 +91,10 @@ msgstr "Sonido"
 msgid "Auto-reveal when all voted"
 msgstr "Revelar al votar todos"
 
+#: ../../apps/room/src/features/settings/room-settings.tsx
+msgid "Players can throw emoji at each other."
+msgstr "Los jugadores pueden lanzarse emojis."
+
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Type at least one card."
 msgstr "Escribe al menos una carta."
@@ -108,12 +108,12 @@ msgid "Reset"
 msgstr "Reiniciar"
 
 #: ../../apps/room/src/features/settings/room-settings.tsx
-msgid "Seats may throw emoji at each other."
-msgstr "Se pueden lanzar emojis entre los asientos."
-
-#: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Round timer"
 msgstr "Temporizador de ronda"
+
+#: ../../apps/room/src/features/settings/device-settings.tsx
+msgid "Reset sound, calm mode, vibration and notices? The room's settings stay."
+msgstr "¿Restablecer sonido, modo tranquilo, vibración y avisos? Los ajustes de la sala no cambian."
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Animals"
@@ -137,16 +137,16 @@ msgid "“{entry}” repeats a card or a number. Remove it."
 msgstr "«{entry}» repite una carta o un número. Quítalo."
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "“{entry}” does not work as a card. Use a number, or a name of up to 8 characters with its number, such as S=2."
+msgstr "«{entry}» no sirve como carta. Usa un número o un nombre de hasta 8 caracteres con su número, como S=2."
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "A deck holds at most {max} cards. Remove some."
 msgstr "Una baraja admite como máximo {max} cartas. Quita algunas."
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Modified Fibonacci"
 msgstr "Fibonacci modificada"
-
-#: ../../apps/room/src/features/settings/deck-field.tsx
-msgid "“{entry}” is no card. Use a number, or a name of up to 8 characters with its number, such as S=2."
-msgstr "«{entry}» no es una carta. Usa un número o un nombre de hasta 8 caracteres con su número, como S=2."
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Card values"

@@ -28,7 +28,7 @@ The panel opens with four figures:
 
 | Figure | What it counts |
 |-|-|
-| Wins per card | The final values of the decided topics |
+| Final values per card | The final values of the decided topics |
 | Rounds per session | Revealed rounds on each day |
 | Votes per round | The average number of votes |
 | Spectators per round | The average number of spectators |

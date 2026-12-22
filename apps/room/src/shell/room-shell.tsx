@@ -382,7 +382,7 @@ export function RoomShell(props: {
         <Alert tone="warn" data-testid="notice">
           {notice.kind === 'offline'
             ? t`You are offline. Try again when the connection is back.`
-            : t`The room did not accept that. Try again.`}
+            : t`That did not go through. Try again, or reload the page.`}
         </Alert>
       )}
       {failure === undefined ? null : (

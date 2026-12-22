@@ -65,7 +65,7 @@ export function DeviceMoreSettings() {
       {asking ? (
         <div className="flex flex-col gap-2">
           <p className="text-muted-foreground" data-testid="pref-reset-ask">
-            {t`Set sound, calm mode, vibration and notices back to how a new device starts? The room's settings stay.`}
+            {t`Reset sound, calm mode, vibration and notices? The room's settings stay.`}
           </p>
           <div className="flex gap-2">
             <Button variant="danger" data-testid="pref-reset-confirm" onClick={reset}>

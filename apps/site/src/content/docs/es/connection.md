@@ -5,7 +5,7 @@ published: 2026-12-07
 order: 14
 feature: errors
 questions:
-  - question: "La sala no lo ha aceptado. ¿Qué hago?"
+  - question: "No se ha podido completar. ¿Qué hago?"
     answer: "Repite la acción. Si sigue pasando, recarga la página."
 ---
 
@@ -21,7 +21,7 @@ Una recarga o un corte breve de red no te cuestan el asiento. La sala se reconec
 | **Reiniciando** | Espera; el servidor se está actualizando |
 | **Desactualizada** | Pulsa **Recargar página** |
 | **Bloqueada** | Escribe la contraseña o abre el enlace de invitación |
-| **Retirado** | Alguien ha sacado tu asiento; **Volver a tomar asiento** |
+| **Retirado** | Alguien te ha retirado; **Volver a tomar asiento** |
 | **Sin asiento** | Estuviste fuera más de lo que la sala conserva un asiento; **Volver a tomar asiento** |
 
 ## Informes de error

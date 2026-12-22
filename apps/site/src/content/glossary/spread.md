@@ -11,7 +11,7 @@ related: [consensus, re-vote, planning-poker]
 
 The spread is the range between the lowest and the highest card in one round. A spread of 3 to 13 tells the team more than an average of 7, because the average hides the disagreement while the spread points at the two people who should talk first.
 
-A wide spread is information. It usually means the team is seeing different work: one person knows about a risk, another about a shortcut, or the description allows two readings. Start with the low and the high estimator and let them explain. If the spread does not close within about three rounds, the item usually needs clarifying, splitting or a decision from the product owner. A narrow spread, such as 5 and 8, often needs no second round at all.
+A wide spread is information. It usually means the team is seeing different work: one person knows about a risk, another about a shortcut, or the description allows two readings. Start with the low and the high estimator and let them explain. If the spread does not close within about three rounds, the story usually needs clarifying, splitting or a decision from the product owner. A narrow spread, such as 5 and 8, often needs no second round at all.
 
 ## Example
 

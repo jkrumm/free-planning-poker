@@ -85,12 +85,12 @@ const href = (path: string) => localizedHref('de', path, target)
         gehen. Die Zeilen des Raums bleiben bestehen.
       </li>
       <li>
-        <strong>Der Zugangscode eines gesperrten Raums</strong> wird lesbar gespeichert und jedem Platz angezeigt. Er hält
-        Fremde fern; er ist kein Geheimnis zwischen den Personen im Raum. Verwende dafür kein Passwort, das du
+        <strong>Das Passwort eines gesperrten Raums</strong> wird lesbar gespeichert und jedem Platz angezeigt. Es hält
+        Fremde fern; es ist kein Geheimnis zwischen den Personen im Raum. Verwende dafür kein Passwort, das du
         anderswo nutzt.
       </li>
       <li>
-        <strong>Das Raten des Codes</strong> wird gebremst: Nach {f.accessAttempts.de} werden weitere Versuche für eine
+        <strong>Das Raten des Passworts</strong> wird gebremst: Nach {f.accessAttempts.de} werden weitere Versuche für eine
         Minute abgelehnt.
       </li>
     </ul>
@@ -127,7 +127,7 @@ const href = (path: string) => localizedHref('de', path, target)
       </li>
       <li>
         <strong>Raumadressen werden umgeschrieben</strong> zu <code>/room/:slug</code>, und Query-Strings und Fragmente
-        werden entfernt, sodass weder ein Raumname noch ein Zugangscode dorthin gelangt.
+        werden entfernt, sodass weder ein Raumname noch ein Passwort dorthin gelangt.
       </li>
       <li>
         <strong>Aktionen, die es zählt:</strong> der Button der Startseite, eine gespielte Runde des
@@ -154,7 +154,7 @@ const href = (path: string) => localizedHref('de', path, target)
       <strong>Fehlerberichte.</strong> Die Raum-App meldet unbehandelte Fehler und Änderungen der Raumverbindung (etwa
       ein erneutes Verbinden) an unseren eigenen Server, mit einer zufälligen Sitzungs-ID, die für {f.errorSession.de} im
       Arbeitsspeicher liegt. Sie enthalten keine Stimme, keinen Anzeigenamen, keinen Raumnamen, keinen Themen-Titel,
-      keinen Tracker-Schlüssel und keinen Zugangscode. Es gibt keine Bildschirmaufzeichnung und keine Messung, wie
+      keinen Tracker-Schlüssel und kein Passwort. Es gibt keine Bildschirmaufzeichnung und keine Messung, wie
       schnell die Seite für dich war. Sie werden nach {f.errorReportRetention.de} gelöscht.
     </p>
   </section>
@@ -171,7 +171,7 @@ const href = (path: string) => localizedHref('de', path, target)
       </li>
       <li><code>seat:&lt;room&gt;</code>: das Geheimnis, das deinen Platz in diesem Raum belegt.</li>
       <li>
-        <code>recent</code>: die Räume, die du besucht hast, mit Adresse, Anzeigename, Erstellungszeit, dem Zugangscode
+        <code>recent</code>: die Räume, die du besucht hast, mit Adresse, Anzeigename, Erstellungszeit, dem Passwort
         eines gesperrten Raums und der Angabe, ob er angeheftet ist. Du kannst jeden einzeln entfernen; ein nicht
         angehefteter wird nach {f.recentDropped.de} ohne Besuch verworfen.
       </li>
@@ -186,7 +186,7 @@ const href = (path: string) => localizedHref('de', path, target)
     <p>
       Die Raum-App schreibt diese Werte, während du sie nutzt. Die übrigen Seiten schreiben zwei Dinge:
       <code>basalt:scheme</code>, wenn du ein Farbschema wählst, und die Sprache einer übersetzten Seite in
-      <code>prefs</code>, wenn du von ihr in einen Raum gehst und noch keine Sprache gespeichert ist. Name, Avatar, Geräte-ID, Platzgeheimnis und der Zugangscode eines Raums gehen beim
+      <code>prefs</code>, wenn du von ihr in einen Raum gehst und noch keine Sprache gespeichert ist. Name, Avatar, Geräte-ID, Platzgeheimnis und das Passwort eines Raums gehen beim
       Betreten eines Raums an unseren Server. Aus der früheren Version werden Name, Einstellungen, letzter Raum und
       Geräte-ID einmalig in diese Schlüssel kopiert; ihre eigenen Schlüssel bleiben, bis du sie entfernst. Löschst du die
       Websitedaten deines Browsers, verlierst du deine Plätze und deine zuletzt besuchten Räume.

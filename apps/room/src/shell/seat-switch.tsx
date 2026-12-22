@@ -17,7 +17,7 @@ export function SeatSwitch(props: { readonly narrow: boolean }) {
   const { self, view } = room
   if (self === undefined || view === null) return null
   const playing = self.role === 'player'
-  const label = playing ? t`Spectate` : t`Play`
+  const label = playing ? t`Spectate` : t`Become a player`
   // While people vote a spectator's switch stands among the cards and keeps its word. Once the cards are up a narrow
   // box draws it as its icon too: it stands in the reactions' row then, unless nothing is left to decide.
   const compact = props.narrow && (playing || currentRound(view).state === 'revealed')

@@ -11,10 +11,6 @@ msgstr ""
 msgid "New password"
 msgstr "新密码"
 
-#: ../../apps/room/src/features/access/lock-section.tsx
-msgid "Others re-enter the code"
-msgstr "其他人重新输入代码"
-
 #: ../../apps/room/src/features/access/locked-screen.tsx
 msgid "That password is not right. Check it and try again."
 msgstr "密码不正确。请检查后重试。"
@@ -48,6 +44,14 @@ msgstr "邀请链接"
 msgid "Invite your team"
 msgstr "邀请你的团队"
 
+#: ../../apps/room/src/features/access/invite-center.tsx
+msgid "Anyone with this link can join."
+msgstr "任何拿到此链接的人都可以加入。"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Take a seat in this room to change this."
+msgstr "在此房间入座后即可更改。"
+
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Unlock the room"
 msgstr "解锁房间"
@@ -61,20 +65,20 @@ msgid "Lock"
 msgstr "锁定"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Use 2 to 32 characters."
+msgstr "请使用 2 到 32 个字符。"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Ask everyone for the new password"
+msgstr "要求所有人输入新密码"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Lock with a generated password"
 msgstr "用生成的密码锁定"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Everyone at the table can see the password, so do not type one you use elsewhere."
 msgstr "牌桌上的所有人都能看到密码，请不要使用你在别处用过的密码。"
-
-#: ../../apps/room/src/features/access/invite-center.tsx
-msgid "Whoever opens this link takes a seat at your table."
-msgstr "打开此链接的人会在你的牌桌上入座。"
-
-#: ../../apps/room/src/features/access/lock-section.tsx
-msgid "That password is not allowed. Use 2 to 32 characters, no control characters."
-msgstr "不允许使用该密码。请使用 2 到 32 个字符，且不含控制字符。"
 
 #: ../../apps/room/src/features/access/invite-button.tsx
 msgid "Invite"
@@ -103,10 +107,6 @@ msgstr "邀请链接"
 #: ../../apps/room/src/features/access/locked-screen.tsx
 msgid "This room is locked"
 msgstr "此房间已锁定"
-
-#: ../../apps/room/src/features/access/lock-section.tsx
-msgid "Only people seated in this room can change this."
-msgstr "只有在此房间入座的人才能更改。"
 
 #: ../../apps/room/src/features/access/invite-button.tsx
 msgid "Copying did not work. Select the link and copy it."

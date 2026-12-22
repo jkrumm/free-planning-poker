@@ -1,13 +1,13 @@
 ---
 title: "Getting started"
-description: "Create a room, invite your team, vote, reveal and settle on a value. No account, five steps."
+description: "Create a room, invite your team, vote, reveal and decide on a value. No account, five steps."
 published: 2026-12-07
 order: 1
 questions:
   - question: "Does anyone need an account?"
     answer: "No. Opening the link and giving a name is all it takes."
   - question: "Who runs the room?"
-    answer: "Nobody owns it. Every seat can reveal, settle, change settings, remove a seat and lock the room."
+    answer: "Nobody owns it. Every seat can reveal, decide, change settings, remove a seat and lock the room."
   - question: "How many people fit?"
     answer: "30 players and 20 spectators."
 ---
@@ -34,6 +34,6 @@ Pick a card from your hand. You can change it until the cards are revealed. Unti
 
 Select **Reveal cards** or press Enter. If somebody is still thinking, the room asks before it reveals.
 
-## 5. Settle and move on
+## 5. Decide and move on
 
 If everyone played the same card, that is the final value. If not, talk about the highest and the lowest card, then select a value under **Decide**, or **Vote again**. **Next topic** starts the next round.

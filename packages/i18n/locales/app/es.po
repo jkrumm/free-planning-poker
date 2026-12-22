@@ -141,6 +141,10 @@ msgid "A newer version of the room is running. Reload the page to continue."
 msgstr "Hay una versión más nueva de la sala. Recarga la página para continuar."
 
 #: ../../apps/room/src/shell/status-screens.tsx
+msgid "Someone at the table removed you. You can take a seat again."
+msgstr "Alguien de la mesa te ha retirado. Puedes volver a tomar asiento."
+
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "You were removed from the room"
 msgstr "Te han sacado de la sala"
 
@@ -160,10 +164,6 @@ msgstr "Lleva un tiempo en calma y sigue abierta"
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connecting"
 msgstr "Conectando"
-
-#: ../../apps/room/src/table-entry.ts
-msgid "Settle on {label}"
-msgstr "Fijar {label}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{count} × {label}"
@@ -197,6 +197,10 @@ msgstr "Ayuda"
 msgid "Change name"
 msgstr "Cambiar nombre"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Decide on {label}"
+msgstr "Decidir {label}"
+
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Page did not load"
 msgstr "La página no se cargó"
@@ -216,6 +220,10 @@ msgstr "Descanso"
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "The table appears in a moment."
 msgstr "La mesa aparece en un momento."
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "That did not go through. Try again, or reload the page."
+msgstr "No se ha podido completar. Inténtalo de nuevo o recarga la página."
 
 #: ../../apps/room/src/shell/kick-dialog.tsx
 msgid "Cancel"
@@ -527,10 +535,6 @@ msgstr "Abrir personas"
 msgid "This device"
 msgstr "Este dispositivo"
 
-#: ../../apps/room/src/shell/status-screens.tsx
-msgid "Someone at the table removed your seat."
-msgstr "Alguien de la mesa ha retirado tu asiento."
-
 #: ../../apps/room/src/table-entry.ts
 msgid "{figure} per round"
 msgstr "{figure} por ronda"
@@ -610,10 +614,6 @@ msgstr "Quitar"
 msgid "No seat"
 msgstr "Sin asiento"
 
-#: ../../apps/room/src/shell/seat-switch.tsx
-msgid "Play"
-msgstr "Jugar"
-
 #: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "Reload page"
@@ -670,10 +670,6 @@ msgstr "Conectando con la sala…"
 #: ../../apps/room/src/table-entry.ts
 msgid "{seconds, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 msgstr "{seconds, plural, one {Se revela en # segundo} many {Se revela en # segundos} other {Se revela en # segundos}}"
-
-#: ../../apps/room/src/shell/room-shell.tsx
-msgid "The room did not accept that. Try again."
-msgstr "La sala no lo ha aceptado. Inténtalo de nuevo."
 
 #: ../../apps/room/src/shell/phone-frame.tsx
 msgid "{present}/{seated}"
@@ -736,6 +732,7 @@ msgid "Open insights"
 msgstr "Abrir estadísticas"
 
 #: ../../apps/room/src/shell/role.ts
+#: ../../apps/room/src/shell/seat-switch.tsx
 msgid "Become a player"
 msgstr "Pasar a jugador"
 

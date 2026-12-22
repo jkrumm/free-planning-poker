@@ -27,4 +27,4 @@ Ab dann gilt:
 
 <figure><img src="/docs/img/invite-locked.webp" alt="Das Einladungsfenster eines gesperrten Raums: der Link mit dem Passwort am Ende, ein Button Link teilen und das Passwort zum Vorlesen" width="1280" height="800" loading="lazy" /></figure>
 
-Um das Passwort zu ändern oder **Raum entsperren** zu wählen, gehst du zurück in die Einstellungen. Schalte **Andere geben den Code neu ein** ein, um alle auszusperren, die das alte hatten.
+Um das Passwort zu ändern oder **Raum entsperren** zu wählen, gehst du zurück in die Einstellungen. Schalte **Alle nach dem neuen Passwort fragen** ein, um alle auszusperren, die das alte hatten.

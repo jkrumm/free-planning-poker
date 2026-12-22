@@ -61,8 +61,8 @@ export const landing = {
       text: 'Who voted which card, the average, and who should explain first.',
     },
     link: {
-      title: 'One link seats the team',
-      text: 'No account. Open a room, send the link, everyone is in.',
+      title: 'One invite link',
+      text: 'Open a room and send the link. Nobody needs an account.',
       host: 'free-planning-poker.com',
       path: '/room/',
       room: 'team-alpha',
@@ -73,7 +73,7 @@ export const landing = {
       names: ['Fibonacci', 'Modified', 'T-shirt', 'Powers of two'],
     },
     topics: {
-      title: 'Topics, if you want them',
+      title: 'Optional topics',
       text: 'A round needs no topic. Type one, or paste a list.',
       items: ['Checkout retries', 'Invoice PDF', 'Untitled topic'],
     },
@@ -89,7 +89,7 @@ export const landing = {
     },
     spectators: {
       title: 'Spectators',
-      text: 'Watch the table without a card. Vote again in one step.',
+      text: 'Watch without a card. Join the vote with one click.',
     },
     timer: {
       title: 'Timer and auto reveal',
@@ -105,19 +105,19 @@ export const landing = {
   // the settings also offer to pick, each one family of emoji (v54).
   deck: {
     title: 'Make your own deck',
-    text: 'Type up to 20 cards. Each card is a number, or a name of up to 8 characters with its number. The number is what the statistics compare.',
+    text: 'Type up to 20 cards. Each card is a number, or a name of up to 8 characters with its number.',
     field: 'Your own deck',
     examples: { fruit: 'Fruit', animals: 'Animals' },
   },
   devices: {
     title: 'Works on every device',
-    text: 'Phone, tablet or laptop: the table fits the screen, for up to 30 people in one room.',
+    text: 'Phone, tablet or laptop: the table fits the screen.',
     figure: '30',
     figureText: 'people at one table',
   },
   tickets: {
     title: 'Integrate your planning tool',
-    text: 'Bring the tickets in from Jira, Linear, Azure DevOps or GitHub, and take the estimates back.',
+    text: 'Paste tickets or import a CSV from Jira, Linear, Azure DevOps or GitHub. Copy the estimates back.',
     // The tools the tickets come from: paste and CSV import, not a connection (the "Planned" line says so).
     from: 'Tickets from',
     tools: ['Jira', 'Linear', 'Azure DevOps', 'GitHub'],
@@ -148,7 +148,7 @@ export const landing = {
   },
   open: {
     title: 'Open source and privacy',
-    text: 'Every line is public on GitHub. No account, no ads, we do not set a cookie, and no card leaves the server before the reveal.',
+    text: 'The code is public, and a room asks only for a name.',
     items: [
       {
         icon: 'code',
@@ -159,7 +159,7 @@ export const landing = {
       { icon: 'user', title: 'No account', text: 'Open a room and share the link.' },
       { icon: 'cookie', title: 'We do not set a cookie', text: 'Nothing to accept, so no banner.' },
       { icon: 'eye', title: 'Hidden votes', text: 'No card leaves the server before the reveal.' },
-      { icon: 'ban', title: 'No ads', text: 'Nothing on the page sells your attention.' },
+      { icon: 'ban', title: 'No ads', text: 'None on the site, none in the room.' },
     ],
     links: [
       { text: 'Source on GitHub', href: 'https://github.com/jkrumm/free-planning-poker' },
@@ -169,7 +169,7 @@ export const landing = {
   },
   guide: {
     title: 'Planning poker guide',
-    text: 'How story points and planning poker help a team agree on an estimate.',
+    text: 'How a round works, which deck to use, what to do when votes differ.',
     link: { text: 'Read the guide', href: '/guide' },
     chapters: [
       { text: 'A round, step by step', href: '/guide#a-planning-poker-round-step-by-step' },
@@ -199,7 +199,7 @@ export const landing = {
       {
         icon: 'map',
         text: 'See the roadmap',
-        note: 'What ships next and what just did',
+        note: 'What comes next, what is new',
         href: '/roadmap',
       },
     ],

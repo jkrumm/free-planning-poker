@@ -7,7 +7,7 @@ Address: German `du`, Spanish `tú` (neutral, no `vosotros`), French `vous`, Chi
 |en|de|es|fr|zh-Hans|pt-BR|note|
 |-|-|-|-|-|-|-|
 |planning poker|Planning Poker|planning poker|planning poker|规划扑克|planning poker|es, fr, pt-BR keep the English name; "Free Planning Poker" is a product name and stays|
-|story points|Storypoints|puntos de historia|story points|故事点|story points|French and Brazilian teams say it in English|
+|story points|Story Points|puntos de historia|story points|故事点|story points|French and Brazilian teams say it in English|
 |room|Raum|sala|salle|房间|sala||
 |table|Tisch|mesa|table|牌桌|mesa|the people seated, and the drawing of them|
 |seat|Platz|asiento|place|座位|lugar||
@@ -22,7 +22,7 @@ Address: German `du`, Spanish `tú` (neutral, no `vosotros`), French `vous`, Chi
 |reveal|aufdecken|revelar|révéler, révélation|亮牌|revelar, revelação||
 |re-vote|noch einmal abstimmen; the button: Neu abstimmen (the round bar holds one row)|votar de nuevo|revoter|重新投票|votar de novo||
 |final value|Endwert|valor final|valeur finale|最终值|valor final||
-|settle (set the final value)|festlegen|fijar|fixer|定为, 设定|definir|the table's button says "Decide": entscheiden, decidir, décider, 决定, decidir|
+|decide (set the final value)|entscheiden|decidir|décider|决定|decidir|the outcome is the final value; never "settle" or "estimate"|
 |spread|Streuung|dispersión|écart|跨度|dispersão|the distance between the lowest and the highest card|
 |consensus|Einigkeit|consenso|consensus|共识, 一致|consenso||
 |split (no consensus)|uneinig|sin acuerdo|désaccord|分歧|divididos||
@@ -31,7 +31,7 @@ Address: German `du`, Spanish `tú` (neutral, no `vosotros`), French `vous`, Chi
 |break|Pause|descanso|pause|休息|pausa|the coffee card|
 |invite, invite link|einladen, Einladungslink|invitar, enlace de invitación|inviter, lien d’invitation|邀请, 邀请链接|convidar, link de convite||
 |link|Link|enlace|lien|链接|link||
-|password|Passwort|contraseña|mot de passe|密码|senha||
+|password|Passwort|contraseña|mot de passe|密码|senha|of a locked room; never "code" or "access code"|
 |lock, unlock|sperren, entsperren|bloquear, desbloquear|verrouiller, déverrouiller|锁定, 解锁|bloquear, desbloquear||
 |room address, room name|Raumadresse, Name|dirección, nombre de la sala|adresse, nom de la salle|房间地址, 房间名称|endereço, nome da sala||
 |book (a name)|buchen|reservar|réserver|预订|reservar||
@@ -46,6 +46,12 @@ Address: German `du`, Spanish `tú` (neutral, no `vosotros`), French `vous`, Chi
 |feedback|Feedback|comentarios|avis|反馈|feedback|German and Brazilian Portuguese keep the English word|
 |beta|Beta|beta|bêta|测试版|beta|a language no native speaker has read|
 |CSV export, Markdown|CSV-Export, Markdown|exportación CSV, Markdown|export CSV, Markdown|CSV 导出文件, Markdown|exportação CSV, Markdown|"Title" and "Summary" are the column names a tracker writes and stay in English|
+
+## Words ruled out
+
+The message check (`packages/i18n/scripts/messages.ts`, `RULED_OUT`) refuses these whole words in the catalogues and in the site's `strings*.ts`: English "access code"; German Storypoint; French Réessaie (the address is `vous`); Brazilian Portuguese aparelho (say dispositivo) and equipe (say time); Chinese 揭示 (say 亮牌) and 卡牌 (say 牌).
+
+A person takes part with "Become a player"; "take a seat" is said only of joining. A vote's lowest to highest card is the spread; "split" means no consensus. Articles call what is estimated a story, the room and the documentation a topic, and "ticket" is only a tracker's.
 
 ## Correcting a translation
 

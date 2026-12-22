@@ -28,7 +28,7 @@ El panel empieza con cuatro cifras:
 
 | Cifra | Qué cuenta |
 |-|-|
-| Victorias por carta | Los valores finales de los temas decididos |
+| Valores finales por carta | Los valores finales de los temas decididos |
 | Rondas por sesión | Las rondas reveladas de cada día |
 | Votos por ronda | El número medio de votos |
 | Espectadores por ronda | El número medio de espectadores |

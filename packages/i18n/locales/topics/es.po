@@ -93,10 +93,6 @@ msgid "{beyond, plural, one {# topic does not fit into the queue and is left out
 msgstr "{beyond, plural, one {# tema no cabe en la cola y se queda fuera.} many {# temas no caben en la cola y se quedan fuera.} other {# temas no caben en la cola y se quedan fuera.}}"
 
 #: ../../apps/room/src/features/topics/csv-import.tsx
-msgid "That is no CSV file. Choose a file ending in .csv or .tsv."
-msgstr "Eso no es un archivo CSV. Elige un archivo terminado en .csv o .tsv."
-
-#: ../../apps/room/src/features/topics/csv-import.tsx
 msgid "Import a CSV export"
 msgstr "Importar una exportación CSV"
 
@@ -160,6 +156,10 @@ msgstr "No se pudo leer el archivo. Elige otro."
 #: ../../apps/room/src/features/topics/feature.tsx
 msgid "Topics"
 msgstr "Temas"
+
+#: ../../apps/room/src/features/topics/csv-import.tsx
+msgid "That is not a CSV file. Choose a file ending in .csv or .tsv."
+msgstr "Eso no es un archivo CSV. Elige un archivo terminado en .csv o .tsv."
 
 #: ../../apps/room/src/features/topics/topic-row.tsx
 msgid "Edit: {name}"

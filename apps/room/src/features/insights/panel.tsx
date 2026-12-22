@@ -18,7 +18,7 @@ function ErrorNotice(props: { readonly reason: Failure; readonly retry: () => vo
       <div className="flex flex-col items-start gap-3">
         <p>
           {props.reason === 'refused'
-            ? t`The room did not accept your seat, so its history could not be read. Reload the page and try again.`
+            ? t`The history did not load. Reload the page.`
             : t`The room's history could not be read. Check your connection and try again.`}
         </p>
         <Button variant="secondary" data-testid="insights-retry" onClick={props.retry}>

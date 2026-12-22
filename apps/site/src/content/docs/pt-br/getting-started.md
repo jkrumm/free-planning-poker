@@ -24,7 +24,7 @@ Abra [suas salas](/room) e selecione **Começar a estimar**. A sala recebe um n�
 
 Enquanto você está sozinho, o link de convite fica no meio da mesa. Depois, ele passa para **Convidar**, na barra superior. Quem abrir o link informa um nome e ocupa um lugar.
 
-<figure><img src="/docs/img/invite-your-team.webp" alt="Uma sala nova com um jogador: o meio da mesa diz Convide sua equipe e mostra o link com o botão Compartilhar link" width="660" height="720" loading="lazy" /></figure>
+<figure><img src="/docs/img/invite-your-team.webp" alt="Uma sala nova com um jogador: o meio da mesa diz Convide seu time e mostra o link com o botão Compartilhar link" width="660" height="720" loading="lazy" /></figure>
 
 ## 3. Vote
 

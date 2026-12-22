@@ -65,7 +65,7 @@ The forecast rests on your history, not on the unit. A study of 55 projects foun
 - **The date is fixed.** Budgets, client contracts and fixed launches usually call for time-based estimates, at a different level from sprint sizing ([Atlassian](https://www.atlassian.com/agile/project-management/estimation)).
 - **One person does the work.** Points exist to bridge different speeds, and there is nothing to bridge.
 
-If nearly every item takes under a day, skip the estimate and count what you finish per week. Scrum does not ask for points either: the [Scrum Guide](https://scrumguides.org/scrum-guide.html) leaves the unit to the developers who do the work.
+If nearly every story takes under a day, skip the estimate and count what you finish per week. Scrum does not ask for points either: the [Scrum Guide](https://scrumguides.org/scrum-guide.html) leaves the unit to the developers who do the work.
 
 ## Moving from hours to points
 

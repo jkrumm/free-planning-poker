@@ -141,6 +141,10 @@ msgid "A newer version of the room is running. Reload the page to continue."
 msgstr "A newer version of the room is running. Reload the page to continue."
 
 #: ../../apps/room/src/shell/status-screens.tsx
+msgid "Someone at the table removed you. You can take a seat again."
+msgstr "Someone at the table removed you. You can take a seat again."
+
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "You were removed from the room"
 msgstr "You were removed from the room"
 
@@ -160,10 +164,6 @@ msgstr "Quiet for a while, and still open"
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connecting"
 msgstr "Connecting"
-
-#: ../../apps/room/src/table-entry.ts
-msgid "Settle on {label}"
-msgstr "Settle on {label}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{count} × {label}"
@@ -197,6 +197,10 @@ msgstr "Help"
 msgid "Change name"
 msgstr "Change name"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Decide on {label}"
+msgstr "Decide on {label}"
+
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Page did not load"
 msgstr "Page did not load"
@@ -216,6 +220,10 @@ msgstr "Break"
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "The table appears in a moment."
 msgstr "The table appears in a moment."
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "That did not go through. Try again, or reload the page."
+msgstr "That did not go through. Try again, or reload the page."
 
 #: ../../apps/room/src/shell/kick-dialog.tsx
 msgid "Cancel"
@@ -527,10 +535,6 @@ msgstr "Open people"
 msgid "This device"
 msgstr "This device"
 
-#: ../../apps/room/src/shell/status-screens.tsx
-msgid "Someone at the table removed your seat."
-msgstr "Someone at the table removed your seat."
-
 #: ../../apps/room/src/table-entry.ts
 msgid "{figure} per round"
 msgstr "{figure} per round"
@@ -610,10 +614,6 @@ msgstr "Remove"
 msgid "No seat"
 msgstr "No seat"
 
-#: ../../apps/room/src/shell/seat-switch.tsx
-msgid "Play"
-msgstr "Play"
-
 #: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "Reload page"
@@ -670,10 +670,6 @@ msgstr "Connecting to the room…"
 #: ../../apps/room/src/table-entry.ts
 msgid "{seconds, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 msgstr "{seconds, plural, one {Revealing in # second} other {Revealing in # seconds}}"
-
-#: ../../apps/room/src/shell/room-shell.tsx
-msgid "The room did not accept that. Try again."
-msgstr "The room did not accept that. Try again."
 
 #: ../../apps/room/src/shell/phone-frame.tsx
 msgid "{present}/{seated}"
@@ -736,6 +732,7 @@ msgid "Open insights"
 msgstr "Open insights"
 
 #: ../../apps/room/src/shell/role.ts
+#: ../../apps/room/src/shell/seat-switch.tsx
 msgid "Become a player"
 msgstr "Become a player"
 

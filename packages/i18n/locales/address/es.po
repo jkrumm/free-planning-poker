@@ -51,6 +51,10 @@ msgstr "Este nombre ya lleva a esta sala."
 msgid "Unknown"
 msgstr "Desconocido"
 
+#: ../../apps/room/src/features/address/booking.tsx
+msgid "Take a seat in this room to change this."
+msgstr "Toma asiento en esta sala para cambiar esto."
+
 #: ../../apps/room/src/features/address/address-section.tsx
 msgid "Number: {slug}"
 msgstr "Número: {slug}"
@@ -118,10 +122,6 @@ msgstr "Tuyo"
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Taken"
 msgstr "En uso"
-
-#: ../../apps/room/src/features/address/booking.tsx
-msgid "Only people seated in this room can change this."
-msgstr "Solo quienes tienen asiento en esta sala pueden cambiar esto."
 
 #: ../../apps/room/src/features/address/changed-hands-screen.tsx
 msgid "Open the new room"

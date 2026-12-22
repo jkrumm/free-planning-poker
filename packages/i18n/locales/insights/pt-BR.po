@@ -43,6 +43,10 @@ msgstr "Cartas, histórico e participantes"
 msgid "Final value per decided topic"
 msgstr "Valor final por tópico decidido"
 
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "Final values per card"
+msgstr "Valores finais por carta"
+
 #. placeholder {0}: figures.sessions.length
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "{0, plural, one {in # session} other {in # sessions}}"
@@ -74,6 +78,10 @@ msgid "{0, plural, one {position} other {positions}}"
 msgstr "{0, plural, one {posição} many {posições} other {posições}}"
 
 #: ../../apps/room/src/features/insights/panel.tsx
+msgid "The history did not load. Reload the page."
+msgstr "O histórico não carregou. Recarregue a página."
+
+#: ../../apps/room/src/features/insights/panel.tsx
 msgid "Try again"
 msgstr "Tentar de novo"
 
@@ -84,14 +92,6 @@ msgstr "Proporção de rodadas com consenso em cada sessão, de {from} a {to}"
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Typical spread"
 msgstr "Dispersão típica"
-
-#: ../../apps/room/src/features/insights/cards.tsx
-msgid "Wins per card"
-msgstr "Vitórias por carta"
-
-#: ../../apps/room/src/features/insights/panel.tsx
-msgid "The room did not accept your seat, so its history could not be read. Reload the page and try again."
-msgstr "A sala não aceitou seu lugar, então não foi possível ler o histórico. Recarregue a página e tente de novo."
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Topics"

@@ -28,7 +28,7 @@ Le panneau s’ouvre sur quatre chiffres :
 
 | Chiffre | Ce qu’il compte |
 |-|-|
-| Victoires par carte | Les valeurs finales des sujets décidés |
+| Valeurs finales par carte | Les valeurs finales des sujets décidés |
 | Tours par séance | Les tours révélés chaque jour |
 | Votes par tour | Le nombre moyen de votes |
 | Spectateurs par tour | Le nombre moyen de spectateurs |
