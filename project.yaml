@@ -28,8 +28,17 @@ hygiene:
     - { glob: 'apps/site/src/components/docs/index-page.astro' } # the docs index
 steps:
   # The marketing site: builds production, beta and the fixture content with Astro on Bun, then tests the output (lane site in .github/lanes).
-  # Not remote yet: the step image is unproven for Astro 7; add remote: true once a run there is green.
-  site: { make: site }
+  # On the MacBook (2026-12-22) all but two of its tests passed with no network: the build fetches the fonts (api.fontsource.org) and
+  # the landing page's totals, so the step needs the network. dist and .astro come back, because site-browser and the type check read
+  # them. arm64 alone: an amd64 run on the VPS took 306 s against 59 s on the mini.
+  site:
+    {
+      make: site,
+      remote: true,
+      needs: [network],
+      returns: [apps/site/dist, apps/site/.astro],
+      platforms: [linux/arm64],
+    }
   # The server tier: each test starts a private PostgreSQL cluster from PG_BIN_DIR (the step image has PostgreSQL 16; CI proves 18).
   # remote: true because it needs nothing the step image lacks: bun of packageManager and the PostgreSQL 16 binaries.
   test-server: { make: test-server, remote: true }
