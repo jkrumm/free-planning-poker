@@ -9,7 +9,9 @@ SERVER_URL ?= https://server.free-planning-poker.com/health
 ANALYTICS_URL ?= https://analytics.free-planning-poker.com/health
 NEXT_ORIGIN ?= https://next.free-planning-poker.com
 # The site's pages verify-v9 probes on any origin: each answers 200 from the Worker; noindex only on the beta host.
-NEXT_SITE_PATHS ?= / /guide /arena/
+NEXT_SITE_PATHS ?= / /guide
+# The arena gallery is copied into the beta build only (the production build has no /arena/), so only the beta host probes it.
+BETA_ONLY_SITE_PATHS ?= /arena/
 
 # Compose service whose logs `make logs` tails. v1's server by default; override for
 # another container, e.g. `make logs SERVICE=fpp-analytics`, or the beta host's: `make logs SERVICE=fpp-api`.
@@ -413,6 +415,7 @@ verify-v9: ## Probe a v9 origin (ORIGIN=<origin>): /api/health and /api/version 
 	curl -fsS $(PROBE_RETRY) -o /dev/null "$$origin/room" || { echo "==> $$origin/room did not answer 200"; exit 1; }; \
 	probe /room/x yes; \
 	for path in $(NEXT_SITE_PATHS); do probe "$$path" "$$beta" || exit 1; done; \
+	if [ "$$beta" = yes ]; then for path in $(BETA_ONLY_SITE_PATHS); do probe "$$path" yes || exit 1; done; fi; \
 	echo "v9 healthy: $$origin (site noindex: $$beta)"
 
 verify-next: ## Probe the beta host (v9): verify-v9 on $(NEXT_ORIGIN)
