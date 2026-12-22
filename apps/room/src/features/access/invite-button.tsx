@@ -1,14 +1,33 @@
 import { useLingui } from '@lingui/react/macro'
 import { Button } from 'basalt-ui/ui/button'
+import { cn } from 'basalt-ui/core/cn'
 import { Popover, PopoverContent, PopoverTrigger } from 'basalt-ui/ui/popover'
 import { RichTooltip } from 'basalt-ui/ui/tooltip'
-import { Share2 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { Check, Share2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
+import { deferred } from '../../shell/deferred.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { OPEN_STATUSES } from '../../shell/status.tsx'
 import { Invitation, inviteCopied } from './invitation.tsx'
 import { inviteLink } from './link.ts'
+
+/** How long the button's icon says that the link was copied. */
+const COPIED_MS = 1_500
+
+const InviteQr = deferred(() => import('./invite-qr.tsx'), 'InviteQr')
+
+/** The share sign, which turns into a check while the copy is fresh. Both lie in one place, so nothing moves. */
+function InviteIcon(props: { readonly copied: boolean }) {
+  const { copied } = props
+  const drawn = 'col-start-1 row-start-1 size-icon transition duration-fast ease-standard'
+  return (
+    <span className="grid" data-testid="invite-icon" data-copied={copied}>
+      <Share2 aria-hidden className={cn(drawn, copied && 'scale-50 opacity-0')} />
+      <Check aria-hidden className={cn(drawn, !copied && 'scale-50 opacity-0')} />
+    </span>
+  )
+}
 
 /**
  * The bar's Invite (docs/v9/UX.md, Inviting): one press copies the link at once, says so, and opens a small panel with
@@ -21,13 +40,21 @@ export function InviteButton() {
   const panel = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [outcome, setOutcome] = useState<'copied' | 'failed' | null>(null)
+  const [copied, setCopied] = useState(false)
+  const { timers } = env.ports
+  useEffect(() => {
+    if (!copied) return
+    const handle = timers.setTimeout(() => setCopied(false), COPIED_MS)
+    return () => timers.clearTimeout(handle)
+  }, [copied, timers])
   if (view === null || !OPEN_STATUSES.has(state.status)) return null
   const { slug, code } = view.room
   const link = inviteLink(env.origin, slug, code)
   const copy = async () => {
-    const copied = await env.copy(link)
-    setOutcome(copied ? 'copied' : 'failed')
-    if (!copied) return
+    const done = await env.copy(link)
+    setOutcome(done ? 'copied' : 'failed')
+    if (!done) return
+    setCopied(true)
     inviteCopied()
     announce(t`Invite link copied.`)
   }
@@ -53,7 +80,7 @@ export function InviteButton() {
             )
           }
         >
-          <Share2 aria-hidden className="size-icon" />
+          <InviteIcon copied={copied} />
           {layout === 'narrow' ? null : t`Invite`}
         </PopoverTrigger>
         {/* The panel takes the focus itself: a focused field would scroll its link to the end. */}
@@ -67,6 +94,7 @@ export function InviteButton() {
               </output>
             )}
             <Invitation link={link} code={code} />
+            <InviteQr link={link} />
           </div>
         </PopoverContent>
       </Popover>

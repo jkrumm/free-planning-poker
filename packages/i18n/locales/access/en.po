@@ -68,6 +68,10 @@ msgstr "Lock with a generated password"
 msgid "Everyone at the table can see the password, so do not type one you use elsewhere."
 msgstr "Everyone at the table can see the password, so do not type one you use elsewhere."
 
+#: ../../apps/room/src/features/access/invite-qr.tsx
+msgid "Others can scan it to join"
+msgstr "Others can scan it to join"
+
 #: ../../apps/room/src/features/access/invite-center.tsx
 msgid "Whoever opens this link takes a seat at your table."
 msgstr "Whoever opens this link takes a seat at your table."

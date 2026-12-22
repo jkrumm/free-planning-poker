@@ -68,6 +68,10 @@ msgstr "Bloquear con una contraseña generada"
 msgid "Everyone at the table can see the password, so do not type one you use elsewhere."
 msgstr "Todos en la mesa pueden ver la contraseña, así que no uses una que tengas en otro sitio."
 
+#: ../../apps/room/src/features/access/invite-qr.tsx
+msgid "Others can scan it to join"
+msgstr "Otras personas pueden escanearlo para entrar"
+
 #: ../../apps/room/src/features/access/invite-center.tsx
 msgid "Whoever opens this link takes a seat at your table."
 msgstr "Quien abra este enlace se sienta en tu mesa."
