@@ -16,13 +16,21 @@ Una recarga o un corte breve de red no te cuestan el asiento. La sala se reconec
 | Estado | Qué hacer |
 |-|-|
 | **En línea** | Nada |
-| **Conectando** | Espera un momento |
-| **Reconectando** | Espera; se conservan tu asiento y tu voto |
+| **Conectando** | Espera un momento; si no avanza, mira más abajo |
+| **Reconectando** | Espera; se conservan tu asiento y tu voto, y una carta marcada **Aún sin enviar** se envía cuando vuelve la conexión |
 | **Reiniciando** | Espera; el servidor se está actualizando |
 | **Desactualizada** | Pulsa **Recargar página** |
 | **Bloqueada** | Escribe la contraseña o abre el enlace de invitación |
 | **Retirado** | Alguien te ha retirado; **Volver a tomar asiento** |
 | **Sin asiento** | Estuviste fuera más de lo que la sala conserva un asiento; **Volver a tomar asiento** |
+
+## Si se queda en Conectando
+
+Si la barra superior se queda en **Conectando**, prueba estos pasos en orden.
+
+1. Recarga la página.
+2. Prueba otra red, por ejemplo el punto de acceso de tu móvil.
+3. Si allí la sala se abre, tu primera red bloquea los WebSockets, la conexión en vivo que necesita una sala. Pide a tu equipo de informática que permita las conexiones WebSocket a free-planning-poker.com.
 
 ## Informes de error
 

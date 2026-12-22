@@ -16,13 +16,21 @@ Un rechargement ou une brève coupure de réseau ne vous fait pas perdre votre p
 | Statut | Que faire |
 |-|-|
 | **En direct** | Rien |
-| **Connexion** | Patientez un instant |
-| **Reconnexion** | Patientez : votre place et votre vote sont conservés |
+| **Connexion** | Patientez un instant ; si cela dure, voyez plus bas |
+| **Reconnexion** | Patientez : votre place et votre vote sont conservés, et une carte marquée **Pas encore envoyé** est envoyée quand la connexion revient |
 | **Redémarrage** | Patientez : le serveur se met à jour |
 | **Pas à jour** | Choisissez **Recharger la page** |
 | **Verrouillée** | Saisissez le mot de passe ou ouvrez le lien d’invitation |
 | **Retiré** | Quelqu’un vous a retiré : **Reprendre place** |
 | **Pas de place** | Vous avez été absent plus longtemps que la salle ne garde une place : **Reprendre place** |
+
+## Si l’état reste sur Connexion
+
+Si la barre du haut reste sur **Connexion**, essayez ces étapes dans l’ordre.
+
+1. Rechargez la page.
+2. Essayez un autre réseau, par exemple le partage de connexion de votre téléphone.
+3. Si la salle s’ouvre ainsi, votre premier réseau bloque les WebSockets, la connexion en direct dont une salle a besoin. Demandez à votre service informatique d’autoriser les connexions WebSocket vers free-planning-poker.com.
 
 ## Rapports d’erreur
 

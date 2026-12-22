@@ -16,13 +16,21 @@ Neuladen oder ein kurzer Netzausfall kosten dich nicht deinen Platz. Der Raum ve
 | Status | Was tun |
 |-|-|
 | **Verbunden** | Nichts |
-| **Verbinde** | Kurz warten |
-| **Verbinde neu** | Warten; Platz und Stimme bleiben erhalten |
+| **Verbinde** | Kurz warten; bleibt es dabei, hilft der Abschnitt unten |
+| **Verbinde neu** | Warten; Platz und Stimme bleiben erhalten, und eine Karte mit **Noch nicht gesendet** wird gesendet, sobald die Verbindung zurück ist |
 | **Neustart** | Warten; der Server wird aktualisiert |
 | **Veraltet** | **Seite neu laden** wählen |
 | **Gesperrt** | Passwort eingeben oder Einladungslink öffnen |
 | **Entfernt** | Jemand hat dich entfernt; **Wieder Platz nehmen** |
 | **Kein Platz** | Du warst länger weg, als der Raum einen Platz hält; **Wieder Platz nehmen** |
+
+## Wenn es bei Verbinde bleibt
+
+Bleibt die obere Leiste auf **Verbinde** stehen, probiere diese Schritte der Reihe nach.
+
+1. Lade die Seite neu.
+2. Versuche ein anderes Netz, zum Beispiel den Hotspot deines Handys.
+3. Öffnet sich der Raum dort, blockiert dein erstes Netz WebSockets, die Live-Verbindung, die ein Raum braucht. Bitte eure IT, WebSocket-Verbindungen zu free-planning-poker.com zu erlauben.
 
 ## Fehlerberichte
 
