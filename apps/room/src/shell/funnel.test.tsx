@@ -148,6 +148,24 @@ describe('what the room tells Umami (docs/v9/ARCHITECTURE.md, Measurement; rule 
     await ben.unmount()
   })
 
+  test('a card picked and taken back while the line is down counts as no vote', async () => {
+    const world = createWorld({ slug: SLUG })
+    const ann = await openSeat(world, {
+      path: `/room/${SLUG}`,
+      ip: '198.51.100.12',
+      profile: NAMES[0]!,
+    })
+    await world.cut()
+    await world.advance(5000)
+    await ann.click(cardOf(ann, VOTES[0]!))
+    // The held card again takes it back.
+    await ann.click(cardOf(ann, VOTES[0]!))
+    world.restore()
+    await world.advance(60_000)
+    expect(named('vote_cast')).toEqual([])
+    await ann.unmount()
+  })
+
   test('the seat that arrived alone says once that company came; a joiner never does', async () => {
     const world = createWorld({ slug: SLUG })
     const ann = await openSeat(world, {
