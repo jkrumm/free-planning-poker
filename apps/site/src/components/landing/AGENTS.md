@@ -23,4 +23,4 @@
 
 - `test/landing.site.test.ts` (`make site`): every heading and claim is text in the HTML, no "play", the totals' digits, the pause control, the islands and their directives, the nine tiles, the typed decks, the result card drawn in with no script, the free plans against the published comparison pages.
 - `e2e/site/landing.e2e.ts` (`make site-browser`): the demo on idle and its hand-over, the others on reach, JavaScript off, rounds at the table, the pause control, the join field, Back to, `landing_cta` and the demo's events, the stage's boxes.
-- `make lab-site` (CI's `site` job): Lighthouse CI over the beta build, the landing page mobile and desktop; the median holds LCP at most 2.0 s, CLS at most 0.1 and TBT at most 200 ms (`docs/v9/evidence/budgets.md`).
+- `make lab-site` (`nightly.yml`'s job `lab-site`): Lighthouse CI over the beta build, the landing page mobile and desktop; the median holds LCP at most 2.0 s, CLS at most 0.1 and TBT at most 200 ms (`docs/v9/evidence/budgets.md`).

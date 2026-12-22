@@ -6,10 +6,32 @@ name: Publish image
 #   latest              the newest build of master, from a push to master and from a release
 #   <version>, <major>.<minor>   a release (release.yml calls this workflow with the tag it made)
 # The package is public: selfhost.yml pulls it with no login. amd64 only; the arm64 build is a row of nightly.yml's own.
+# A push to master publishes only when it changed an input of the image (`paths`, held to the Dockerfile's COPY lines by
+# scripts/publish-image.test.ts), so `sha-` tags exist for those commits alone; a release and a dispatch always build.
 # Nothing here deploys anything: the beta host's roll-out is deploy-next.yml's, which builds its own image.
 on:
   push:
     branches: [master]
+    paths:
+      - .dockerignore
+      - .github/docker-mirror.sh
+      - .github/workflows/publish-image.yml
+      - package.json
+      - bun.lock
+      - bunfig.toml
+      - tsconfig.base.json
+      - apps/*/package.json
+      - arena/package.json
+      - e2e/package.json
+      - infra/package.json
+      - load/package.json
+      - packages/**
+      - apps/api/**
+      - apps/room/**
+      - apps/site/public/favicon.*
+      - '!**/*.md'
+      - '!**/*.test.ts'
+      - '!**/*.test.tsx'
   workflow_call:
     inputs:
       ref:

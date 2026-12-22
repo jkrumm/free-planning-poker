@@ -62,7 +62,7 @@ TEST_BAIL = $(if $(CI_RUN),,--bail=3)
 UNIT_JUNIT = $(if $(FACTORY_JUNIT_DIR),$(FACTORY_JUNIT_DIR)/unit.xml,coverage/unit-junit.xml)
 # Outside CI the render tests run only where a change can reach them (scripts/render-tests.ts); CI runs all of them.
 RENDER_SKIP = $(if $(CI_RUN),,$(shell bun scripts/render-tests.ts))
-# Not in the unit tier: the arena's entries run in `make arena` (CI's job arena), the planted-fault tests, each of which
+# Not in the unit tier: the arena's entries run in `make arena` (no CI job: the arena closed), the planted-fault tests, each of which
 # spawns lingui, in `make check`.
 ARENA_TESTS = apps/arena/**
 PLANTED_TESTS = **/*.planted.test.ts
@@ -237,7 +237,7 @@ site-run:
 	@$(MAKE) --no-print-directory size-site
 	@$(call step,site tests,bun test apps/site $(TEST_BAIL) --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,site))
 
-site-beta: ## Build apps/site's beta target only, what lab-site measures (CI's site job, part lab)
+site-beta: ## Build apps/site's beta target only, what lab-site measures (nightly.yml's job lab-site)
 	@$(call step,site build (beta),$(call slot,site) env ASTRO_TELEMETRY_DISABLED=1 bun run --filter '@fpp/site' build:beta)
 
 # The statistics page and the landing page in a browser (e2e/site), over make site's fixture-production build: which

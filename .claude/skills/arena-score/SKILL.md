@@ -1,6 +1,6 @@
 ---
 name: arena-score
-description: Score a table arena entry (make arena-score ENTRY=<name>) and fix what its floor fails: reading order, keyboard, reduced motion, frame time, size, colours. Use when building or reviewing an entry under arena/entries, or when CI's arena job is red.
+description: Score a table arena entry (make arena-score ENTRY=<name>) and fix what its floor fails: reading order, keyboard, reduced motion, frame time, size, colours. Use when building or reviewing an entry under arena/entries. No CI job runs it: the arena is closed.
 ---
 
 # Scoring an arena entry

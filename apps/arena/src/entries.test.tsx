@@ -1,6 +1,6 @@
 /**
  * Every entry under arena/entries renders every frame of every scenario without throwing, through the same
- * `checkEntry` the gallery uses. A server render: no browser; it runs in `make arena` (CI job `arena`) and
+ * `checkEntry` the gallery uses. A server render: no browser; it runs in `make arena` (no CI job) and
  * the scorecard (`make arena-score`) judges the rest in Chromium.
  */
 import { describe, expect, test } from 'bun:test'

@@ -5,7 +5,7 @@ name: CI
 #
 # Lanes by a file and a script, not by `paths:` here: a workflow a path filter skips leaves its required check pending
 # forever, while a job skipped by a condition counts as passed (which skips the gate passes is .github/gate.sh's). `lanes` reads .github/lanes and the diff; a lane job
-# (image, e2e, polish, lab-room, site, arena, ui: added by their rows) runs when `needs.lanes.outputs.<lane> == 'true'` and goes into the
+# (image, e2e, polish, site, ui: added by their rows) runs when `needs.lanes.outputs.<lane> == 'true'` and goes into the
 # `needs` of `ci` and into `lane_of` of its script (.github/gate.sh), which is red when a lane said true and its job was
 # skipped. A lane job's `if` starts with `!cancelled()` and names the result of every job it needs: without a status
 # function GitHub adds success() over the whole `needs` chain, and `proven`, skipped on a pull request, skips the job.
@@ -71,7 +71,6 @@ jobs:
     outputs:
       app: ${{ steps.lanes.outputs.app }}
       site: ${{ steps.lanes.outputs.site }}
-      arena: ${{ steps.lanes.outputs.arena }}
     steps:
       # Depth 2: a pull request is checked out as its merge commit, whose first parent is the base it merges into.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -110,24 +109,13 @@ jobs:
           # The interface harness has its own job (ui), on the architecture its baselines are rendered on.
           SKIP_UI: '1'
 
-  # apps/site in two parts, each on its own runner with its own build, so the job takes the longer part, not the sum.
-  # `browser`: make site builds apps/site for production and beta, holds each page's JavaScript to its size budget (make
+  # apps/site: make site builds it for production and beta, holds each page's JavaScript to its size budget (make
   # size-site) and tests the output (scripts, links, page budgets, the draft rule), then the statistics and landing pages
-  # run in a browser (e2e/site). `lab`: the beta build alone, the one Lighthouse measures, then the lab budgets. Astro
-  # runs on Bun (bunx --bun); Node is set up only for Lighthouse. Runs only when lane site changed.
+  # run in a browser (e2e/site). Astro runs on Bun (bunx --bun). The lab budgets (Lighthouse) are nightly.yml's. Runs only
+  # when lane site changed.
   site:
     needs: lanes
     if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.lanes.outputs.site == 'true' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - part: browser
-            build: site
-            test: site-browser
-          - part: lab
-            build: site-beta
-            test: lab-site
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -138,8 +126,8 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - run: make ${{ matrix.build }}
-      # Both parts run the bundled headless shell, cached per Playwright version; their make target installs it.
+      - run: make site
+      # The bundled headless shell, cached per Playwright version; the make target installs it.
       - id: playwright
         run: echo "version=$(jq -r '.devDependencies["@playwright/test"]' e2e/package.json)" >> "$GITHUB_OUTPUT"
       - id: browser
@@ -147,12 +135,7 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-headless-shell
-      # The site's lab budgets (Lighthouse CI; it prints LCP, CLS and TBT) need Node 22.19 or newer.
-      - if: matrix.part == 'lab'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24.24.0
-      - run: make ${{ matrix.test }}
+      - run: make site-browser
 
   # The interface harness (apps/room/test/ui): the room's screens in Chromium inside the pinned Playwright image, with axe,
   # the overflow check and the screenshot comparison (docs/development.md, Interface tests). On arm64, as the mini renders
@@ -192,43 +175,6 @@ jobs:
           path: |
             apps/room/ui-shots
             apps/room/ui-results
-          retention-days: 14
-          if-no-files-found: ignore
-
-  # The table arena: scores the reference entry and every open entry the change touches (.github/arena.sh), in Playwright's
-  # bundled headless shell; the scorecards are an artifact. Playwright runs on the runner's Node (20, which it needs at least).
-  arena:
-    needs: lanes
-    if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.lanes.outputs.arena == 'true' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile
-      - id: playwright
-        run: echo "version=$(jq -r '.devDependencies["@playwright/test"]' e2e/package.json)" >> "$GITHUB_OUTPUT"
-      - id: browser
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-headless-shell-ffmpeg
-      - if: steps.browser.outputs.cache-hit != 'true'
-        run: e2e/node_modules/.bin/playwright install --only-shell chromium ffmpeg
-      - run: .github/arena.sh
-        env:
-          EVENT: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: arena-scores
-          path: arena/scores
           retention-days: 14
           if-no-files-found: ignore
 
@@ -335,16 +281,17 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # The polish suite (e2e/polish, docs/v9/evidence/room-polish.md): the arena's scenarios in the real room over the image of
-  # the `image` job: the screens of 5 and 30 seats, one thumb at 360 px, the overlays, the keyboard round and the reveal's
+  # The polish suite (e2e/polish, docs/v9/evidence/room-polish.md): the arena's scenarios in the real room over a stack
+  # built from the checkout and run as plain processes (E2E_MODE=native, the default), so it starts at once; `e2e` is what
+  # proves the image. It holds: the screens of 5 and 30 seats, one thumb at 360 px, the overlays, the keyboard round and the reveal's
   # frame times. The whole matrix runs nightly. A job of its own, so the end-to-end job keeps its time. Runs only when
   # lane app changed. Three shards, each on its own runner with its own stack, so the job takes the longest of them, not the
   # sum: the thumb cases (selected by title), the rest (every other case of the polish project, so a new file lands in it
   # without a list to edit), and the frame times alone (`--no-deps`: the frames project's dependency would pull the whole
   # suite back in).
   polish:
-    needs: [lanes, image]
-    if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.image.result == 'success' && needs.lanes.outputs.app == 'true' }}
+    needs: lanes
+    if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.lanes.outputs.app == 'true' }}
     strategy:
       fail-fast: false
       matrix:
@@ -361,20 +308,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Docker Hub's anonymous token endpoint timed out on hosted runners; pulls go through a mirror (.github/docker-mirror.sh).
-      - run: .github/docker-mirror.sh
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.24.0
+      - run: .github/postgres.sh 18
       - run: bun install --frozen-lockfile
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: fpp-api-image
-          path: ${{ runner.temp }}
-      - run: docker load --input "${{ runner.temp }}/fpp-api.tar"
       - id: playwright
         run: echo "version=$(jq -r '.devDependencies["@playwright/test"]' e2e/package.json)" >> "$GITHUB_OUTPUT"
       - id: browser
@@ -387,9 +328,7 @@ jobs:
       - run: bun e2e/suite/run.ts ${{ matrix.args }}
         env:
           E2E_CONFIG: e2e/polish/playwright.config.ts
-          E2E_MODE: image
-          E2E_NO_BUILD: '1'
-          E2E_IMAGE: fpp-api:local
+          PG_BIN_DIR: /usr/lib/postgresql/18/bin
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -400,42 +339,9 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # The room shell's lab budgets (docs/v9/evidence/budgets.md): Lighthouse CI against the image of the `image` job, started
-  # from deploy/compose.yml. A job of its own, so it waits for nothing but the image. Runs only when lane app changed.
-  lab-room:
-    needs: [lanes, image]
-    if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.image.result == 'success' && needs.lanes.outputs.app == 'true' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # Docker Hub's anonymous token endpoint timed out on hosted runners; pulls go through a mirror (.github/docker-mirror.sh).
-      - run: .github/docker-mirror.sh
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: package.json
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24.24.0
-      - run: bun install --frozen-lockfile
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: fpp-api-image
-          path: ${{ runner.temp }}
-      - run: docker load --input "${{ runner.temp }}/fpp-api.tar"
-      - id: playwright
-        run: echo "version=$(jq -r '.devDependencies["@playwright/test"]' e2e/package.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-headless-shell
-      - run: make lab-room NO_BUILD=1
-
   # The required check. It runs whatever happened before it and is red when a needed job failed or was cancelled.
   ci:
-    needs: [proven, lanes, check, site, arena, ui, image, e2e, polish, lab-room]
+    needs: [proven, lanes, check, site, ui, image, e2e, polish]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

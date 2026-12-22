@@ -166,7 +166,7 @@ If you cannot watch a browser, read the screenshots under `arena/scores/<name>/s
 
 - One directory, `arena/entries/<name>` (lowercase letters, digits and dashes), and one pull request into `master`. Nothing outside the directory changes. The one exception is a package you need that is not installed: add it with an exact version to `arena/package.json`, commit the `bun.lock` change, and list it in `manifest.dependencies` as `name@version`. The table's own colours (felt, rail, card face, card back, glow) may also change, light and dark together: they are authored in `apps/room/src/basalt.tokens.ts` and `apps/arena/src/game-tokens.css` aliases them as `--fpp-*`.
 - The pull request says your direction in its first line, then the floor table from your scorecard and the frame times, and attaches three screenshots: `laptop-light/30-split-reveal.png`, `phone-dark/9-voting.png` and `wall-light/5-unanimous-reveal.png`.
-- CI scores every open entry a pull request changes (`.github/arena.sh` lists the closed ones) and keeps the scorecards as the artifact `arena-scores`.
+- No CI job scores an entry since the arena closed (2026-12-07): run the scorecard yourself.
 - Commit messages follow `<type>: <subject>`, at most 80 characters, with no scope: for example `feat: a felt table under a lamp`.
 
 ## How entries are judged

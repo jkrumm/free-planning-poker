@@ -18,8 +18,8 @@ result() { jq -r --arg job "$1" '.[$job].result // "missing"' <<<"$needs"; }
 # The lane of .github/lanes whose output selects a job, as ci.yml's `if` of that job says.
 lane_of() {
     case "$1" in
-        site | arena) echo "$1" ;;
-        ui | image | e2e | polish | lab-room) echo app ;;
+        site) echo "$1" ;;
+        ui | image | e2e | polish) echo app ;;
     esac
 }
 
