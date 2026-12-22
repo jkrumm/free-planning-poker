@@ -4,7 +4,8 @@ import type { Tab } from '../../../test/helpers.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
-const { found, table, cardOf, inSettings } = await import('../../../test/helpers.ts')
+const { found, table, cardOf, inSettings, phoneBeside } = await import('../../../test/helpers.ts')
+const { joinGuest } = await import('../../../test/harness.tsx')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -41,6 +42,28 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     expect(resting()).toEqual([false, false])
     await world.advance(6_000)
     expect(ben.maybeById('room-notice')).toBeNull()
+    await close()
+  })
+
+  test('the People sheet of a phone lists the missing by name, the own one without a button, and its pokes rest 2 s too', async () => {
+    const { world, phone, ben, close } = await phoneBeside(71)
+    const cleo = joinGuest(world, { name: 'Cleo', ip: '198.51.100.73' })
+    await world.advance(200)
+    const round = cleo.client.state.getSnapshot().view!.activity.current
+    void cleo.client.send({ type: 'poker.vote', payload: { round, card: '5' } })
+    await world.advance(20_000)
+    await phone.click(phone.byId('phone-people'))
+    const listed = (id: string) =>
+      [...found('panel-sheet')!.querySelectorAll(`[data-testid="${id}"]`)] as HTMLElement[]
+    expect(listed('missing-seat').map((item) => item.textContent?.trim())).toEqual(['Ann', 'Ben'])
+    const [poke, ...others] = listed('poke')
+    expect(others).toEqual([])
+    await phone.click(poke!)
+    expect(ben.byId('room-notice').textContent).toBe('Ann is waiting for your card')
+    expect(poke!.getAttribute('aria-disabled')).toBe('true')
+    await world.advance(2_000)
+    expect(poke!.getAttribute('aria-disabled')).not.toBe('true')
+    cleo.drop()
     await close()
   })
 
