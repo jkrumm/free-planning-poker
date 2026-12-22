@@ -122,7 +122,7 @@ Two tiers prove a screen. Behaviour (what a click does, what the room says) is `
 - **A pull request shows its screens as the committed baselines** (GitHub renders old and new side by side) and lists the files it changed; CI's artifacts `ui-shots-1` and `ui-shots-2` hold every screenshot of the run, half each, and the diffs of a failed one.
 - **JUnit:** `$FACTORY_JUNIT_DIR/ui-<mode>.xml` when the variable is set.
 - **Not in `check-fast`:** one run takes longer than the whole budget of `check-fast`.
-- **The arena's scorecard is unchanged:** it still runs the headless shell natively (`make arena-score`), so its pictures and the room's do not share fonts.
+- **The arena's scorecard** (`make arena-score`) runs the headless shell natively on the mini and inside `test/ui/step.Dockerfile` on a step host, so its pictures depend on where it ran and do not share fonts with the room's baselines.
 - **`basalt-ui shot` renders a named state** (`/test/ui/?state=room--kick`, from `apps/room` after the harness build; the design reviewer's command is in `apps/room/AGENTS.md`). It has no baselines or text overflow check (basalt-ui Issue 4498, whose pseudo-locale is used above), so `apps/room/test/ui` is the comparison.
 
 ## Public scan

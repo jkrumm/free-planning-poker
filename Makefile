@@ -308,6 +308,7 @@ arena-score: ## Score one table entry: make arena-score ENTRY=<name> (writes are
 
 # The whole scoring in one slot, so that a step host builds the gallery it measures.
 arena-score-run:
+	@test -n "$(ENTRY)" || { echo "usage: make arena-score ENTRY=<name>"; exit 2; }
 	@$(MAKE) --no-print-directory arena
 	@rm -rf "arena/scores/$(ENTRY)"
 	@$(call step,arena static checks,bun apps/arena/scripts/static-score.ts $(ENTRY))
