@@ -8,6 +8,10 @@ export const statsStrings = {
   estimatorsNew: { text: 'New users this week' },
   sameDays: 'Same days last week',
   allTime: 'All time',
+  estimates: {
+    allTime: 'Estimates, all time',
+    counted: 'Estimates count everybody at the table in a revealed round, spectators included',
+  },
   consensusRate: {
     text: 'Consensus rate',
     sub: 'Rounds in which the whole table agreed',

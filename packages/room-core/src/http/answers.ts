@@ -64,6 +64,8 @@ export type StatsBody = {
     votes: number
     roomsCreated: number
     consensusRounds: number
+    /** `votes` plus the spectators of the revealed rounds: everybody at the table, as v1 counted. */
+    estimates: number
     /** All-time users, v1's count and the new devices since; absent where no v1 import has run. */
     users?: number
   }

@@ -14,7 +14,12 @@ export type StatsSpan = Omit<Span, 'from' | 'to' | 'estimatorsNew'> & {
 type WeekOverWeek = StatsBody['weekOverWeek']
 
 /** `agreement`, `last7` and `activationByDay` are on the API for readers other than this page. */
-export type Stats = Omit<StatsBody, 'weekOverWeek' | 'agreement' | 'last7' | 'activationByDay'> & {
+export type Stats = Omit<
+  StatsBody,
+  'totals' | 'weekOverWeek' | 'agreement' | 'last7' | 'activationByDay'
+> & {
+  /** `estimates` was added after version 1 began. */
+  totals: Omit<StatsBody['totals'], 'estimates'> & { estimates?: number }
   weekOverWeek: {
     workingDays: WeekOverWeek['workingDays']
     current: StatsSpan
@@ -83,6 +88,7 @@ const stats = object<Stats>({
     votes: count,
     roomsCreated: count,
     consensusRounds: count,
+    estimates: added(count),
     users: added(count),
   }),
   consensusRate: nullable,

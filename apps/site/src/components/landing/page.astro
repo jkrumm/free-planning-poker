@@ -70,7 +70,8 @@ const shot = { words: app, locale: tag, play: words.play }
 const { stats } = await buildSnapshot()
 const TOTALS = [
   { label: proof.users, value: stats.totals.users },
-  { label: proof.estimates, value: stats.totals.votes },
+  // A snapshot from before `estimates` has the votes alone.
+  { label: proof.estimates, value: stats.totals.estimates ?? stats.totals.votes },
 ].flatMap(({ label, value }) =>
   value === undefined ? [] : [{ label, value, figure: format.number(value, { useGrouping: 'always' }) }],
 )

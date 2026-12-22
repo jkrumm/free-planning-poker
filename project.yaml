@@ -106,9 +106,9 @@ about:
         floor: 1000,
       }
     - {
-        label: votes,
+        label: estimates,
         url: 'https://next.free-planning-poker.com/api/stats',
-        path: totals.votes,
+        path: totals.estimates,
         floor: 1000,
       }
   show: true

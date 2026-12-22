@@ -29,6 +29,7 @@ export const METRIC = {
   /** Also the marker of a rolled day: the job writes it for every day it computes, a zero included. */
   rounds: 'rounds',
   votes: 'votes',
+  spectatorSeats: 'spectator_seats',
   roundsConsensus: 'rounds_consensus',
   roundsByVoters: 'rounds_by_voters',
   roundsBySpread: 'rounds_by_spread',
@@ -69,6 +70,14 @@ const METRICS: readonly MetricSpec[] = [
     owner: 'job',
     means:
       "votes cast in the rounds revealed on the day, special cards included; a round imported from v1 adds its summary's count",
+  },
+  {
+    name: METRIC.spectatorSeats,
+    dimension: null,
+    unit: 'seats',
+    owner: 'job',
+    means:
+      'spectators seated at the rounds revealed on the day (`round.spectators`), v1 rounds included. `votes` plus this is `totals.estimates`, everybody at the table; no rate or average reads it',
   },
   {
     name: METRIC.roundsConsensus,

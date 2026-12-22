@@ -98,7 +98,8 @@ export const computeDay = (day: string) =>
     const query = (statement: SQL) =>
       Effect.map(db.execute(statement), (result) => rowsOf<Record<string, unknown>>(result))
     const [rounds = {}] = yield* query(sql`
-    SELECT count(*) AS rounds, count(*) FILTER (WHERE consensus) AS consensus, count(DISTINCT room_id) AS rooms
+    SELECT count(*) AS rounds, count(*) FILTER (WHERE consensus) AS consensus, count(DISTINCT room_id) AS rooms,
+           coalesce(sum(spectators), 0) AS spectators
     FROM fpp.round WHERE revealed_at >= ${from} AND revealed_at < ${to}`)
     const played = yield* query(sql`
     SELECT ${unwrapped(sql`deck`)}->>'id' AS deck, consensus,
@@ -159,6 +160,7 @@ export const computeDay = (day: string) =>
     const out: StatRow[] = [
       { metric: METRIC.rounds, dimension: '', value: num(rounds['rounds']) },
       { metric: METRIC.votes, dimension: '', value: num(votes['votes']) },
+      { metric: METRIC.spectatorSeats, dimension: '', value: num(rounds['spectators']) },
       { metric: METRIC.roundsConsensus, dimension: '', value: num(rounds['consensus']) },
       { metric: METRIC.roomsCreated, dimension: '', value: num(created['rooms']) },
       { metric: METRIC.roomsActivated, dimension: '', value: activated },
@@ -363,6 +365,8 @@ export type WeekOverWeek = Comparison & { readonly workingDays: number }
 export type RolledStats = {
   readonly totals: Pick<WeekFigures, 'rounds' | 'votes' | 'roomsCreated'> & {
     readonly consensusRounds: number
+    /** `votes` plus the spectators of the revealed rounds. */
+    readonly estimates: number
     /** Absent until an import has stored v1's count. */
     readonly users?: number
   }
@@ -431,7 +435,7 @@ export const readStats = (args: { readonly today: string }) =>
       Effect.map(db.execute(statement), (result) => rowsOf<Record<string, unknown>>(result))
     const totals = yield* query(sql`
     SELECT metric, sum(value) AS value FROM fpp.stat_daily
-    WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.votes}, ${METRIC.roomsCreated})
+    WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.votes}, ${METRIC.spectatorSeats}, ${METRIC.roomsCreated})
     GROUP BY metric`)
     const agreed = yield* query(sql`
     SELECT metric, dimension, sum(value) AS value FROM fpp.stat_daily
@@ -523,6 +527,7 @@ export const readStats = (args: { readonly today: string }) =>
         votes: total(METRIC.votes),
         roomsCreated: total(METRIC.roomsCreated),
         consensusRounds,
+        estimates: total(METRIC.votes) + total(METRIC.spectatorSeats),
         ...(users === undefined ? {} : { users: num(users['users']) }),
       },
       consensusRate: compared === 0 ? null : consensusRounds / compared,

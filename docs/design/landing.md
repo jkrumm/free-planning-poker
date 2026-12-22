@@ -42,7 +42,7 @@ The table is the stage: the demo is the room's own table under the hero, running
 |-|-|
 | Free-Planning-Poker.com; estimate your story points; share a link and plan | the owner, 2026-12-21, verdicts v12, v34, v57 |
 | Users (shown once `/api/stats` answers `totals.users`) | `totals.users`: v1's count of `fpp_users` plus the devices new since (`docs/v9/evidence/import-rehearsal.md`); the label and v1's caption "Loved by agile teams worldwide" are v53 |
-| Estimates (148,582 on 2026-12-21) | `/analytics` (`apps/site/src/pages/analytics.astro`): the same build snapshot (`apps/site/src/lib/stats-snapshot.ts`, `totals.votes` of `components/stats/contract.ts`): every vote of every revealed round, v1's imported (`apps/api/src/core/stat-metrics.ts`, `votes`); v1 called them estimations |
+| Estimates | `/analytics` (`apps/site/src/pages/analytics.astro`): the same build snapshot (`apps/site/src/lib/stats-snapshot.ts`, `totals.estimates` of `components/stats/contract.ts`): everybody at the table in every revealed round, spectators included, v1's imported (`apps/api/src/core/stat-metrics.ts`, `votes` and `spectator_seats`); v1 called them estimations and counted the same people (the owner, 2026-12-22: spectators count) |
 | Share a link and plan; no sign-up, unlimited rounds, open source (the close) | the owner, 2026-12-21, verdicts v34, v57; LICENSE |
 | Join existing room; Back to … with this device's rooms | the landing page's ways in (`strings.landing.en.ts`, `join`, `back`; `components/landing/ways.client.ts`, `ways.ts`: `fpp:v9:recent` of this device) |
 | The vote stacks' tones | the result card's (`packages/table/src/voters.tsx`, `toneOf` and `BAR`: talk is warn, offer is the accent), through basalt-ui's `Swatch`, one a stack cut into a block a vote |
