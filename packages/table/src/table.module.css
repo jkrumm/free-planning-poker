@@ -231,16 +231,6 @@
   pointer-events: none;
 }
 
-/*
- * The result's two lists take no resizing: a handle is a tab stop of its own, and nobody widens a column of two.
- * DataTable has no option for it (upstream issue_9625), so its handles are taken out here.
- */
-/* stylelint-disable-next-line selector-disallowed-list -- upstream:9625 */
-.root [data-slot='table-resize'],
-.alone [data-slot='table-resize'] {
-  display: none;
-}
-
 .felt {
   position: absolute;
   inset: var(--rail);

@@ -91,11 +91,7 @@ test('a translated page hydrates its islands with the words its HTML holds', asy
   const shot = page.locator('[data-shot="result"]')
   await shot.hover()
   await expect(shot.locator('astro-island[ssr]')).toHaveCount(0)
-  await expect(shot.locator('[aria-label^="Resize "]')).toHaveCount(0)
-  await expect(shot.locator('[data-slot="table-resize"]').first()).toHaveAttribute(
-    'aria-label',
-    /\S/,
-  )
+  await expect(shot.locator('[data-slot="table-resize"]')).toHaveCount(0)
   expect(errors).toEqual([])
 })
 
