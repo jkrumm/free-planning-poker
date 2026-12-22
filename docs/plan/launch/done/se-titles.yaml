@@ -1,7 +1,9 @@
 title: "Page titles start with the page's subject: the name moves to the end, the glossary entry is a definition, and the landing title names scrum poker"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
+issue: 9330
+outcome: done
 facts:
   why: "Every inner title starts with \"Free Planning Poker - \"; the seven comparisons say the name twice, and 77 of 330 titles pass 60 characters. In de, es, fr and pt-BR the glossary entry is titled \"Planning Poker online\" and its first sentence then says James Grenning invented that in 2002, which is false. The landing page never says \"scrum poker\", the second name of the method."
   what: "apps/site/src/layouts/base.astro, titlePrefix in apps/site/src/strings.*.ts, the social-images integration, apps/site/test/seo.ts, apps/site/src/content/glossary/{de,es,fr,pt-br}/planning-poker.md."
