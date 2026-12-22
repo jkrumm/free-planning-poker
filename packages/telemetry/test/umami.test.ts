@@ -9,15 +9,13 @@ const FORBIDDEN =
 const EVENTS = [
   'landing_cta',
   'demo_round_done',
-  'demo_skip_to_room',
   'article_cta',
   'room_created',
   'room_joined',
+  'table_filled',
   'invite_copied',
   'vote_cast',
-  'round_revealed',
-  'topic_decided',
-  'room_locked',
+  'round_finished',
   'summary_exported',
 ]
 
@@ -80,9 +78,8 @@ describe('the registry of Umami events', () => {
     expect(freeProperties({ planted: { flag: 'boolean', kind: ['a', 'b-c', '2-4'] } })).toEqual([])
   })
 
-  test('the demo events carry nothing, and an article names its kind of page from a closed list', () => {
+  test('the demo event carries nothing, and an article names its kind of page from a closed list', () => {
     expect(UMAMI.demo_round_done).toEqual({})
-    expect(UMAMI.demo_skip_to_room).toEqual({})
     expect(UMAMI.article_cta).toEqual({ page_type: ['guide', 'glossary', 'vs', 'blog', 'docs'] })
   })
 
@@ -90,11 +87,10 @@ describe('the registry of Umami events', () => {
     const inRoom: UmamiEvent[] = [
       'room_created',
       'room_joined',
+      'table_filled',
       'invite_copied',
       'vote_cast',
-      'round_revealed',
-      'topic_decided',
-      'room_locked',
+      'round_finished',
       'summary_exported',
     ]
     for (const event of inRoom) expect(Object.keys(UMAMI[event])).toContain('activity')
@@ -123,9 +119,9 @@ describe('the browser facade', () => {
   test('track calls umami.track with the event and its data when the script is present', () => {
     const calls: unknown[][] = []
     host.umami = { track: (...args: unknown[]) => calls.push(args) }
-    track('round_revealed', { activity: 'poker', votes: '2-4', consensus: true })
+    track('round_finished', { activity: 'poker', nth: 'first', votes: '2-4', consensus: true })
     expect(calls).toEqual([
-      ['round_revealed', { activity: 'poker', votes: '2-4', consensus: true }],
+      ['round_finished', { activity: 'poker', nth: 'first', votes: '2-4', consensus: true }],
     ])
   })
 
