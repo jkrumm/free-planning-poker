@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
 import { Effect } from 'effect'
+import { ATTR, EVENT } from '@fpp/telemetry/names'
 import { createApp } from '../http/app.ts'
 import {
   HEALTHY,
@@ -170,7 +171,7 @@ describe('the open tables', () => {
 describe('the tick', () => {
   test('fills the days it missed, then rolls today, and yesterday once more after midnight', async () => {
     await client.db.execute(sql`DELETE FROM fpp.stat_daily`)
-    const tick = (iso: string) => client.run(rollupTick({ now: at(iso) }))
+    const tick = (iso: string) => client.run(rollupTick({ now: at(iso), record: () => {} }))
 
     expect(await tick('2026-06-10T12:00:00Z')).toEqual({
       days: [...FIXTURE_DAYS],
@@ -206,6 +207,7 @@ describe('the tick', () => {
     const first = client.run(
       rollupTick({
         now,
+        record: () => {},
         compute: (day) =>
           Effect.flatMap(
             Effect.promise(async () => {
@@ -221,6 +223,7 @@ describe('the tick', () => {
     const second = await other.run(
       rollupTick({
         now,
+        record: () => {},
         compute: (day) =>
           Effect.suspend(() => {
             ranByB += 1
@@ -235,7 +238,7 @@ describe('the tick', () => {
     expect(ranByA).toBe(1)
 
     // The lock is released with the transaction: the other runner works at its next tick.
-    expect(await other.run(rollupTick({ now }))).toEqual({
+    expect(await other.run(rollupTick({ now, record: () => {} }))).toEqual({
       days: ['2026-06-13'],
       contended: false,
     })
@@ -477,5 +480,91 @@ describe('the retention metrics', () => {
     // 2026-05-02: h is seen again, and it is its second day.
     expect(of('2026-05-02', METRIC.estimatorsNew)).toBe(0)
     expect(of('2026-05-02', METRIC.estimatorsReturned)).toBe(1)
+  })
+})
+
+describe('the day that closed', () => {
+  /** Rolls a tick the morning after each day, over a table holding exactly `days`, and returns the events. */
+  const closing = async (days: Record<string, { estimators: number; rounds: number }>) => {
+    await client.db.execute(sql`DELETE FROM fpp.stat_daily`)
+    // One row to start from; every tick then rolls the days up to its own through `compute`.
+    const [first = ''] = Object.keys(days)
+    await client.run(upsertDailyStat({ day: first, metric: METRIC.rounds, value: 0 }))
+    const events: string[] = []
+    for (const day of Object.keys(days)) {
+      await client.run(
+        rollupTick({
+          now: at(`${addDays(day, 1)}T00:30:00Z`),
+          // The given counts stand for the day's rounds.
+          compute: (of) =>
+            Effect.succeed(
+              [METRIC.estimators, METRIC.rounds].map((metric) => ({
+                metric,
+                dimension: '',
+                value: days[of]?.[metric as 'estimators' | 'rounds'] ?? 0,
+              })),
+            ),
+          record: (name) => events.push(`${day} ${name}`),
+        }),
+      )
+    }
+    return events
+  }
+  const NORMAL = { estimators: 19, rounds: 21 }
+  const FEW_PEOPLE = { estimators: 18, rounds: 21 }
+  const FEW_ROUNDS = { estimators: 19, rounds: 20 }
+  const lows = (events: string[]) => events.filter((event) => event.endsWith(EVENT.DAY_LOW))
+
+  test('each day closes once with its counts, and a second tick says nothing', async () => {
+    await client.db.execute(sql`DELETE FROM fpp.stat_daily`)
+    const events: unknown[] = []
+    const tick = (iso: string) =>
+      client.run(rollupTick({ now: at(iso), record: (name, attrs) => events.push([name, attrs]) }))
+    await tick('2026-06-02T00:30:00Z')
+    await tick('2026-06-02T01:30:00Z')
+    expect(events).toEqual([
+      [
+        EVENT.DAY_CLOSED,
+        {
+          [ATTR.DAY_ROOMS]: expect.any(Number),
+          [ATTR.DAY_ROUNDS]: EXPECTED['2026-06-01']!.rounds,
+          [ATTR.DAY_ESTIMATORS]: EXPECTED['2026-06-01']!.estimators,
+        },
+      ],
+    ])
+  })
+
+  test('one low working day says nothing, the second in a row is low', async () => {
+    // Monday to Wednesday.
+    const one = await closing({
+      '2026-06-01': NORMAL,
+      '2026-06-02': FEW_PEOPLE,
+      '2026-06-03': NORMAL,
+    })
+    expect(one).toHaveLength(3)
+    expect(lows(one)).toEqual([])
+    const two = await closing({ '2026-06-01': FEW_PEOPLE, '2026-06-02': FEW_ROUNDS })
+    expect(lows(two)).toEqual([`2026-06-02 ${EVENT.DAY_LOW}`])
+  })
+
+  test('a weekend says nothing, and Monday counts on from Friday', async () => {
+    const none = { estimators: 0, rounds: 0 }
+    const events = await closing({
+      '2026-06-05': FEW_PEOPLE,
+      '2026-06-06': none,
+      '2026-06-07': none,
+      '2026-06-08': FEW_PEOPLE,
+    })
+    expect(lows(events)).toEqual([`2026-06-08 ${EVENT.DAY_LOW}`])
+  })
+
+  test('the days from 24 December to 3 January are left out', async () => {
+    const events = await closing({
+      '2026-12-23': FEW_PEOPLE,
+      '2026-12-24': FEW_PEOPLE,
+      '2027-01-01': FEW_PEOPLE,
+      '2027-01-04': FEW_PEOPLE,
+    })
+    expect(lows(events)).toEqual([`2027-01-04 ${EVENT.DAY_LOW}`])
   })
 })

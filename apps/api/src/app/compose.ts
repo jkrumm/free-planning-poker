@@ -5,7 +5,7 @@
  * pool closes.
  */
 import type { RoomRuntime } from '@fpp/room-core/server'
-import { SPAN } from '@fpp/telemetry/names'
+import { EVENT, SPAN } from '@fpp/telemetry/names'
 import { HttpClientLive, bootRuntime } from 'basalt-server/effect'
 import { loggingLayer, tracingLayer } from 'basalt-server/effect/tracing'
 import { createHealth, type Health, type Lifecycle } from 'basalt-server/lifecycle'
@@ -77,7 +77,9 @@ const compose = (env: Env, deps: Deps, health: Health) =>
       ),
     )
     yield* Layer.build(expiryJob({ now, failed: failed('expiry', 'sweep') }))
-    yield* Layer.build(rollupJob({ now, failed: failed('rollup', 'tick') }))
+    yield* Layer.build(
+      rollupJob({ now, record: server.recordEvent, failed: failed('rollup', 'tick') }),
+    )
     const clock = timerClock({
       now: deps.now,
       failed: (error) => telemetry.failure(error, { action: 'timer' }),
@@ -85,6 +87,15 @@ const compose = (env: Env, deps: Deps, health: Health) =>
     yield* Effect.addFinalizer(() => Effect.sync(() => clock.stop()))
 
     let runtime: RoomRuntime | undefined
+    // What the last probe found, so an outage records one event when it starts and one when it ends.
+    let postgresAway = false
+    const probed = (away: boolean) => {
+      if (away !== postgresAway)
+        server.recordEvent(away ? EVENT.HEALTH_DEGRADED : EVENT.HEALTH_RESTORED)
+      postgresAway = away
+      health.setReason('postgres', away ? POSTGRES_AWAY : null)
+      return health.report()
+    }
     const rooms = postgresRooms({
       run,
       scope,
@@ -137,10 +148,7 @@ const compose = (env: Env, deps: Deps, health: Health) =>
           health: () =>
             health.report().status === 'draining'
               ? Promise.resolve(health.report())
-              : rooms.health().then((postgres) => {
-                  health.setReason('postgres', postgres === 'ok' ? null : POSTGRES_AWAY)
-                  return health.report()
-                }),
+              : rooms.health().then((postgres) => probed(postgres !== 'ok')),
         })
       },
       rooms: rooms.directory,

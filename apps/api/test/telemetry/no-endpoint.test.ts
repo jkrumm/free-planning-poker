@@ -8,6 +8,7 @@ import { parseSlug } from '@fpp/room-core/types'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { EVENT } from '@fpp/telemetry/names'
 import { freePort } from 'basalt-server/test'
 import { parseEnv } from '../../src/env.ts'
 import { startTelemetry } from 'basalt-server/telemetry'
@@ -103,7 +104,7 @@ test('with no endpoint the same round builds no SDK, sends nothing and writes no
   }
 })
 
-test('the API process with no endpoint starts, answers and writes nothing but its startup line', async () => {
+test('the API process with no endpoint starts, answers and writes its startup line and the outage', async () => {
   const port = await freePort()
   const entry = join(import.meta.dir, '..', '..', 'src', 'main.ts')
   // A room app build, so the start has no reason to warn about its absence.
@@ -136,5 +137,9 @@ test('the API process with no endpoint starts, answers and writes nothing but it
     child.kill()
     await child.exited
   }
-  expect(await new Response(child.stderr).text()).toBe('')
+  // The probe found no Postgres: that one error is the operator's line, and there is no other.
+  const lines = (await new Response(child.stderr).text()).trimEnd().split('\n')
+  expect(lines.map((line) => (JSON.parse(line) as { msg: string }).msg)).toEqual([
+    EVENT.HEALTH_DEGRADED,
+  ])
 })

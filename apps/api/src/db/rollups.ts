@@ -224,6 +224,31 @@ export const rollupDay = (args: { readonly day: string; readonly compute?: Compu
     )
   }).pipe(Effect.orDie)
 
+export type DayCounts = {
+  readonly rooms: number
+  readonly rounds: number
+  readonly estimators: number
+}
+
+/** A rolled day's counts from `stat_daily`; `rooms` are those with a revealed round. Undefined for a day not rolled. */
+export const readDayCounts = (day: string) =>
+  Effect.gen(function* () {
+    const db = yield* Db
+    const rows = rowsOf<{ metric: string; value: unknown }>(
+      yield* db.execute(sql`
+      SELECT metric, value FROM fpp.stat_daily
+      WHERE day = ${day}::date AND dimension = ''
+        AND metric IN (${METRIC.roomsActive}, ${METRIC.rounds}, ${METRIC.estimators})`),
+    )
+    const of = (metric: string) => num(rows.find((row) => row.metric === metric)?.value)
+    if (!rows.some((row) => row.metric === METRIC.rounds)) return undefined
+    return {
+      rooms: of(METRIC.roomsActive),
+      rounds: of(METRIC.rounds),
+      estimators: of(METRIC.estimators),
+    } satisfies DayCounts
+  }).pipe(Effect.orDie)
+
 /** Raises `day`'s peak of open tables to `open` where it is higher; one statement, so two containers can both write. */
 export const recordOpenTables = (args: { readonly day: string; readonly open: number }) =>
   Effect.gen(function* () {

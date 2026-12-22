@@ -5,7 +5,14 @@
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
-import { freePort, startTestCluster, type TestCluster, until } from 'basalt-server/test'
+import { ATTR, EVENT } from '@fpp/telemetry/names'
+import {
+  freePort,
+  recordingTelemetry,
+  startTestCluster,
+  type TestCluster,
+  until,
+} from 'basalt-server/test'
 import type { DbClient } from './db.ts'
 import { createRoom, eventOf, prepare, query, roomIdOf, startApi, storedSeq } from './api.ts'
 import { join, ORIGIN, type TestClient, upgradeStatus } from './contract/client.ts'
@@ -19,12 +26,15 @@ if (!/^\d+$/.test(outageInput) || !Number.isSafeInteger(OUTAGE_MS) || OUTAGE_MS 
 
 let cluster: TestCluster
 let db: DbClient
+let recording: ReturnType<typeof recordingTelemetry>
 let api: Awaited<ReturnType<typeof startApi>>
 const open: TestClient[] = []
 
 beforeAll(async () => {
   cluster = await startTestCluster()
   db = await prepare(cluster.url)
+  // Before the API is built: the providers it takes are the process's at that moment.
+  recording = recordingTelemetry()
   api = await startApi(cluster.url, await freePort())
 }, 60_000)
 
@@ -33,7 +43,18 @@ afterAll(async () => {
   await api?.stop()
   await db?.close()
   await cluster?.stop()
+  recording?.stop()
 })
+
+/** The health events recorded so far, by name and severity. */
+const healthEvents = () =>
+  recording.logs
+    .filter((record) =>
+      [EVENT.HEALTH_DEGRADED, EVENT.HEALTH_RESTORED].some(
+        (name) => record.attributes[ATTR.EVENT_NAME] === name,
+      ),
+    )
+    .map((record) => [record.attributes[ATTR.EVENT_NAME], record.severityText])
 
 let ids = 0
 const cmd = (client: TestClient, type: string, payload: Record<string, unknown>) => {
@@ -71,6 +92,7 @@ test(
 
     const created = await api.http('/rooms', { method: 'POST', body: '{}' })
     expect([created.status, await created.json()]).toEqual([503, { error: 'unavailable' }])
+    expect(await health()).toBe('degraded')
     expect(await health()).toBe('degraded')
     // An address this process never resolved cannot be looked up now: the upgrade says try again.
     expect(await upgradeStatus(api.port, '/api/ws/900002', ORIGIN)).toBe(503)
@@ -117,6 +139,11 @@ test(
     )
     expect(titles).toEqual([{ title: 'Later' }])
     expect(await health()).toBe('ok')
+    expect(await health()).toBe('ok')
+    expect(healthEvents()).toEqual([
+      [EVENT.HEALTH_DEGRADED, 'ERROR'],
+      [EVENT.HEALTH_RESTORED, 'INFO'],
+    ])
     expect((await api.http('/rooms', { method: 'POST', body: '{}' })).status).toBe(201)
   },
   OUTAGE_MS + 15_000,

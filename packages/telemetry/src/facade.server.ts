@@ -97,7 +97,12 @@ const SCOPE_SPANS: Record<ScopeKind, string> = {
   hold: SPAN.SEAT_HOLD,
 }
 
-const WARNING_EVENTS: ReadonlySet<EventName> = new Set([EVENT.ROOM_LOST])
+/** The events that are not information: everything else is recorded as INFO. */
+const EVENT_SEVERITY: Partial<Record<EventName, Severity>> = {
+  [EVENT.HEALTH_DEGRADED]: 'high',
+  [EVENT.ROOM_LOST]: 'medium',
+  [EVENT.DAY_LOW]: 'medium',
+}
 
 const MS_BUCKETS = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000, 2500]
 const SEAT_BUCKETS = [1, 2, 3, 5, 8, 10, 15, 20]
@@ -324,7 +329,7 @@ export function createServerTelemetry(config: ServerTelemetryConfig): ServerTele
       const body = [name, ...Object.entries(attrs).map(([key, value]) => `${key}=${value}`)].join(
         ' ',
       )
-      emit(WARNING_EVENTS.has(name) ? 'medium' : 'low', body, { ...attrs, [ATTR.EVENT_NAME]: name })
+      emit(EVENT_SEVERITY[name] ?? 'low', body, { ...attrs, [ATTR.EVENT_NAME]: name })
     },
   }
 }

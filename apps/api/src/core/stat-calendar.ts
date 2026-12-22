@@ -61,3 +61,20 @@ export function workingWeeks(today: string): {
     previous: { from: before, to: addDays(before, workingDays - 1) },
   }
 }
+
+/** The days from 24 December to 3 January, when teams are away and a low day says nothing. */
+const isHolidaySeason = (day: string): boolean => {
+  const monthDay = day.slice(5)
+  return monthDay >= '12-24' || monthDay <= '01-03'
+}
+
+/** Monday to Friday in UTC, outside the holiday season: a day whose numbers can be called low. */
+export const isCountedWorkingDay = (day: string): boolean =>
+  isoWeekday(day) <= 5 && !isHolidaySeason(day)
+
+/** The latest counted working day before `day`: across a weekend or the holidays, the one before them. */
+export function previousCountedWorkingDay(day: string): string {
+  let before = addDays(day, -1)
+  while (!isCountedWorkingDay(before)) before = addDays(before, -1)
+  return before
+}
