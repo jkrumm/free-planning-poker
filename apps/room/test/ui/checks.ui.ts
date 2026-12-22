@@ -41,13 +41,13 @@ test('the overflow check names a planted label by its test id', async ({ page })
 
 test('axe finds a planted contrast violation as color-contrast', async ({ page }) => {
   await mount(page, SCREEN)
-  expect((await accessibilityFindings(page)).failing).toEqual([])
+  expect(await accessibilityFindings(page)).toEqual([])
   await page.evaluate(plant, {
     id: 'planted-faint',
     style: 'color:#bbb;background:#fff',
     text: 'faint',
   })
-  expect((await accessibilityFindings(page)).failing.join('\n')).toContain('serious color-contrast')
+  expect((await accessibilityFindings(page)).join('\n')).toContain('serious color-contrast')
 })
 
 /** The fonts of the pinned image that hold Han glyphs; basalt-ui's own stack names the platforms' ones. */
