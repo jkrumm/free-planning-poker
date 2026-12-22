@@ -5,7 +5,7 @@ import type { ChromeStrings } from './strings.en.ts'
 import type { LandingWords } from './strings.landing.en.ts'
 
 export const chromeDe: ChromeStrings = {
-  homeTitle: 'Free Planning Poker Online | Ohne Anmeldung',
+  homeTitle: 'Free Planning Poker Online | Scrum Poker ohne Anmeldung',
   navLabel: 'Hauptnavigation',
   footerLabel: 'Fußzeile',
   draftLine: 'Entwurf: Diese Seite ist noch nicht veröffentlicht.',
@@ -99,7 +99,7 @@ export const chromeDe: ChromeStrings = {
 
 export const landingDe: LandingWords = {
   description:
-    'Free-Planning-Poker.com: Schätze deine Storypoints. Teile einen Link und plane. Ohne Anmeldung, unbegrenzte Runden, Open Source.',
+    'Free-Planning-Poker.com: Scrum Poker für deine Storypoints. Teile einen Link und plane. Ohne Anmeldung, unbegrenzte Runden, Open Source.',
   motion: { pause: 'Bewegung pausieren', play: 'Bewegung fortsetzen' },
   hero: {
     mark: 'Free-Planning-Poker.com',

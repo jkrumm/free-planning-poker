@@ -3,7 +3,7 @@
 import type { ArticleWords } from './strings.frame.ts'
 
 export const article: ArticleWords = {
-  titlePrefix: 'Free Planning Poker - ',
+  titleSuffix: ' | Free Planning Poker',
   questionsHeading: '常见问题',
   updatedLabel: '更新于',
   byline: { author: '作者 {name}', readingTime: '阅读约 {minutes} 分钟' },

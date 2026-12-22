@@ -64,9 +64,9 @@ export function socialImages(): AstroIntegration {
           const description = metaProperty(html, 'og:description')
           if (image === undefined || title === undefined || description === undefined)
             throw new Error(`${rel}: no og:image, og:title or og:description`)
-          // The picture names the site once, in its own line: the title is drawn without the page title's brand prefix.
-          const drawn = title.startsWith(strings.titlePrefix)
-            ? title.slice(strings.titlePrefix.length)
+          // The picture names the site once, in its own line: the title is drawn without the page title's brand suffix.
+          const drawn = title.endsWith(strings.titleSuffix)
+            ? title.slice(0, -strings.titleSuffix.length)
             : title
           for (const { url, size } of [
             { url: image, size: socialImageSize },

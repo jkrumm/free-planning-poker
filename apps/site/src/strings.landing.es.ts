@@ -5,7 +5,7 @@ import type { ChromeStrings } from './strings.en.ts'
 import type { LandingWords } from './strings.landing.en.ts'
 
 export const chromeEs: ChromeStrings = {
-  homeTitle: 'Free Planning Poker online | Sin registro',
+  homeTitle: 'Free Planning Poker online | Scrum poker sin registro',
   navLabel: 'Navegación principal',
   footerLabel: 'Pie de página',
   draftLine: 'Borrador: esta página aún no está publicada.',
@@ -99,7 +99,7 @@ export const chromeEs: ChromeStrings = {
 
 export const landingEs: LandingWords = {
   description:
-    'Free-Planning-Poker.com: estima tus puntos de historia. Comparte un enlace y planifica. Sin registro, rondas ilimitadas, código abierto.',
+    'Free-Planning-Poker.com: scrum poker para tus puntos de historia. Comparte un enlace y planifica. Sin registro, rondas ilimitadas, código abierto.',
   motion: { pause: 'Pausar el movimiento', play: 'Reanudar el movimiento' },
   hero: {
     mark: 'Free-Planning-Poker.com',

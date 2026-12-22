@@ -104,8 +104,22 @@ function lengthProblems(
   return length < min || length > max ? [`${name} is ${length} units, not ${min} to ${max}`] : []
 }
 
+/** The product's name as a title writes it, the domain form included. */
+const productName = /free[ -]planning[ -]poker/gi
+
+/** The landing page is the product's own page; a comparison names it as one of its two subjects ("Free Planning Poker vs X"). */
+const mayBeginWithName = /^\/(?:vs\/[^/]+)?$/
+
+function nameProblems(page: PageFacts): string[] {
+  const found = [...page.title.matchAll(productName)]
+  if (found.length > 1) return [`title names the product ${found.length} times`]
+  return found[0]?.index === 0 && !mayBeginWithName.test(kindOf(page.file))
+    ? ["title begins with the product's name, not with the page's subject"]
+    : []
+}
+
 export function titleProblems(page: PageFacts): string[] {
-  const problems = lengthProblems('title', page.title, titleLimits)
+  const problems = [...lengthProblems('title', page.title, titleLimits), ...nameProblems(page)]
   if (page.ogTitle !== page.title) problems.push('og:title is not the title')
   return problems
 }

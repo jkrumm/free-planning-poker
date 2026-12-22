@@ -5,7 +5,7 @@ import type { ChromeStrings } from './strings.en.ts'
 import type { LandingWords } from './strings.landing.en.ts'
 
 export const chromeZh: ChromeStrings = {
-  homeTitle: 'Free Planning Poker 在线 | 无需注册',
+  homeTitle: 'Free Planning Poker 在线 | Scrum Poker，无需注册',
   navLabel: '主导航',
   footerLabel: '页脚',
   draftLine: '草稿：本页面尚未发布。',
@@ -99,7 +99,7 @@ export const chromeZh: ChromeStrings = {
 
 export const landingZh: LandingWords = {
   description:
-    'Free-Planning-Poker.com：估算你的故事点。分享链接即可规划，无需注册，轮数不限，开源。',
+    'Free-Planning-Poker.com：用 scrum poker 估算你的故事点。分享链接即可规划，无需注册，轮数不限，开源。',
   motion: { pause: '暂停动效', play: '恢复动效' },
   hero: {
     mark: 'Free-Planning-Poker.com',

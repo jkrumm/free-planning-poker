@@ -4,7 +4,7 @@ import { strings } from './strings.en.ts'
 import { extras, type ArticleWords } from './strings.frame.ts'
 
 const english: ArticleWords = {
-  titlePrefix: strings.titlePrefix,
+  titleSuffix: strings.titleSuffix,
   questionsHeading: strings.questionsHeading,
   updatedLabel: strings.updatedLabel,
   byline: strings.byline,
@@ -42,11 +42,11 @@ test.each(files)('%s fills every English key with words of its own', async (name
   const translated = leaves(article)
   expect(translated.map(([path]) => path).toSorted()).toEqual([...reference.keys()].toSorted())
   expect(translated.filter(([, value]) => value.trim() === '')).toEqual([])
-  expect(article.titlePrefix).toBe(english.titlePrefix)
-  // The title prefix is the brand: the same in every language, as checked above.
+  expect(article.titleSuffix).toBe(english.titleSuffix)
+  // The title suffix is the brand: the same in every language, as checked above.
   const untranslated = translated.filter(
     ([path, value]) =>
-      path !== 'titlePrefix' && value.split(' ').length > 3 && value === reference.get(path),
+      path !== 'titleSuffix' && value.split(' ').length > 3 && value === reference.get(path),
   )
   expect(untranslated).toEqual([])
 })

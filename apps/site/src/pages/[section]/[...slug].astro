@@ -14,7 +14,7 @@ import DefinedTermSet from '../../components/schema/defined-term-set.astro'
 import Base from '../../layouts/base.astro'
 import ComparisonTable from '../../components/comparison-table.astro'
 import Questions from '../../components/schema/questions.astro'
-import type { VsData } from '../../lib/entry-schema.ts'
+import type { GlossaryData, VsData } from '../../lib/entry-schema.ts'
 import { linkedPillar } from '../../lib/entries.ts'
 import { guideClusters } from '../../lib/entry-schema.ts'
 import { figureCover } from '../../lib/figures.ts'
@@ -107,7 +107,7 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
       {section === 'glossary' && (
         <DefinedTerm
           slot="structured-data"
-          name={entry.data.title}
+          name={(entry.data as GlossaryData).term ?? entry.data.title}
           description={entry.data.description}
           path={localePath(locale, `/glossary/${entry.slug}`)}
           setPath={localePath(locale, '/glossary')}
@@ -157,7 +157,7 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
         description={glossaryIndex.description}
         path={localePath(locale, '/glossary')}
         terms={entries.map((item) => ({
-          name: item.data.title,
+          name: (item.data as GlossaryData).term ?? item.data.title,
           description: item.data.description,
           path: localePath(locale, `/glossary/${item.slug}`),
         }))}

@@ -51,7 +51,7 @@ describe('a build with German published', () => {
     ])
       expect(hosting).toContain(`>${heading.heading}</h2>`)
     expect(hosting).toContain(`<h1>${german.selfHosting.heading}</h1>`)
-    expect(hosting).toContain('Free Planning Poker - Self-Hosting')
+    expect(hosting).toContain('Self-Hosting | Free Planning Poker')
     const contact = await read('de/contact.html')
     expect(contact).toContain(`data-sending="${german.contact.status.sending}"`)
     expect(contact).toContain(`data-unavailable="${german.contact.status.unavailable}"`)

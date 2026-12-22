@@ -7,7 +7,7 @@ import type { Words } from './strings.words.ts'
 
 export const landing = {
   description:
-    'Free-Planning-Poker.com: estimate your story points. Share a link and plan. No sign-up, unlimited rounds, open source.',
+    'Free-Planning-Poker.com: scrum poker for your story points. Share a link and plan. No sign-up, unlimited rounds, open source.',
   // The quiet control that stops the page's loops (WCAG 2.2.2).
   motion: { pause: 'Pause motion', play: 'Resume motion' },
   hero: {

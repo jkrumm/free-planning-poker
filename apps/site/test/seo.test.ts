@@ -92,6 +92,20 @@ describe('title and description', () => {
     expect([...titleProblems(page()), ...descriptionProblems(page())]).toEqual([])
   })
 
+  test("the product's name twice in a title fails", () => {
+    const title = 'Free Planning Poker - Free Planning Poker vs X'
+    expect(titleProblems(page({ title }))).toEqual(['title names the product 2 times'])
+  })
+
+  test('a title may begin with the name on a landing or comparison page only', () => {
+    const title = 'Free Planning Poker - Self-Hosting'
+    expect(titleProblems(page({ file: 'self-hosting.html', title }))).toEqual([
+      "title begins with the product's name, not with the page's subject",
+    ])
+    for (const file of ['index.html', 'de.html', 'vs/x.html', 'zh/vs/x.html'])
+      expect(titleProblems(page({ file, title }))).toEqual([])
+  })
+
   test('a title too short or too long fails', () => {
     expect(titleProblems(page({ title: 'Short' }))).toEqual(['title is 5 units, not 10 to 90'])
     expect(titleProblems(page({ title: 'x'.repeat(91) }))).toHaveLength(1)

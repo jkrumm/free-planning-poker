@@ -15,7 +15,7 @@ type Extras = {
 export type ArticleWords = Words<
   Pick<
     typeof strings,
-    | 'titlePrefix'
+    | 'titleSuffix'
     | 'questionsHeading'
     | 'updatedLabel'
     | 'byline'

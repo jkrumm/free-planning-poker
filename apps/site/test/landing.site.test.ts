@@ -112,7 +112,7 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     // The join field is behind its button, and "Back to" waits for a device that has rooms, its line held open.
     expect(html).toMatch(/<details[^>]*data-join[\s\S]*?<summary/)
     expect(html).toMatch(/<nav[^>]*data-back-rooms[^>]*hidden/)
-    expect(html).toContain('<title>Free Planning Poker Online | No Sign-Up</title>')
+    expect(html).toContain('<title>Free Planning Poker Online | Scrum Poker, No Sign-Up</title>')
   })
 
   test('the sections of the page, with no questions and no cookie claim', async () => {
