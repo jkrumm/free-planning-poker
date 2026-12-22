@@ -149,7 +149,8 @@ const Panel = memo(
 
 /**
  * The countdown to an automatic reveal as a ring on the reveal button: how much of it is left, 0 to 1.
- * upstream:issue_9251 - basalt-ui Ring always draws its label and has no arc-only mode; replace this with Ring when it does.
+ * Not basalt-ui's Ring: its tone sets the arc's ink, so no arc takes the ink of the primary reveal button, and Base
+ * UI's progress would join the first seat.
  */
 function CountdownRing({ left }: { readonly left: number }) {
   return (

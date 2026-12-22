@@ -11,7 +11,7 @@ A content page is static HTML from `basalt-ui/static`, and JavaScript is an isla
 
 ## Wiring
 
-- One integration wires the site: `integrations: [react(), basaltAstro()]`. Never add `@tailwindcss/vite`, `basalt-ui/static.css` or an `@source` line for a basalt subpath by hand: `basaltAstro()` writes `.basalt/sources.css` from the site's own imports. [type:BasaltAstroOptions]
+- One integration wires the site: `integrations: [react(), basaltAstro()]`. Never add `@tailwindcss/vite`, `basalt-ui/static.css` or an `@source` line for a basalt subpath by hand: `basaltAstro()` writes `.basalt/sources.css` from the basalt-ui subpaths the site's own imports and those of the workspace libraries it depends on reach. [type:BasaltAstroOptions]
 - `<BasaltFonts />` sits in the layout head. A site with its own faces passes `fonts: false` and sets them in the `fonts` key of the series file (`sans`, `head`, `mono`); a script beyond Latin names its `subsets`. [type:BasaltAstroOptions]
 
 ## Islands

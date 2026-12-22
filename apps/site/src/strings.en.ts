@@ -51,6 +51,7 @@ export const strings = {
     },
   },
   menuLabel: 'Menu',
+  skipLabel: 'Skip to content',
   theme: {
     group: 'Color scheme',
     options: { light: 'Light', dark: 'Dark', auto: 'System' },
@@ -158,6 +159,7 @@ export type ChromeStrings = Words<
     | 'footerLabel'
     | 'draftLine'
     | 'menuLabel'
+    | 'skipLabel'
     | 'theme'
     | 'start'
     | 'pages'

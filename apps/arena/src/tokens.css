@@ -1,5 +1,5 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
-/* basalt-ui 3.41.0 — `basalt-ui tokens:css` */
+/* basalt-ui 3.42.0 — `basalt-ui tokens:css` */
 :root,
 :root[data-theme='light'] {
   color-scheme: light;
@@ -63,8 +63,8 @@
     --basalt-hairline: color-mix(in srgb, var(--basalt-ink) 9%, transparent);
     --basalt-input: color-mix(in srgb, var(--basalt-ink) 20%, transparent);
     --basalt-ink: #e5e5e9;
-    --basalt-ink-muted: #d4d4d8;
-    --basalt-ink-faint: #a7a7aa;
+    --basalt-ink-muted: #b6b6b9;
+    --basalt-ink-faint: #a1a1a5;
     --basalt-brand: #a2c3f0;
     --basalt-brand-fill: #4374a6;
     --basalt-on-brand: #ffffff;
@@ -111,8 +111,8 @@
       --basalt-hairline: color-mix(in srgb, var(--basalt-ink) 9%, transparent);
       --basalt-input: color-mix(in srgb, var(--basalt-ink) 20%, transparent);
       --basalt-ink: #e5e5e9;
-      --basalt-ink-muted: #d4d4d8;
-      --basalt-ink-faint: #a7a7aa;
+      --basalt-ink-muted: #b6b6b9;
+      --basalt-ink-faint: #a1a1a5;
       --basalt-brand: #a2c3f0;
       --basalt-brand-fill: #4374a6;
       --basalt-on-brand: #ffffff;
@@ -246,8 +246,8 @@
   --basalt-stagger: 0ms;
 }
 @media (prefers-contrast: more) {
-  :root:not([data-theme]),
-  :root[data-theme='light'] {
+  :root:not([data-contrast]):not([data-theme]),
+  :root:not([data-contrast])[data-theme='light'] {
     --basalt-hairline: color-mix(in srgb, var(--basalt-ink) 35%, transparent);
     --basalt-input: color-mix(in srgb, var(--basalt-ink) 51%, transparent);
     --basalt-ink-muted: #454548;
@@ -268,7 +268,7 @@
     --basalt-chart-5: #433486;
   }
   @media not print {
-    :root[data-theme='dark'] {
+    :root:not([data-contrast])[data-theme='dark'] {
       --basalt-hairline: color-mix(in srgb, var(--basalt-ink) 25%, transparent);
       --basalt-input: color-mix(in srgb, var(--basalt-ink) 42%, transparent);
       --basalt-ink-muted: #d8d8dc;
@@ -291,7 +291,7 @@
   }
   @media not print {
     @media (prefers-color-scheme: dark) {
-      :root:not([data-theme]) {
+      :root:not([data-contrast]):not([data-theme]) {
         --basalt-hairline: color-mix(in srgb, var(--basalt-ink) 25%, transparent);
         --basalt-input: color-mix(in srgb, var(--basalt-ink) 42%, transparent);
         --basalt-ink-muted: #d8d8dc;

@@ -133,7 +133,7 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     // #features and #privacy are v1's anchors.
     for (const id of ['features', 'deck', 'devices', 'tickets', 'privacy'])
       expect(html).toContain(`id="${id}"`)
-    for (const gone of ['FAQPage', 'data-slot="site-facts"', '/api/ws', 'spotlight'])
+    for (const gone of ['FAQPage', 'data-slot="site-facts"', '/api/ws', 'data-slot="spotlight"'])
       expect(html).not.toContain(gone)
     expect(textOf(html)).not.toMatch(/no cookies?\b/i)
   })

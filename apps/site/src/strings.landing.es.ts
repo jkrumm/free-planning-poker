@@ -10,6 +10,7 @@ export const chromeEs: ChromeStrings = {
   footerLabel: 'Pie de página',
   draftLine: 'Borrador: esta página aún no está publicada.',
   menuLabel: 'Menú',
+  skipLabel: 'Saltar al contenido',
   theme: {
     group: 'Esquema de color',
     options: {

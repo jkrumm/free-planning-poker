@@ -1,6 +1,6 @@
 ---
 name: basalt-landing
-description: Build a page that sells on a basalt-ui site (a landing, product, feature or campaign page, a homepage rework) as three first screens along one axis, each beside a reference the owner picked, with every claim sourced and the owner's verdict deciding. Not for an article, guide or docs page (basalt-site) or a page inside an app.
+description: Build a page that sells on a basalt-ui site (a landing, product, feature or campaign page, a homepage rework) as three whole pages along one axis, each one identity from hero to close and beside a reference the owner picked, with every claim sourced and the owner's verdict deciding. Not for an article, guide or docs page (basalt-site) or a page inside an app.
 when_to_use: Writing or reworking a landing page, product page, homepage, hero, headline or page copy on a basalt-ui site, or a page that is correct and says nothing.
 ---
 
@@ -8,13 +8,15 @@ An agent's default is the block list in order: header, hero, three cards, questi
 
 ## Order of work
 
-1. `DESIGN.md`, the owner's shelf picks in `docs/design/shelf.md` and his note table in `docs/design/verdicts.md` outrank this skill. His open marks on the page (`factory mark list --repo <project>`) are read first and answered with `factory mark reply`; a mark that asks for a new screen or direction is answered deferred, "for the next sitting": a new first screen is his pick of three variants.
+1. `DESIGN.md`, the owner's shelf picks in `docs/design/shelf.md` and his note table in `docs/design/verdicts.md` outrank this skill. His open marks on the page (`factory mark list --repo <project>`) are read first and answered with `factory mark reply`; a mark that asks for a new screen or direction is answered deferred, "for the next sitting": a new page or direction is his pick of three arms. Plan for up to four tours: a tour ends in notes, never in a pass.
 2. Every round opens with the note table of the last one: each note, and what the round did with it. A note that reads two ways becomes two variants.
-3. Name one axis the page can differ on (what the first screen shows, how loud it is, where the product sits). Build three first screens on `/lab/<page>` along it, each in a fresh session so they do not copy, with the pick in the URL.
-4. Each variant names one shelf reference the owner picked for its position on the axis. It takes composition, scale and contrast from it, never words, marks or product pictures. The pick view shows each variant beside its reference.
-5. List every claim on the page beside the line it comes from: a file, a count, a release note. A claim with no source blocks the round. Never invent proof: a logo wall, a testimonial, a rating or a user count nobody can check.
-6. Run the computed floors that exist today: `basalt-ui shot --film`, `basalt-ui shot detect`, the budgets and reduced motion. Word counts are findings to report, not gates. Seed believable, varied data and show the real product working in the first screen (a live part in an island, or a capture in both schemes).
-7. Report the three variants, the claim list and the floors, then stop. The owner's verdict passes a page; this skill never scores one or puts one live.
+3. Name one axis the page can differ on (what the first screen shows, how loud it is, where the product sits). Build three whole pages on `/lab/<page>` along it, each arm in a fresh session so they do not copy, with the pick in the URL. Three first screens read as too little effort: the sections below the hero are where an arm shows its identity.
+4. Each arm names one shelf reference the owner picked for its position on the axis. It takes composition, scale and contrast from it, never words, marks or product pictures. The pick view shows each arm beside its reference.
+5. Each arm carries one identity from the hero to the close: a mark, a signature object or texture and one motion, named before the first section is built and visible in every section and the footer. An arm whose sections could swap with another site's has no identity.
+6. List every claim on the page beside the line it comes from: a file, a count, a release note. A claim with no source blocks the round. Never invent proof: a logo wall, a testimonial, a rating or a user count nobody can check.
+7. Run the computed floors that exist today: `basalt-ui shot --film`, `basalt-ui shot detect`, the budgets and reduced motion. Word counts are findings to report, not gates. Seed believable, varied data and show the real product working in the first screen (a live part in an island, or a capture in both schemes).
+8. Before a tour, each arm's builder opens the crop of every section at 1440 and 390 in light and dark and fixes what it would not show the owner: a section with default type, a bare card row or a missing state is unfinished. Report an arm only when every section is.
+9. Report the three arms, the claim list and the floors, then stop. The owner's verdict passes a page; this skill never scores one or puts one live.
 
 ## The image step
 
