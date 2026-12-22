@@ -56,7 +56,7 @@ Mantenham o item na tela enquanto conversam. A sala mostra o tópico na barra da
 
 A estimativa remota falha quando as pessoas fazem outra coisa ao mesmo tempo, ou quando alguém convence o time de um número antes de os outros terem pensado. A Mountain Goat Software orienta o facilitador a abrir espaço para a discordância silenciosa ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). As cartas ocultas fazem metade desse trabalho. A outra metade é chamar a pessoa quieta pelo nome.
 
-**Alguém não votou.** Depois de 20 segundos, já com alguma carta na mesa, a barra da rodada diz quem falta, e qualquer um pode cutucar.
+**Alguém não votou.** O cartão de votos ao lado da mesa diz quem falta. Depois de 20 segundos, já com alguma carta na mesa, qualquer um pode cutucar.
 
 **Alguém trocou de aba.** Deixe a aba da sala oculta por 30 segundos e seu lugar fica esmaecido: você conta como ausente. Com a revelação automática ligada, a contagem regressiva pode começar sem o seu voto. Deixe-a desligada se o time lê tickets em outra aba. Se for mantê-la ligada, escolha uma espera longa o bastante para alguém cancelar.
 

@@ -17,7 +17,7 @@ Uma rodada é uma tentativa de estimar um tópico. Ela está em votação ou já
 
 A barra da rodada mostra o tópico, o tempo e quantas pessoas votaram. Clique no título do tópico para editá-lo. **Retirar meu voto** remove sua carta. No celular, essa barra é a linha abaixo do nome da sala; **Retirar meu voto** e **Votar de novo** ficam no menu no canto inferior direito (os três pontos), e o botão de pessoas mostra quem falta.
 
-Depois de 20 segundos, quando alguém já votou, a barra mostra quem ainda falta. Selecione um nome para cutucar essa pessoa.
+O cartão ao lado da mesa mostra quem ainda não votou. Depois de 20 segundos, quando alguém já votou, selecione ali um nome para cutucar essa pessoa (no celular, em Pessoas).
 
 <figure><img src="/docs/img/round-voting.webp" alt="Uma rodada em andamento: quatro de oito jogadores jogaram uma carta virada para baixo, a barra da rodada mostra 4 de 8 votaram e o botão Revelar cartas" width="876" height="810" loading="lazy" /></figure>
 

@@ -33,7 +33,7 @@ Como fazer uma sessão de planning poker com 10 a 30 pessoas? Quando der, divida
 
 O layout acompanha o tamanho da sala. Os lugares ficam menores conforme mais jogadores entram e, no celular, a mesa rola quando eles já não cabem. Você sempre fica embaixo, no centro.
 
-A barra da rodada mostra "7 de 9 votaram". Depois de 20 segundos, ela diz quem falta, e qualquer jogador pode cutucar essas pessoas. Um lugar cuja aba está oculta há 30 segundos fica esmaecido e não trava a revelação automática. A revelação automática inicia um anel de três segundos quando o último jogador ativo vota, e qualquer jogador pode cancelá-lo. Como ela ignora os lugares ausentes, uma pessoa ausente nunca trava as outras 29.
+A barra da rodada mostra "7 de 9 votaram". O cartão de votos ao lado da mesa diz quem falta e, depois de 20 segundos, qualquer jogador pode cutucar essas pessoas. Um lugar cuja aba está oculta há 30 segundos fica esmaecido e não trava a revelação automática. A revelação automática inicia um anel de três segundos quando o último jogador ativo vota, e qualquer jogador pode cancelá-lo. Como ela ignora os lugares ausentes, uma pessoa ausente nunca trava as outras 29.
 
 ## Mantendo o ritmo
 

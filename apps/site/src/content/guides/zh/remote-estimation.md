@@ -54,7 +54,7 @@ Mountain Goat Software 描述了同样的循环：一到三轮通常就够，再
 
 一心多用，或有人抢先把大家说向某个数字，远程估算就会失败。Mountain Goat Software 让主持人给沉默的异议留空间（[Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)）。暗牌做了一半，另一半是点名请沉默者发言。
 
-**有人没投票。** 只要已有牌出了，20 秒后轮次栏会点名缺谁，任何人都可以戳一下。
+**有人没投票。** 牌桌旁的投票卡片列出还缺谁。只要已有牌出了，20 秒后任何人都可以戳一下。
 
 **有人切走标签页。** 隐藏 30 秒即算暂离、座位变暗，自动亮牌可能不等你那票。要在别处读工单就关掉它；开着就留够取消的时间。
 

@@ -56,7 +56,7 @@ Deja el elemento a la vista mientras hablas. La sala muestra el tema en la barra
 
 La estimación en remoto fracasa cuando la gente hace otras cosas a la vez o cuando una persona convence al equipo de una cifra antes de que el resto haya pensado. Mountain Goat Software pide a quien facilita que deje espacio al desacuerdo silencioso ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Las cartas ocultas hacen la mitad de ese trabajo. La otra mitad es preguntar por su nombre a quien calla.
 
-**Alguien no ha votado.** A los 20 segundos, en cuanto hay una carta, la barra de ronda nombra a quien falta y cualquiera puede darle un toque.
+**Alguien no ha votado.** La tarjeta de votos junto a la mesa nombra a quien falta. A los 20 segundos, en cuanto hay una carta, cualquiera puede darle un toque.
 
 **Alguien se fue a otra pestaña.** Oculta la pestaña de la sala durante 30 segundos y tu asiento se atenúa: cuentas como ausente. Con la revelación automática activada, la cuenta atrás puede empezar sin tu voto. Déjala desactivada si tu equipo lee tickets en otra pestaña. Si la mantienes, elige una espera lo bastante larga para que alguien pueda cancelarla.
 

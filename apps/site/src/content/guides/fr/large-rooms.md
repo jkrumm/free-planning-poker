@@ -33,7 +33,7 @@ Comment mener une séance de planning poker à 10 ou 30 personnes ? Quand c’e
 
 La disposition suit la taille de la salle. Les places rétrécissent à mesure que les joueurs arrivent et, sur un téléphone, la table défile quand elles ne tiennent plus. Vous êtes toujours en bas au centre.
 
-La barre du tour indique « 7 sur 9 ont voté ». Après 20 secondes, elle nomme les personnes qui manquent, et chaque joueur peut leur faire signe. Une place dont l’onglet est masqué depuis 30 secondes est grisée et ne bloque pas la révélation automatique. Celle-ci lance un anneau de trois secondes quand la dernière personne active a voté, et chaque joueur peut l’annuler. Comme la révélation automatique ignore les places absentes, une seule personne absente ne bloque jamais les 29 autres.
+La barre du tour indique « 7 sur 9 ont voté ». La carte des votes à côté de la table nomme les personnes qui manquent, et après 20 secondes chaque joueur peut leur faire signe. Une place dont l’onglet est masqué depuis 30 secondes est grisée et ne bloque pas la révélation automatique. Celle-ci lance un anneau de trois secondes quand la dernière personne active a voté, et chaque joueur peut l’annuler. Comme la révélation automatique ignore les places absentes, une seule personne absente ne bloque jamais les 29 autres.
 
 ## Garder le rythme
 

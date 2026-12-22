@@ -33,7 +33,7 @@ questions:
 
 La disposición sigue el tamaño de la sala. Los asientos se hacen más pequeños a medida que entran jugadores y, en el teléfono, la mesa se desplaza cuando ya no caben. Tú siempre te sientas abajo, en el centro.
 
-La barra de ronda muestra «Han votado 7 de 9». A los 20 segundos nombra a quien falta y cualquier jugador puede darle un toque. Un asiento cuya pestaña lleva 30 segundos oculta se atenúa y no bloquea la revelación automática. Cuando vota el último jugador activo, la revelación automática inicia un anillo de tres segundos que cualquier jugador puede cancelar. Como ignora los asientos ausentes, una persona ausente nunca detiene a las otras 29.
+La barra de ronda muestra «Han votado 7 de 9». La tarjeta de votos junto a la mesa nombra a quien falta y, a los 20 segundos, cualquier jugador puede darle un toque. Un asiento cuya pestaña lleva 30 segundos oculta se atenúa y no bloquea la revelación automática. Cuando vota el último jugador activo, la revelación automática inicia un anillo de tres segundos que cualquier jugador puede cancelar. Como ignora los asientos ausentes, una persona ausente nunca detiene a las otras 29.
 
 ## Mantener el ritmo
 
