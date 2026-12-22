@@ -77,6 +77,12 @@ test('every allowlist entry names its page and gives a reason', () => {
       'menu',
       'frame-regions',
       'button',
+      // basalt-ui's words, one pack per translated landing page.
+      'de',
+      'es',
+      'fr',
+      'pt-br',
+      'zh-hans',
     ].map((name) => `_astro/${name}.`),
     ...['panes', 'simulator', 'result', 'input', 'status', 'useValueChanged'].map(
       (name) => `_astro/${name}.`,

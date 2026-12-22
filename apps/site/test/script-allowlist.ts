@@ -93,6 +93,13 @@ const landingChunks = [
   reason: `v9-site-landing: a file of the landing page's product shots (${name}), imported when a visitor first reaches one.`,
 }))
 
+// basalt-ui's words in the page's language (components/landing/basalt-words.tsx): one pack per translated landing page,
+// loaded with its island.
+const wordPacks = ['de', 'es', 'fr', 'pt-br', 'zh-hans'].map((name) => ({
+  match: `_astro/${name}.`,
+  reason: `v9-site-landing: basalt-ui's words in ${name}, loaded by the islands of that language's landing page only.`,
+}))
+
 // How it is built: the two islands of /how-it-is-built, on the first reach (client:interaction), and the simulator's worker, on
 // the first click (e2e/site/story.e2e.ts checks both). The rules run in the panes, the whole simulator only in the worker.
 const storyChunks = [
@@ -118,6 +125,7 @@ const landingPages = [
 export const allowlist: readonly AllowedScript[] = [
   ...islandChunks,
   ...landingChunks,
+  ...wordPacks,
   ...storyChunks,
   {
     match: '_astro/simulator.worker-',
