@@ -10,4 +10,4 @@ facts:
   acceptance: |-
     - The running container has both names set: print the names, never the values.
     - make check and make verify pass.
-  decided: "If the key can write, say so on the Issue: a view-only one replaces it later without a code change."
+  decided: "The stored key belongs to an admin, too much for a public API's container: create a view-only Umami user for the website, its key in 1Password as vps/umami/READ_API_KEY (secrets-run put), and pass that one."

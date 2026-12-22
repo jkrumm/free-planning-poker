@@ -29,6 +29,10 @@ export function countSteps(activity: readonly Activity[]): Record<Step, number> 
   ) as Record<Step, number>
 }
 
+/** Umami's address as an origin: 1Password holds it as a bare host. */
+export const originOf = (address: string): string =>
+  (/^https?:\/\//.test(address) ? address : `https://${address}`).replace(/\/$/, '')
+
 export type Umami = { readonly url: string; readonly apiKey: string; readonly websiteId: string }
 
 type Sessions = { readonly data: readonly { readonly id: string; readonly screen?: string }[] }
@@ -41,7 +45,7 @@ export async function sessionActivity(
   fetcher: (url: string, init: RequestInit) => Promise<Response> = fetch,
 ): Promise<readonly Activity[]> {
   const get = async <T>(path: string, params: Record<string, string> = {}): Promise<T> => {
-    const url = new URL(`${umami.url.replace(/\/$/, '')}/api/websites/${umami.websiteId}/${path}`)
+    const url = new URL(`${originOf(umami.url)}/api/websites/${umami.websiteId}/${path}`)
     url.search = new URLSearchParams({
       startAt: String(startAt),
       endAt: String(startAt + 3_600_000),

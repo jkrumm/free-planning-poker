@@ -5,10 +5,10 @@ Row `v9-site-parity`. `make parity` asks a host for what the cutover must keep (
 ## The command
 
 ```
-secrets-run run --env-file=<file> -- make parity
+make parity
 ```
 
-`<file>` is not in the repository. It sets `UMAMI_URL` and `UMAMI_API_KEY` to the 1Password references of the fields `URL` and `API_KEY` of the item `umami` in the vault `common`. Agents are denied `secrets-run` in this repository (`.claude/settings.json`), so this run is the owner's.
+The target reads Umami's address and key from 1Password itself, through `secrets-run` and the references in `e2e/parity/umami.env.tpl`; agents run it (the owner, 2026-12-22). `make umami-visits MINUTES=<n>` prints what Umami stored of the beta host's visits, `make beta-refresh` replaces the beta's data by a fresh import of v1.
 
 | Variable | Default | |
 |-|-|-|
@@ -19,7 +19,7 @@ The list of v1 URLs is `e2e/parity/urls.json`, built by `bun e2e/parity/urls.ts`
 
 ## The run
 
-Without the Umami credential: every address passes and the browser sends every step of the funnel to `/api/u`; the command exits non-zero because Umami was not read.
+On 2026-12-08, without the Umami credential: every address passes and the browser sends every step of the funnel to `/api/u`; the command exits non-zero because Umami was not read.
 
 ```
 $ make parity
@@ -41,7 +41,7 @@ Error: Umami was not read: UMAMI_URL and UMAMI_API_KEY are unset
 make: *** [parity] Error 1
 ```
 
-**The funnel's counts in Umami are not recorded yet.** The read (`e2e/parity/umami.ts`) is tested against a fake and was compared with the routes of Umami 3.5.1 (`sessions`, `sessions/<id>/activity`); it has not run against the instance. Paste the lines after `funnel: what Umami stored for this session` here after the owner's run.
+**The funnel in Umami, 2026-12-22**, `make parity` on the mini against the beta host: 14 of 14 addresses pass, and Umami stored each step of the session once: page view /, landing_cta, room_created, room_joined, invite_copied, table_filled, vote_cast, round_finished. Exit 0.
 
 ## It fails on a missing page
 
