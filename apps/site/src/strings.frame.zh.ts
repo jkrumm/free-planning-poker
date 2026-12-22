@@ -81,6 +81,7 @@ export const article: ArticleWords = {
     caption: '{tool} 的自述，以及 Free Planning Poker 在同一点上的做法',
     topicHeading: '项目',
     aheadHeading: '领先',
+    aheadLabel: '领先：',
     even: '持平',
     readOn: '读取日期',
   },
