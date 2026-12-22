@@ -32,7 +32,7 @@ questions:
 
 牌就地翻开。使用数字牌组时，牌桌中央显示平均值。**结果**卡片统计每张牌的票数，标出最低和最高，并列出各人出了什么。大家一致时，牌聚成一摞，彩纸喷一次。
 
-<figure><img src="/docs/img/table-split.webp" alt="八名玩家亮牌后的一轮：牌正面朝上围着牌桌，中央是平均值，结果卡片列出谁出了 3、5、8 和 13" width="1260" height="648" loading="lazy" /></figure>
+<figure><img src="/docs/img/table-split.webp" alt="八名玩家亮牌后的一轮：牌正面朝上围着牌桌，中央是平均值，结果卡片列出谁出了 3、5、8 和 13" width="1125" height="720" loading="lazy" /></figure>
 
 ## 表情回应与移除座位
 

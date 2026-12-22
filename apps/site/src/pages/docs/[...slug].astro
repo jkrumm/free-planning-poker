@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
+import DocPictures from '../../components/docs/doc-pictures.astro'
 import DocsIndex from '../../components/docs/index-page.astro'
 import Post from '../../layouts/post.astro'
 import { neighbours } from '../../lib/docs.ts'
@@ -25,7 +26,9 @@ const href = (slug: string) => localePath(locale, `/docs/${slug}`)
 {
   entry && rendered ? (
     <Post section="docs" entry={entry} headings={rendered.headings}>
-      <rendered.Content />
+      <DocPictures>
+        <rendered.Content />
+      </DocPictures>
       <nav
         slot="after"
         aria-label={words.neighboursLabel}

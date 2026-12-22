@@ -11,7 +11,7 @@ questions:
 
 El resumen enumera todos los temas de la sala. Está en el panel **Temas**, bajo la cola: ábrelo con el icono Temas a la derecha de la sala, o con la tecla T. En el móvil, toca el botón de personas abajo a la izquierda y elige la pestaña **Temas**.
 
-<figure><img src="/docs/img/summary.webp" alt="Un resumen de tres temas: dos con valor final, dispersión, rondas y duración, y uno marcado como abierto con su carta más repetida" width="384" height="336" loading="lazy" /></figure>
+<figure><img src="/docs/img/summary.webp" alt="Un resumen de tres temas: dos con valor final, dispersión, rondas y duración, y uno marcado como abierto con su carta más repetida" width="384" height="347" loading="lazy" /></figure>
 
 Cada tema muestra:
 

@@ -11,7 +11,7 @@ questions:
 
 **Enviar feedback** fica no botão **?**, no canto superior direito da sala, também no celular. Escreva um título e, se quiser, os detalhes.
 
-<figure><img src="/docs/img/feedback.webp" alt="O formulário Enviar feedback com o título Tiles overlap, duas linhas de detalhes, um contador de caracteres e o botão de envio" width="384" height="350" loading="lazy" /></figure>
+<figure><img src="/docs/img/feedback.webp" alt="O formulário Enviar feedback com o título Tiles overlap, duas linhas de detalhes, um contador de caracteres e o botão de envio" width="400" height="340" loading="lazy" /></figure>
 
 A mensagem leva o seu texto, não o endereço da sala nem o nome de ninguém. O título aceita até 200 caracteres e os detalhes, até 2.000.
 

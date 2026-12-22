@@ -11,7 +11,7 @@ questions:
 
 **Enviar comentarios** está bajo el botón **?** de arriba a la derecha de la sala, también en el móvil. Ponle un título y, si quieres, detalles.
 
-<figure><img src="/docs/img/feedback.webp" alt="El formulario Enviar comentarios con el título Las fichas se solapan, dos líneas de detalle, un contador de caracteres y el botón de envío" width="384" height="350" loading="lazy" /></figure>
+<figure><img src="/docs/img/feedback.webp" alt="El formulario Enviar comentarios con el título Las fichas se solapan, dos líneas de detalle, un contador de caracteres y el botón de envío" width="400" height="340" loading="lazy" /></figure>
 
 El mensaje lleva tu texto, no la dirección de la sala ni el nombre de nadie. El título admite hasta 200 caracteres y los detalles hasta 2.000.
 

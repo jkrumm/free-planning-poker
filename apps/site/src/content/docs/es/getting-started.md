@@ -18,13 +18,13 @@ Una ronda de planning poker tiene cinco pasos. Nadie necesita cuenta.
 
 Abre [tus salas](/room) y pulsa **Empezar a estimar**. La sala recibe un número de seis cifras y el enlace de invitación se copia si el navegador lo permite. La primera visita pide tu nombre, con una sugerencia ya escrita. Pulsa Intro para tomar asiento.
 
-<figure><img src="/docs/img/join.webp" alt="La pantalla para unirse en un móvil: la mesa de la sala con una carta por persona, el campo Tu nombre rellenado con una sugerencia y el botón Tomar asiento" width="360" height="470" loading="lazy" /></figure>
+<figure><img src="/docs/img/join.webp" alt="La pantalla para unirse en un móvil: la mesa de la sala con una carta por persona, el campo Tu nombre rellenado con una sugerencia y el botón Tomar asiento" width="360" height="500" loading="lazy" /></figure>
 
 ## 2. Invita a tu equipo
 
 Mientras estés solo, el enlace de invitación ocupa el centro de la mesa. Después lo encontrarás en **Invitar**, en la barra superior. Quien abra el enlace escribe un nombre y se sienta.
 
-<figure><img src="/docs/img/invite-your-team.webp" alt="Una sala nueva con un jugador: el centro de la mesa dice Invita a tu equipo y muestra el enlace con un botón Compartir enlace" width="876" height="640" loading="lazy" /></figure>
+<figure><img src="/docs/img/invite-your-team.webp" alt="Una sala nueva con un jugador: el centro de la mesa dice Invita a tu equipo y muestra el enlace con un botón Compartir enlace" width="660" height="720" loading="lazy" /></figure>
 
 ## 3. Vota
 

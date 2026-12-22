@@ -18,13 +18,13 @@ questions:
 
 打开[你的房间](/room)，选择**开始估算**。房间获得一个六位编号，浏览器允许时邀请链接会自动复制。首次访问会请你填名字，并已预填一个建议。按回车入座。
 
-<figure><img src="/docs/img/join.webp" alt="手机上的加入页面：房间的牌桌上每人一张牌，你的名字一栏已填好建议，并有入座按钮" width="360" height="470" loading="lazy" /></figure>
+<figure><img src="/docs/img/join.webp" alt="手机上的加入页面：房间的牌桌上每人一张牌，你的名字一栏已填好建议，并有入座按钮" width="360" height="500" loading="lazy" /></figure>
 
 ## 2. 邀请你的团队
 
 你独自坐着时，邀请链接显示在牌桌中央。之后它在顶栏的**邀请**里。打开链接的人填个名字即可入座。
 
-<figure><img src="/docs/img/invite-your-team.webp" alt="只有一名玩家的新房间：牌桌中央写着邀请你的团队，并显示链接和分享链接按钮" width="876" height="640" loading="lazy" /></figure>
+<figure><img src="/docs/img/invite-your-team.webp" alt="只有一名玩家的新房间：牌桌中央写着邀请你的团队，并显示链接和分享链接按钮" width="660" height="720" loading="lazy" /></figure>
 
 ## 3. 投票
 

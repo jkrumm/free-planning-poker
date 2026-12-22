@@ -11,7 +11,7 @@ questions:
 
 O resumo lista todos os tópicos da sala. Ele fica no painel **Tópicos**, abaixo da fila: abra-o com o ícone Tópicos no lado direito da sala ou pressione T. No celular, toque no botão de pessoas no canto inferior esquerdo e escolha a aba **Tópicos**.
 
-<figure><img src="/docs/img/summary.webp" alt="Um resumo de três tópicos: dois com valor final, dispersão, rodadas e duração, e um marcado como aberto com a carta mais votada" width="384" height="336" loading="lazy" /></figure>
+<figure><img src="/docs/img/summary.webp" alt="Um resumo de três tópicos: dois com valor final, dispersão, rodadas e duração, e um marcado como aberto com a carta mais votada" width="384" height="347" loading="lazy" /></figure>
 
 Cada tópico mostra:
 

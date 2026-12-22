@@ -32,7 +32,7 @@ Klicke zum Abstimmen auf eine Karte. Oder tippe ihre Zahl: `5` spielt die 5, `1`
 
 Die Karten drehen sich dort um, wo sie liegen. Bei einem Kartensatz mit Zahlen zeigt die Tischmitte den Durchschnitt. Die Karte **Ergebnis** zählt die Stimmen pro Karte, markiert die niedrigste und die höchste und listet, wer was gespielt hat. Sind sich alle einig, sammeln sich die Karten zu einem Stapel, und es gibt einmal Konfetti.
 
-<figure><img src="/docs/img/table-split.webp" alt="Eine aufgedeckte Runde mit acht Spielern: offene Karten rund um den Tisch, der Durchschnitt in der Mitte und eine Karte Ergebnis, die auflistet, wer 3, 5, 8 und 13 gespielt hat" width="1260" height="648" loading="lazy" /></figure>
+<figure><img src="/docs/img/table-split.webp" alt="Eine aufgedeckte Runde mit acht Spielern: offene Karten rund um den Tisch, der Durchschnitt in der Mitte und eine Karte Ergebnis, die auflistet, wer 3, 5, 8 und 13 gespielt hat" width="1125" height="720" loading="lazy" /></figure>
 
 ## Reaktionen und Plätze entfernen
 

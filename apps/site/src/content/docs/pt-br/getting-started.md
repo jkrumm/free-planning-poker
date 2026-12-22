@@ -18,13 +18,13 @@ Uma rodada de planning poker tem cinco passos. Ninguém precisa de conta.
 
 Abra [suas salas](/room) e selecione **Começar a estimar**. A sala recebe um número de seis dígitos, e o link de convite é copiado quando o navegador permite. Na primeira visita, ela pede seu nome, com uma sugestão já preenchida. Pressione Enter para ocupar seu lugar.
 
-<figure><img src="/docs/img/join.webp" alt="A tela para entrar na sala em um celular: a mesa da sala com uma carta por pessoa, o campo Seu nome preenchido com uma sugestão e o botão Sentar à mesa" width="360" height="470" loading="lazy" /></figure>
+<figure><img src="/docs/img/join.webp" alt="A tela para entrar na sala em um celular: a mesa da sala com uma carta por pessoa, o campo Seu nome preenchido com uma sugestão e o botão Sentar à mesa" width="360" height="500" loading="lazy" /></figure>
 
 ## 2. Convide o time
 
 Enquanto você está sozinho, o link de convite fica no meio da mesa. Depois, ele passa para **Convidar**, na barra superior. Quem abrir o link informa um nome e ocupa um lugar.
 
-<figure><img src="/docs/img/invite-your-team.webp" alt="Uma sala nova com um jogador: o meio da mesa diz Convide sua equipe e mostra o link com o botão Compartilhar link" width="876" height="640" loading="lazy" /></figure>
+<figure><img src="/docs/img/invite-your-team.webp" alt="Uma sala nova com um jogador: o meio da mesa diz Convide sua equipe e mostra o link com o botão Compartilhar link" width="660" height="720" loading="lazy" /></figure>
 
 ## 3. Vote
 
