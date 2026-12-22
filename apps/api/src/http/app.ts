@@ -31,7 +31,7 @@ export function createApp(deps: {
   /** `ALLOWED_ORIGINS`: the origins whose pages may post a message or their telemetry. */
   readonly origins: ReadonlySet<string>
   /** The client a request comes from, for the limits on messages and telemetry. */
-  readonly client: (request: Request) => string
+  readonly client: (request: Request) => string | null
   /**
    * basalt-server's health report: `draining` once the process got SIGTERM and hands its rooms on, answered 503 so the
    * proxy stops routing here (docs/v9/ARCHITECTURE.md, Server).

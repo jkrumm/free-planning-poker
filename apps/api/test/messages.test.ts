@@ -18,7 +18,7 @@ afterEach(async () => {
 })
 
 /** The client each message reached the API under. */
-const seen: string[] = []
+const seen: (string | null)[] = []
 
 async function start(
   clientIpHeader?: string,

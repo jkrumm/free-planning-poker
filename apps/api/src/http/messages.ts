@@ -47,8 +47,8 @@ export type SendResult =
   | { readonly ok: false; readonly error: 'rate_limited'; readonly retryAfter: number }
 
 export type MessagesApi = {
-  readonly contact: (input: ContactInput, client: string) => Promise<SendResult>
-  readonly feedback: (input: FeedbackInput, client: string) => Promise<SendResult>
+  readonly contact: (input: ContactInput, client: string | null) => Promise<SendResult>
+  readonly feedback: (input: FeedbackInput, client: string | null) => Promise<SendResult>
 }
 
 const Err = <const E extends string>(error: E) => t.Object({ error: t.Literal(error) })
@@ -125,8 +125,8 @@ type Deps = {
   readonly api: MessagesApi
   /** `ALLOWED_ORIGINS`: the one list the socket checks too. */
   readonly origins: ReadonlySet<string>
-  /** The client's key for the limits: the edge's header, else the peer (`clientIp` in `ws/edge.ts`). */
-  readonly client: (request: Request) => string
+  /** The client's key for the limits, null where there is none (`clientIp` in `ws/edge.ts`). */
+  readonly client: (request: Request) => string | null
 }
 
 /** Site and room share the API's origin, so there is no CORS: a request from any other origin is refused. */

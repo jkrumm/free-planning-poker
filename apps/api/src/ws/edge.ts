@@ -11,6 +11,7 @@ import type {
   RuntimePorts,
   TimerHandle,
 } from '@fpp/room-core/server'
+import { BlockList, isIP, isIPv4, isIPv6 } from 'node:net'
 import { parseSlug, type ServerFrame, type Slug } from '@fpp/room-core/types'
 import type { App } from '../http/app.ts'
 import type { Spa } from '../http/spa.ts'
@@ -55,7 +56,7 @@ export type RoomServerOptions = {
   readonly origins: readonly string[]
   /**
    * The request header that carries the client's address, set by the edge in front of the API (Cloudflare's
-   * `cf-connecting-ip`); without it the socket's peer address counts, which behind a proxy is the proxy's.
+   * `cf-connecting-ip`); without it the socket's peer address counts, unless it is private or loopback (`clientIp`).
    */
   readonly clientIpHeader?: string
   /** The HTTP routes, given the runtime they act on; Elysia keeps them whichever adapter carries the sockets. */
@@ -95,7 +96,7 @@ export function slugOfPath(pathname: string): string | undefined {
 }
 
 export type Admission =
-  | { readonly ok: true; readonly room: RoomKey; readonly ip: string }
+  | { readonly ok: true; readonly room: RoomKey; readonly ip: string | null }
   | { readonly ok: false; readonly response: Response }
 
 const refused = (status: number) => ({
@@ -129,14 +130,66 @@ export async function admit(
   return { ok: true, room, ip: clientIp(request, deps.clientIpHeader, deps.peer) }
 }
 
+/** An IPv6 address as eight 16-bit groups. `URL` writes it in its one canonical form, an embedded IPv4 as hex. */
+function groupsOf(address: string): number[] {
+  const canonical = new URL(`http://[${address}]`).hostname.slice(1, -1)
+  const [head = '', tail] = canonical.split('::')
+  const parse = (part: string) =>
+    part === '' ? [] : part.split(':').map((group) => Number.parseInt(group, 16))
+  const front = parse(head)
+  if (tail === undefined) return front
+  const back = parse(tail)
+  return [...front, ...Array<number>(8 - front.length - back.length).fill(0), ...back]
+}
+
+/** One address as the limits count it: an IPv4 as it is, also when mapped into IPv6, an IPv6 cut to its /64. */
+function clientKey(address: string): string {
+  const bare = address.split('%')[0] ?? ''
+  if (!isIPv6(bare)) return bare
+  const groups = groupsOf(bare)
+  const [high = 0, low = 0] = groups.slice(6)
+  if (groups.slice(0, 5).every((group) => group === 0) && groups[5] === 0xffff)
+    return [high >> 8, high & 0xff, low >> 8, low & 0xff].join('.')
+  return `${groups
+    .slice(0, 4)
+    .map((group) => group.toString(16))
+    .join(':')}::/64`
+}
+
+/** IPv6's loopback, unique local and link-local networks. */
+const LOCAL_V6 = new BlockList()
+LOCAL_V6.addAddress('::1', 'ipv6')
+LOCAL_V6.addSubnet('fc00::', 7, 'ipv6')
+LOCAL_V6.addSubnet('fe80::', 10, 'ipv6')
+
 /**
- * The client's address: the edge's header when one is named and present, else the peer's. The header holds one
- * address the edge overwrites (`cf-connecting-ip`); a list a client can prepend to, such as `x-forwarded-for`, is
- * no source for it.
+ * Whether an address is loopback, private or link-local: a proxy on the same host or network connects from one. The
+ * IPv4 networks (127/8, 10/8, 172.16/12, 192.168/16, 169.254/16) are read by their first two octets.
  */
-export function clientIp(request: Request, header: string | undefined, peer: string): string {
+function isLocal(address: string): boolean {
+  const key = clientKey(address)
+  if (!isIPv4(key)) return LOCAL_V6.check(address.split('%')[0] ?? '', 'ipv6')
+  const [first = 0, second = 0] = key.split('.').map(Number)
+  if (first === 127 || first === 10) return true
+  if (first === 172) return second >= 16 && second < 32
+  return (first === 192 && second === 168) || (first === 169 && second === 254)
+}
+
+/**
+ * The client every limit counts, or null where there is none to tell apart. The edge's header counts when one is named
+ * and present, else the socket's peer, unless that is a loopback or private address: then it is a proxy's or unknown,
+ * everyone behind it would be one client, and only the overall caps apply. An IPv6 client is its /64, the network one
+ * line usually has. The header holds one address the edge overwrites (`cf-connecting-ip`); a list a client can
+ * prepend to, such as `x-forwarded-for`, is no source for it.
+ */
+export function clientIp(
+  request: Request,
+  header: string | undefined,
+  peer: string,
+): string | null {
   const named = header === undefined ? undefined : request.headers.get(header)?.trim()
-  return named === undefined || named === '' ? peer : named
+  if (named !== undefined && named !== '') return clientKey(named)
+  return !isIP(peer.split('%')[0] ?? '') || isLocal(peer) ? null : clientKey(peer)
 }
 
 /**
@@ -145,7 +198,7 @@ export function clientIp(request: Request, header: string | undefined, peer: str
  */
 export const peers = new WeakMap<Request, string>()
 
-/** The client of an HTTP request for the limits on messages: the edge's header, else the peer the adapter recorded. */
+/** The client of an HTTP request for the limits on messages and telemetry. */
 export const clientOf = (header: string | undefined) => (request: Request) =>
   clientIp(request, header, peers.get(request) ?? '')
 

@@ -97,7 +97,11 @@ export type AccessChange = {
 
 export type RoomRuntime = {
   /** A socket opened for a room; nothing is sent until its `hello`. */
-  readonly open: (conn: ConnectionId, at: { readonly room: RoomKey; readonly ip: string }) => void
+  /** `ip`: the client the address limits count, or null where the transport cannot tell one apart. */
+  readonly open: (
+    conn: ConnectionId,
+    at: { readonly room: RoomKey; readonly ip: string | null },
+  ) => void
   /** A text frame arrived. Resolves when it has been handled, a claim of the room included. */
   readonly receive: (conn: ConnectionId, text: string) => Promise<void>
   /** The socket closed, by the client, the network or the runtime. */
@@ -126,7 +130,7 @@ type Phase = 'hello' | 'joining' | 'seated'
 type Conn = {
   readonly id: ConnectionId
   readonly room: RoomKey
-  readonly ip: string
+  readonly ip: string | null
   phase: Phase
   seat: SeatIndex | null
   /** The device id of `hello`: handed to history with a seat's first vote of a day, and nowhere else. */
@@ -695,22 +699,23 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
     const lock = room.state.room.code
     if (room.state.room.access !== 'locked' || lock === null) return true
     const now = clock.now()
-    const address = addresses.get(conn.ip) ?? NO_ATTEMPTS
+    const address = (conn.ip === null ? undefined : addresses.get(conn.ip)) ?? NO_ATTEMPTS
     // During a pause nothing is compared, so a correct code waits too.
     if (code === undefined || isBlocked(room.attempts, now) || isBlocked(address, now)) return false
     const typed = parseAccessCode(code)
     if (typed !== undefined && sameAccessCode(typed, lock)) return true
     room.attempts = countWrong(room.attempts, now, RUNTIME_LIMITS.roomAttempts)
-    addresses.set(conn.ip, countWrong(address, now, RUNTIME_LIMITS.addressAttempts))
+    if (conn.ip !== null)
+      addresses.set(conn.ip, countWrong(address, now, RUNTIME_LIMITS.addressAttempts))
     if (addresses.size > 1024)
       for (const [ip, attempts] of addresses) if (isSpent(attempts, now)) addresses.delete(ip)
     return false
   }
 
   /** What a 4005 says besides its code: how long the pause on this room or address still runs, if one does. */
-  function pauseOf(room: Live, ip: string): string | undefined {
-    const left =
-      Math.max(room.attempts.blockedUntil, addresses.get(ip)?.blockedUntil ?? 0) - clock.now()
+  function pauseOf(room: Live, ip: string | null): string | undefined {
+    const address = ip === null ? undefined : addresses.get(ip)
+    const left = Math.max(room.attempts.blockedUntil, address?.blockedUntil ?? 0) - clock.now()
     return left > 0 ? pauseReason(Math.ceil(left / 1000)) : undefined
   }
 
