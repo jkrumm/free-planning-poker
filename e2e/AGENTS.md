@@ -1,6 +1,6 @@
 # e2e
 
-Playwright, four suites and the parity check. `arena/` is the table arena's scorecard; `suite/` is the end-to-end suite; `polish/` measures the finished room; `site/` is the statistics, landing and contact pages and the header search of `apps/site`.
+Playwright, four suites and the parity check. `arena/` is the table arena's scorecard; `suite/` is the end-to-end suite; `polish/` measures the finished room; `site/` is the statistics, landing and contact pages and header search of `apps/site`.
 
 ## site
 
