@@ -1,0 +1,14 @@
+title: "Docs pictures follow the dark scheme, and the blog list says what a post claims instead of repeating three pictures"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [tx-articles]
+facts:
+  why: "On the dark canvas the docs pictures are white slabs (docs/site-content.md prescribes light), and the labels inside table pictures cannot be read at 390 px. /blog shows three pictures on eight cards."
+  what: "apps/site/src/content/docs pictures and the part that shows them, docs/site-content.md, the index branch for blog in apps/site/src/pages/[section]/[...slug].astro."
+  change: "Each docs picture has a dark copy from `make ui-shots`, shown by scheme through SitePicture, and a crop for phones where labels are part of the point. /blog lists rows: title, the one claim, the date; no picture."
+  acceptance: |-
+    - A test: every docs picture has a dark file.
+    - No picture file appears twice on /blog.
+    - Shots of /docs/rounds and /blog in both schemes at 1440 and 390, read by the lead.
+    - `make site` passes.

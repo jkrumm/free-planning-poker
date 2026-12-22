@@ -1,0 +1,14 @@
+title: "The site keeps what it has sent: hashed files are immutable, the next page is prefetched in production too"
+kind: feature
+seat: {role: light, moveUp: true}
+prio: 40
+repo: free-planning-poker
+facts:
+  why: "/_astro/* answers max-age=0, because apps/site/src/lib/headers.ts sets no cache rule, so a second visit to the landing page sends 38 requests that all answer unchanged. The production build sends no Speculation-Rules header, the beta does."
+  what: "apps/site/src/lib/headers.ts and headers.test.ts, astro.config.ts."
+  change: "1. /_astro/* gets public, max-age=31536000, immutable in both builds. 2. Prefetch and speculation rules are the same in both builds and leave /room out."
+  acceptance: |-
+    - `headers.test.ts` holds both rules for both builds; it fails today.
+    - After the deploy `curl -sI` on one /_astro file shows immutable.
+    - `make check-fast` passes.
+  not: "The room's files, which are right."

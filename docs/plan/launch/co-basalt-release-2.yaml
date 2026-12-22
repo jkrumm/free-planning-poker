@@ -1,0 +1,13 @@
+title: "Release basalt-ui with the series ink and the forced-colours fixes"
+kind: chore
+seat: {role: lead}
+repo: basalt-ui
+after: [co-basalt-release]
+needs: [co-basalt-series-ink, ax-basalt]
+facts:
+  why: "Free Planning Poker takes both from npm only."
+  what: "docs/release.md, `make release`."
+  change: "Run the release once as docs/release.md says, from master with both rows merged. If a release since then already holds them, close the row with its version."
+  acceptance: |-
+    - `npm view basalt-ui version` names a version whose notes hold the fragments of both rows.
+    - `make check` passes.

@@ -1,6 +1,7 @@
 title: "The texts describe the room that exists: no grid view, no sorted columns, no clickable bars, and three claims the product contradicts are corrected"
 kind: bug
 seat: {role: lead, moveUp: true}
+prio: 70
 repo: free-planning-poker
 facts:
   why: "Four pages describe a grid view, cards that sort into columns and bars that settle on a click; packages/table/src/layout.ts has one oval and the bars take no click. The landing page says rounds end on time, vs/planitpoker says we state no user number, vs/planning-poker-online says no record stores a name."

@@ -7,10 +7,10 @@ facts:
   why: "Translations were cut until a page fitted 13 kB (the Spanish guide has 60 % of the English text), and five posts have no translation. Language links have since left that budget."
   what: "apps/site/src/content/**/{de,es,fr,pt-br,zh}, apps/site/scripts/translation-status.ts, apps/site/test/budget.site.test.ts."
   change: |-
-    1. A page budget per type instead of one number: 15 kB gzip for an article in every language, the reason beside it.
-    2. translation-status fails when a section of a translation has under 90 % of the English section's sentences.
+    1. One page budget instead of 13 kB and eight exceptions: 20 kB gzip of HTML for every page, the reason beside it.
+    2. translation-status fails when a translation in Latin script has under 85 % of the English text's characters (all but the Spanish guide measured 92 to 114 %).
     3. Translate what it names, and the posts without a translation, by meaning and with the glossary's terms.
   acceptance: |-
-    - `translation-status.ts --complete` exits 0 for all five languages and fails on a planted cut.
+    - `translation-status.ts --complete` exits 0 for all five languages, the pillar guide being the one named exception, and fails on a planted cut.
     - `make site` passes with the new budgets.
-  not: "The pillar guide, whose new text is translated when its design is done."
+  not: "The pillar guide, whose new text is translated once the owner has seen it (la-guide)."

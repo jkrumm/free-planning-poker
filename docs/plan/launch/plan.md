@@ -21,6 +21,7 @@ chunks:
   Docs: [dc]
   Checks: [ci]
   Everyone: [ax]
+  Speed: [sp]
 ---
 
 Fifteen lenses and two challengers read v9 on 2026-12-22. Each row names what it fixes and the check that proves it. The production switch stays with plan v9 (v9-cutover-runbook carries the owner's go); this plan prepares it so that nothing is missing in the window.

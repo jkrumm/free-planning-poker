@@ -9,7 +9,7 @@ facts:
   change: |-
     1. Apply the English table for landing and room; translate each changed line in the same change, by meaning.
     2. Apply "One word for one thing" over strings and content.
-    3. A check over catalogues and site strings refuses the words the glossary rules out, whole words only: English code, access code, gap, settle for these senses; and per language 揭示, 卡牌, aparelho, equipe, Réessaie, Storypoint.
+    3. A check over catalogues and site strings refuses the words the glossary rules out, whole words only: English "access code"; per language 揭示, 卡牌, aparelho, equipe, Réessaie, Storypoint.
   acceptance: |-
     - The check fails on today's texts and passes after.
     - The room's 360 px interface shots in German and French show no cut button.

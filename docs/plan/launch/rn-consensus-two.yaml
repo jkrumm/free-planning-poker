@@ -1,0 +1,13 @@
+title: "One vote is no consensus: headline, confetti and chime need two votes on the same card"
+kind: bug
+seat: {role: light, moveUp: true}
+repo: free-planning-poker
+after: [me-events]
+facts:
+  why: "With one vote of three the room celebrates \"Consensus\" in large type (packages/room-core/src or packages/table/src/result.ts:72, isConsensus). A single voter always agrees with themselves."
+  what: "isConsensus where it is defined (packages/table/src/result.ts:72 or room-core summarize), its tests, the round_finished event."
+  change: "Consensus needs at least two votes with a number, everywhere: headline, stack, confetti, chime, the event's consensus field."
+  acceptance: |-
+    - A test with one vote: no consensus; with two equal votes: consensus.
+    - `make check-fast` passes.
+  not: "The statistics (st-metrics)."

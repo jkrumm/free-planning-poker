@@ -1,6 +1,7 @@
 title: "Two targets stop and restore v1's writes without a push to the branch v1: fpp-v1-freeze and fpp-v1-thaw"
 kind: feature
 seat: {role: lead, moveUp: true}
+prio: 80
 repo: vps
 facts:
   why: "The cutover must stop v1's writes. Its runbook row expects a change on the branch v1, which agents may not push. MariaDB's read_only refuses writes from every user without the admin privilege, and v1's user has rights on its own schema only. An open v1 tab also keeps its socket to v1's server, so a team would play on while its rounds are lost."

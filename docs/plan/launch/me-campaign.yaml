@@ -1,4 +1,4 @@
-title: "Umami keeps which campaign a visit came from: utm_source, utm_medium and utm_campaign from a closed pattern, v1's ?source= mapped to it, and nothing else of the query"
+title: "Umami keeps which campaign a visit came from (utm_source, utm_medium, utm_campaign, and v1's ?source=) and nothing else of the query, and measures loading speed of real visitors again"
 kind: feature
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
@@ -6,7 +6,7 @@ after: [me-events]
 facts:
   why: "data-exclude-search empties the address before the hook sees it, so a visit with ?source=google_ads is stored without a source. In v1 that mark stood on 300 of 2,612 new devices in 90 days, ten times what Google search brought. After the switch a paid click would look like a search."
   what: "packages/telemetry/src/umami-script.ts (the before-send hook and the tag's attributes) and its tests, apps/site/test/umami.site.test.ts, the sentence on query strings on both privacy pages."
-  change: "Drop data-exclude-search. The hook keeps utm_source, utm_medium and utm_campaign when the value matches [a-z0-9_-]{1,40}, maps source to utm_source when utm_source is absent, drops every other parameter, and keeps no query on any /room address. The privacy pages, English and German, say so in one sentence."
+  change: "Drop data-exclude-search. The hook keeps utm_source, utm_medium and utm_campaign when the value matches [a-z0-9_-]{1,40}, maps source to utm_source when utm_source is absent, drops every other parameter, and keeps no query on any /room address. The privacy pages, English and German, say so in one sentence. The tag also gets data-performance=\"true\", so Umami keeps loading speed from real visitors, as v1's telemetry did (about 750 room loads in 14 days); docs/v9/ARCHITECTURE.md, Measurement, and .claude/rules/telemetry.md drop their line against field web vitals, and the privacy sentence names it."
   acceptance: |-
     - Hook tests: gclid, an e-mail address in a parameter, an upper-case or long value and a room address all leave nothing; ?source=google_ads arrives as utm_source.
     - After the deploy, one tagged visit on the beta host is stored with its source and no other parameter; quote the read.

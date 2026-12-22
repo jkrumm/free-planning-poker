@@ -2,6 +2,9 @@ title: "The funnel sees every voter: round_finished replaces round_revealed, tab
 kind: feature
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
+# Until the branches design/entry and design/round have landed: they edit the same files.
+gates:
+  - date: '2026-12-23'
 facts:
   why: "round_revealed is sent only by the seat that presses Reveal, and an automatic reveal sends nothing. A test with two seats and two rounds left the second seat with no event after vote_cast, so a voted-to-revealed funnel shows a drop that never happened (v1's rounds average 5.5 voters). room_joined carries the count at the sender's own arrival, so the host never reports the second person. v1 and v9 share one website id and will share the hostname. demo_skip_to_room is sent nowhere; topic_decided and room_locked repeat what Postgres holds."
   what: "packages/telemetry/src/umami.ts, umami-script.ts and their tests; apps/room/src/shell/funnel.ts, use-room.ts (the 300 ms delay), features/access/lock-section.tsx; e2e/parity; the event list on both privacy pages (apps/site/src/lib/privacy-facts.ts); docs/v9/ARCHITECTURE.md section Measurement."
