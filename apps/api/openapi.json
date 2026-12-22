@@ -1807,6 +1807,162 @@
                         "null"
                       ]
                     },
+                    "agreement": {
+                      "type": "object",
+                      "properties": {
+                        "byVoters": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "voters": {
+                                "type": "string"
+                              },
+                              "rounds": {
+                                "type": "number"
+                              },
+                              "agreed": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "voters",
+                              "rounds",
+                              "agreed"
+                            ]
+                          }
+                        },
+                        "bySpread": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "apart": {
+                                "type": "string"
+                              },
+                              "rounds": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "apart",
+                              "rounds"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "byVoters",
+                        "bySpread"
+                      ]
+                    },
+                    "last7": {
+                      "type": "object",
+                      "properties": {
+                        "current": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            },
+                            "rounds": {
+                              "type": "number"
+                            },
+                            "votes": {
+                              "type": "number"
+                            },
+                            "roomsCreated": {
+                              "type": "number"
+                            },
+                            "estimatorsNew": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "from",
+                            "to",
+                            "rounds",
+                            "votes",
+                            "roomsCreated",
+                            "estimatorsNew"
+                          ]
+                        },
+                        "previous": {
+                          "type": "object",
+                          "properties": {
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            },
+                            "rounds": {
+                              "type": "number"
+                            },
+                            "votes": {
+                              "type": "number"
+                            },
+                            "roomsCreated": {
+                              "type": "number"
+                            },
+                            "estimatorsNew": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "from",
+                            "to",
+                            "rounds",
+                            "votes",
+                            "roomsCreated",
+                            "estimatorsNew"
+                          ]
+                        },
+                        "change": {
+                          "type": "object",
+                          "properties": {
+                            "rounds": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "votes": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "roomsCreated": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "estimatorsNew": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "rounds",
+                            "votes",
+                            "roomsCreated",
+                            "estimatorsNew"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "current",
+                        "previous",
+                        "change"
+                      ]
+                    },
                     "weeks": {
                       "type": "array",
                       "items": {
@@ -2011,6 +2167,8 @@
                     "computedAt",
                     "totals",
                     "consensusRate",
+                    "agreement",
+                    "last7",
                     "weeks",
                     "cards",
                     "heatmap",

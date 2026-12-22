@@ -42,6 +42,18 @@ export type StatsSpan = {
   estimatorsNew: number
 }
 
+/** Two spans of days and the relative change between them. */
+export type StatsComparison = {
+  current: StatsSpan
+  previous: StatsSpan
+  change: {
+    rounds: number | null
+    votes: number | null
+    roomsCreated: number | null
+    estimatorsNew: number | null
+  }
+}
+
 /** 200 of `GET /api/stats`, version 1. */
 export type StatsBody = {
   version: 1
@@ -55,8 +67,15 @@ export type StatsBody = {
     /** All-time users, v1's count and the new devices since; absent where no v1 import has run. */
     users?: number
   }
-  /** Rounds with consensus over rounds; null before the first round. */
+  /** `totals.consensusRounds` over the rounds two or more voted in; null before the first. */
   consensusRate: number | null
+  /** Rounds two or more voted in, custom decks left out: by votes in the round, and by deck positions apart. */
+  agreement: {
+    byVoters: { voters: string; rounds: number; agreed: number }[]
+    bySpread: { apart: string; rounds: number }[]
+  }
+  /** The last seven complete days against the seven before. */
+  last7: StatsComparison
   /** The last 52 weeks, oldest first; `week` is the Monday (UTC). */
   weeks: { week: string; rounds: number; consensus: number }[]
   /** Votes per card of the built-in decks, per deck most played first. */
@@ -70,12 +89,7 @@ export type StatsBody = {
     workingDays: number
     current: StatsSpan
     previous: StatsSpan
-    change: {
-      rounds: number | null
-      votes: number | null
-      roomsCreated: number | null
-      estimatorsNew: number | null
-    }
+    change: StatsComparison['change']
   }
 }
 
@@ -84,7 +98,7 @@ export type StatsHistoryBody = {
   version: 1
   /** ISO 8601: when the series was read from the rollups. */
   computedAt: string
-  /** Columnar: entry i of each array is the UTC day `from` plus i days, through the day of `computedAt`. */
+  /** Columnar: entry i of each array is the UTC day `from` plus i days, through the last rolled day. */
   days: {
     from: string
     rounds: number[]

@@ -235,7 +235,7 @@ function ConsensusCell(props: { readonly figures: Figures }) {
   const share = figures.consensusShare
   const points = pointsOf(
     figures.sessions,
-    (s) => s.consensusShare * 100,
+    (s) => (s.consensusShare === null ? null : s.consensusShare * 100),
     (s) => f.date(s.date, 'day'),
   )
   const { from, to } = useSpan(figures)

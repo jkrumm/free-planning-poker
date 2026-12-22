@@ -30,6 +30,18 @@ const Span = t.Object({
 
 const Change = t.Union([t.Number(), t.Null()])
 
+/** Two spans of days and the relative change between them; null where the earlier one has none. */
+const comparison = {
+  current: Span,
+  previous: Span,
+  change: t.Object({
+    rounds: Change,
+    votes: Change,
+    roomsCreated: Change,
+    estimatorsNew: Change,
+  }),
+}
+
 const StatsBody = t.Object({
   version: t.Literal(STATS_VERSION),
   /** ISO 8601: when the figures were read from the rollups (the rollups themselves are rolled hourly). */
@@ -46,8 +58,18 @@ const StatsBody = t.Object({
      */
     users: t.Optional(t.Number()),
   }),
-  /** Rounds with consensus over rounds; null before the first round. */
+  /** `totals.consensusRounds` over the rounds two or more voted in, custom decks left out; null before the first. */
   consensusRate: Change,
+  /**
+   * How closely teams agree, over all history: the rounds two or more voted in, custom decks left out. `byVoters` by the
+   * votes in the round, `bySpread` by the deck positions between the lowest and the highest card.
+   */
+  agreement: t.Object({
+    byVoters: t.Array(t.Object({ voters: t.String(), rounds: t.Number(), agreed: t.Number() })),
+    bySpread: t.Array(t.Object({ apart: t.String(), rounds: t.Number() })),
+  }),
+  /** The last seven complete days (UTC, today left out) against the seven before. */
+  last7: t.Object(comparison),
   /** The last 52 weeks, oldest first, the current one last; `week` is the Monday (UTC). */
   weeks: t.Array(t.Object({ week: t.String(), rounds: t.Number(), consensus: t.Number() })),
   /** Votes per card of the built-in decks, per deck most played first. */
@@ -58,17 +80,7 @@ const StatsBody = t.Object({
   tablesOpen: t.Integer(),
   /** The peak of open tables per UTC day over the last 30 days, oldest first; a day nothing sampled is not listed. */
   tablesOpenByDay: t.Array(t.Object({ day: t.String(), peak: t.Integer() })),
-  weekOverWeek: t.Object({
-    workingDays: t.Integer(),
-    current: Span,
-    previous: Span,
-    change: t.Object({
-      rounds: Change,
-      votes: Change,
-      roomsCreated: Change,
-      estimatorsNew: Change,
-    }),
-  }),
+  weekOverWeek: t.Object({ workingDays: t.Integer(), ...comparison }),
 })
 
 export type StatsBody = Static<typeof StatsBody>
@@ -79,7 +91,7 @@ const StatsHistoryBody = t.Object({
   version: t.Literal(STATS_VERSION),
   /** ISO 8601: when the series was read from the rollups. */
   computedAt: t.String(),
-  /** Columnar: entry i of each array is the UTC day `from` plus i days, through the day of `computedAt`. */
+  /** Columnar: entry i of each array is the UTC day `from` plus i days, through the last rolled day. */
   days: t.Object({
     from: t.String(),
     rounds: Series,
@@ -91,7 +103,7 @@ const StatsHistoryBody = t.Object({
     estimatorsReturning30d: Series,
     roomsReturning30d: Series,
   }),
-  /** Entry i is the week that starts on `from` plus 7 i days, its latest day's count (the current week's up to today). */
+  /** Entry i is the week that starts on `from` plus 7 i days, its latest day's count (the current week's up to the last rolled day). */
   weeks: t.Object({ from: t.String(), estimatorsWtd: Series, estimatorsWtdReturning: Series }),
   /**
    * Entry i is the month `from` plus i months (`YYYY-MM`); `size` is the month's new estimators. A cohort is the month

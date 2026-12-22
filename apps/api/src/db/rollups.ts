@@ -18,8 +18,19 @@ import {
   isoWeekday,
   mondayOf,
   monthsApart,
+  completeWeeks,
   workingWeeks,
 } from '../core/stat-calendar.ts'
+import {
+  AGREED,
+  agreementOf,
+  type AgreementRound,
+  SPREAD_BUCKETS,
+  type SpreadBucket,
+  VOTER_BUCKETS,
+  type VoterBucket,
+  SPLIT,
+} from '../core/stat-agreement.ts'
 import {
   CUSTOM_DECK,
   cardDimension,
@@ -64,6 +75,10 @@ export const computeDay = (day: string) =>
       Effect.map(db.execute(statement), (result) => rowsOf<Record<string, unknown>>(result))
     const [rounds = {}] = yield* query(sql`
     SELECT count(*) AS rounds, count(*) FILTER (WHERE consensus) AS consensus, count(DISTINCT room_id) AS rooms
+    FROM fpp.round WHERE revealed_at >= ${from} AND revealed_at < ${to}`)
+    const played = yield* query(sql`
+    SELECT ${unwrapped(sql`deck`)}->>'id' AS deck, consensus,
+           ${unwrapped(sql`distribution`)} AS distribution, ${unwrapped(sql`summary`)} AS summary
     FROM fpp.round WHERE revealed_at >= ${from} AND revealed_at < ${to}`)
     const hours = yield* query(sql`
     SELECT extract(hour FROM revealed_at AT TIME ZONE 'UTC')::int AS hour, count(*) AS rounds
@@ -147,6 +162,20 @@ export const computeDay = (day: string) =>
         dimension: hourDimension(num(hour['hour'])),
         value: num(hour['rounds']),
       })
+    const byVoters = new Map<string, number>()
+    const bySpread = new Map<string, number>()
+    const count = (totals: Map<string, number>, dimension: string | null) => {
+      if (dimension !== null) totals.set(dimension, (totals.get(dimension) ?? 0) + 1)
+    }
+    for (const round of played) {
+      const of = agreementOf(round as AgreementRound)
+      count(byVoters, of.voters)
+      count(bySpread, of.spread)
+    }
+    for (const [dimension, value] of byVoters)
+      out.push({ metric: METRIC.roundsByVoters, dimension, value })
+    for (const [dimension, value] of bySpread)
+      out.push({ metric: METRIC.roundsBySpread, dimension, value })
     const cardTotals = new Map<string, number>()
     for (const card of cards) {
       const dimension = cardDimension(String(card['deck']), String(card['label']))
@@ -242,13 +271,13 @@ export type WeekFigures = {
   readonly roomsCreated: number
   readonly estimatorsNew: number
 }
-export type WeekOverWeek = {
-  readonly workingDays: number
+export type Comparison = {
   readonly current: DayRange & WeekFigures
   readonly previous: DayRange & WeekFigures
   /** Relative change, `(current - previous) / previous`; null when the previous span has none. */
   readonly change: { readonly [K in keyof WeekFigures]: number | null }
 }
+export type WeekOverWeek = Comparison & { readonly workingDays: number }
 
 export type RolledStats = {
   readonly totals: Pick<WeekFigures, 'rounds' | 'votes' | 'roomsCreated'> & {
@@ -257,6 +286,11 @@ export type RolledStats = {
     readonly users?: number
   }
   readonly consensusRate: number | null
+  readonly agreement: {
+    readonly byVoters: { voters: VoterBucket; rounds: number; agreed: number }[]
+    readonly bySpread: { apart: SpreadBucket; rounds: number }[]
+  }
+  readonly last7: Comparison
   readonly weeks: { week: string; rounds: number; consensus: number }[]
   readonly cards: { deck: string; label: string; votes: number }[]
   readonly heatmap: { weekday: number; hour: number; rounds: number }[]
@@ -284,18 +318,43 @@ const figures = (
 const change = (current: number, previous: number): number | null =>
   previous === 0 ? null : (current - previous) / previous
 
+const comparison = (
+  rows: Parameters<typeof figures>[0],
+  spans: { readonly current: DayRange; readonly previous: DayRange },
+): Comparison => {
+  const current = figures(rows, spans.current)
+  const previous = figures(rows, spans.previous)
+  return {
+    current,
+    previous,
+    change: {
+      rounds: change(current.rounds, previous.rounds),
+      votes: change(current.votes, previous.votes),
+      roomsCreated: change(current.roomsCreated, previous.roomsCreated),
+      estimatorsNew: change(current.estimatorsNew, previous.estimatorsNew),
+    },
+  }
+}
+
 /** The public figures, from `stat_daily` only. `today` is the UTC day the answer is for. */
 export const readStats = (args: { readonly today: string }) =>
   Effect.gen(function* () {
     const db = yield* Db
     const firstWeek = addDays(mondayOf(args.today), -7 * (WEEKS_SHOWN - 1))
     const spans = workingWeeks(args.today)
+    const complete = completeWeeks(args.today)
+    const recentFrom =
+      complete.previous.from < spans.previous.from ? complete.previous.from : spans.previous.from
     const query = (statement: SQL) =>
       Effect.map(db.execute(statement), (result) => rowsOf<Record<string, unknown>>(result))
     const totals = yield* query(sql`
     SELECT metric, sum(value) AS value FROM fpp.stat_daily
-    WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.votes}, ${METRIC.roomsCreated}, ${METRIC.roundsConsensus})
+    WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.votes}, ${METRIC.roomsCreated})
     GROUP BY metric`)
+    const agreed = yield* query(sql`
+    SELECT metric, dimension, sum(value) AS value FROM fpp.stat_daily
+    WHERE metric IN (${METRIC.roundsByVoters}, ${METRIC.roundsBySpread})
+    GROUP BY metric, dimension`)
     // v1's count of its users and the new devices of the days after the import's last one. Without an import there is no
     // row and no figure.
     const [users] = yield* query(sql`
@@ -306,7 +365,9 @@ export const readStats = (args: { readonly today: string }) =>
     const weekly = yield* query(sql`
     SELECT to_char(date_trunc('week', day::timestamp), 'YYYY-MM-DD') AS week, metric, sum(value) AS value
     FROM fpp.stat_daily
-    WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.roundsConsensus}) AND day >= ${firstWeek}::date
+    WHERE (metric = ${METRIC.rounds} AND dimension = ''
+           OR metric = ${METRIC.roundsByVoters} AND split_part(dimension, '/', 2) = ${AGREED})
+      AND day >= ${firstWeek}::date
     GROUP BY 1, 2`)
     const cards = yield* query(sql`
     SELECT split_part(dimension, '/', 1) AS deck, substr(dimension, strpos(dimension, '/') + 1) AS label, sum(value) AS value
@@ -318,7 +379,7 @@ export const readStats = (args: { readonly today: string }) =>
     const recent = yield* query(sql`
     SELECT day::text AS day, metric, value FROM fpp.stat_daily
     WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.votes}, ${METRIC.roomsCreated}, ${METRIC.estimatorsNew})
-      AND day >= ${spans.previous.from}::date AND day <= ${spans.current.to}::date`)
+      AND day >= ${recentFrom}::date AND day <= ${args.today}::date`)
 
     const peaks = yield* query(sql`
     SELECT day::text AS day, value FROM fpp.stat_daily
@@ -328,13 +389,28 @@ export const readStats = (args: { readonly today: string }) =>
 
     const total = (metric: string) => num(totals.find((row) => row['metric'] === metric)?.['value'])
     const rounds = total(METRIC.rounds)
-    const consensusRounds = total(METRIC.roundsConsensus)
+    const agreement = (metric: string, dimension: string) =>
+      num(
+        agreed.find((row) => row['metric'] === metric && row['dimension'] === dimension)?.['value'],
+      )
+    const byVoters = VOTER_BUCKETS.map((voters) => {
+      const together = agreement(METRIC.roundsByVoters, `${voters}/${AGREED}`)
+      const apart = agreement(METRIC.roundsByVoters, `${voters}/${SPLIT}`)
+      return { voters, rounds: together + apart, agreed: together }
+    })
+    const bySpread = SPREAD_BUCKETS.map((apart) => ({
+      apart,
+      rounds: agreement(METRIC.roundsBySpread, apart),
+    }))
+    // The consensus rate is over the rounds two or more voted in: one voter cannot disagree.
+    const compared = byVoters.reduce((sum, row) => sum + row.rounds, 0)
+    const consensusRounds = byVoters.reduce((sum, row) => sum + row.agreed, 0)
 
     const weeks = Array.from({ length: WEEKS_SHOWN }, (_, index) => {
       const week = addDays(firstWeek, 7 * index)
       const of = (metric: string) =>
         num(weekly.find((row) => row['week'] === week && row['metric'] === metric)?.['value'])
-      return { week, rounds: of(METRIC.rounds), consensus: of(METRIC.roundsConsensus) }
+      return { week, rounds: of(METRIC.rounds), consensus: of(METRIC.roundsByVoters) }
     })
 
     const heatmap = Array.from({ length: 7 * 24 }, (_, index) => {
@@ -350,8 +426,6 @@ export const readStats = (args: { readonly today: string }) =>
       metric: String(row['metric']),
       value: num(row['value']),
     }))
-    const current = figures(recentRows, spans.current)
-    const previous = figures(recentRows, spans.previous)
 
     return {
       totals: {
@@ -361,7 +435,9 @@ export const readStats = (args: { readonly today: string }) =>
         consensusRounds,
         ...(users === undefined ? {} : { users: num(users['users']) }),
       },
-      consensusRate: rounds === 0 ? null : consensusRounds / rounds,
+      consensusRate: compared === 0 ? null : consensusRounds / compared,
+      agreement: { byVoters, bySpread },
+      last7: comparison(recentRows, complete),
       weeks,
       cards: cards
         .filter((row) => row['label'] !== '' && row['deck'] !== CUSTOM_DECK)
@@ -376,17 +452,7 @@ export const readStats = (args: { readonly today: string }) =>
         ),
       heatmap,
       tablesOpenByDay: peaks.map((row) => ({ day: String(row['day']), peak: num(row['value']) })),
-      weekOverWeek: {
-        workingDays: spans.workingDays,
-        current,
-        previous,
-        change: {
-          rounds: change(current.rounds, previous.rounds),
-          votes: change(current.votes, previous.votes),
-          roomsCreated: change(current.roomsCreated, previous.roomsCreated),
-          estimatorsNew: change(current.estimatorsNew, previous.estimatorsNew),
-        },
-      },
+      weekOverWeek: { workingDays: spans.workingDays, ...comparison(recentRows, spans) },
     } satisfies RolledStats
   }).pipe(Effect.orDie)
 
@@ -405,8 +471,9 @@ const DAILY = {
 type DailyKey = keyof typeof DAILY
 
 /**
- * The series from the first day with a rounds row up to `today`. A week carries its latest day's figure, a cohort its
- * month's latest count. A day, week or month without a row reads as 0. A cohort is counted in its own month and the
+ * The series from the first day with a rounds row to the latest one up to `today`, the last rolled day: a day the job
+ * has not reached yet is not in the series, so nothing falls to 0 after midnight. A week carries its latest day's figure,
+ * a cohort its month's latest count. A cohort is counted in its own month and the
  * twelve after it: outside that window the job writes nothing, so the answer says null.
  */
 export const readHistory = (args: { readonly today: string }) =>
@@ -414,11 +481,13 @@ export const readHistory = (args: { readonly today: string }) =>
     const db = yield* Db
     const query = (statement: SQL) =>
       Effect.map(db.execute(statement), (result) => rowsOf<Record<string, unknown>>(result))
-    const [first = {}] = yield* query(sql`
-    SELECT min(day)::text AS day FROM fpp.stat_daily
+    const [rolled = {}] = yield* query(sql`
+    SELECT min(day)::text AS first, max(day)::text AS last FROM fpp.stat_daily
     WHERE metric = ${METRIC.rounds} AND dimension = '' AND day <= ${args.today}::date`)
-    const from = typeof first['day'] === 'string' ? first['day'] : args.today
-    const days = daysFrom(from, args.today)
+    const from = typeof rolled['first'] === 'string' ? rolled['first'] : args.today
+    // Nothing rolled yet: no days at all.
+    const to = typeof rolled['last'] === 'string' ? rolled['last'] : addDays(from, -1)
+    const days = daysFrom(from, to)
     const indexOf = new Map<string, number>(days.map((day, index) => [day, index]))
     const keys = Object.keys(DAILY) as DailyKey[]
     const daily = Object.fromEntries(keys.map((key) => [key, days.map(() => 0)])) as Record<
@@ -428,7 +497,7 @@ export const readHistory = (args: { readonly today: string }) =>
     const keyOf = new Map<string, DailyKey>(keys.map((key) => [DAILY[key], key]))
     const dailyRows = yield* query(sql`
     SELECT day::text AS day, metric, value FROM fpp.stat_daily
-    WHERE dimension = '' AND day >= ${from}::date AND day <= ${args.today}::date
+    WHERE dimension = '' AND day >= ${from}::date AND day <= ${to}::date
       AND metric IN (${sql.join(
         Object.values(DAILY).map((metric) => sql`${metric}`),
         sql`, `,
@@ -439,12 +508,13 @@ export const readHistory = (args: { readonly today: string }) =>
       if (index !== undefined && key !== undefined) daily[key][index] = num(row['value'])
     }
 
-    const weekStarts = daysFrom(mondayOf(from), args.today).filter((day) => isoWeekday(day) === 1)
+    const weekStarts =
+      days.length === 0 ? [] : daysFrom(mondayOf(from), to).filter((day) => isoWeekday(day) === 1)
     const weeklyRows = yield* query(sql`
     SELECT DISTINCT ON (s.week, s.metric) s.week::text AS week, s.metric, s.value
     FROM (SELECT day, metric, value, date_trunc('week', day::timestamp)::date AS week
           FROM fpp.stat_daily
-          WHERE dimension = '' AND day >= ${from}::date AND day <= ${args.today}::date
+          WHERE dimension = '' AND day >= ${from}::date AND day <= ${to}::date
             AND metric IN (${METRIC.estimatorsWtd}, ${METRIC.estimatorsWtdReturning})) s
     ORDER BY s.week, s.metric, s.day DESC`)
     const latestWeek = new Map<string, number>(
@@ -466,7 +536,7 @@ export const readHistory = (args: { readonly today: string }) =>
     SELECT DISTINCT ON (to_char(day, 'YYYY-MM'), dimension) to_char(day, 'YYYY-MM') AS month,
            dimension AS cohort, value
     FROM fpp.stat_daily
-    WHERE metric = ${METRIC.cohortActive} AND day >= ${from}::date AND day <= ${args.today}::date
+    WHERE metric = ${METRIC.cohortActive} AND day >= ${from}::date AND day <= ${to}::date
     ORDER BY to_char(day, 'YYYY-MM'), dimension, day DESC`)
     const latestCohort = new Map<string, number>(
       cohortRows.map((row) => [

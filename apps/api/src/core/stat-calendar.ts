@@ -29,6 +29,20 @@ export function daysFrom(from: string, to: string): string[] {
 export type DayRange = { readonly from: string; readonly to: string }
 
 /**
+ * The last seven complete days, `today` left out as it still runs, and the seven before them. Seven days hold every
+ * weekday once, so two spans compare like with like.
+ */
+export function completeWeeks(today: string): {
+  readonly current: DayRange
+  readonly previous: DayRange
+} {
+  return {
+    current: { from: addDays(today, -7), to: addDays(today, -1) },
+    previous: { from: addDays(today, -14), to: addDays(today, -8) },
+  }
+}
+
+/**
  * The two spans of the week-over-week comparison. Working days are Monday to Friday in UTC and no public holiday is
  * considered. The current week counts from its Monday to `today` (all five days from Saturday on), the previous week
  * the same number of days from its own Monday: on a Wednesday, Monday to Wednesday of both.
