@@ -16,6 +16,8 @@ export type UseRoom = {
   /** The room client this hook reads: a new number when the page moves to another room, the same through a rename. */
   readonly session: number
   readonly state: RoomClientState
+  /** Whether an address is this very room's: its own, or one it had since the page opened. */
+  readonly serves: (address: string) => boolean
   readonly send: (command: Command) => Promise<CommandResult>
   /** A reaction or a poke; `false` when it did not leave. */
   readonly sendFx: (fx: Fx) => boolean
@@ -140,6 +142,7 @@ export function useRoom(
   return {
     session: store.session,
     state,
+    serves: store.serves,
     send: store.send,
     sendFx: store.sendFx,
     submitCode: store.submitCode,

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { act as flush } from 'react'
+import { parseSlug } from '@fpp/room-core/types'
 import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
@@ -295,6 +296,38 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
       expect(ann.sockets.at(-1)).toContain('other-team')
       await ann.unmount()
     }
+  })
+
+  test('the old address of the room one sits in keeps the seat and the table', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '192.0.2.77',
+      profile: 'Ann',
+      fetch: async () => held(),
+    })
+    await world.rename('team-alpha')
+    await world.advance(500)
+    ann.env.store.recent.upsert({
+      slug: parseSlug(ADDRESS)!,
+      name: null,
+      createdAt: null,
+      code: null,
+      pinned: false,
+      visitedAt: world.clock.now(),
+    })
+    await ann.click(ann.byId('switcher'))
+    await ann.click(
+      [...document.querySelectorAll<HTMLElement>('[data-testid="recent-open"]')].find(
+        (link) => link.getAttribute('href') === `/room/${ADDRESS}`,
+      )!,
+    )
+    await world.advance(2_000)
+    expect(ann.sockets).toHaveLength(1)
+    expect(ann.byId('status').dataset['status']).toBe('live')
+    expect(ann.byId('room').dataset['held']).toBeUndefined()
+    expect(ann.byId('table')).toBeDefined()
+    await ann.unmount()
   })
 
   test('Start planning books the typed name, opens the room and says the link was copied', async () => {
