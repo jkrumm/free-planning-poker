@@ -1,6 +1,6 @@
-/** A locked room: the invite link carries the password in its fragment. */
+/** A locked room: the invite link carries the password in its fragment, also into a browser that keeps nothing. */
 import type { Page } from '@playwright/test'
-import { closeSettings, expect, test, unfoldSettings } from './room.ts'
+import { card, closeSettings, expect, test, unfoldSettings, vote } from './room.ts'
 
 /** Locks the room with a generated password in the settings sheet, closes the sheet and returns the password. */
 async function lock(page: Page) {
@@ -23,7 +23,7 @@ async function inviteLink(page: Page): Promise<string> {
 }
 
 test(
-  'a generated password: the invite link seats a second context without a prompt',
+  'a generated password: the invite link seats a second context without a prompt, with its storage blocked too',
   { tag: '@smoke' },
   async ({ room }) => {
     // oxlint-disable-next-line typescript/unbound-method -- the room fixture holds closures, none uses this
@@ -36,7 +36,9 @@ test(
     const invite = await inviteLink(owner.page)
     expect(invite.endsWith(`/room/${slug}#${encodeURIComponent(code)}`)).toBe(true)
 
-    const guest = await join('Guest', { url: invite })
+    const guest = await join('Guest', { url: invite, blockedStorage: true })
+    await vote(guest, '3')
+    await expect(card(guest.page, '3')).toHaveAttribute('aria-pressed', 'true')
     await expect(guest.page.getByTestId('code-input')).toHaveCount(0)
     await expect(owner.page.getByTestId('seat')).toHaveCount(2)
   },
