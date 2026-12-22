@@ -1,6 +1,6 @@
 /** The queue's rules as the panel needs them, as pure functions: what still fits and what one frame carries. */
 import { LIMITS, type Topic, type TopicInput } from '@fpp/room-core/types'
-import { openTopics } from '@fpp/room-core/view'
+import { openTopics, type CsvTopics } from '@fpp/room-core/view'
 
 /**
  * The topics of one `topic.add`, in characters of their JSON. The room reads a frame of at most 16 KiB
@@ -29,4 +29,30 @@ export function batches(topics: readonly TopicInput[]): TopicInput[][] {
     }
   }
   return cut
+}
+
+/** Sends the batches in turn: the queue keeps the list's order, and a refusal stops the rest. */
+export async function sendInTurn(
+  cut: readonly (readonly TopicInput[])[],
+  send: (batch: readonly TopicInput[]) => Promise<{ readonly ok: boolean }>,
+): Promise<{ added: number; failed: boolean }> {
+  let added = 0
+  for (const batch of cut) {
+    if (!(await send(batch)).ok) return { added, failed: true }
+    added += batch.length
+  }
+  return { added, failed: false }
+}
+
+/**
+ * What a read file shows once a send of `sent` is over: `left` of it, or nothing where `left` is null. A file chosen
+ * while that send ran is another list and stays whole.
+ */
+export const afterSend = <Read extends CsvTopics | { readonly ok: false }>(
+  current: Read | null,
+  sent: readonly TopicInput[],
+  left: readonly TopicInput[] | null,
+): Read | { readonly ok: true; readonly topics: readonly TopicInput[] } | null => {
+  if (current === null || !current.ok || current.topics !== sent) return current
+  return left === null ? null : { ...current, topics: left }
 }
