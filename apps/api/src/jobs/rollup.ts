@@ -14,6 +14,7 @@ import {
   type DayCounts,
   firstDayToRoll,
   readDayCounts,
+  rollupActivation,
   rollupDay,
 } from '../db/rollups.ts'
 import {
@@ -22,6 +23,7 @@ import {
   isCountedWorkingDay,
   previousCountedWorkingDay,
 } from '../core/stat-calendar.ts'
+import { ACTIVATION_DAYS } from '../core/stat-metrics.ts'
 import { utcDay } from '../core/visitor.ts'
 import { scheduledJob } from './job.ts'
 
@@ -70,6 +72,11 @@ export const rollupTick = (deps: RollupDeps) =>
       if (!ran) return { days: rolled, contended: true }
       rolled.push(day)
     }
+    // A room may activate after its day was rolled for the last time: that one figure is counted again for the days
+    // whose window was still open yesterday.
+    const filling = daysFrom(addDays(today, -ACTIVATION_DAYS), addDays(first, -1))
+    if (!(yield* retryWhileDown(guarded(rollupActivation(filling)))))
+      return { days: rolled, contended: true }
     // Today's row is written now, so no later tick rolls yesterday again: the day closes once.
     const yesterday = addDays(today, -1)
     if (rolled.includes(yesterday)) yield* closeDay(yesterday, deps.record)

@@ -14,7 +14,8 @@ Every metric is named in `apps/api/src/core/stat-metrics.ts` with its dimension 
 | `rounds_by_voters` | `<2, 3-4, 5-6, 7-9, 10+>/<agreed, split>` | rounds | rounds with two or more votes, custom decks left out |
 | `rounds_by_spread` | `0`, `1`, `2`, `more` | rounds | of rounds with two or more votes for a card of a built-in deck: deck positions between the lowest and highest |
 | `rounds_by_hour` | UTC hour, `00` to `23` | rounds | rounds revealed in `[hh:00, hh+1:00)`; the weekday comes from the day |
-| `rooms_created` | none | rooms | rooms v9 created that day (`origin = 'v9'`) |
+| `rooms_created` | none | rooms | rooms created that day, v1's imported ones included |
+| `rooms_activated` | none | rooms | rooms created that day with a round two or more voted in, revealed that day or one of the six after (me-activated) |
 | `rooms_active` | none | rooms | distinct rooms with a round that day |
 | `estimators` | none | devices | `visitor_day` rows of the day |
 | `estimators_new` | none | devices | of those, devices with no earlier `visitor_day` row (13 months of memory) |
@@ -48,6 +49,14 @@ Every metric is named in `apps/api/src/core/stat-metrics.ts` with its dimension 
 - **Tables open right now** is the rooms the answering process runs (`runtime.stats().rooms`). One owner per room (invariant 12) means no room is counted twice across two containers; a room still on the old container is missed until it moves, and the old container answers 503 on health.
 - **Cache.** In the process for 60 s (calls that arrive together share one read), `Cache-Control: public, max-age=60, stale-while-revalidate=300` on a 200, `no-store` on a 503. The rollups change hourly and the tables number is the only live part, so a minute costs nothing visible. While Postgres is away the last answer is served as it was.
 - **Finding, fixed after.** Drizzle's jsonb columns on Bun's driver stored what they were given as a JSON string (`jsonb_typeof` is `string`): `round.deck`, `round.distribution` and `room.settings` were double encoded. The columns now take the value itself (`jsonbValue`) and migration 0003 rewrote the string rows. The rollup's `unwrapped()` still accepts both shapes, for rows the previous release writes beside the new one; remove it in the release after.
+
+## Activation (me-activated, 2026-12-22)
+
+- **Why.** Umami cannot compare v1 and v9, as v1 sends it no events. Both write rounds to a database.
+- **Window.** The creation day and the six after, UTC. The rollup rolls a day whole while it runs and once after it ends, then counts `rooms_activated` alone again until its window has closed (the seven days before today). The importer counts v1's days from the dump by the same rule. `/api/stats` serves the last eight weeks as `activationByDay`.
+- **A day holds every room created on it.** `rooms_created` counted v9's rooms only, so rolling the dump's last day again dropped v1's rooms from it; it now counts both, which is what the importer writes.
+- **Days rolled before the metric have none** outside the seven-day re-count, as with retention; v1's days come with a replace import.
+- **v1, 24 November to 21 December 2026:** 67 of 133 new rooms (50 %), read on v1's MariaDB on 2026-12-22. The same figure comes out with no window at all, with 7 or 8 calendar days and with 168 hours.
 
 ## Agreement, complete days and the series' end (st-metrics)
 

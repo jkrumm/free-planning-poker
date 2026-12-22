@@ -1,7 +1,7 @@
 /**
  * Ten days of rounds, votes, rooms and estimating days for the rollup tests, with what each day must roll up to,
  * computed by hand. 2026-06-01 is a Monday. The edges are on purpose: a round at exactly 00:00:00 belongs to its own
- * day, one at 23:59:59 to the day it is in; a v1 room is not counted as created; a custom deck's cards have no label.
+ * day, one at 23:59:59 to the day it is in; a v1 room counts as created, as on the importer's days; a custom deck's cards have no label.
  */
 import type { DbClient } from './db.ts'
 import { createRoom } from '../src/db/rooms.ts'
@@ -174,7 +174,7 @@ export const EXPECTED: Record<string, DayFigures> = {
     hours: { '09': 2, '14': 1 },
     cards: { 'fibonacci/5': 5, 'fibonacci/3': 1, 't-shirt/M': 2, 't-shirt/L': 1 },
   },
-  '2026-06-02': { ...none, estimators: 1 },
+  '2026-06-02': { ...none, created: 1, estimators: 1 },
   '2026-06-03': {
     rounds: 2,
     votes: 5,
@@ -249,7 +249,7 @@ const valueOf = (label: string): number | null => {
 export async function seedFixture(client: DbClient): Promise<void> {
   const r1 = await client.run(createRoom({ createdAt: new Date('2026-06-01T08:00:00Z') }))
   const r2 = await client.run(createRoom({ createdAt: new Date('2026-06-03T20:00:00Z') }))
-  // A v1 room is the importer's: it is not a room v9 created.
+  // A v1 room counts on its day too: a re-roll of a day the importer wrote keeps it.
   await client.run(createRoom({ origin: 'v1', createdAt: new Date('2026-06-02T10:00:00Z') }))
   const roomId = { r1, r2 }
   const next = { r1: 0, r2: 0 }

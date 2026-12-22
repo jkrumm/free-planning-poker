@@ -83,6 +83,8 @@ export type StatsBody = {
   /** Rounds per weekday (1 Monday to 7 Sunday) and UTC hour: always 168 cells. */
   heatmap: { weekday: number; hour: number; rounds: number }[]
   tablesOpen: number
+  /** Rooms created per UTC day over the last eight weeks, oldest first, and those of them activated (`rooms_activated`). */
+  activationByDay: { day: string; created: number; activated: number }[]
   /** The peak of open tables per UTC day over the last 30 days, oldest first. */
   tablesOpenByDay: { day: string; peak: number }[]
   weekOverWeek: {

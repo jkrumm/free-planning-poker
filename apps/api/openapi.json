@@ -2070,6 +2070,28 @@
                     "tablesOpen": {
                       "type": "integer"
                     },
+                    "activationByDay": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "day": {
+                            "type": "string"
+                          },
+                          "created": {
+                            "type": "integer"
+                          },
+                          "activated": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "day",
+                          "created",
+                          "activated"
+                        ]
+                      }
+                    },
                     "tablesOpenByDay": {
                       "type": "array",
                       "items": {
@@ -2211,6 +2233,7 @@
                     "cards",
                     "heatmap",
                     "tablesOpen",
+                    "activationByDay",
                     "tablesOpenByDay",
                     "weekOverWeek"
                   ]

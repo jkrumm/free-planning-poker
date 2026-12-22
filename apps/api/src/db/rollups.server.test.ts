@@ -95,7 +95,7 @@ describe('the daily rollup', () => {
 
     for (const day of FIXTURE_DAYS) expect(await client.run(rollupDay({ day }))).toBe(true)
     expect(await statRows()).toEqual(first)
-    // Seven scalars a day, the sparse hours and the cards (the retention metrics have their own fixture below).
+    // Eight scalars a day, the sparse hours and the cards (the retention metrics have their own fixture below).
     const sparse = Object.values(EXPECTED).reduce(
       (n, d) =>
         n +
@@ -103,7 +103,7 @@ describe('the daily rollup', () => {
       0,
     )
     expect(first.filter((row) => !RETENTION_METRICS.has(row.metric))).toHaveLength(
-      FIXTURE_DAYS.length * 7 + sparse,
+      FIXTURE_DAYS.length * 8 + sparse,
     )
     // A day always has the six retention scalars, a zero included.
     for (const day of FIXTURE_DAYS)
@@ -250,7 +250,7 @@ describe('the public figures', () => {
     for (const day of FIXTURE_DAYS) await client.run(rollupDay({ day }))
     const stats = await client.run(readStats({ today: '2026-06-10' }))
     // Of the ten rounds, one had a single voter and one a custom deck: 3 of the other 8 agreed.
-    expect(stats.totals).toEqual({ rounds: 10, votes: 23, roomsCreated: 2, consensusRounds: 3 })
+    expect(stats.totals).toEqual({ rounds: 10, votes: 23, roomsCreated: 3, consensusRounds: 3 })
     expect(stats.consensusRate).toBe(3 / 8)
     expect(stats.agreement).toEqual({
       byVoters: [
@@ -300,7 +300,7 @@ describe('the public figures', () => {
       to: '2026-06-03',
       rounds: 5,
       votes: 14,
-      roomsCreated: 2,
+      roomsCreated: 3,
       estimatorsNew: 3,
     })
     expect(stats.weekOverWeek.change).toEqual({

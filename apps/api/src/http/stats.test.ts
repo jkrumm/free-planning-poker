@@ -35,6 +35,7 @@ const body: StatsBody = {
   cards: [{ deck: 'fibonacci', label: '5', votes: 9 }],
   heatmap: [{ weekday: 1, hour: 9, rounds: 2 }],
   tablesOpen: 4,
+  activationByDay: [{ day: '2026-06-10', created: 2, activated: 1 }],
   tablesOpenByDay: [{ day: '2026-06-09', peak: 6 }],
   weekOverWeek: {
     workingDays: 3,
@@ -70,6 +71,7 @@ test('GET /api/stats carries the documented fields and a public Cache-Control', 
   const json = (await response.json()) as StatsBody
   expect(Object.keys(json).toSorted()).toEqual(
     [
+      'activationByDay',
       'agreement',
       'last7',
       'cards',

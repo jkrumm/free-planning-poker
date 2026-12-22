@@ -35,6 +35,7 @@ export const METRIC = {
   roundsByHour: 'rounds_by_hour',
   roomsCreated: 'rooms_created',
   roomsActive: 'rooms_active',
+  roomsActivated: 'rooms_activated',
   estimators: 'estimators',
   estimatorsNew: 'estimators_new',
   estimatorsReturned: 'estimators_returned',
@@ -106,7 +107,15 @@ const METRICS: readonly MetricSpec[] = [
     unit: 'rooms',
     owner: 'job',
     means:
-      'rooms created on the day by v9 (`room.created_at`, origin v9); v1 rooms come with the importer',
+      'rooms created on the day (`room.created_at`): a v1 day holds v1 rooms, and the job counts the same ones when it rolls such a day again',
+  },
+  {
+    name: METRIC.roomsActivated,
+    dimension: null,
+    unit: 'rooms',
+    owner: 'job',
+    means:
+      'rooms created on the day, v1 and v9 alike, with a round two or more voted in, revealed that day or one of the six after; rolled again for those days, so the last seven are still filling. Over `rooms_created` it is the share of new rooms that reached an estimate',
   },
   {
     name: METRIC.roomsActive,
@@ -232,6 +241,10 @@ const METRICS: readonly MetricSpec[] = [
 export const JOB_METRICS: readonly string[] = METRICS.filter((m) => m.owner === 'job').map(
   (m) => m.name,
 )
+
+/** An activated room (`rooms_activated`): the voters one of its rounds needs, and the days it has, creation included. */
+export const ACTIVATION_VOTERS = 2
+export const ACTIVATION_DAYS = 7
 
 /** A deck whose cards are named by the people in the room, so its labels never leave the database. */
 export const CUSTOM_DECK = 'custom'
