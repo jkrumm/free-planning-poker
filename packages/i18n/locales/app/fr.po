@@ -125,7 +125,7 @@ msgstr "Retirer mon vote"
 
 #: ../../apps/room/src/shell/join.tsx
 msgid "Take a seat anyway: you are in as soon as the room answers."
-msgstr "Prenez place quand même : vous entrez dès que la salle répond."
+msgstr "Prenez place quand même : vous entrez dès que la salle répond."
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/table-entry.ts
@@ -333,7 +333,7 @@ msgstr "Panneaux"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Round before: {low} to {high}"
-msgstr "Tour précédent : {low} à {high}"
+msgstr "Tour précédent : {low} à {high}"
 
 #: ../../apps/room/src/shell/use-rail.tsx
 msgid "{openTopics, plural, one {# open topic} other {# open topics}}"
@@ -419,7 +419,7 @@ msgstr "Sujet sans titre"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Round before: {low}"
-msgstr "Tour précédent : {low}"
+msgstr "Tour précédent : {low}"
 
 #: ../../apps/room/src/components/route-error.tsx
 #: ../../apps/room/src/shell/join.tsx
@@ -505,7 +505,7 @@ msgstr "Cette page ne s’est pas chargée. Réessayez."
 
 #: ../../apps/room/src/shell/phone-frame.tsx
 msgid "People: {present}/{seated}"
-msgstr "Personnes : {present}/{seated}"
+msgstr "Personnes : {present}/{seated}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Suggested"

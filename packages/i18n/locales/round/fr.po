@@ -97,7 +97,7 @@ msgstr "Fixer la valeur finale"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "New topic: {title}"
-msgstr "Nouveau sujet : {title}"
+msgstr "Nouveau sujet : {title}"
 
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx

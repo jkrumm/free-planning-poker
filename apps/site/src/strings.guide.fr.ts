@@ -1,7 +1,7 @@
 import type { GuideWords } from './strings.guide.en.ts'
 
 export const guideFr: GuideWords = {
-  topic: 'Paiement : payer avec une carte enregistrée',
+  topic: 'Paiement : payer avec une carte enregistrée',
   team: ['Mara', 'Friederike', 'Aiko', 'Jonas', 'Pål', 'Luis', 'Zoë'],
   round: {
     label: 'La table à chaque étape du tour',

@@ -89,7 +89,7 @@ msgstr "Fruits"
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "Reset this device's settings to their defaults? The room's settings stay."
-msgstr "Rétablir les réglages par défaut de cet appareil ? Les réglages de la salle sont conservés."
+msgstr "Rétablir les réglages par défaut de cet appareil ? Les réglages de la salle sont conservés."
 
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "No reactions, no confetti, no sound, and no movement."
