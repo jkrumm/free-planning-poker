@@ -5,6 +5,7 @@
 import { describe, expect, test } from 'bun:test'
 import { WAITS } from '../src/backoff.ts'
 import { createRoomClient, EFFECT_TTL_MS, type ClientPorts, type RoomLookup } from '../src/index.ts'
+import { WAITS } from '../src/backoff.ts'
 import { fakeClock, fakeSockets, portsOf, signalsOf, SLUG, table, welcomeFrame } from './support.ts'
 import { memoryStorage, type MemoryStorage } from '@fpp/test-kit/storage'
 
@@ -757,6 +758,20 @@ describe('the way in', () => {
   test('a lookup that fails does not keep anyone out', async () => {
     const t = start({ lookup: () => Promise.reject(new Error('offline')) })
     await flush()
+    expect(t.sockets.sockets).toHaveLength(1)
+  })
+
+  test('nor does one that never answers, and an answer after the wait changes nothing', async () => {
+    const answer = Promise.withResolvers<RoomLookup>()
+    const t = start({ storage: remembered(1000), lookup: () => answer.promise })
+    t.clock.advance(WAITS.lookupMs - 1)
+    expect(t.sockets.sockets).toHaveLength(0)
+    t.clock.advance(1)
+    expect(t.sockets.sockets).toHaveLength(1)
+    t.join()
+    answer.resolve(found(2000))
+    await flush()
+    expect(t.status()).toBe('live')
     expect(t.sockets.sockets).toHaveLength(1)
   })
 })
