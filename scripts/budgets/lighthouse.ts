@@ -131,9 +131,19 @@ async function room(): Promise<Target> {
     await stop()
     throw error
   }
-  // A room nobody has opened: a new visitor gets the shell and its join screen.
-  const fresh = `/room/budget${Date.now().toString(36)}`
-  return { origin, profiles: [{ name: 'mobile', paths: ['/room', fresh] }], stop }
+  // A room just made, with nobody in it: a new visitor gets the shell and its join screen. An address no room holds ends
+  // in another screen once it has answered, whose paint comes after the join screen's (docs/v9/evidence/budgets.md).
+  const made = await fetch(`${origin}/api/rooms`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{}',
+  })
+  if (made.status !== 201) {
+    await stop()
+    throw new Error(`POST /api/rooms answered ${made.status}`)
+  }
+  const { slug } = (await made.json()) as { readonly slug: string }
+  return { origin, profiles: [{ name: 'mobile', paths: ['/room', `/room/${slug}`] }], stop }
 }
 
 async function lighthouse(args: string[], cwd: string): Promise<number> {
