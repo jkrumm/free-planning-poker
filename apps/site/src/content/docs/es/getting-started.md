@@ -1,13 +1,13 @@
 ---
 title: "Primeros pasos"
-description: "Crea una sala, invita a tu equipo, vota, revela y fija un valor. Sin cuenta y en cinco pasos."
+description: "Crea una sala, invita a tu equipo, vota, revela y decide un valor. Sin cuenta y en cinco pasos."
 published: 2026-12-07
 order: 1
 questions:
   - question: "¿Alguien necesita una cuenta?"
     answer: "No. Basta con abrir el enlace y escribir un nombre."
   - question: "¿Quién dirige la sala?"
-    answer: "Nadie es su dueño. Cualquier asiento puede revelar, fijar, cambiar los ajustes, sacar un asiento y bloquear la sala."
+    answer: "Nadie es su dueño. Cualquier asiento puede revelar, decidir, cambiar los ajustes, sacar un asiento y bloquear la sala."
   - question: "¿Cuántas personas caben?"
     answer: "30 jugadores y 20 espectadores."
 ---
@@ -34,6 +34,6 @@ Elige una carta de tu mano. Puedes cambiarla hasta que se revelen las cartas. Ha
 
 Pulsa **Revelar cartas** o la tecla Intro. Si alguien sigue pensando, la sala pregunta antes de revelar.
 
-## 5. Fija el valor y sigue
+## 5. Decide el valor y sigue
 
 Si todos jugaron la misma carta, ese es el valor final. Si no, habla de la carta más alta y la más baja y elige un valor en **Decidir**, o **Votar de nuevo**. **Siguiente tema** inicia la ronda siguiente.

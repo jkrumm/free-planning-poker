@@ -24,7 +24,7 @@ Los ajustes se dividen en tres grupos. Cada uno abre con lo que necesitas a menu
 | Baraja | Fibonacci (predeterminada), Fibonacci modificada, tallas de camiseta, potencias de dos, fruta, animales o la tuya |
 | Revelar al votar todos | Desactivada por defecto; espera 0, 1, 3, 5 o 10 segundos |
 | Temporizador de ronda | Desactivado, 30, 60 o 120 segundos, desde la próxima ronda |
-| Reacciones | Si los asientos pueden lanzar emojis |
+| Reacciones | Si los jugadores pueden lanzar emojis |
 
 Una baraja nueva se aplica a la ronda abierta solo mientras no haya ninguna carta puesta; si no, los ajustes dicen «Se aplica desde la próxima ronda» bajo la baraja.
 

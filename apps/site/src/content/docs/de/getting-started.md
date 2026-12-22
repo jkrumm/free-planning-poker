@@ -1,13 +1,13 @@
 ---
 title: "Erste Schritte"
-description: "Raum erstellen, Team einladen, abstimmen, aufdecken, Wert festlegen: Planning Poker online in fünf Schritten, ohne Konto."
+description: "Raum erstellen, Team einladen, abstimmen, aufdecken, Wert entscheiden: Planning Poker online in fünf Schritten, ohne Konto."
 published: 2026-12-07
 order: 1
 questions:
   - question: "Braucht jemand ein Konto?"
     answer: "Nein. Link öffnen und einen Namen angeben, mehr ist nicht nötig."
   - question: "Wer leitet den Raum?"
-    answer: "Der Raum gehört niemandem. Jeder Platz kann aufdecken, den Wert festlegen, Einstellungen ändern, einen Platz entfernen und den Raum sperren."
+    answer: "Der Raum gehört niemandem. Jeder Platz kann aufdecken, den Wert entscheiden, Einstellungen ändern, einen Platz entfernen und den Raum sperren."
   - question: "Wie viele Leute passen hinein?"
     answer: "30 Spieler und 20 Zuschauer."
 ---
@@ -34,6 +34,6 @@ Wähle eine Karte aus deiner Hand. Du kannst sie ändern, bis die Karten aufgede
 
 Wähle **Karten aufdecken** oder drücke die Eingabetaste. Wenn noch jemand überlegt, fragt der Raum vor dem Aufdecken nach.
 
-## 5. Festlegen und weiter
+## 5. Entscheiden und weiter
 
 Haben alle dieselbe Karte gespielt, ist das der Endwert. Wenn nicht, sprecht über die höchste und die niedrigste Karte. Wähle dann einen Wert unter **Entscheiden** oder **Neu abstimmen**. **Nächstes Thema** startet die nächste Runde.

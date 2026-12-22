@@ -24,7 +24,7 @@ Die Einstellungen stehen in drei Gruppen. Jede beginnt mit dem, was du oft brauc
 | Kartensatz | Fibonacci (Standard), modifizierte Fibonacci, T-Shirt-Größen, Zweierpotenzen, Früchte, Tiere oder dein eigener |
 | Automatisch aufdecken, wenn alle abgestimmt haben | Standardmäßig aus; wartet 0, 1, 3, 5 oder 10 Sekunden |
 | Rundentimer | Aus, 30, 60 oder 120 Sekunden, ab der nächsten Runde |
-| Reaktionen | Ob Plätze Emojis werfen dürfen |
+| Reaktionen | Ob Spieler Emojis werfen dürfen |
 
 Ein neuer Kartensatz gilt nur dann für die offene Runde, wenn noch keine Karte liegt; sonst steht in den Einstellungen unter dem Kartensatz „Gilt ab der nächsten Runde.“.
 

@@ -1,13 +1,13 @@
 ---
 title: "Primeiros passos"
-description: "Crie uma sala, convide o time, vote, revele e defina o valor: planning poker online em cinco passos, sem cadastro."
+description: "Crie uma sala, convide o time, vote, revele e decida o valor: planning poker online em cinco passos, sem cadastro."
 published: 2026-12-07
 order: 1
 questions:
   - question: "Alguém precisa de conta?"
     answer: "Não. Basta abrir o link e informar um nome."
   - question: "Quem comanda a sala?"
-    answer: "A sala não tem dono. Qualquer pessoa na mesa pode revelar, definir o valor, mudar as configurações, retirar o lugar de alguém e bloquear a sala."
+    answer: "A sala não tem dono. Qualquer pessoa na mesa pode revelar, decidir o valor, mudar as configurações, retirar o lugar de alguém e bloquear a sala."
   - question: "Quantas pessoas cabem?"
     answer: "30 jogadores e 20 espectadores."
 ---
@@ -34,6 +34,6 @@ Escolha uma carta da sua mão. Você pode trocá-la até as cartas serem revelad
 
 Selecione **Revelar cartas** ou pressione Enter. Se alguém ainda estiver pensando, a sala pergunta antes de revelar.
 
-## 5. Defina o valor e siga em frente
+## 5. Decida o valor e siga em frente
 
 Se todos jogaram a mesma carta, esse é o valor final. Se não, conversem sobre a carta mais alta e a mais baixa e depois selecionem um valor em **Decidir**, ou usem **Votar de novo**. **Próximo tópico** começa a rodada seguinte.

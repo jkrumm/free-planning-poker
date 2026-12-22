@@ -24,7 +24,7 @@ As configurações são divididas em três grupos. Cada um abre com o que você 
 | Baralho | Fibonacci (padrão), Fibonacci modificada, tamanhos de camiseta, potências de dois, frutas, animais ou o seu próprio |
 | Revelar quando todos votarem | Desligado por padrão; espera 0, 1, 3, 5 ou 10 segundos |
 | Cronômetro da rodada | Desligado, 30, 60 ou 120 segundos, a partir da próxima rodada |
-| Reações | Se quem está na mesa pode jogar emojis |
+| Reações | Se os jogadores podem jogar emojis |
 
 Um baralho novo só vale para a rodada em aberto enquanto não houver nenhuma carta na mesa; caso contrário, as configurações mostram "Vale a partir da próxima rodada" abaixo do baralho.
 

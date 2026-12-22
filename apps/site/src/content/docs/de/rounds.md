@@ -1,6 +1,6 @@
 ---
 title: "Runden"
-description: "Abstimmen, von Hand oder automatisch aufdecken, Timer nutzen, Fehlende anstupsen, Endwert festlegen oder neu abstimmen."
+description: "Abstimmen, von Hand oder automatisch aufdecken, Timer nutzen, Fehlende anstupsen, Endwert entscheiden oder neu abstimmen."
 published: 2026-12-07
 order: 3
 feature: round
@@ -33,11 +33,11 @@ Ist in den Einstellungen **Automatisch aufdecken, wenn alle abgestimmt haben** e
 
 Der Raum kann einen Timer von 30, 60 oder 120 Sekunden laufen lassen. Er gilt ab der nächsten Runde. Läuft er ab, passiert nichts, außer das automatische Aufdecken ist an; dann startet der Countdown.
 
-## Den Wert festlegen
+## Den Wert entscheiden
 
 - **Alle sind sich einig:** Diese Karte ist sofort der Endwert.
-- **Die Stimmen gehen auseinander:** **Entscheiden** bietet die Karten nahe der Mitte an, und die Rundenleiste enthält jede Karte des Kartensatzes (auf dem Handy tippst du auf das Ergebnis über dem Tisch). Wähle den Wert, auf den sich das Team festlegt.
-- **Noch nicht festgelegt:** **Neu abstimmen** räumt die Karten ab und behält das Thema. Der Button verschwindet, sobald ein Wert entschieden ist.
+- **Die Stimmen gehen auseinander:** **Entscheiden** bietet die Karten nahe der Mitte an, und die Rundenleiste enthält jede Karte des Kartensatzes (auf dem Handy tippst du auf das Ergebnis über dem Tisch). Wähle den Wert, auf den sich das Team entscheidet.
+- **Noch nicht entschieden:** **Neu abstimmen** räumt die Karten ab und behält das Thema. Der Button verschwindet, sobald ein Wert entschieden ist.
 
 **Nächstes Thema** schließt die Runde und startet die nächste.
 

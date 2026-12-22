@@ -1,6 +1,6 @@
 ---
 title: "Les tours"
-description: "Votez, révélez à la main ou automatiquement, lancez un minuteur, faites signe aux absents, fixez la valeur finale ou revotez."
+description: "Votez, révélez à la main ou automatiquement, lancez un minuteur, faites signe aux absents, décidez la valeur finale ou revotez."
 published: 2026-12-07
 order: 3
 feature: round
@@ -33,7 +33,7 @@ Avec **Révéler quand tous ont voté** activé dans les réglages, un compte à
 
 La salle peut lancer un minuteur de 30, 60 ou 120 secondes. Il s’applique à partir du tour suivant. Quand il expire, rien ne se passe sauf si la révélation automatique est activée : alors le compte à rebours démarre.
 
-## Fixer la valeur
+## Décider la valeur
 
 - **Tout le monde est d’accord :** cette carte devient aussitôt la valeur finale.
 - **Les votes diffèrent :** **Décider** propose les cartes proches du milieu, et la barre du tour contient toutes les cartes du jeu (sur téléphone, touchez le résultat au-dessus de la table). Choisissez la valeur retenue par l’équipe.
