@@ -1,22 +1,27 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { withGuideFigures } from '../src/lib/guide-figures.ts'
 import { listFiles, metaOf, outputRoot, readText, realOutputs } from './output.ts'
 
 const pillarFile = join(import.meta.dir, '..', 'src', 'content', 'pillar', 'guide.md')
 const pillar = readFileSync(pillarFile, 'utf8')
-const pillarBody = pillar.replace(/^---\n[\s\S]*?\n---\n/, '')
+// The figures filled in and without the comments that name the page's stages.
+const pillarBody = withGuideFigures(pillar.replace(/^---\n[\s\S]*?\n---\n/, '')).replace(
+  /<!-- stage:[\w-]+ -->\n+/g,
+  '',
+)
 const pillarHeading = /^heading: "(.*)"$/m.exec(pillar)?.[1] ?? ''
 const pillarDescription = /^description: "(.*)"$/m.exec(pillar)?.[1]
 
-// What the page adds below the Markdown: the questions, then the lists of linked pages.
-const addedHeadings = ['Questions', 'Go deeper', 'Related terms']
+// What the page adds to the Markdown's headings: the questions among the folded parts, then the list of linked terms.
+const addedHeadings = ['Questions', 'Related terms']
 
 describe.each(realOutputs)('the /guide twin, build %s', (output) => {
   test('sits at /guide.md with its address and updated date', async () => {
     const twin = await readText(outputRoot(output), 'guide.md')
     expect(twin).toContain('Address: https://free-planning-poker.com/guide\n')
-    expect(twin).toContain('Updated: 2026-12-09\n')
+    expect(twin).toContain('Updated: 2026-12-22\n')
   })
 
   test('holds the Markdown of the pillar, and the page holds the same headings in the same order', async () => {
@@ -36,10 +41,8 @@ describe.each(realOutputs)('the /guide twin, build %s', (output) => {
         .filter((line) => /^#{1,3} /.test(line))
         .map((line) => line.replace(/^#{1,3} /, '')),
     ]
-    expect(pageHeadings.slice(0, twinHeadings.length)).toEqual(twinHeadings)
-    const added = pageHeadings.slice(twinHeadings.length)
-    expect(added[0]).toBe('Questions')
-    for (const heading of added) expect(addedHeadings).toContain(heading)
+    expect(pageHeadings.filter((heading) => !addedHeadings.includes(heading))).toEqual(twinHeadings)
+    expect(pageHeadings.filter((heading) => addedHeadings.includes(heading))).toEqual(addedHeadings)
   })
 
   test('has the description of the page', async () => {

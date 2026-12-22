@@ -25,15 +25,15 @@ const leadsIntoRoom = /^(?:guide|(?:guides|glossary|vs|blog)\/[^/]+)\.html$/
 
 describe.each(allOutputs)('articles, build %s', (output) => {
   test.skipIf(!realOutputs.includes(output))(
-    'every article that leads into the room offers it after its first section and again at its end, with a figure or a table',
+    'every article that leads into the room offers it after its first section and again at its end (the guide in its last chapter), with a figure or a table',
     async () => {
       const articles = (await articlesOf(output)).filter(([rel]) => leadsIntoRoom.test(rel))
       expect(articles.length).toBeGreaterThan(0)
       for (const [rel, article] of articles) {
         const actions = article.split('data-slot="article-action"').slice(1)
-        // A body of one section draws its action once, at the end.
+        // A body of one section draws its action once, at the end; the guide's chapters end in one, under the sheet.
         const sections = [...article.matchAll(/<h2[^>]*\sid="[^"]+"/g)].length
-        expect(actions, rel).toHaveLength(sections >= 2 ? 2 : 1)
+        expect(actions, rel).toHaveLength(rel === 'guide.html' || sections < 2 ? 1 : 2)
         for (const action of actions)
           expect(action.slice(0, 1200), rel).toContain(`href="${strings.start.href}"`)
         expect(article, rel).toMatch(/data-slot="site-picture"|<table[\s>]/)

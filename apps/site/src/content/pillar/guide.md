@@ -1,161 +1,228 @@
 ---
 title: "Planning poker: the complete guide"
-heading: "Planning poker: how it works and how to run it"
-description: "How planning poker works: the steps of a round, decks and story points, what a wide spread means, remote and large teams, and the mistakes to avoid."
+heading: "Planning poker guide"
+description: "How planning poker works, in eight short chapters: try a round, see why the cards stay hidden, choose a deck and take a sheet into your first session."
 published: 2026-11-22
-updated: 2026-12-09
-verdict: "Everyone picks a card in private, all reveal at once, and the gap starts the talk."
+updated: 2026-12-22
+layout: chapters
 questions:
   - question: What is planning poker?
-    answer: "A way for a team to estimate work together. Everyone picks a card in private, all cards are revealed at the same moment, and the team talks about the gap between the lowest and the highest card before it settles on one value."
+    answer: "A way for a team to estimate work together. Everyone picks a card in private, all cards turn over at the same moment, and the people with the lowest and the highest card explain before the team votes again."
   - question: Why do the cards follow the Fibonacci sequence?
-    answer: "The gaps between the numbers grow with the size of the work, as the uncertainty does. Nobody has to argue whether a story is a 6 or a 7: the choice is 5 or 8."
+    answer: "The gaps grow with the size of the work, as the uncertainty does. Nobody has to choose between a 6 and a 7."
   - question: What should we do when the votes are far apart?
-    answer: "Ask the people who played the lowest and the highest card to explain their reasoning, then vote again. If the team is still apart after a few rounds, clarify the story or split it."
+    answer: "Ask the lowest and the highest card to explain, then vote again. After three rounds, clarify the story or split it."
   - question: When is a story too big to estimate?
-    answer: "When nobody can say what done looks like, or when it is bigger than the largest size your team takes into a sprint. Split it and estimate the parts."
+    answer: "When nobody can say what done looks like, or it does not fit into one sprint. Split it and estimate the parts."
   - question: Does everyone need an account to estimate?
-    answer: "Not in Free Planning Poker. Open a room, share the link and estimate. There is no account, no sign-up and no cookie banner."
+    answer: "Not in Free Planning Poker. Open a room and share the link. There is no cookie banner either."
 ---
 
-Planning poker is a way for a team to estimate work together. Everyone picks a card in private, the cards turn over at the same moment, and the team talks about the gap. The talk is the point. The number that comes out is a by-product you can plan with.
+## Try a round
 
-<!-- figure:split -->
+Planning poker, also called scrum poker, is a way for a team to estimate work together. The story on this table is "Checkout: pay with a saved card". Mara, Pål and Friederike-Charlotte have already put a card down. Pick yours.
 
-Teams also call it scrum poker. The [Scrum Guide](https://scrumguides.org/scrum-guide.html) names no estimation method. It says that the developers who will do the work are responsible for the sizing.
+<!-- stage:try -->
 
-## Where planning poker comes from
+In our rooms, half of all rounds reach the reveal within {{median}} seconds.
 
-James Grenning describes [how it started](https://wingman-sw.com/articles/planning-poker): in 2002 in American Fork, Utah, he was facilitating an XP planning meeting that two senior people filled with debate while everyone else dozed. He gave the team note cards. His [paper from April 2002](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf) sets out the game: the customer reads a story, each programmer writes an estimate without discussing it, and all cards turn over together.
+## How a round runs
 
-His deck had cards for 1, 2, 3, 5, 7 and 10 days, plus infinity for a story too big to estimate. The aim was that the whole team takes part, not only the most vocal or most senior people. Grenning reports that most stories then took a minute or so, instead of 10 to 30.
+Here is the same story with the whole team of seven.
 
-Mike Cohn made the method widely known with his book [Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning), published in 2005. [Wikipedia](https://en.wikipedia.org/wiki/Planning_poker) describes planning poker as a variation of the Wideband Delphi method. Grenning writes that he had forgotten Delphi by then, if he ever knew it, and that the idea came from silent brainstorming at an earlier job.
+### One story on the table
 
-## A planning poker round, step by step
+The product owner reads the story aloud and says why customers want it. The team asks until everybody knows what done means.
 
-One person runs the session. The product owner brings the items and answers questions. The people who will do the work estimate.
+### Everyone picks in private
 
-1. **Present one item.** The product owner says what it is and why it matters.
-2. **Ask questions.** The team clarifies the assumptions and agrees what must be true for the item to count as done.
-3. **Pick in private.** Each person chooses a card and shows nobody.
-4. **Reveal together.** All cards turn over at once.
-5. **Talk about the ends.** If the cards differ, the people with the lowest and the highest card explain their thinking first.
-6. **Vote again.** The team picks again with what it has just learned.
-7. **Record a value.** Stop when the team understands the item well enough to plan with the number.
+Seven people estimate, because they are the ones [who will do the work](https://scrumguides.org/scrum-guide.html). Each puts a card face down and keeps the number to themselves.
 
-Perfect agreement is not the goal. Mountain Goat Software puts it as [enough agreement to support the decision](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker) the estimate is for. One to three rounds are usually enough. After that, the item needs clarification, splitting or a decision from the product owner.
+### All cards turn together
 
-Hidden cards exist for one reason: anchoring. Once somebody says "this is probably a three", everyone has heard three. Some move toward it, and some stop thinking. A private pick gives every estimator an opinion before they hear another one.
+3, 5, 5, 5, 8, 8 and 13. Six people see ordinary work. Pål sees something much larger.
 
-In Free Planning Poker the card stays on the server until the reveal. No other browser receives it, so nobody can peek.
+### The lowest and the highest explain
 
-## Decks and scales
+Pål thinks the team has to store card numbers itself. Friederike-Charlotte knows that the payment provider does that. The product owner confirms it.
 
-A deck is the set of values a team may answer with. Useful decks have gaps that widen as the work grows, because [telling a 2 from a 3 is easy and telling a 20 from a 21 is guesswork](https://www.atlassian.com/agile/project-management/estimation).
+### The team votes again
 
-- **Fibonacci:** 1, 2, 3, 5, 8, 13, 21. The default in the room, and the usual place to start.
-- **Modified Fibonacci:** 0, ½, 1, 2, 3, 5, 8, 13, 20, 40, 100. Rounder at the top, for sessions that include large, early items.
-- **T-shirt sizes:** XS to XXL. For a first, rough pass over a backlog nobody has sized.
-- **Powers of two:** 1, 2, 4, 8, 16, 32, 64. Each card is twice the one before.
-- **Custom:** your own values, if the team already has a scale it trusts.
+Now all seven pick a 5. Somebody writes it down and reads out the next story.
 
-Every deck in the room has a `?` card for "I do not know enough to estimate" and a break card.
+<!-- stage:round -->
 
-Why Fibonacci and not every number from 1 to 21? Fine steps invite fine arguments. Nobody can tell a 6 from a 7 in advance, so the deck offers [5 or 8](https://www.atlassian.com/agile/project-management/fibonacci-story-points). And why not a deck that only doubles? "Exactly twice as much work" claims more precision than anyone has. With Fibonacci, a task about twice the size of a 5 has to be [an 8 or a 13](https://en.wikipedia.org/wiki/Planning_poker).
+[One to three votes](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker) are usually enough for a story.
 
-## Story points, and why not hours
+## Why cards stay hidden
 
-A story point is a unit for the [effort of one item compared with another](https://www.mountaingoatsoftware.com/blog/what-are-story-points). It weighs the amount of work, its complexity and the risk in it. A 2 is about twice a 1, whoever picks it up.
+Imagine Mara had said "that's a five" before anyone picked. Switch to that round and watch the cards.
 
-That is what hours cannot do. A senior developer and a new colleague need different amounts of time for the same task, so they argue about hours. They can still agree that it is twice as big as the login form they both know.
+Friederike-Charlotte then moves up to the 5 and Pål comes down to the 8. The team looks almost agreed, and nobody asks who stores the card numbers.
 
-Points are not cut off from time: effort is about how long something takes. What a point is not is a fixed number of hours. Once "one point is eight hours" is a rule, the estimate depends on who does the work again, and [the benefit of relative estimation is gone](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
+<!-- stage:hidden -->
 
-Here is an example of reference values for the default deck. Write your own with stories your team has finished.
+The effect is called anchoring. In an experiment from 1974, a wheel of fortune was spun in front of people, who then estimated how many of the countries in the United Nations are African. [The number on the wheel pulled their answers](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf), although it had nothing to do with the question.
 
-| Story Points | What it usually means |
+<!-- stage:wheel -->
+
+In Free Planning Poker your card stays on the server until the reveal, so no other browser can show it early.
+
+## What a spread tells you
+
+The spread is the distance between the lowest and the highest card. Three shapes come up again and again.
+
+### Close
+
+**Write one down.** Everyone sees about the same work. Agree on one of the two cards and take the next story.
+
+### One outlier
+
+**Let that person explain.** They know something the others missed, or the other way round. Then vote again.
+
+### Two camps
+
+**Ask what each side included.** The team is estimating two different stories. Settle which one is meant, or split it.
+
+<!-- stage:shapes -->
+
+The average hides all of this. Between a 5 and a 13 an 8 looks fair, and [nobody learns why the two were apart](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
+
+Full agreement is rare, and rarer in a larger team. We counted it in {{rounds}} rounds in our rooms.
+
+<!-- stage:agreement -->
+
+With seven to nine voters, as in the team above, everybody picked the same card in {{agree-7}} of the rounds.
+
+## Which cards to use
+
+Start with Fibonacci, the default in our rooms, unless your team already has a scale it likes. The numbers move further apart as the work gets bigger, because [a 2 and a 3 are easy to tell apart and a 20 and a 21 are not](https://www.atlassian.com/agile/project-management/estimation).
+
+<!-- stage:cards -->
+
+### Modified Fibonacci
+
+Rounder numbers at the top, for sessions with large, early ideas.
+
+### Powers of two
+
+Every card is twice the one before it.
+
+### T-shirt sizes
+
+No numbers at all. Good for a first pass over a long backlog.
+
+<!-- stage:decks -->
+
+Every deck also has a ? for "I don't know yet" and a coffee cup for a break.
+
+## Points, hours, dates
+
+A story point says how big one story is next to another. It covers [the amount of work, how complicated it is and how much is unknown](https://www.mountaingoatsoftware.com/blog/what-are-story-points). A new colleague needs longer for the saved card than Mara does, and both can say that it is bigger than a login form.
+
+This table is a start. Replace each line with a story your team has finished.
+
+| Story points | What it usually means |
 |-|-|
-| 1 | A change the team has made many times, in one place |
-| 2 | Routine work with a few more places to touch |
-| 3 | Clear steps, but real work or some care needed |
-| 5 | Open questions about how to build it |
-| 8 | A large piece with real uncertainty or risk |
-| 13 | So large or unclear that splitting is worth a try |
-| 21 | Too big to plan: split it before it goes into a sprint |
+| 1 | You have done it many times, in one place |
+| 2 | Routine, with a few more places to touch |
+| 3 | Clear steps that need some care |
+| 5 | You still have to find out how to build a part of it |
+| 8 | A large piece with a real risk in it |
+| 13 | So large or unclear that you should try to split it |
+| 21 | Too big for a sprint: split it first |
 
-A date still comes out of points, through velocity: the points the team finishes in a sprint. Divide the points left by the velocity of recent sprints. That gives the number of sprints to go, best quoted as a range. Hours stay useful where [money or a fixed date hangs on them](https://www.atlassian.com/agile/project-management/estimation), such as a client contract or a launch.
+<!-- stage:points -->
 
-Points have critics, including one of the people closest to their origin. Ron Jeffries writes that he [may have invented story points and is sorry now](https://ronjeffries.com/articles/019-01ff/story-points/Index.html) if he did. He finds them weak for predicting when work will be done and harmful for comparing teams. His advice is to drop estimates that give your team no value.
+People will ask for a date. Add up the points that are left and divide them by what the team finished in its last sprints. The slowest and the fastest give you a range.
 
-## What a spread means
+Contracts and fixed launch dates [still call for hours](https://www.atlassian.com/agile/project-management/estimation). A fixed number of hours per point does not help there: [the points stop being a comparison](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
 
-The spread is the distance between the lowest and the highest card. A narrow one says the team sees the same piece of work. A wide one says it does not, and that is worth more than any average.
+<!-- stage:dates -->
 
-- **The high card** often points at hidden work: a data migration, testing, a security review, an edge case.
-- **The low card** may point at a shortcut: a component that already exists, or a simpler design.
-- **A `?`** says the item is not ready. Take the question to the product owner.
+Give the range as the answer, and update it after every sprint.
 
-Do not average it away. Between a 5 and a 13, calling the item an 8 feels fair and [throws away the disagreement](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker) before anyone has learned why it was there.
+## When it goes wrong
 
-In Free Planning Poker the cards turn over at their seats, and the middle of the table shows the average of the cards that stand for a number. Read the Result card before that figure: it counts the votes per card, marks the lowest and the highest, and lists who played what. When everyone agrees, the cards gather into one stack.
+Eight sentences from estimation meetings, and what to do when you hear one.
 
-<!-- figure:spread -->
+| What you hear | What to do |
+|-|-|
+| "That's a five, right?" | Ask for cards first. Numbers are spoken after the reveal. |
+| "Let's just take the average." | Hear the lowest and the highest card, then vote again. |
+| "Fine, I'll take the 8 too." | Stop voting. Write down the open question and park the story. |
+| "I have no idea what this is." | Leave it out today. The product owner clarifies it first. |
+| "Can't this be a three?" | The product owner decides what gets built. The people who build it decide how big it is. |
+| "So how many hours is a 5?" | Name a finished story that was a 5. |
+| "The other team does 40 points." | Every team has its own scale. Compare yours with its own last sprints. |
+| "We need a number on every ticket." | Estimate what somebody will plan with, and skip the rest. |
 
-## Remote planning poker
+<!-- stage:phrases -->
 
-A remote session runs the same round. What changes is that you cannot see who is lost, distracted or waiting.
+If you hear the same sentence every week, bring it to the retrospective.
 
-- **Send the items ahead,** so nobody reads a ticket for the first time while the others wait.
-- **Keep a voice call open.** The cards show that you disagree, not why.
-- **Timebox.** Stop at the booked time and park what is left.
-- **Ask quiet people by name.** Hidden cards protect their vote, not their turn to speak.
+## Your first session
 
-A shared room replaces the physical deck. Open one, send the link, and each person joins from a laptop or a phone. You can paste a list of topics or import a CSV export from Jira, Linear, GitHub or Azure DevOps, and copy the results out at the end as Markdown or CSV. The link carries no language, so each person reads the room in their own.
+Five stories and half an hour are enough to start. Copy this sheet into the invitation.
 
-## Planning poker with a large team
+**Before**
 
-Past about ten people, ask whether this is one team. The [Scrum Guide](https://scrumguides.org/scrum-guide.html) describes a Scrum Team as typically 10 or fewer, and says a team that grows too large should reorganize into several teams with one product goal and one backlog. Each can then estimate its own work.
+- Pick five stories that could start soon
+- Send them to the team a day ahead
+- Agree on a finished story that was a 3
+- Open a room and share the link
 
-When the whole group has to estimate together:
+**For each story**
 
-- **Let the people who do the work vote.** The rest can still [join the discussion](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating) without a card.
-- **Weigh knowledge, not votes.** The team does not take the most popular number. The person who wrote the code in question [gets more credence](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating) than one who has never seen it.
-- **Name who presses reveal,** so the group does not wait on itself.
-- **Hear the ends only.** Two voices, then a new vote. Thirty explanations are a different meeting.
+- Read it out and answer questions
+- Everyone picks a card and says no number
+- Turn all cards together
+- The lowest and the highest explain
+- Vote again and write the number down
 
-One room takes up to 30 players, with spectators beside the table who never block a reveal.
+**When you are stuck**
 
-## Planning poker anti-patterns
+- Three votes and still apart: park the story
+- Two camps: split the story
+- A question mark: ask the product owner
+- Time is up: stop, the rest can wait
 
-- **Saying a number before the reveal.** It anchors the room, and the cards might as well be open.
-- **Averaging a split.** The team records a number and learns nothing.
-- **Voting until the room gives up.** Agreement reached by exhaustion is not agreement. Park the item and write down the open question.
-- **Estimating what is not ready.** A number makes an unclear item look planned.
-- **The product owner pushing estimates down.** The product owner decides what gets built, not how big it is.
-- **Converting points into hours.** You get hours with extra rounding.
-- **Comparing teams by velocity.** Every team has its own scale, so a 5 here is not a 5 there.
-- **Estimating everything.** If an item only needs a rough size, use a faster method. If nobody decides anything from the number, skip it.
+<!-- stage:sheet -->
 
-## Does it work?
+### On a call
 
-The best evidence is modest. In a [study of one software project](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058), published in 2008, half of the tasks were estimated with planning poker. The group's agreed estimates were less optimistic and more accurate than the average of the same people's individual estimates. Experts who estimated other tasks of the project on their own reached similar accuracy.
+Keep a voice channel open: the cards show that you disagree, and people say why. Ask quiet colleagues by name.
 
-So do not expect a forecast machine. The same study also found that more effort went into the planning poker tasks.
+### More than ten people
 
-## Sources
+The Scrum Guide describes a team as [typically 10 or fewer people](https://scrumguides.org/scrum-guide.html), so ask first whether two teams could estimate apart. Otherwise the people who do the work vote and the others watch. A room holds 30 players.
 
-Read on 2026-12-09.
+<!-- stage:notes -->
+
+## Background
+
+### Where it comes from
+
+- **2002:** James Grenning sits in a planning meeting in American Fork, Utah. Two senior people debate, the others doze, and [he hands out note cards](https://wingman-sw.com/articles/planning-poker). [His paper](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf) describes the game.
+- **2005:** Mike Cohn publishes [Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning), with a chapter on story points.
+- **2008:** Researchers test planning poker in a real software project.
+- **Since then:** Ron Jeffries writes that he [may have invented story points, and is sorry now](https://ronjeffries.com/articles/019-01ff/story-points/Index.html).
+
+### Does it work?
+
+In [the 2008 study](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058), half of a project's tasks were estimated with planning poker. The team's agreed numbers were more accurate than the average of the same people's own numbers. Experts who estimated other tasks alone did about as well.
+
+### Sources
+
+Read on 2026-12-22.
 
 - [James Grenning: Planning Poker, how it started](https://wingman-sw.com/articles/planning-poker)
 - [James Grenning: Planning Poker, the 2002 paper](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)
 - [Mike Cohn: Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning)
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)
-- [Mountain Goat Software: Why the whole team should participate when estimating](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)
 - [Mountain Goat Software: What are story points?](https://www.mountaingoatsoftware.com/blog/what-are-story-points)
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
 - [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)
-- [Atlassian: Fibonacci story points](https://www.atlassian.com/agile/project-management/fibonacci-story-points)
+- [Tversky and Kahneman: Judgment under Uncertainty (1974)](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf)
+- [Moløkken-Østvold, Haugen and Benestad: Using planning poker for combining expert estimates (2008)](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)
 - [Ron Jeffries: Story points revisited](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)
-- [Moløkken-Østvold, Haugen and Benestad: Using planning poker for combining expert estimates](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)
-- [Wikipedia: Planning poker](https://en.wikipedia.org/wiki/Planning_poker)

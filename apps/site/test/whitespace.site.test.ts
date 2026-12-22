@@ -13,8 +13,8 @@ test.each(realOutputs)(
   async (output) => {
     const guide = await readText(outputRoot(output), 'guide.html')
     // A link and a bold lead, each after and before text.
-    expect(guide).toMatch(/The\s<a [^>]*>Scrum Guide<\/a>\snames/)
-    expect(guide).toMatch(/with his book\s<a [^>]*>Agile Estimating and Planning<\/a>,\spublished/)
-    expect(guide).toMatch(/<strong>Pick in private\.<\/strong>\sEach person/)
+    expect(guide).toMatch(/a team as\s<a [^>]*>typically 10 or fewer people<\/a>,\sso ask/)
+    expect(guide).toMatch(/publishes\s<a [^>]*>Agile Estimating and Planning<\/a>,\swith/)
+    expect(guide).toMatch(/<strong>Let that person explain\.<\/strong>\sThey know/)
   },
 )

@@ -18,8 +18,10 @@ export type EntryData = z.infer<typeof entrySchema>
 /** The pillar guide: `heading` is its h1, which the page writes above the byline; `title` names it in tabs and trails. */
 export const pillarSchema = entrySchema.extend({
   heading: z.string(),
-  /** The answer in a box above the text, in one or two sentences. */
-  verdict: z.string(),
+  /** `chapters` is the guide as eight chapters with a stage each (components/guide/chapters.astro); `article` the one text a translation keeps until it is translated anew. */
+  layout: z.enum(['article', 'chapters']).default('article'),
+  /** The answer in a box above the text, in one or two sentences. An `article` has one; the chapters open with a round. */
+  verdict: z.string().optional(),
 })
 
 export type PillarData = z.infer<typeof pillarSchema>

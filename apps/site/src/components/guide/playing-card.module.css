@@ -1,0 +1,42 @@
+/* A card of the guide in the tones of the room's table (packages/table); `--card` is its width and
+ * `--value` the size of its number, both set by who deals it. */
+.card {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--card, calc(var(--basalt-space) * 10));
+  aspect-ratio: 5 / 7;
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-chip);
+  background: var(--basalt-table-cardFace);
+  box-shadow: var(--basalt-shadow-raised);
+  font-family: var(--basalt-font-head);
+  font-size: var(--value, var(--basalt-text-lg));
+  line-height: var(--basalt-text-display-lh);
+  font-weight: var(--basalt-weight-strong);
+  font-variant-numeric: tabular-nums;
+  color: var(--basalt-ink);
+
+  &[data-long] {
+    font-size: var(--basalt-text-micro);
+  }
+}
+
+/* The back: the table's lattice in the back's colour, inside a pale edge. */
+.back {
+  padding: calc(var(--basalt-space) * 0.5);
+  background:
+    repeating-linear-gradient(
+        45deg,
+        color-mix(in srgb, var(--basalt-table-chalk) 22%, transparent) 0 1px,
+        transparent 1px calc(var(--basalt-space) * 1.5)
+      )
+      content-box,
+    repeating-linear-gradient(
+        -45deg,
+        color-mix(in srgb, var(--basalt-table-chalk) 22%, transparent) 0 1px,
+        transparent 1px calc(var(--basalt-space) * 1.5)
+      )
+      content-box,
+    var(--basalt-table-cardBack);
+}

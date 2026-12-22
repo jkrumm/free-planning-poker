@@ -1,0 +1,69 @@
+/* The sheet (sheet.tsx): a page of paper beside the text, its lists in the reading face. */
+.sheet > figure {
+  margin: 0;
+  border: 1px solid var(--basalt-hairline);
+  border-radius: var(--basalt-radius-card);
+  background: var(--basalt-raised);
+  box-shadow: var(--basalt-shadow-overlay);
+
+  /* The part's button row stands on the text's edge. */
+  & > div {
+    padding: 0 calc(var(--basalt-space) * 6) calc(var(--basalt-space) * 6);
+  }
+}
+
+.text {
+  display: grid;
+  gap: calc(var(--basalt-space) * 6);
+  margin: 0;
+  padding: calc(var(--basalt-space) * 6);
+  border: 0;
+  background: none;
+  font-family: var(--basalt-font-sans);
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+  color: var(--basalt-ink);
+  white-space: normal;
+
+  & > strong {
+    display: block;
+    font-size: var(--basalt-text-lg);
+    line-height: var(--basalt-text-lg-lh);
+    font-weight: var(--basalt-weight-strong);
+  }
+}
+
+.list {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--basalt-space) * 2);
+
+  & b {
+    display: block;
+    padding-block-end: calc(var(--basalt-space) * 2);
+    border-block-end: 1px solid var(--basalt-hairline);
+    font-weight: var(--basalt-weight-strong);
+  }
+
+  /* The box of an item hangs in the margin of its lines. */
+  & > span {
+    display: block;
+    padding-inline-start: calc(var(--basalt-space) * 4);
+    text-indent: calc(var(--basalt-space) * -4);
+  }
+}
+
+@container (width >= 48rem) {
+  .sheet > figure > div {
+    padding: 0 calc(var(--basalt-space) * 8) calc(var(--basalt-space) * 8);
+  }
+
+  .text {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: calc(var(--basalt-space) * 8);
+
+    & > strong {
+      grid-column: 1 / -1;
+    }
+  }
+}

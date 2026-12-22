@@ -9,9 +9,10 @@ interface Props {
   questions: readonly QuestionInput[]
   /**
    * `details` is basalt-ui's question list, each answer opening on its own; `plain` the same native `<details>` with no
-   * look of their own, for a page that styles them through the classes below (the landing page); other pages a list.
+   * look of their own, for a page that styles them through the classes below (the landing page); `bare` the list alone, for a
+   * page that has a heading and a section around it (the guide's chapters); other pages a list.
    */
-  list?: 'definitions' | 'details' | 'plain'
+  list?: 'definitions' | 'details' | 'plain' | 'bare'
   /** The section's heading; "Questions" by default. */
   title?: string
   /** With `plain`: the classes of the section, its heading and the box around the questions. */
@@ -46,6 +47,21 @@ const { questions, list = 'definitions', title = strings.questionsHeading, class
       </div>
       <script type="application/ld+json" is:inline set:html={jsonLd(faqPage(questions))} />
     </section>
+  )
+}
+{
+  questions.length > 0 && list === 'bare' && (
+    <>
+      <dl>
+        {questions.map((item) => (
+          <>
+            <dt>{item.question}</dt>
+            <dd>{item.answer}</dd>
+          </>
+        ))}
+      </dl>
+      <script type="application/ld+json" is:inline set:html={jsonLd(faqPage(questions))} />
+    </>
   )
 }
 {
