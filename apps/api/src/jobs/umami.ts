@@ -4,7 +4,7 @@
  * group, country, device class and source group. Aggregates only: nothing here asks for a city, a session or an id.
  * The key leaves the process only as the request's bearer token, and no error carries the address.
  */
-import { JOB } from '@fpp/telemetry/names'
+import { UMAMI_JOB } from '@fpp/telemetry/names'
 import { ResilientHttpClient } from 'basalt-server/effect'
 import * as Data from 'effect/Data'
 import * as Effect from 'effect/Effect'
@@ -155,4 +155,4 @@ export const umamiTick = (deps: UmamiDeps) =>
   })
 
 export const umamiJob = (deps: UmamiDeps & { readonly failed: (error: unknown) => void }) =>
-  scheduledJob({ name: JOB.UMAMI, every: EVERY, run: umamiTick(deps), failed: deps.failed })
+  scheduledJob({ name: UMAMI_JOB, every: EVERY, run: umamiTick(deps), failed: deps.failed })

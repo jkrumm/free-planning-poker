@@ -106,8 +106,10 @@ export const JOB = {
   EXPIRY: 'expiry',
   ROLLUP: 'rollup',
   TABLES_OPEN: 'tables-open',
-  UMAMI: 'umami',
 } as const
+
+/** The traffic job's name, apart from `JOB`: the room's bundle carries that object whole and has no byte to spare. */
+export const UMAMI_JOB = 'umami'
 
 export const SPAN = {
   /** One per room socket upgrade, a server span: the address lookup is its child. */
