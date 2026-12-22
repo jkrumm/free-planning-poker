@@ -134,7 +134,7 @@ export async function admit(
  * address the edge overwrites (`cf-connecting-ip`); a list a client can prepend to, such as `x-forwarded-for`, is
  * no source for it.
  */
-function clientIp(request: Request, header: string | undefined, peer: string): string {
+export function clientIp(request: Request, header: string | undefined, peer: string): string {
   const named = header === undefined ? undefined : request.headers.get(header)?.trim()
   return named === undefined || named === '' ? peer : named
 }

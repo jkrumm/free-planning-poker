@@ -1,6 +1,6 @@
 /**
  * The message routes on the real adapter: the client the limits count is the edge's header when `CLIENT_IP_HEADER`
- * names one, else the socket's peer, and a body past the server's cap is refused before a route reads it.
+ * names one, else the socket's public peer, and a body past the server's cap is refused before a route reads it.
  */
 import { afterEach, expect, test } from 'bun:test'
 import { freePort } from 'basalt-server/test'
@@ -33,7 +33,7 @@ async function start(
   })
   const messages = {
     ...sending,
-    feedback: (input: Parameters<typeof sending.feedback>[0], client: string) => {
+    feedback: (input: Parameters<typeof sending.feedback>[0], client: string | null) => {
       seen.push(client)
       return sending.feedback(input, client)
     },
@@ -76,16 +76,16 @@ test('a forwarded-for list is no source for the client: a client cannot choose i
   expect(forged.status).toBe(429)
 })
 
-test('without a named header the socket peer is the client', async () => {
+test('without a named header a loopback peer meets only the overall cap', async () => {
   const { room } = await start()
-  for (let sent = 0; sent < 3; sent++) expect((await send(room, {})).status).toBe(200)
-  expect((await send(room, { 'cf-connecting-ip': '203.0.113.2' })).status).toBe(429)
+  // Past the three of one client: the proxy's address is nobody's.
+  for (let sent = 0; sent < 4; sent++) expect((await send(room, {})).status).toBe(200)
 })
 
-test('the key is the socket peer without a header, and the header when one is named', async () => {
+test('the key is the header when one is named, and nobody for a loopback peer without it', async () => {
   const bare = await start()
   expect((await send(bare.room, { 'cf-connecting-ip': '203.0.113.2' })).status).toBe(200)
-  expect(seen).toEqual(['127.0.0.1'])
+  expect(seen).toEqual([null])
   const behind = await start('cf-connecting-ip')
   expect((await send(behind.room, { 'cf-connecting-ip': '203.0.113.2' })).status).toBe(200)
   expect(seen).toEqual(['203.0.113.2'])
