@@ -1,8 +1,10 @@
 title: "One vote is no consensus: headline, confetti and chime need two votes on the same card"
 kind: bug
-seat: {role: light, moveUp: true}
+seat: { role: light, moveUp: true }
 repo: free-planning-poker
-after: [me-events]
+after: [ me-events ]
+issue: 9408
+outcome: done
 facts:
   why: "With one vote of three the room celebrates \"Consensus\" in large type (packages/room-core/src or packages/table/src/result.ts:72, isConsensus). A single voter always agrees with themselves."
   what: "isConsensus where it is defined (packages/table/src/result.ts:72 or room-core summarize), its tests, the round_finished event."
