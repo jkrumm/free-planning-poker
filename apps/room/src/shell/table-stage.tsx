@@ -1,10 +1,9 @@
 import type { RoundView } from '@fpp/room-core/protocol'
-import { LIMITS } from '@fpp/room-core/types'
 import { currentRound, NOTICE_QUIET_MS, roundStatus } from '@fpp/room-core/view'
 import { cn, vars } from 'basalt-ui/core/cn'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import { useLingui } from '@lingui/react'
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Suspense, useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { useAppEnv } from '../app-env.tsx'
 import { tableView } from '../own-view.ts'
 import {
@@ -23,6 +22,7 @@ import { besideOf, COLUMN_PX, useBoxSize } from './layout.ts'
 import { NO_FELT_STEPS, useDockSlot, useRoomContext } from './room-context.tsx'
 import { useFeatures } from './registry.ts'
 import { useKeyboardInUse } from './use-keyboard-in-use.ts'
+import { usePoke } from './use-poke.ts'
 import { useRoomClock } from './use-room-clock.ts'
 
 /** The table's clock moves only while the round counts down to a reveal: the countdown's seconds are the one thing the stage draws from it. */
@@ -180,29 +180,17 @@ function FeltPart(props: { readonly table: Shared; readonly width: number }) {
 }
 
 /**
- * The pokes of the Votes card: offered 20 s into a round somebody still holds up (`roundStatus`). The room takes one
- * effect per seat in 2 s, so after one poke every button rests that long; it rests too while the room is not live.
+ * The pokes of the Votes card: offered 20 s into a round somebody still holds up (`roundStatus`).
  */
 function usePoking(table: Shared | null): Pick<TableProps, 'pokes' | 'onIntent'> | null {
-  const { room, state } = useRoomContext()
-  const { timers } = useAppEnv().ports
-  const [resting, setResting] = useState<{ readonly since: number } | null>(null)
-  useEffect(() => {
-    if (resting === null) return
-    const handle = timers.setTimeout(() => setResting(null), LIMITS.fxIntervalMs)
-    return () => timers.clearTimeout(handle)
-  }, [resting, timers])
+  const { resting, poke } = usePoke()
   const voting = table !== null && currentRound(table.view).state === 'voting'
   // A second is close enough for the twentieth one.
   const now = useRoomClock(voting ? 1_000 : null)
   if (table === null || !roundStatus(table.view, now).missing) return null
   return {
-    pokes: resting !== null || state.status !== 'live' ? 'resting' : 'ready',
-    onIntent: (intent) => {
-      const fx = intent.type === 'poke' ? fxOf(intent) : null
-      if (fx === null) return table.onIntent(intent)
-      if (room.sendFx(fx)) setResting({ since: timers.now() })
-    },
+    pokes: resting ? 'resting' : 'ready',
+    onIntent: (intent) => (intent.type === 'poke' ? poke(intent.seat) : table.onIntent(intent)),
   }
 }
 

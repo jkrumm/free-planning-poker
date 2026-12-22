@@ -91,10 +91,6 @@ msgstr "Sujet sans titre"
 msgid "Set the final value"
 msgstr "Fixer la valeur finale"
 
-#: ../../apps/room/src/features/round/missing-seats.tsx
-msgid "You"
-msgstr "Vous"
-
 #: ../../apps/room/src/features/round/feature.tsx
 #: ../../apps/room/src/features/round/round-bar.tsx
 #: ../../apps/room/src/features/round/round-phone.tsx
