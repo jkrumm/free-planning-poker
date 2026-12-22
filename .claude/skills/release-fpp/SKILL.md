@@ -14,7 +14,7 @@ description: Cut a Free Planning Poker release with release.yml - dry run, the l
 3. **Lead, for a minor or major** (a patch has none): write `.changes/unreleased/lead.md`, one to three sentences on what the release is about for its user, from the fragments and nothing else, without version numbers, thanks or "this release". Open it with `# <title>`, one short phrase, and that title names the release in the heading of `CHANGELOG.md`, on `/roadmap` and in the GitHub release name (`v<version> — <title>`); without that line the release stays bare. Prose paragraphs only after it. A major's lead is longer: what the version is and how to move to it. Run it through `/prose` where available.
 4. **Merge** steps 2 and 3 through a pull request (`AGENTS.md`, section Deploy) with a `docs:` commit, then repeat the dry run on `master`. It must print what you expect.
 5. **Release:** `gh workflow run release.yml` (with `-f allow_major=true` for a major), then `gh run watch`.
-6. **Prove it:** `gh release view <version>` shows the notes; `.changes/<version>.md` is on `master` and `.changes/unreleased/` is empty; the job "publish image" is green; the "Deploy site" run of the release commit is green, which is what puts the release on `/roadmap`. Then set `coming` in `apps/site/src/data/next.ts` to the next version: `/roadmap` heads the pending fragments with it.
+6. **Prove it:** `gh release view <version>` shows the notes; `.changes/<version>.md` is on `master` and `.changes/unreleased/` is empty; the job "publish image" is green; the "Deploy site" run of the release commit is green, which is what puts the release on `/roadmap`. Then set `coming` in `apps/site/src/data/next.ts` to the next version: `/roadmap` heads the pending lead with it.
 
 ## When it fails
 
