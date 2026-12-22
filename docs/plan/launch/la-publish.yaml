@@ -6,7 +6,7 @@ after: [la-lines, la-articles, la-guide, se-titles, se-switch-gate]
 facts:
   why: "The landing and index pages show no language switch, so a visitor who lands on the wrong language has no way out but the address bar."
   what: "The site header, its strings in six languages, docs/v9/UX.md section Languages."
-  change: "Every site page lists the languages it exists in, by name in the language itself; on a phone inside the menu. Nothing redirects by browser language. The reading of the translations is the rows la-words-*, the flags are la-live."
+  change: "Every site page lists the languages it exists in, by name in the language itself; on a phone inside the menu. Nothing redirects by browser language. The reading of the translations is the rows la-words-*, the flags are la-open."
   acceptance: |-
     - A production build with all flags lifted in a test holds the translated pages with closed hreflang sets (the gate of se-switch-gate).
     - A browser test switches from /guide to /de/guide by the header at 1440 and at 390.
