@@ -1,8 +1,10 @@
 title: "The landing page's greys lead the eye below the first screen: one key phrase per tile in full ink, the rest quieter"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-needs: [co-counts, co-basalt-release-2]
+needs: [ co-counts, co-basalt-release-2 ]
+issue: 9343
+outcome: done
 facts:
   why: "\"I don't like that everything there, like users, estimates, and so on, are just all plain white\" (the owner, 2026-12-22). 94 % of the page's text is drawn in two tones only six steps apart."
   what: "apps/site/src/components/landing/page.module.css and page.astro, docs/design/landing.md, docs/design/verdicts.md (a row for his words)."
