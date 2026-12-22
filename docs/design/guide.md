@@ -21,7 +21,7 @@ The history, the study, the questions and the sources are folded under Backgroun
 
 ## Claims
 
-- Our own figures (the median round, agreement by number of voters, the share of each card) are `src/data/figures.json`, printed with its period.
+- Our own figures (the median round, agreement by number of voters, the share of each card) are `src/data/figures.json`. The two charts print the period they were counted over; the median and the number of rounds in the text do not.
 - The story, the votes after "that's a five" and the dates (84 points, 18 to 24 a sprint) are made up, and the page says so where a picture could read as data.
 - Every other claim links its source in the text; all were read on 2026-12-22.
 - The wheel: Tversky and Kahneman 1974 give median answers of 25 and 45 percent for starting points of 10 and 65.
