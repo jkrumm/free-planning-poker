@@ -419,6 +419,22 @@
   block-size: 0;
 }
 
+/* Somebody sat down or left: the others move over with their cards, and the newcomer rises from the rail. */
+.glides {
+  transition: transform var(--m-enter);
+}
+
+.seated {
+  animation: sit var(--m-enter) backwards;
+}
+
+@keyframes sit {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--basalt-space) * 3);
+  }
+}
+
 .plate {
   position: absolute;
   inset-block-start: 0;

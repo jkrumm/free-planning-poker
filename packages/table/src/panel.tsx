@@ -179,7 +179,7 @@ export function ResultPanel({
         ? messages.average(number.format(result.average))
         : undefined
     // The card on the felt says the decision; a sheet lies over the felt, so there the lead says it.
-    const line = split && decided !== null ? messages.decided(decided) : undefined
+    const line = decided === null ? undefined : messages.decided(decided)
     return (
       <div className={styles.column}>
         {lead === undefined ? null : (

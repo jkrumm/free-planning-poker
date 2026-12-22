@@ -19,6 +19,10 @@ export type Marks = {
   readonly swept: Swept | null
   /** The room decided the revealed round while the table watched: the card lands in the middle. */
   readonly landed: boolean
+  /** Seats somebody took while the table watched. */
+  readonly seated: ReadonlySet<number>
+  /** The ring changed while the table watched, and not its box: the seats glide to their new places. */
+  readonly shifted: boolean
 }
 
 export type Swept = {
@@ -34,11 +38,23 @@ export type Snapshot = {
   readonly effects: readonly string[]
   /** The cards that lie face up. */
   readonly faces: Swept
+  /** Who sits at the table, in the ring's order. */
+  readonly ring: readonly number[]
+  /** The box the table fills. A seat that moves with it is not somebody's arrival. */
+  readonly box: string
 }
 
 type Memory = Snapshot & { readonly key: string; readonly marks: Marks }
 
-const NONE: Marks = { dealt: new Set(), turn: null, thrown: new Set(), swept: null, landed: false }
+const NONE: Marks = {
+  dealt: new Set(),
+  turn: null,
+  thrown: new Set(),
+  swept: null,
+  landed: false,
+  seated: new Set(),
+  shifted: false,
+}
 
 const keyOf = (snapshot: Snapshot) =>
   [
@@ -47,6 +63,8 @@ const keyOf = (snapshot: Snapshot) =>
     snapshot.voted.join(','),
     snapshot.effects.join(','),
     snapshot.faces.decided ?? '',
+    snapshot.ring.join(','),
+    snapshot.box,
   ].join('|')
 
 function advance(before: Memory, now: Snapshot, key: string): Memory {
@@ -73,11 +91,16 @@ function advance(before: Memory, now: Snapshot, key: string): Memory {
       if (!had.has(seat) || before.marks.dealt.has(seat)) dealt.add(seat)
   }
 
+  const sat = new Set(before.ring)
+  const seated = new Set(now.ring.filter((seat) => !sat.has(seat) || before.marks.seated.has(seat)))
+  const sameRing = now.ring.join() === before.ring.join()
+  const shifted = now.box === before.box && (!sameRing || before.marks.shifted)
+
   const known = new Set(before.effects)
   const thrown = new Set<string>()
   for (const id of now.effects) if (!known.has(id) || before.marks.thrown.has(id)) thrown.add(id)
 
-  return { ...now, key, marks: { dealt, turn, thrown, swept, landed } }
+  return { ...now, key, marks: { dealt, turn, thrown, swept, landed, seated, shifted } }
 }
 
 export function useMarks(now: Snapshot): Marks {
