@@ -145,8 +145,8 @@ export const landingPtBr: LandingWords = {
       text: 'Quem votou em cada carta, a média e quem deve explicar primeiro.',
     },
     link: {
-      title: 'Um link reúne o time',
-      text: 'Sem conta. Abra uma sala, envie o link, e todos entram.',
+      title: 'Um link de convite',
+      text: 'Abra uma sala e envie o link. Ninguém precisa de conta.',
       host: 'free-planning-poker.com',
       path: '/room/',
       room: 'team-alpha',
@@ -157,7 +157,7 @@ export const landingPtBr: LandingWords = {
       names: ['Fibonacci', 'Modificada', 'Tamanhos de camiseta', 'Potências de dois'],
     },
     topics: {
-      title: 'Tópicos, se quiser',
+      title: 'Tópicos opcionais',
       text: 'Uma rodada não precisa de tópico. Digite um, ou cole uma lista.',
       items: ['Novas tentativas de pagamento', 'Fatura em PDF', 'Tópico sem título'],
     },
@@ -173,7 +173,7 @@ export const landingPtBr: LandingWords = {
     },
     spectators: {
       title: 'Espectadores',
-      text: 'Acompanhe a mesa sem carta. Vote de novo em um só passo.',
+      text: 'Acompanhe sem carta. Vote com um clique.',
     },
     timer: {
       title: 'Cronômetro e revelação automática',
@@ -187,19 +187,19 @@ export const landingPtBr: LandingWords = {
   },
   deck: {
     title: 'Crie seu próprio baralho',
-    text: 'Digite até 20 cartas. Cada carta é um número, ou um nome de até 8 caracteres com o seu número. O número é o que as estatísticas comparam.',
+    text: 'Digite até 20 cartas. Cada carta é um número, ou um nome de até 8 caracteres com o seu número.',
     field: 'Seu próprio baralho',
     examples: { fruit: 'Frutas', animals: 'Animais' },
   },
   devices: {
     title: 'Funciona em qualquer dispositivo',
-    text: 'Celular, tablet ou notebook: a mesa cabe na tela, para até 30 pessoas em uma sala.',
+    text: 'Celular, tablet ou notebook: a mesa cabe na tela.',
     figure: '30',
     figureText: 'pessoas em uma mesa',
   },
   tickets: {
     title: 'Integre sua ferramenta de planejamento',
-    text: 'Traga os tickets do Jira, Linear, Azure DevOps ou GitHub, e leve as estimativas de volta.',
+    text: 'Cole os tickets ou importe um CSV do Jira, Linear, Azure DevOps ou GitHub. Copie as estimativas de volta.',
     from: 'Tickets vindos de',
     tools: ['Jira', 'Linear', 'Azure DevOps', 'GitHub'],
     in: {
@@ -229,7 +229,7 @@ export const landingPtBr: LandingWords = {
   },
   open: {
     title: 'Código aberto e privacidade',
-    text: 'Cada linha é pública no GitHub. Sem conta, sem anúncios, não definimos cookies, e nenhuma carta sai do servidor antes da revelação.',
+    text: 'O código é público, e uma sala pede só um nome.',
     items: [
       {
         icon: 'code',
@@ -252,7 +252,7 @@ export const landingPtBr: LandingWords = {
         title: 'Votos ocultos',
         text: 'Nenhuma carta sai do servidor antes da revelação.',
       },
-      { icon: 'ban', title: 'Sem anúncios', text: 'Nada na página vende a sua atenção.' },
+      { icon: 'ban', title: 'Sem anúncios', text: 'Nenhum no site, nenhum na sala.' },
     ],
     links: [
       { text: 'Código no GitHub', href: 'https://github.com/jkrumm/free-planning-poker' },
@@ -262,7 +262,7 @@ export const landingPtBr: LandingWords = {
   },
   guide: {
     title: 'Guia de planning poker',
-    text: 'Como story points e planning poker ajudam um time a concordar em uma estimativa.',
+    text: 'Como funciona uma rodada, qual baralho usar e o que fazer quando os votos divergem.',
     link: { text: 'Ler o guia', href: '/guide' },
     chapters: [
       { text: 'Uma rodada, passo a passo', href: '/guide#a-planning-poker-round-step-by-step' },
@@ -291,7 +291,7 @@ export const landingPtBr: LandingWords = {
       {
         icon: 'map',
         text: 'Ver o roadmap',
-        note: 'O que vem depois e o que acabou de sair',
+        note: 'O que vem a seguir, o que há de novo',
         href: '/roadmap',
       },
     ],

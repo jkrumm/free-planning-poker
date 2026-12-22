@@ -111,7 +111,7 @@ export function tableMessages(locale: string): TableMessages {
     next: t`Next topic`,
     settle: (chosen) => {
       const label = cardName(chosen)
-      return t`Settle on ${label}`
+      return t`Decide on ${label}`
     },
     decide: t`Decide`,
     decideOther: t`Other…`,

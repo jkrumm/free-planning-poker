@@ -146,8 +146,8 @@ export const landingFr: LandingWords = {
       text: 'Qui a voté quelle carte, la moyenne, et qui doit s’expliquer en premier.',
     },
     link: {
-      title: 'Un lien réunit toute l’équipe',
-      text: 'Sans compte. Ouvrez une salle, envoyez le lien, tout le monde y est.',
+      title: 'Un lien d’invitation',
+      text: 'Ouvrez une salle et envoyez le lien. Personne n’a besoin de compte.',
       host: 'free-planning-poker.com',
       path: '/room/',
       room: 'team-alpha',
@@ -158,7 +158,7 @@ export const landingFr: LandingWords = {
       names: ['Fibonacci', 'Fibonacci modifiée', 'Tailles de T-shirt', 'Puissances de deux'],
     },
     topics: {
-      title: 'Des sujets, si vous voulez',
+      title: 'Sujets facultatifs',
       text: 'Un tour n’exige aucun sujet. Saisissez-en un, ou collez une liste.',
       items: ['Relances de paiement', 'Facture en PDF', 'Sujet sans titre'],
     },
@@ -174,7 +174,7 @@ export const landingFr: LandingWords = {
     },
     spectators: {
       title: 'Spectateurs',
-      text: 'Suivez la table sans carte. Revotez en un seul geste.',
+      text: 'Suivez sans carte. Votez en un clic.',
     },
     timer: {
       title: 'Minuteur et révélation automatique',
@@ -188,19 +188,19 @@ export const landingFr: LandingWords = {
   },
   deck: {
     title: 'Créez votre jeu de cartes',
-    text: 'Saisissez jusqu’à 20 cartes. Chaque carte est un nombre, ou un nom de 8 caractères au plus suivi de son nombre. Le nombre est ce que comparent les statistiques.',
+    text: 'Saisissez jusqu’à 20 cartes. Chaque carte est un nombre, ou un nom de 8 caractères au plus suivi de son nombre.',
     field: 'Votre jeu de cartes',
     examples: { fruit: 'Fruits', animals: 'Animaux' },
   },
   devices: {
     title: 'Fonctionne sur tous les appareils',
-    text: 'Téléphone, tablette ou ordinateur portable\u00a0: la table s’adapte à l’écran, pour jusqu’à 30 personnes dans une salle.',
+    text: 'Téléphone, tablette ou ordinateur portable\u00a0: la table s’adapte à l’écran.',
     figure: '30',
     figureText: 'personnes à la même table',
   },
   tickets: {
     title: 'Intégrez votre outil de planification',
-    text: 'Importez les tickets depuis Jira, Linear, Azure DevOps ou GitHub, et reprenez les estimations.',
+    text: 'Collez les tickets ou importez un CSV depuis Jira, Linear, Azure DevOps ou GitHub. Recopiez les estimations.',
     from: 'Tickets issus de',
     tools: ['Jira', 'Linear', 'Azure DevOps', 'GitHub'],
     in: {
@@ -230,7 +230,7 @@ export const landingFr: LandingWords = {
   },
   open: {
     title: 'Open source et vie privée',
-    text: 'Chaque ligne est publique sur GitHub. Sans compte, sans publicité, nous ne posons aucun cookie, et aucune carte ne quitte le serveur avant la révélation.',
+    text: 'Le code est public, et une salle ne demande qu’un nom.',
     items: [
       {
         icon: 'code',
@@ -253,7 +253,7 @@ export const landingFr: LandingWords = {
         title: 'Votes cachés',
         text: 'Aucune carte ne quitte le serveur avant la révélation.',
       },
-      { icon: 'ban', title: 'Sans publicité', text: 'Rien sur la page ne vend votre attention.' },
+      { icon: 'ban', title: 'Sans publicité', text: 'Aucune sur le site, aucune dans la salle.' },
     ],
     links: [
       { text: 'Code sur GitHub', href: 'https://github.com/jkrumm/free-planning-poker' },
@@ -263,7 +263,7 @@ export const landingFr: LandingWords = {
   },
   guide: {
     title: 'Guide du planning poker',
-    text: 'Comment les story points et le planning poker aident une équipe à s’accorder sur une estimation.',
+    text: 'Comment se déroule un tour, quel jeu de cartes choisir et que faire quand les votes divergent.',
     link: { text: 'Lire le guide', href: '/guide' },
     chapters: [
       { text: 'Un tour, pas à pas', href: '/guide#a-planning-poker-round-step-by-step' },
@@ -295,7 +295,7 @@ export const landingFr: LandingWords = {
       {
         icon: 'map',
         text: 'Voir la feuille de route',
-        note: 'Ce qui arrive et ce qui vient de sortir',
+        note: 'Ce qui arrive, ce qui est nouveau',
         href: '/roadmap',
       },
     ],

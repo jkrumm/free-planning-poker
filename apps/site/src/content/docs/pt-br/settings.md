@@ -6,16 +6,16 @@ order: 11
 feature: settings
 questions:
   - question: "Uma configuração muda só a minha tela?"
-    answer: "As configurações da sala mudam para todos. As do seu perfil e do seu aparelho são só suas."
+    answer: "As configurações da sala mudam para todos. As do seu perfil e do seu dispositivo são só suas."
   - question: "Onde eu saio da sala?"
     answer: "Em Pessoas, com Sair da sala."
 ---
 
 O botão de engrenagem abre as configurações: é o último ícone no lado direito da sala, ou pressione S. No celular, ele fica no menu no canto inferior direito (os três pontos); enquanto a sala está conectando ou bloqueada, ele aparece na barra superior. Você pode mudar as configurações no meio de uma rodada.
 
-<figure><img src="/docs/img/settings.webp" alt="As configurações ao lado da mesa em três grupos: esta sala com o baralho e a revelação automática, seu perfil com seu nome, este aparelho com o som" width="1280" height="800" loading="lazy" /></figure>
+<figure><img src="/docs/img/settings.webp" alt="As configurações ao lado da mesa em três grupos: esta sala com o baralho e a revelação automática, seu perfil com seu nome, este dispositivo com o som" width="1280" height="800" loading="lazy" /></figure>
 
-As configurações são divididas em três grupos. Cada um abre com o que você usa com frequência; o resto fica um passo adiante, em **Cronômetro, bloqueio, endereço e mais** para a sala e em **Cores, idioma e mais** para o seu aparelho.
+As configurações são divididas em três grupos. Cada um abre com o que você usa com frequência; o resto fica um passo adiante, em **Cronômetro, bloqueio, endereço e mais** para a sala e em **Cores, idioma e mais** para o seu dispositivo.
 
 ## Esta sala, para todos
 
@@ -34,9 +34,9 @@ Um baralho personalizado tem até 20 cartas, separadas por espaços ou vírgulas
 
 ## Seu perfil
 
-Seu **nome** fica salvo neste aparelho e aparece no seu lugar.
+Seu **nome** fica salvo neste dispositivo e aparece no seu lugar.
 
-## Este aparelho
+## Este dispositivo
 
 - **Som:** sons curtos para uma carta, a revelação, o consenso, uma cutucada e a chegada de alguém, além de dois bem discretos: outra pessoa votou e todos votaram.
 - **Esquema de cores** e **idioma:** veja [Claro e escuro](/pt-br/docs/light-and-dark) e [Idiomas](/pt-br/docs/languages).

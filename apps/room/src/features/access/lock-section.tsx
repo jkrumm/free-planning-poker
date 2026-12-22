@@ -65,7 +65,11 @@ export function LockSection() {
         <FormField label={locked ? t`New password` : t`Password`} control={passwordControl}>
           {(bind) => <Input {...bind} data-testid="lock-code" autoComplete="off" />}
         </FormField>
-        <FormField label={t`Others re-enter the code`} control={signOutControl} layout="row">
+        <FormField
+          label={t`Ask everyone for the new password`}
+          control={signOutControl}
+          layout="row"
+        >
           {(bind) => <Switch {...bind} data-testid="sign-out" />}
         </FormField>
         <Button type="submit" variant="primary" data-testid="lock-typed" disabled={sending}>
@@ -99,9 +103,9 @@ export function LockSection() {
           {outcome === 'saved'
             ? t`Saved.`
             : outcome === 'invalid-code'
-              ? t`That password is not allowed. Use 2 to 32 characters, no control characters.`
+              ? t`Use 2 to 32 characters.`
               : outcome === 'refused'
-                ? t`Only people seated in this room can change this.`
+                ? t`Take a seat in this room to change this.`
                 : t`The room could not be reached. Try again.`}
         </Alert>
       )}

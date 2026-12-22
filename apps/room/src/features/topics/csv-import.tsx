@@ -15,7 +15,7 @@ export function CsvImport(props: { readonly file: CsvFile; readonly add: AddTopi
   const { t } = useLingui()
   const { read, choose, refuse, settle, clear } = props.file
   const refusal: Readonly<Record<CsvProblem | 'no_title' | 'no_topics', string>> = {
-    type: t`That is no CSV file. Choose a file ending in .csv or .tsv.`,
+    type: t`That is not a CSV file. Choose a file ending in .csv or .tsv.`,
     size: t`That file is larger than 5 MB. Choose a smaller one.`,
     unreadable: t`That file could not be read. Choose another one.`,
     no_title: t`This file has no Title or Summary column. Add one and choose the file again.`,

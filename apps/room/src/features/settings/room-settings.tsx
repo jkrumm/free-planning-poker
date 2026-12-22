@@ -100,7 +100,7 @@ export function RoomMoreSettings() {
       <FormField
         layout="row"
         label={t`Reactions`}
-        description={t`Seats may throw emoji at each other.`}
+        description={t`Players can throw emoji at each other.`}
         control={{
           useValue: () => [
             settings.reactions !== false,

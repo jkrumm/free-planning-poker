@@ -182,7 +182,7 @@ export function Booking(props: { readonly primary: string }) {
                 : outcome === 'limited'
                   ? t`Too many tries just now, so wait a few minutes and try again.`
                   : outcome === 'refused'
-                    ? t`Only people seated in this room can change this.`
+                    ? t`Take a seat in this room to change this.`
                     : t`The room could not be reached. Try again.`}
         </Alert>
       )}

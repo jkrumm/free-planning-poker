@@ -152,7 +152,7 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
     await page.keyboard.press('Enter')
     await expectRevealed(page)
 
-    const decide = page.getByTestId('decide').getByRole('button', { name: 'Settle on 5' })
+    const decide = page.getByTestId('decide').getByRole('button', { name: 'Decide on 5' })
     await tabTo(page, decide, 'Decide in the hand')
     await expectFocusSeen(page, 'Decide in the hand')
     await page.keyboard.press('Enter')

@@ -112,7 +112,7 @@ function CustomDeck(props: { readonly deck: Deck; readonly onSave: (deck: Deck) 
   const said: Readonly<Record<DeckProblem['reason'], string>> = {
     empty: t`Type at least one card.`,
     tooMany: t`A deck holds at most ${max} cards. Remove some.`,
-    entry: t`“${entry}” is no card. Use a number, or a name of up to 8 characters with its number, such as S=2.`,
+    entry: t`“${entry}” does not work as a card. Use a number, or a name of up to 8 characters with its number, such as S=2.`,
     duplicate: t`“${entry}” repeats a card or a number. Remove it.`,
   }
   return (

@@ -19,7 +19,7 @@ A team calls fixing a typo in an email 1 point and uses a finished settings page
 
 ## In the room
 
-The default deck is Fibonacci, so a round gives you points straight away. Every card carries a number behind its label, which lets results and statistics compare across decks. Once the team settles a value, the topic list keeps it, and you can correct it later. The session summary shows each topic's final value, and you can export it as CSV to carry the points back to your tracker.
+The default deck is Fibonacci, so a round gives you points straight away. Every card carries a number behind its label, which lets results and statistics compare across decks. Once the team decides a value, the topic list keeps it, and you can correct it later. The session summary shows each topic's final value, and you can export it as CSV to carry the points back to your tracker.
 
 ## Sources
 

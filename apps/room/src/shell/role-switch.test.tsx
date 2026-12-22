@@ -21,7 +21,7 @@ test('the switch beside the hand changes the own role and back, without opening 
 
   await ann.click(ann.byId('hand-role'))
   expect(ann.maybeById('deck')).toBeNull()
-  expect(ann.byId('hand-role').textContent).toBe('Play')
+  expect(ann.byId('hand-role').textContent).toBe('Become a player')
   expect(ann.container.querySelector('[data-slot="panel-rail-panel"]')).toBeNull()
   expect(document.querySelector('[role="dialog"]')).toBeNull()
 
@@ -36,7 +36,7 @@ test('W swaps between player and spectator, and the palette lists the swap for t
   const { world, seats, close } = await table(['Ann'], 72)
   const [ann] = seats as [Tab]
   await press(world, 'w')
-  expect(ann.byId('hand-role').textContent).toBe('Play')
+  expect(ann.byId('hand-role').textContent).toBe('Become a player')
 
   await press(world, '?')
   expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Become a player')
@@ -64,7 +64,7 @@ test("at a full table the hand's Play says why nobody can take a card", async ()
     ip: `198.18.${BLOCK}.40`,
     profile: 'Ben',
   })
-  expect(late.byId('hand-role').textContent).toBe('Play')
+  expect(late.byId('hand-role').textContent).toBe('Become a player')
 
   await late.click(late.byId('hand-role'))
   expect(late.byId('room-notice').textContent).toContain('All 30 player seats are taken')

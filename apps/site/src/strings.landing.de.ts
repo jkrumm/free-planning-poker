@@ -99,11 +99,11 @@ export const chromeDe: ChromeStrings = {
 
 export const landingDe: LandingWords = {
   description:
-    'Free-Planning-Poker.com: Scrum Poker für deine Storypoints. Teile einen Link und plane. Ohne Anmeldung, unbegrenzte Runden, Open Source.',
+    'Free-Planning-Poker.com: Scrum Poker für deine Story Points. Teile einen Link und plane. Ohne Anmeldung, unbegrenzte Runden, Open Source.',
   motion: { pause: 'Bewegung pausieren', play: 'Bewegung fortsetzen' },
   hero: {
     mark: 'Free-Planning-Poker.com',
-    line: 'Schätze deine Storypoints',
+    line: 'Schätze deine Story Points',
     text: 'Teile einen Link und plane. Ohne Anmeldung, unbegrenzte Runden.',
   },
   proof: {
@@ -147,8 +147,8 @@ export const landingDe: LandingWords = {
       text: 'Wer welche Karte gewählt hat, der Durchschnitt und wer zuerst erklären sollte.',
     },
     link: {
-      title: 'Ein Link für das ganze Team',
-      text: 'Kein Konto. Raum öffnen, Link schicken, alle sind dabei.',
+      title: 'Ein Einladungslink',
+      text: 'Öffne einen Raum und schicke den Link. Niemand braucht ein Konto.',
       host: 'free-planning-poker.com',
       path: '/room/',
       room: 'team-alpha',
@@ -159,7 +159,7 @@ export const landingDe: LandingWords = {
       names: ['Fibonacci', 'Modifiziert', 'T-Shirt-Größen', 'Zweierpotenzen'],
     },
     topics: {
-      title: 'Themen, wenn du willst',
+      title: 'Themen sind optional',
       text: 'Eine Runde braucht kein Thema. Tippe eins ein oder füge eine Liste ein.',
       items: ['Checkout-Wiederholungen', 'Rechnung als PDF', 'Unbenanntes Thema'],
     },
@@ -175,7 +175,7 @@ export const landingDe: LandingWords = {
     },
     spectators: {
       title: 'Zuschauer',
-      text: 'Schau dem Tisch ohne Karte zu. Mit einem Schritt wieder abstimmen.',
+      text: 'Schau ohne Karte zu. Mit einem Klick mitstimmen.',
     },
     timer: {
       title: 'Timer und Auto-Aufdecken',
@@ -189,19 +189,19 @@ export const landingDe: LandingWords = {
   },
   deck: {
     title: 'Erstelle deinen eigenen Kartensatz',
-    text: 'Tippe bis zu 20 Karten ein. Jede Karte ist eine Zahl oder ein Name von bis zu 8 Zeichen mit seiner Zahl. Die Zahl ist das, was die Statistik vergleicht.',
+    text: 'Tippe bis zu 20 Karten ein. Jede Karte ist eine Zahl oder ein Name von bis zu 8 Zeichen mit seiner Zahl.',
     field: 'Dein eigener Kartensatz',
     examples: { fruit: 'Früchte', animals: 'Tiere' },
   },
   devices: {
     title: 'Funktioniert auf jedem Gerät',
-    text: 'Handy, Tablet oder Laptop: Der Tisch passt auf den Bildschirm, für bis zu 30 Personen in einem Raum.',
+    text: 'Handy, Tablet oder Laptop: Der Tisch passt auf den Bildschirm.',
     figure: '30',
     figureText: 'Personen an einem Tisch',
   },
   tickets: {
     title: 'Dein Planungstool anbinden',
-    text: 'Hol die Tickets aus Jira, Linear, Azure DevOps oder GitHub und bring die Schätzungen zurück.',
+    text: 'Füge Tickets ein oder importiere eine CSV aus Jira, Linear, Azure DevOps oder GitHub. Kopiere die Schätzungen zurück.',
     from: 'Tickets aus',
     tools: ['Jira', 'Linear', 'Azure DevOps', 'GitHub'],
     in: {
@@ -231,7 +231,7 @@ export const landingDe: LandingWords = {
   },
   open: {
     title: 'Open Source und Datenschutz',
-    text: 'Jede Zeile ist öffentlich auf GitHub. Ohne Konto, ohne Werbung, wir setzen keine Cookies, und keine Karte verlässt den Server vor dem Aufdecken.',
+    text: 'Der Code ist öffentlich, und ein Raum fragt nur nach einem Namen.',
     items: [
       {
         icon: 'code',
@@ -257,7 +257,7 @@ export const landingDe: LandingWords = {
       {
         icon: 'ban',
         title: 'Ohne Werbung',
-        text: 'Nichts auf der Seite verkauft deine Aufmerksamkeit.',
+        text: 'Keine auf der Website, keine im Raum.',
       },
     ],
     links: [
@@ -268,7 +268,7 @@ export const landingDe: LandingWords = {
   },
   guide: {
     title: 'Leitfaden zum Planning Poker',
-    text: 'Wie Storypoints und Planning Poker einem Team helfen, sich auf eine Schätzung zu einigen.',
+    text: 'Wie eine Runde läuft, welcher Kartensatz passt und was tun, wenn die Stimmen auseinandergehen.',
     link: { text: 'Leitfaden lesen', href: '/guide' },
     chapters: [
       {
@@ -277,7 +277,7 @@ export const landingDe: LandingWords = {
       },
       { text: 'Kartensätze und Skalen', href: '/guide#decks-and-scales' },
       {
-        text: 'Storypoints, und warum nicht Stunden',
+        text: 'Story Points, und warum nicht Stunden',
         href: '/guide#story-points-and-why-not-hours',
       },
       { text: 'Was eine Streuung bedeutet', href: '/guide#what-a-spread-means' },
@@ -303,7 +303,7 @@ export const landingDe: LandingWords = {
       {
         icon: 'map',
         text: 'Roadmap ansehen',
-        note: 'Was als Nächstes kommt und was gerade kam',
+        note: 'Was als Nächstes kommt, was neu ist',
         href: '/roadmap',
       },
     ],

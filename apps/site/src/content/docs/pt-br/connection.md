@@ -5,7 +5,7 @@ published: 2026-12-07
 order: 14
 feature: errors
 questions:
-  - question: "A sala não aceitou isso. E agora?"
+  - question: "Não deu certo. E agora?"
     answer: "Tente a ação de novo. Se continuar acontecendo, recarregue a página."
 ---
 
@@ -21,7 +21,7 @@ Recarregar a página ou ficar sem rede por pouco tempo não faz você perder o l
 | **Reiniciando** | Aguarde; o servidor está sendo atualizado |
 | **Desatualizada** | Selecione **Recarregar página** |
 | **Bloqueada** | Digite a senha ou abra o link de convite |
-| **Removido** | Alguém retirou seu lugar; **Sentar de novo** |
+| **Removido** | Alguém retirou você; **Sentar de novo** |
 | **Sem lugar** | Você ficou fora por mais tempo do que a sala guarda um lugar; **Sentar de novo** |
 
 ## Relatórios de erro

@@ -141,6 +141,10 @@ msgid "A newer version of the room is running. Reload the page to continue."
 msgstr "房间已有新版本。请重新加载页面以继续。"
 
 #: ../../apps/room/src/shell/status-screens.tsx
+msgid "Someone at the table removed you. You can take a seat again."
+msgstr "牌桌上有人将你移出。你可以重新入座。"
+
+#: ../../apps/room/src/shell/status-screens.tsx
 msgid "You were removed from the room"
 msgstr "你已被移出房间"
 
@@ -160,10 +164,6 @@ msgstr "安静了一阵子，仍然开放"
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connecting"
 msgstr "连接中"
-
-#: ../../apps/room/src/table-entry.ts
-msgid "Settle on {label}"
-msgstr "定为 {label}"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "{count} × {label}"
@@ -197,6 +197,10 @@ msgstr "帮助"
 msgid "Change name"
 msgstr "修改名字"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Decide on {label}"
+msgstr "决定为 {label}"
+
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Page did not load"
 msgstr "页面未能加载"
@@ -216,6 +220,10 @@ msgstr "休息"
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "The table appears in a moment."
 msgstr "牌桌马上出现。"
+
+#: ../../apps/room/src/shell/room-shell.tsx
+msgid "That did not go through. Try again, or reload the page."
+msgstr "操作未成功。请重试，或重新加载页面。"
 
 #: ../../apps/room/src/shell/kick-dialog.tsx
 msgid "Cancel"
@@ -527,10 +535,6 @@ msgstr "打开成员"
 msgid "This device"
 msgstr "此设备"
 
-#: ../../apps/room/src/shell/status-screens.tsx
-msgid "Someone at the table removed your seat."
-msgstr "牌桌上有人移除了你的座位。"
-
 #: ../../apps/room/src/table-entry.ts
 msgid "{figure} per round"
 msgstr "每轮{figure}"
@@ -610,10 +614,6 @@ msgstr "移除"
 msgid "No seat"
 msgstr "无座位"
 
-#: ../../apps/room/src/shell/seat-switch.tsx
-msgid "Play"
-msgstr "参与"
-
 #: ../../apps/room/src/shell/room-shell.tsx
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "Reload page"
@@ -670,10 +670,6 @@ msgstr "正在连接房间…"
 #: ../../apps/room/src/table-entry.ts
 msgid "{seconds, plural, one {Revealing in # second} other {Revealing in # seconds}}"
 msgstr "{seconds, plural, other {# 秒后亮牌}}"
-
-#: ../../apps/room/src/shell/room-shell.tsx
-msgid "The room did not accept that. Try again."
-msgstr "房间未接受该操作。请重试。"
 
 #: ../../apps/room/src/shell/phone-frame.tsx
 msgid "{present}/{seated}"
@@ -736,6 +732,7 @@ msgid "Open insights"
 msgstr "打开统计分析"
 
 #: ../../apps/room/src/shell/role.ts
+#: ../../apps/room/src/shell/seat-switch.tsx
 msgid "Become a player"
 msgstr "改为玩家"
 

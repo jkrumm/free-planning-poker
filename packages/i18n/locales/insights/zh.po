@@ -21,7 +21,7 @@ msgstr "统计分析"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Total time to reveal"
-msgstr "揭示所用的总时间"
+msgstr "亮牌总用时"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Rounds with consensus"
@@ -37,11 +37,15 @@ msgstr "每场轮数"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Cards, history and people"
-msgstr "卡牌、历史与参与者"
+msgstr "牌、历史与参与者"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Final value per decided topic"
 msgstr "每个已决定主题的最终值"
+
+#: ../../apps/room/src/features/insights/cards.tsx
+msgid "Final values per card"
+msgstr "每张牌成为最终值的次数"
 
 #. placeholder {0}: figures.sessions.length
 #: ../../apps/room/src/features/insights/cards.tsx
@@ -74,6 +78,10 @@ msgid "{0, plural, one {position} other {positions}}"
 msgstr "{0, plural, other {位置}}"
 
 #: ../../apps/room/src/features/insights/panel.tsx
+msgid "The history did not load. Reload the page."
+msgstr "历史记录未能加载。请重新加载页面。"
+
+#: ../../apps/room/src/features/insights/panel.tsx
 msgid "Try again"
 msgstr "重试"
 
@@ -84,14 +92,6 @@ msgstr "每场达成共识的轮次占比，{from} 至 {to}"
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Typical spread"
 msgstr "典型跨度"
-
-#: ../../apps/room/src/features/insights/cards.tsx
-msgid "Wins per card"
-msgstr "每张卡牌的胜出次数"
-
-#: ../../apps/room/src/features/insights/panel.tsx
-msgid "The room did not accept your seat, so its history could not be read. Reload the page and try again."
-msgstr "房间未接受你的座位，因此无法读取历史。请重新加载页面后重试。"
 
 #: ../../apps/room/src/features/insights/cards.tsx
 msgid "Topics"

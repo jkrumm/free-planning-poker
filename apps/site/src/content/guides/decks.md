@@ -36,9 +36,9 @@ Every deck has a `?` card and a break card. Every card also carries a number, an
 
 **Fibonacci.** The gaps grow as the uncertainty does: 1 and 2 are close, 13 and 21 are far apart. Without a 6 or a 7, nobody argues about that difference ([Atlassian](https://www.atlassian.com/agile/project-management/fibonacci-story-points)). Plain doubling would claim too much precision ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)).
 
-**Modified Fibonacci.** A typical version reads 0, 1, 2, 3, 5, 8, 13, 20, 40 and 100 ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Past 13 the values are rounded, because a large item cannot be estimated that precisely ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)). Use it when large items are part of the session.
+**Modified Fibonacci.** A typical version reads 0, 1, 2, 3, 5, 8, 13, 20, 40 and 100 ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Past 13 the values are rounded, because a large story cannot be estimated that precisely ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)). Use it when large stories are part of the session.
 
-**T-shirt sizes.** They are for shape and speed, not for sprint commitment ([TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)). Reach for them for an unsized backlog, a roadmap or a first pass for items that are clearly too big. Agree on a small and a large reference first. Sizes do not add up, so re-estimate near-term stories with numbers if you want velocity.
+**T-shirt sizes.** They are for shape and speed, not for sprint commitment ([TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)). Reach for them for an unsized backlog, a roadmap or a first pass for stories that are clearly too big. Agree on a small and a large reference first. Sizes do not add up, so re-estimate near-term stories with numbers if you want velocity.
 
 **Powers of two.** Wikipedia lists decks such as 1, 2, 4, 8 next to Fibonacci ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)). They climb faster. Choose them for a reason your team can state.
 
@@ -46,9 +46,9 @@ Every deck has a `?` card and a break card. Every card also carries a number, an
 
 ## The ? and the break card
 
-The `?` card means "I do not understand this well enough to estimate". In the room it abstains. A coffee card means the team needs a break. Decide before the first round what a `?` triggers: a clarifying question to the product owner is a common answer. A very large value says the item is too big to estimate, so split it ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
+The `?` card means "I do not understand this well enough to estimate". In the room it abstains. A coffee card means the team needs a break. Decide before the first round what a `?` triggers: a clarifying question to the product owner is a common answer. A very large value says the story is too big to estimate, so split it ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
 
-Pick one deck for the next session and keep it until a real item does not fit it.
+Pick one deck for the next session and keep it until a real story does not fit it.
 
 ## Sources
 

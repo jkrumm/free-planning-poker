@@ -3,13 +3,21 @@
  * is not in the unit tier: `make check` runs it, and `make check-fast` runs the check itself once.
  */
 import { expect, test } from 'bun:test'
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { LANGUAGE_CODES, SOURCE_LANGUAGE } from '../src/languages.ts'
 import { checkMessages } from './messages.ts'
 
-type Tree = { readonly source: string; readonly de: string }
+type Tree = { readonly source: string; readonly de: string; readonly siteStrings: string }
 
 /**
  * Checks a copy of the package and the room app's sources, with the real node_modules linked in: a tree to plant faults
@@ -27,13 +35,16 @@ function plant(edit: (tree: Tree) => void, checked: (tree: Tree) => void = () =>
   const sourceDir = join(root, 'apps/room/src')
   const real = join(here, '../../apps/room/src')
   cpSync(real, sourceDir, { recursive: true })
+  const siteDir = join(root, 'apps/site/src')
+  mkdirSync(siteDir, { recursive: true })
   const tree = {
+    siteStrings: join(siteDir, 'strings.landing.en.ts'),
     source: join(sourceDir, 'features/home/start-form.tsx'),
     de: join(packageDir, 'locales/home/de.po'),
   }
   edit(tree)
   try {
-    const problems = checkMessages({ packageDir, sourceDir })
+    const problems = checkMessages({ packageDir, sourceDir, siteDir })
     checked(tree)
     return problems
   } finally {
@@ -82,4 +93,13 @@ test('a literal text in a visible attribute fails', () => {
     writeFileSync(source, code.replace('<form\n', '<form aria-label="Lobby"\n'))
   })
   expect(problems.some((problem) => problem.includes('aria-label="Lobby"'))).toBe(true)
+})
+
+test('a ruled-out word in a site strings file fails', () => {
+  const problems = plant(({ siteStrings }) => {
+    writeFileSync(siteStrings, "export const a = 'Type the access code'\n")
+  })
+  expect(problems).toEqual([
+    'strings.landing.en.ts: "access code" is ruled out (docs/v9/glossary-i18n.md)',
+  ])
 })

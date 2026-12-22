@@ -25,7 +25,7 @@ export const article: ArticleWords = {
     startHere: 'Hier beginnen',
     draft: 'Entwurf',
     guidesDescription:
-      'Der Leitfaden zu Planning Poker und die vertiefenden Seiten: welchen Kartensatz du nimmst, Storypoints oder Stunden, was eine große Streuung bedeutet, verteilte und große Teams.',
+      'Der Leitfaden zu Planning Poker und die vertiefenden Seiten: welchen Kartensatz du nimmst, Story Points oder Stunden, was eine große Streuung bedeutet, verteilte und große Teams.',
     blogTitle: 'Blog',
     blogDescription:
       'Artikel darüber, wie man Planning Poker im Team spielt, und darüber, was sich in Free Planning Poker ändert.',
@@ -91,7 +91,7 @@ export const article: ArticleWords = {
   glossaryIndex: {
     title: 'Glossar',
     description:
-      'Kurze Definitionen der Begriffe, die ein Team beim Schätzen nachschlägt: Storypoints, Fibonacci-Folge, Streuung, Einigkeit und mehr.',
+      'Kurze Definitionen der Begriffe, die ein Team beim Schätzen nachschlägt: Story Points, Fibonacci-Folge, Streuung, Einigkeit und mehr.',
   },
   feed: {
     title: 'Free Planning Poker Blog',

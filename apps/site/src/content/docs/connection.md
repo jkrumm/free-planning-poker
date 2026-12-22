@@ -5,7 +5,7 @@ published: 2026-12-07
 order: 14
 feature: errors
 questions:
-  - question: "The room did not accept that. What now?"
+  - question: "That did not go through. What now?"
     answer: "Try the action again. If it keeps happening, reload the page."
 ---
 
@@ -21,7 +21,7 @@ A reload or a short loss of network does not cost you your seat. The room reconn
 | **Restarting** | Wait; the server is updating |
 | **Out of date** | Select **Reload page** |
 | **Locked** | Type the password or open the invite link |
-| **Removed** | Somebody removed your seat; **Take a seat again** |
+| **Removed** | Somebody removed you; **Take a seat again** |
 | **No seat** | You were away longer than the room holds a seat; **Take a seat again** |
 
 ## Error reports

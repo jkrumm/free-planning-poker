@@ -1,6 +1,6 @@
 ---
 title: What to do when the team never agrees on an estimate
-description: 'One stuck story is normal. A team stuck on most of them has a different problem. How often rounds agree, how to end one item and how to find the cause.'
+description: 'One stuck story is normal. A team stuck on most of them has a different problem. How often rounds agree, how to end one story and how to find the cause.'
 published: 2026-12-09
 updated: 2026-12-22
 figure: split
@@ -10,10 +10,10 @@ questions:
     answer: 'No. Making consensus an obligation can erase the information a wide spread carries. The team needs a value it can live with for the decision at hand, or an open question to answer first.'
   - question: Should we average the votes?
     answer: 'Rather not. Hold another round, then ask who can support a suggested number. If a team insists on arithmetic, the median is the better choice than the mean.'
-  - question: What do we do with an item nobody agrees on?
+  - question: What do we do with a story nobody agrees on?
     answer: 'Park it with the open question written down, split it, or ask the product owner to decide what is in scope.'
-  - question: Why do we disagree on almost every item?
-    answer: 'Usually because the team compares against different things: no shared reference stories, no shared definition of done, or items that arrive unprepared.'
+  - question: Why do we disagree on almost every story?
+    answer: 'Usually because the team compares against different things: no shared reference stories, no shared definition of done, or stories that arrive unprepared.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
@@ -23,7 +23,7 @@ import { agreementByVoters, countedRounds, guidePeriod } from '../../lib/guide-f
 
 <Lead>
   Not agreeing on the first vote is normal, and more so the more people vote. A team that is apart
-  on almost every item after talking has another problem: it measures against different things.
+  on almost every story after talking has another problem: it measures against different things.
 </Lead>
 
 ## How often rounds agree
@@ -48,7 +48,7 @@ Agreement is the exact same card. A 5 next to an 8 counts as a miss here, althou
 neighbours and one of them will do. A 3 next to a 13 is different: two people picture different work.
 The [data page](/data) has the method.
 
-## Ending one stuck item
+## Ending one stuck story
 
 **Let the ends explain.** The lowest and the highest voter speak first. The high card often hides a
 risk, the low one a shortcut. Ask what they saw instead of arguing anyone into a number.
@@ -64,13 +64,13 @@ decision.
 
 **Or park it.** Grenning's original paper says not to sweat one story out of many: defer it, split it,
 or take the low estimate ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Skip the
-low estimate when a deadline hangs on the item. A parked item with a written question is honest.
+low estimate when a deadline hangs on the story. A parked story with a written question is honest.
 
 <Figure caption="The result marks the lowest and the highest card.">
   <ArticleShot id="result" />
 </Figure>
 
-## Stuck on most items
+## Stuck on most stories
 
 <SiteDataTable
   label="Causes of repeated disagreement"
@@ -84,7 +84,7 @@ low estimate when a deadline hangs on the item. A parked item with a written que
     {
       see: 'Numbers run high or low, person by person',
       cause: 'No shared reference stories',
-      fix: 'Fix the values of two finished items',
+      fix: 'Fix the values of two finished stories',
     },
     {
       see: '"Done" means different things',
@@ -93,19 +93,19 @@ low estimate when a deadline hangs on the item. A parked item with a written que
     },
     {
       see: 'Questions take most of the meeting',
-      cause: 'Items arrive unprepared',
+      cause: 'Stories arrive unprepared',
       fix: 'Refine before estimating',
     },
     {
       see: 'Specialists vote apart',
       cause: 'Each sizes only their part',
-      fix: 'Estimate the whole item',
+      fix: 'Estimate the whole story',
     },
     { see: 'Debates about hours', cause: 'Some think in time, some in size', fix: 'Pick one unit' },
   ]}
 />
 
-**Reference stories** help first. Call a small finished item a 2, so there is room below, and a clearly
+**Reference stories** help first. Call a small finished story a 2, so there is room below, and a clearly
 bigger one an 8. Keep both visible while you vote
 ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/story-point-baselines)).
 The question becomes "more like the 2 or the 8?".
@@ -114,7 +114,7 @@ The question becomes "more like the 2 or the 8?".
 Guide requires every team to have one ([Scrum Guide](https://scrumguides.org/scrum-guide.html)). One
 screen is enough, and it should be open while the team votes.
 
-**The whole item** is what the number covers. A tester's 8 and a developer's 2 may describe the same
+**The whole story** is what the number covers. A tester's 8 and a developer's 2 may describe the same
 ticket, so the testing counts even for those who will not do it.
 
 ## When disagreement is the point
@@ -132,7 +132,7 @@ the people talking know the work. If the codebase is new to everyone, spend an h
 
 ## Check after the session
 
-List the parked items and why: that is your refinement agenda. The room's Insights panel shows the
+List the parked stories and why: that is your refinement agenda. The room's Insights panel shows the
 share of rounds with consensus and the typical spread. If those do not move after the reference
 stories are in, look at the tickets next, because the cards are only reporting what the tickets left
 open.

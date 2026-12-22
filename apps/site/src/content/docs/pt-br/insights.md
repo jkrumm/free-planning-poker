@@ -28,7 +28,7 @@ O painel abre com quatro números:
 
 | Número | O que conta |
 |-|-|
-| Vitórias por carta | Os valores finais dos tópicos decididos |
+| Valores finais por carta | Os valores finais dos tópicos decididos |
 | Rodadas por sessão | Rodadas reveladas em cada dia |
 | Votos por rodada | O número médio de votos |
 | Espectadores por rodada | O número médio de espectadores |

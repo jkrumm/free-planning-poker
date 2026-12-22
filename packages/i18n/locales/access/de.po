@@ -11,10 +11,6 @@ msgstr ""
 msgid "New password"
 msgstr "Neues Passwort"
 
-#: ../../apps/room/src/features/access/lock-section.tsx
-msgid "Others re-enter the code"
-msgstr "Andere geben den Code neu ein"
-
 #: ../../apps/room/src/features/access/locked-screen.tsx
 msgid "That password is not right. Check it and try again."
 msgstr "Dieses Passwort stimmt nicht. Prüfe es und versuche es erneut."
@@ -48,6 +44,14 @@ msgstr "Einladungslink"
 msgid "Invite your team"
 msgstr "Lade dein Team ein"
 
+#: ../../apps/room/src/features/access/invite-center.tsx
+msgid "Anyone with this link can join."
+msgstr "Jede Person mit diesem Link kann beitreten."
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Take a seat in this room to change this."
+msgstr "Nimm in diesem Raum Platz, um das zu ändern."
+
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Unlock the room"
 msgstr "Raum entsperren"
@@ -61,20 +65,20 @@ msgid "Lock"
 msgstr "Sperre"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Use 2 to 32 characters."
+msgstr "Nimm 2 bis 32 Zeichen."
+
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Ask everyone for the new password"
+msgstr "Alle nach dem neuen Passwort fragen"
+
+#: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Lock with a generated password"
 msgstr "Mit erzeugtem Passwort sperren"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Everyone at the table can see the password, so do not type one you use elsewhere."
 msgstr "Alle am Tisch können das Passwort sehen. Gib also keines ein, das du anderswo verwendest."
-
-#: ../../apps/room/src/features/access/invite-center.tsx
-msgid "Whoever opens this link takes a seat at your table."
-msgstr "Wer diesen Link öffnet, setzt sich an deinen Tisch."
-
-#: ../../apps/room/src/features/access/lock-section.tsx
-msgid "That password is not allowed. Use 2 to 32 characters, no control characters."
-msgstr "Dieses Passwort ist nicht erlaubt. Nimm 2 bis 32 Zeichen ohne Steuerzeichen."
 
 #: ../../apps/room/src/features/access/invite-button.tsx
 msgid "Invite"
@@ -103,10 +107,6 @@ msgstr "Einladungslink"
 #: ../../apps/room/src/features/access/locked-screen.tsx
 msgid "This room is locked"
 msgstr "Dieser Raum ist gesperrt"
-
-#: ../../apps/room/src/features/access/lock-section.tsx
-msgid "Only people seated in this room can change this."
-msgstr "Nur wer in diesem Raum sitzt, kann das ändern."
 
 #: ../../apps/room/src/features/access/invite-button.tsx
 msgid "Copying did not work. Select the link and copy it."

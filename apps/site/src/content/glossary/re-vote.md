@@ -1,6 +1,6 @@
 ---
 title: Re-vote
-description: "A re-vote is a second round on the same item after the team has discussed the first reveal."
+description: "A re-vote is a second round on the same story after the team has discussed the first reveal."
 published: 2026-11-22
 figure: split
 updated: 2026-12-09
@@ -9,9 +9,9 @@ guide: when-a-spread-means-split
 related: [spread, consensus, planning-poker]
 ---
 
-A re-vote is a second round of planning poker on the same item, played after the team has discussed the first reveal. The people with the high and the low cards explain what they saw, the team shares what it learned, and everyone chooses again from scratch. The point is to let new information change the numbers, so nobody should feel held to their first card.
+A re-vote is a second round of planning poker on the same story, played after the team has discussed the first reveal. The people with the high and the low cards explain what they saw, the team shares what it learned, and everyone chooses again from scratch. The point is to let new information change the numbers, so nobody should feel held to their first card.
 
-Not every difference earns a second round. If the cards are close, record an estimate and move on. If they are far apart, discuss first and then vote again. One to three rounds are usually enough. An item that still splits the team after that often needs a clearer description, a split into smaller items or a decision.
+Not every difference earns a second round. If the cards are close, record an estimate and move on. If they are far apart, discuss first and then vote again. One to three rounds are usually enough. A story that still splits the team after that often needs a clearer description, a split into smaller stories or a decision.
 
 ## Example
 

@@ -25,7 +25,7 @@ msgstr "Não foi possível entregar a mensagem. Seu texto continua aqui; envie d
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Too many messages came from this device in a short time. Wait a few minutes and send again."
-msgstr "Muitas mensagens deste aparelho em pouco tempo. Espere alguns minutos e envie de novo."
+msgstr "Muitas mensagens deste dispositivo em pouco tempo. Espere alguns minutos e envie de novo."
 
 #: ../../apps/room/src/features/feedback/panel.tsx
 msgid "Feedback cannot be sent from this server right now. Try again later."

@@ -17,7 +17,7 @@ To keep the comparison stable, pick a few finished stories everyone remembers, f
 
 ## Example
 
-The reference 5 is last month's CSV import. The new item is a CSV export of the same records. Nobody can say whether it takes two days or four, but everyone agrees it is smaller than the import, because the format and the validation already exist. It gets a 3.
+The reference 5 is last month's CSV import. The new story is a CSV export of the same records. Nobody can say whether it takes two days or four, but everyone agrees it is smaller than the import, because the format and the validation already exist. It gets a 3.
 
 ## In the room
 

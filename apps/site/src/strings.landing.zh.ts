@@ -145,8 +145,8 @@ export const landingZh: LandingWords = {
       text: '谁出了哪张牌、平均值，以及谁先说明。',
     },
     link: {
-      title: '一个链接，让全队入座',
-      text: '无需账号。开房间，发链接，大家就进来了。',
+      title: '一个邀请链接',
+      text: '开一个房间，发出链接。谁都不需要账号。',
       host: 'free-planning-poker.com',
       path: '/room/',
       room: 'team-alpha',
@@ -157,7 +157,7 @@ export const landingZh: LandingWords = {
       names: ['Fibonacci', '修正斐波那契', 'T 恤尺码', '2 的幂'],
     },
     topics: {
-      title: '议题，如果你需要',
+      title: '议题可选',
       text: '一轮无需议题。输入一个，或粘贴一份列表。',
       items: ['结账重试', '发票 PDF', '未命名议题'],
     },
@@ -173,7 +173,7 @@ export const landingZh: LandingWords = {
     },
     spectators: {
       title: '观众',
-      text: '不出牌，只看牌桌。再投一次，一步即可。',
+      text: '不出牌旁观。点一下即可加入投票。',
     },
     timer: {
       title: '计时器与自动亮牌',
@@ -187,19 +187,19 @@ export const landingZh: LandingWords = {
   },
   deck: {
     title: '制作你自己的牌组',
-    text: '最多 20 张牌。每张牌是一个数字，或不超过 8 个字符的名称加数字。统计只比较数字。',
+    text: '最多 20 张牌。每张牌是一个数字，或不超过 8 个字符的名称加数字。',
     field: '你自己的牌组',
     examples: { fruit: '水果', animals: '动物' },
   },
   devices: {
     title: '每种设备都能用',
-    text: '手机、平板或笔记本：牌桌适配屏幕，一个房间最多 30 人。',
+    text: '手机、平板或笔记本：牌桌适配屏幕。',
     figure: '30',
     figureText: '人同坐一张牌桌',
   },
   tickets: {
     title: '接入你的规划工具',
-    text: '从 Jira、Linear、Azure DevOps 或 GitHub 导入工单，再带回估算。',
+    text: '粘贴工单，或导入 Jira、Linear、Azure DevOps 或 GitHub 的 CSV。再把估算结果复制回去。',
     from: '工单来自',
     tools: ['Jira', 'Linear', 'Azure DevOps', 'GitHub'],
     in: {
@@ -224,14 +224,14 @@ export const landingZh: LandingWords = {
   },
   open: {
     title: '开源与隐私',
-    text: '代码全部在 GitHub 上公开。无需账号，没有广告，我们不设置 Cookie，亮牌前牌不离开服务器。',
+    text: '代码公开，进房间只需要一个名字。',
     items: [
       { icon: 'code', title: '开源', text: '代码在 GitHub 上以 AGPL-3.0 许可证公开。' },
       { icon: 'map', title: '自行运行', text: '在自己的服务器上托管一份副本。' },
       { icon: 'user', title: '无需账号', text: '开一个房间，分享链接即可。' },
       { icon: 'cookie', title: '我们不设置 Cookie', text: '无需接受，所以没有弹窗。' },
       { icon: 'eye', title: '暗中投票', text: '亮牌前牌不离开服务器。' },
-      { icon: 'ban', title: '没有广告', text: '页面上没有任何东西在出售你的注意力。' },
+      { icon: 'ban', title: '没有广告', text: '网站上没有，房间里也没有。' },
     ],
     links: [
       { text: 'GitHub 源代码', href: 'https://github.com/jkrumm/free-planning-poker' },
@@ -241,7 +241,7 @@ export const landingZh: LandingWords = {
   },
   guide: {
     title: '规划扑克指南',
-    text: '故事点和规划扑克如何帮助团队就估算达成一致。',
+    text: '一轮怎么进行、用哪套牌、投票不一致时怎么办。',
     link: { text: '阅读指南', href: '/guide' },
     chapters: [
       { text: '一轮的每一步', href: '/guide#a-planning-poker-round-step-by-step' },
@@ -270,7 +270,7 @@ export const landingZh: LandingWords = {
       {
         icon: 'map',
         text: '查看路线图',
-        note: '即将发布与刚刚发布的内容',
+        note: '接下来做什么，有什么新内容',
         href: '/roadmap',
       },
     ],

@@ -28,7 +28,7 @@ Oben stehen vier Kennzahlen:
 
 | Kennzahl | Was sie zählt |
 |-|-|
-| Siege pro Karte | Die Endwerte der entschiedenen Themen |
+| Endwerte pro Karte | Die Endwerte der entschiedenen Themen |
 | Runden pro Sitzung | Aufgedeckte Runden an jedem Tag |
 | Stimmen pro Runde | Die durchschnittliche Zahl der Stimmen |
 | Zuschauer pro Runde | Die durchschnittliche Zahl der Zuschauer |
