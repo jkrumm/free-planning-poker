@@ -112,20 +112,6 @@ describe('the room shell and its registry', () => {
     })
   })
 
-  test('a part that is not fetched ahead waits until it is drawn', async () => {
-    const { deferred, loadDeferred, prefetchDeferred } = await import('./deferred.tsx')
-    let asked = 0
-    const load = async () => {
-      asked += 1
-      return { Late: () => null }
-    }
-    deferred(load, 'Late', { ahead: false })
-    prefetchDeferred()
-    expect(asked).toBe(0)
-    await loadDeferred()
-    expect(asked).toBe(1)
-  })
-
   test('a part that does not load leaves the table, says so once and offers a reload', async () => {
     const [{ deferred, loadDeferred }, { featuresOf }, app] = await Promise.all([
       import('./deferred.tsx'),

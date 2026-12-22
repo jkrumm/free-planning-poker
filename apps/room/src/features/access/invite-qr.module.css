@@ -1,8 +1,0 @@
-/* Dark on light in both schemes, which is what a camera reads: the table's own green on its chalk. */
-.code {
-  inline-size: calc(var(--basalt-space) * 40);
-  block-size: calc(var(--basalt-space) * 40);
-  border-radius: var(--basalt-radius-inset);
-  background: var(--basalt-table-chalk);
-  fill: var(--basalt-table-felt);
-}
