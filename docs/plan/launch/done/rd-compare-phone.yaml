@@ -1,7 +1,9 @@
 title: "Comparisons work on a phone: each fact is a block with both answers, and /vs lists rivals with the one difference that matters"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
+issue: 9324
+outcome: done
 facts:
   why: "At 390 px the table shows the topic and half of the rival's text; our column is off screen with no cue (apps/site/src/components/comparison-table.astro, overflow-x-auto). /vs repeats our own name seven times and says nothing about any rival."
   what: "apps/site/src/components/comparison-table.astro, the index branch for vs in apps/site/src/pages/[section]/[...slug].astro, the frontmatter of the seven entries under apps/site/src/content/vs and their translations."
