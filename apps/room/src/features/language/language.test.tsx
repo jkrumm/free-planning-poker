@@ -35,5 +35,12 @@ test('the way home carries the site’s poker chip and is named by its text alon
   expect(chip?.getAttribute('src')).toBe('/favicon.svg')
   expect(chip?.getAttribute('alt')).toBe('')
   expect(home.textContent).toBe('Free-Planning-Poker.com')
+  // A language with a long name needs a phone's header for itself: the wordmark is said there and not shown.
+  const shown = () => !home.querySelector('span > span')!.classList.contains('sr-only')
+  expect(shown()).toBe(true)
+  await ann.choose(ann.byId('language'), 'pt-BR')
+  expect(shown()).toBe(false)
+  expect(home.textContent).toBe('Free-Planning-Poker.com')
+  await ann.choose(ann.byId('language'), 'en')
   await ann.unmount()
 })
