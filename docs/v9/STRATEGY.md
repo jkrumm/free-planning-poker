@@ -263,7 +263,7 @@ Webhook delivery, when it is built:
 
 - A room is a link. You are seated in under ten seconds with no account.
 - The table shows at a glance who is here and who has voted.
-- The reveal turns the cards into the distribution and names the lowest and the highest voter, who should talk first. A unanimous vote settles the topic by itself; otherwise one click on the distribution sets the final value.
+- The reveal turns the cards into the distribution and names the lowest and the highest voter, who should talk first. Two or more people on one estimate settle the topic by themselves, a lone vote does not; otherwise one click on the distribution sets the final value.
 - It works for six people around a table and for thirty in a grid, on a laptop first and completely on a phone.
 - It installs as an app (a PWA), and it runs inside another page as a frame: that page can hand in the topics and receives each result.
 - A room can be locked with a password. It travels in the invite link, so a colleague with the link never types it, and a device that got in once remembers it.
