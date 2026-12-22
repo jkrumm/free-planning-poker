@@ -13,6 +13,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppEnvProvider, type AppEnv } from './app-env.tsx'
 import { BasaltRoot } from './basalt-root.tsx'
+import { openDeviceStorage } from './device-storage.ts'
 import { captureGlobalErrors, routeErrorRecorder } from './features/errors/capture.ts'
 import './index.css'
 import { activatorOf, i18n } from './i18n.ts'
@@ -36,9 +37,13 @@ captureGlobalErrors(window, telemetry)
 const router = createAppRouter({ caught: routeErrorRecorder(telemetry) })
 const randomFloat = (): number => crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32
 
+const device = openDeviceStorage(() => window.localStorage)
+// A browser that blocks site data refuses the locks too, and with no shared storage there is nothing to share between tabs.
+const locks = device.keeps && 'locks' in navigator
+
 const ports: ClientPorts = {
   WebSocket,
-  storage: window.localStorage,
+  storage: device.storage,
   timers: {
     now: Date.now,
     setTimeout: (run, ms) => window.setTimeout(run, ms),
@@ -69,7 +74,7 @@ const ports: ClientPorts = {
   random: randomFloat,
   lookup: httpLookup({ origin, fetch: (url) => window.fetch(url) }),
   // Absent in an insecure context and in old browsers.
-  ...('locks' in navigator
+  ...(locks
     ? {
         lock: ((name, options, task) =>
           navigator.locks.request(name, options, task)) satisfies ClientPorts['lock'],
@@ -79,30 +84,30 @@ const ports: ClientPorts = {
 
 /** Held in shared mode by every tab that sits in a room: the names of the held locks are the tabs. */
 const SITTING = 'fpp:v9:sitting:'
-const tabs: AppEnv['tabs'] =
-  'locks' in navigator
-    ? {
-        hold: (slug) => {
-          const held = Promise.withResolvers<void>()
-          void navigator.locks.request(
-            `${SITTING}${slug}:${crypto.randomUUID()}`,
-            { mode: 'shared' },
-            () => held.promise,
-          )
-          return () => held.resolve()
-        },
-        elsewhere: async (slug) => {
-          const { held = [] } = await navigator.locks.query()
-          return held.filter((lock) => lock.name?.startsWith(`${SITTING}${slug}:`)).length > 1
-        },
-      }
-    : { hold: () => () => {}, elsewhere: async () => false }
+const tabs: AppEnv['tabs'] = locks
+  ? {
+      hold: (slug) => {
+        const held = Promise.withResolvers<void>()
+        void navigator.locks.request(
+          `${SITTING}${slug}:${crypto.randomUUID()}`,
+          { mode: 'shared' },
+          () => held.promise,
+        )
+        return () => held.resolve()
+      },
+      elsewhere: async (slug) => {
+        const { held = [] } = await navigator.locks.query()
+        return held.filter((lock) => lock.name?.startsWith(`${SITTING}${slug}:`)).length > 1
+      },
+    }
+  : { hold: () => () => {}, elsewhere: async () => false }
 
 const store = createLocalStore({ storage: ports.storage, now: Date.now, random: randomFloat })
 
 const env: AppEnv = {
   ports,
   store,
+  keepsStorage: device.keeps,
   createClient: createRoomClient,
   origin,
   fetch: (url, init) => window.fetch(url, init),

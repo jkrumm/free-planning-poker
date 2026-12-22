@@ -449,3 +449,29 @@ test.describe('the stage', () => {
     expect((table!.bottom - table!.top) / (table!.right - table!.left)).toBeGreaterThanOrEqual(1.6)
   })
 })
+
+test('a browser that blocks site data gets the whole page and logs no error', async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const name of ['localStorage', 'sessionStorage'])
+      Object.defineProperty(window, name, {
+        get: () => {
+          throw new DOMException('The operation is insecure.', 'SecurityError')
+        },
+      })
+  })
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    // The test answers /api/stats with a 503, which the browser logs itself.
+    if (message.type() === 'error' && !message.text().includes('503')) errors.push(message.text())
+  })
+  await serve(page, away)
+  await page.goto(`${origin}/`)
+  await page.waitForLoadState('networkidle')
+  await wake(page)
+  await heroHydrated(page)
+  await joinLink(page).click()
+  await expect(page.locator('[data-join] input[name="join"]')).toBeVisible()
+  await expect(page.locator('[data-back]')).toBeHidden()
+  expect(errors).toEqual([])
+})

@@ -507,6 +507,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
   const env: AppEnv = {
     ports,
     store,
+    keepsStorage: true,
     createClient: () => {
       if (client === null) throw new Error(`the state ${state.name} opens no room`)
       return client
