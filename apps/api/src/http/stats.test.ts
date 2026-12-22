@@ -20,7 +20,14 @@ const figures = { rounds: 3, votes: 5, roomsCreated: 0, estimatorsNew: 1 }
 const body: StatsBody = {
   version: STATS_VERSION,
   computedAt: '2026-06-10T12:00:00.000Z',
-  totals: { rounds: 10, votes: 30, roomsCreated: 2, consensusRounds: 5, users: 20_000 },
+  totals: {
+    rounds: 10,
+    votes: 30,
+    roomsCreated: 2,
+    consensusRounds: 5,
+    estimates: 36,
+    users: 20_000,
+  },
   consensusRate: 0.5,
   agreement: {
     byVoters: [{ voters: '2', rounds: 4, agreed: 2 }],

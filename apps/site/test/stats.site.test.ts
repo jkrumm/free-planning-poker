@@ -26,7 +26,9 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
     )
     const figures = [
       format.number(totals.rounds),
-      format.number(totals.votes),
+      format.number(totals.estimates as number),
+      'Estimates, all time',
+      'spectators included',
       format.number(totals.consensusRounds),
       percent(consensusRate ?? 0),
       'All time',
@@ -54,6 +56,14 @@ describe.each(fixtureOutputs)('statistics page from the fixture snapshot, build 
     expect((await html()).toLowerCase()).toContain(
       `datetime="${snapshot.computedAt.toLowerCase()}"`,
     )
+  })
+
+  test('the start page, the statistics page and the answer of one build show one number', async () => {
+    const answer = parseStats(JSON.parse(await readText(root, 'analytics.json')))
+    const number = format.number(answer?.totals.estimates as number)
+    expect(number).toBe(format.number(snapshot.totals.estimates as number))
+    expect(textOf(await readText(root, 'index.html'))).toContain(number)
+    expect(await visible()).toContain(number)
   })
 
   test('the page opens with the figures, with no text before them', async () => {

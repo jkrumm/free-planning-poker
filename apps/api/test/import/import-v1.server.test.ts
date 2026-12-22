@@ -268,6 +268,7 @@ describe('the import', () => {
       { metric: 'rounds_by_spread', dimension: '2', value: 1 },
       { metric: 'rounds_by_voters', dimension: '2/split', value: 1 },
       { metric: 'rounds_consensus', dimension: '', value: 1 },
+      { metric: 'spectator_seats', dimension: '', value: 0 },
       { metric: 'votes', dimension: '', value: 3 },
     ])
     const days = await one<{ first: string; last: string; n: bigint }>(
@@ -464,6 +465,8 @@ describe('the API over the imported database', () => {
         votes: 17,
         roomsCreated: 13 + 1,
         consensusRounds: 2,
+        // The 17 estimates and the spectators of the votes rows: one on 2024-03-04, two on 2025-11-02.
+        estimates: 17 + 3,
         // v1's four users; the v9 vote above is on v1's last day, which v1's count already covers.
         users: USERS.length,
       })
