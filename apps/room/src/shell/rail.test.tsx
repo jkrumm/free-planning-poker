@@ -113,6 +113,7 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     const world = createWorld()
     const ann = await openSeat(world, { path, ip: '192.0.2.122', profile: 'Ann', panel: 'topics' })
     const ben = await openSeat(world, { path, ip: '192.0.2.123', profile: 'Ben' })
+    const cleo = await openSeat(world, { path, ip: '192.0.2.130', profile: 'Cleo' })
     expect(badge(ann, 'people')).toBeNull()
     await ben.click(ben.byId('role-toggle'))
     expect(countOf(badge(ann, 'people'))).toBe('1')
@@ -125,11 +126,13 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     expect(open()).toBe(before + 2)
     expect(badge(ann, 'topics')?.textContent).toContain(`${before + 2} open topics`)
     await ann.click(ann.allById('card').find((card) => card.dataset['card'] === '5')!)
-    // The one player's reveal is a consensus, which decides the topic.
+    await cleo.click(cleo.allById('card').find((card) => card.dataset['card'] === '5')!)
+    // Two players agree on 5: a consensus, which decides the topic.
     await ann.click(ann.byId('centre-reveal'))
     expect(open()).toBe(before + 1)
     await ann.unmount()
     await ben.unmount()
+    await cleo.unmount()
   })
 
   test('?panel= opens its panel for the visit and stores nothing; summary is none, feedback marks no icon', async () => {

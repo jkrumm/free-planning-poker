@@ -38,6 +38,12 @@ describe('summarize: the one consensus rule', () => {
     expect(summary.median).toBeNull()
   })
 
+  test('one vote is no consensus, however clear its estimate', () => {
+    const summary = summarize(round(['5']))
+    expect(summary.consensus).toBe(false)
+    expect(summary.outcome).toBe('near')
+  })
+
   test('a hidden card is not counted', () => {
     const summary = summarize(round(['5', null, '5']))
     expect(summary.voters).toBe(2)

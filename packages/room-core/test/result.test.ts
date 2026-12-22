@@ -104,9 +104,9 @@ describe('the result contract', () => {
     )
   })
 
-  test('consensus means one card, and an estimate', () => {
+  test('consensus means one card, an estimate, and two people who played it', () => {
     expect(one(['5', '5'])).toBe(true)
-    expect(one(['5'])).toBe(true)
+    expect(one(['5'])).toBe(false)
     expect(one(['?', '?'])).toBe(false)
     expect(one(['5', '8'])).toBe(false)
   })
