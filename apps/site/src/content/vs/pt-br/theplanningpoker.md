@@ -1,6 +1,6 @@
 ---
-title: "Free Planning Poker vs The Planning Poker: comparação"
-description: "O The Planning Poker é grátis, sem cadastro, para 30 pessoas e dá títulos ao fim. O Free Planning Poker é código aberto e não define cookies. Fatos com data."
+title: "Alternativa ao The Planning Poker: Free Planning Poker"
+description: "The Planning Poker ou Free Planning Poker? Limites, cadastro, anúncios e cookies comparados, cada fato com data e fonte."
 published: 2026-12-11
 updated: 2026-12-22
 checked: 2026-12-22
@@ -69,7 +69,7 @@ questions:
 
 ## Onde o The Planning Poker é melhor
 
-Ele faz a sessão terminar em risada: cada pessoa ganha um título pelo jeito como votou, exibido em tela cheia. Não temos esse tipo de premiação.
+Ele faz a sessão terminar em risadas: cada pessoa ganha um título pelo jeito como votou, exibido em tela cheia. Não temos esse tipo de premiação.
 
 ## Onde o Free Planning Poker é melhor
 

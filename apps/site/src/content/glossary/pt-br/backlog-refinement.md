@@ -1,6 +1,6 @@
 ---
-title: Refinamento do backlog
-description: "Refinamento do backlog é o trabalho contínuo de quebrar e detalhar os itens até ficarem pequenos e claros o bastante para planejar."
+title: "Refinamento de backlog: o que é"
+description: "O que acontece na reunião de refinamento, quem participa e o papel da estimativa."
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
@@ -8,7 +8,7 @@ guide: when-a-spread-means-split
 related: [story-points, relative-estimation, sprint-planning]
 ---
 
-Refinamento do backlog é o trabalho contínuo de quebrar e detalhar os itens do product backlog em itens menores e mais precisos. No caminho, cada item ganha detalhes como descrição, ordem e tamanho. O Scrum Guide deixa o dimensionamento com os developers que vão fazer o trabalho. O product owner pode ajudá-los a entender o item e a pesar os prós e contras. Itens que o time consegue terminar dentro de uma sprint são considerados prontos para o sprint planning.
+Refinamento do backlog é o trabalho contínuo de quebrar e detalhar os itens do product backlog em itens menores e mais precisos. No caminho, cada item ganha detalhes como descrição, ordem e tamanho. O Scrum Guide deixa o dimensionamento com os developers que vão fazer o trabalho. O product owner pode ajudá-los a entender o item e a pesar os prós e contras. Itens que o time consegue terminar dentro de uma sprint são considerados prontos para o Sprint Planning.
 
 É na estimativa que o refinamento mostra o que ainda está confuso. Uma história grande demais para ser estimada com alguma confiança é dividida, e isso muitas vezes revela dependências que ninguém tinha citado. Se não dá para estimar porque há incógnitas demais, anote a pergunta em aberto em vez de um número. Um número pode fazer um item vago parecer mais pronto do que está.
 
@@ -22,7 +22,7 @@ A fila de tópicos aceita uma lista colada, um tópico por linha, ou uma exporta
 
 ## Fontes
 
-Lido em 2026-12-09.
+Consultado em 2026-12-09.
 
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/planning-poker)

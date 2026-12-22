@@ -117,7 +117,7 @@ msgstr "Salvo. {former} continua levando até aqui por 30 dias."
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Yours"
-msgstr "De vocês"
+msgstr "Já é de vocês"
 
 #: ../../apps/room/src/features/address/booking.tsx
 msgid "Taken"

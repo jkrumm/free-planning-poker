@@ -1,26 +1,28 @@
 ---
-title: 'Quanto tempo deve durar uma rodada de Planning Poker?'
-description: 'O que as rodadas cronometradas do Free Planning Poker mostram sobre a duração de um voto, um orçamento de tempo para testar e como medir o seu time.'
+title: 'Quanto tempo dura um planning poker?'
+description: 'Quanto reservar por item e por sessão, o que dizem as fontes e como medir as suas rodadas.'
 published: 2026-12-09
-figure: agreement
 updated: 2026-12-22
+figure: agreement
 draft: false
 questions:
-  - question: 'Existe um limite de tempo oficial para o Planning Poker?'
-    answer: 'Não. O Scrum Guide limita o tempo da Sprint Planning como um todo e não define nenhum para estimar uma única história. O Planning Poker vem de fora do Scrum.'
-  - question: 'Quando um time deve parar de discutir uma história?'
-    answer: 'Quando a resposta já não mudaria a ordem do backlog. Caso contrário, votem mais uma vez e deixem a história de lado se as cartas continuarem distantes.'
-  - question: 'Devemos usar um cronômetro?'
+  - question: Existe um limite de tempo oficial para o planning poker?
+    answer: 'Não. O Scrum Guide define um timebox para a Sprint Planning como um todo e não fixa tempo para estimar uma única história. O próprio planning poker vem de fora do Scrum.'
+  - question: Quando o time deve parar de discutir uma história?
+    answer: 'Quando a resposta já não mudaria a ordem do backlog. Caso contrário, votem mais uma vez e deixem a história para depois se as cartas continuarem distantes.'
+  - question: Devemos usar um cronômetro?
     answer: 'Use para encerrar uma discussão que parou de trazer informação nova, não para apressar a carta. Um cronômetro que corta a única pessoa que viu um risco custa mais do que economiza.'
-  - question: 'Quanto tempo deve durar a sessão inteira?'
-    answer: 'Multiplique as histórias pelos seus minutos típicos por história e some uma margem para as longas. Se der mais de uma hora, reserve uma segunda sessão.'
+  - question: Quanto tempo deve durar a sessão inteira?
+    answer: 'Multiplique as histórias pelos seus minutos típicos por história e acrescente uma folga para as longas. Se der mais de uma hora, marque uma segunda sessão.'
 ---
 
 import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
 import ArticleBars from '../../../components/article-bars.astro'
 import ArticleShot from '../../../components/article-shot.astro'
 import { durationIn, figuresIn } from '../../../lib/guide-figures.ts'
 
+export const fmt = createFormat({ locale: 'pt-BR' })
 export const words = {
   minutes: 'min',
   seconds: 's',
@@ -34,73 +36,92 @@ export const words = {
   },
 }
 export const { duration, durationShares } = durationIn('pt-BR', words)
-export const { guidePeriod } = figuresIn('pt-BR', { period: (from, to) => `de ${from} a ${to}` })
+export const { guidePeriod } = figuresIn('pt-BR', { period: (from, to) => `${from} a ${to}` })
+export const timedRounds = duration.rounds
+export const bandLabels = [
+  'Menos de 30 segundos',
+  '30 segundos a 1 minuto',
+  '1 a 2 minutos',
+  '2 a 5 minutos',
+  '5 a 15 minutos',
+  '15 minutos a 1 hora',
+]
 
 <Lead>
-  Metade das nossas rodadas cronometradas chegou à revelação em até {duration.median}. Esse é o
-  voto, não a história inteira. Planeje de dois a três minutos por história, com a discussão, e
-  deixe de lado uma história que passe de cinco ou seis.
+  Metade das nossas rodadas cronometradas chegou à revelação em até {duration.median}. Isso é o
+  voto, não a história toda. Planeje de dois a três minutos por história, contando a discussão, e
+  deixe para depois a que passar de cinco ou seis.
 </Lead>
 
-## O que nossas rodadas mostram
+## O que as nossas rodadas mostram
 
-O tempo vai do início da rodada até a revelação, em {duration.rounds} rodadas jogadas no Free Planning
-Poker {guidePeriod.text}. Um quarto levou no máximo {duration.p25}. Um quarto levou mais de
-{duration.p75}. Rodadas com menos de um segundo ou mais de uma hora ficam de fora, já que uma mesa deixada
-aberta não é uma discussão.
+O tempo vai do início de uma rodada até a revelação, em {timedRounds} rodadas jogadas no Free Planning
+Poker no período de {guidePeriod.text}. Um quarto não passou de {duration.p25}. Um quarto levou mais de{' '}
+{duration.p75}. Rodadas com menos de um segundo ou mais de uma hora ficam de fora, porque uma mesa
+deixada aberta não é uma discussão.
 
 <Figure caption={`Rodadas cronometradas por duração, ${guidePeriod.text}.`}>
   <ArticleBars
-    rows={durationShares.map((row) => ({ label: row.label, value: row.share, text: row.text }))}
+    rows={durationShares.map((row, index) => ({
+      label: bandLabels[index],
+      value: row.share,
+      text: fmt.percent(row.share, { maximumFractionDigits: 0 }),
+    }))}
   />
 </Figure>
 
-A dispersão é o achado. A maioria dos votos é rápida, e uma cauda longa reúne as histórias que abriram uma
-conversa, ou uma aba que ninguém fechou. Uma mediana não diz quais das suas histórias vão demorar, só como
-é o normal. A [página de dados](/data) explica o método.
+O que importa é a distribuição. A maioria dos votos é rápida, e uma cauda longa reúne as histórias que
+puxaram uma conversa, ou uma aba que ninguém fechou. A mediana não diz quais das suas histórias vão se
+alongar, só como é o normal. A [página de dados](/data) descreve o método.
 
-Uma mediana curta não é motivo para apressar o time. Uma rodada rápida significa que a história já estava
-entendida antes de as cartas saírem, e é para isso que serve o refinamento. Uma longa costuma significar o
-contrário: alguém está lendo o ticket pela primeira vez, ou duas pessoas entendem coisas diferentes na
-mesma frase. Ambas são mais baratas de resolver antes da sessão do que dentro dela.
+Uma mediana curta não é motivo para apressar o time. Uma rodada rápida significa que a história foi
+entendida antes de as cartas aparecerem, e é para isso que serve o refinamento. Uma rodada longa costuma
+significar o contrário: alguém está lendo o ticket pela primeira vez, ou duas pessoas entendem coisas
+diferentes pela mesma frase. As duas situações saem mais barato se resolvidas antes da sessão, não
+durante.
 
-## O que outros dizem
+## O que dizem outras fontes
 
-James Grenning descreveu o Planning Poker em 2002, depois de uma reunião em que duas pessoas experientes
-discutiam enquanto os demais cochilavam. O texto dele não define limite de tempo e conta que a maioria das
-estimativas levava “cerca de um minuto” em vez de 10 a 30
-([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). O [Scrum Guide](https://scrumguides.org/scrum-guide.html) limita o tempo da Sprint Planning como um todo e não diz
-nada sobre uma única estimativa. Para o refinamento, a
-[Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement) sugere um limite rígido: duas horas na primeira sessão e uma em cada sessão seguinte.
+James Grenning descreveu o planning poker em 2002, depois de uma reunião em que duas pessoas experientes
+discutiam enquanto os outros cochilavam. O artigo não fixa limite de tempo e relata que a maioria das
+estimativas levava "a minute or so" (cerca de um minuto) em vez de 10 a 30
+([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). O
+[Scrum Guide](https://scrumguides.org/scrum-guide.html) define um timebox para a Sprint Planning como um
+todo e não diz nada sobre uma única estimativa. Para o refinamento, a
+[Atlassian](https://www.atlassian.com/agile/scrum/backlog-refinement) sugere um timebox rígido: duas
+horas para a primeira sessão e uma para cada uma das seguintes.
 
-## Um orçamento de tempo para testar
+## Uma divisão de tempo para testar
 
 <SiteDataTable
-  label="Orçamento de tempo para uma história"
+  label="Tempo reservado para uma história"
   locale="pt-BR"
   columns={[
-    { key: 'step', label: 'Etapa', rowHeader: true, wrap: true },
+    { key: 'step', label: 'Passo', rowHeader: true, wrap: true },
     { key: 'time', label: 'Tempo' },
   ]}
   rows={[
     { step: 'O product owner apresenta a história', time: '1 minuto' },
-    { step: 'Perguntas e então cada um escolhe uma carta', time: '1 minuto' },
-    { step: 'Revelar e decidir se as cartas estão próximas', time: '30 segundos' },
-    { step: 'Senão, o mais baixo e o mais alto explicam e vota-se de novo', time: '2 minutos' },
+    { step: 'Perguntas, depois cada um escolhe uma carta', time: '1 minuto' },
+    { step: 'Revelar e decidir, se as cartas estiverem próximas', time: '30 segundos' },
+    {
+      step: 'Se não, quem jogou a menor e a maior carta explica e o time vota de novo',
+      time: '2 minutos',
+    },
   ]}
 />
 
-Uma história fácil leva cerca de dois minutos e meio, uma disputada cerca de quatro e meio. Depois de um
-terceiro voto, anotem a pergunta em aberto e passem para a próxima história. Para a sessão, multipliquem:
-doze histórias de três minutos são 36, então reservem 45. Dividam 40 histórias em duas sessões.
+Uma história fácil leva cerca de dois minutos e meio; uma disputada, cerca de quatro e meio. Depois de um
+terceiro voto, anotem a pergunta em aberto e sigam para a próxima história. Para a sessão, multiplique:
+doze histórias a três minutos dão 36, então reserve 45. Divida 40 histórias em duas sessões.
 
 Trate esses números como um primeiro rascunho. Depois de duas sessões, troque-os pelos seus: quanto uma
-história leva da primeira frase do product owner até o valor decidido.
+história leva desde a primeira frase do product owner até o valor decidido.
 
 ## Para onde vão os minutos
 
-Escolher uma carta leva segundos quando a história já está entendida. O resto vai para outro lugar, e cada
-causa tem sua própria solução.
+Escolher a carta leva segundos quando a história está entendida. O resto vai para outro lugar, e cada
+causa tem a própria solução.
 
 <SiteDataTable
   label="Por que uma rodada se alonga"
@@ -110,44 +131,46 @@ causa tem sua própria solução.
     { key: 'fix', label: 'Solução', wrap: true },
   ]}
   rows={[
-    { cause: 'O ticket é lido pela primeira vez', fix: 'Mandar a lista um dia antes' },
+    { cause: 'As pessoas leem o ticket pela primeira vez', fix: 'Envie a lista um dia antes' },
     {
       cause: 'Uma pergunta que ninguém sabe responder',
-      fix: 'Anotar, pular a história e voltar depois',
+      fix: 'Anote, pule a história e traga de volta',
     },
     {
-      cause: 'O time desenha a solução',
-      fix: 'Parar quando as opções estiverem nomeadas e dimensionadas',
+      cause: 'O time começa a desenhar a solução',
+      fix: 'Parem quando as opções estiverem nomeadas e dimensionadas',
     },
-    { cause: 'A história é grande demais', fix: 'Dividir em vez de discutir mais' },
+    { cause: 'A história é grande demais', fix: 'Quebre a história em vez de discutir mais' },
   ]}
 />
 
-## Para que serve um cronômetro
+## Para que serve o cronômetro
 
-Um cronômetro permite a qualquer pessoa encerrar uma discussão que parou de produzir algo novo, sem ser
-grosseira. Um teste útil enquanto ele corre: a resposta mudaria a ordem do backlog? Se o product owner
-posiciona a história do mesmo jeito como 5 ou como 8, o time não precisa decidir qual é. Para o voto, ele é
-uma ferramenta ruim: quem precisa de mais tempo pode ter visto um risco. No Free Planning Poker o cronômetro
-da rodada fica desligado ou em 30, 60 ou 120 segundos. Quando acaba, nada acontece, a menos que a revelação
-automática esteja ligada. Um voto lento também não precisa de cronômetro: depois de 20 segundos, assim que
-alguém votou, a sala nomeia quem falta e você pode cutucar.
+O cronômetro permite que qualquer pessoa encerre, sem grosseria, uma discussão que parou de trazer coisa
+nova. Um bom teste enquanto o tempo corre: a resposta mudaria a ordem do backlog? Se o product owner
+der a mesma prioridade à história, seja ela um 5 ou um 8, o time não precisa decidir qual dos dois é.
+Para o voto, o cronômetro é uma ferramenta ruim: quem precisa de mais tempo talvez tenha visto um risco.
+No Free Planning Poker, o cronômetro da rodada fica desligado ou em 30, 60 ou 120 segundos. Quando o
+tempo acaba, nada acontece, a não ser que a revelação automática esteja ligada. Um voto demorado também
+não precisa de cronômetro: depois de 20 segundos, quando alguém já votou, a sala mostra quem falta e você
+pode cutucar.
 
-<Figure caption="O cronômetro encerra uma discussão, não o raciocínio.">
+<Figure caption="O cronômetro encerra a discussão, não o raciocínio.">
   <ArticleShot id="voting" />
 </Figure>
 
-## Meça as suas rodadas
+## Meça o seu time
 
-As análises da sala mostram o tempo mediano até a revelação nas rodadas que aquela sala jogou. O resumo da
-sessão lista cada tópico com o número de rodadas e a duração. Depois de duas ou três sessões, leia as
-descrições das histórias que precisaram de mais rodadas. Se estavam confusas, corrija como os tickets são
-escritos antes de encurtar qualquer coisa. Depois cronometre a sessão seguinte e compare a mediana dela com
-{duration.median}.
+O painel Análises da sala mostra a mediana do tempo até revelar nas rodadas que aquela sala jogou. O
+resumo da sessão lista cada tópico com o número de rodadas e o tempo delas. Depois de duas ou três
+sessões, leiam as descrições das histórias que precisaram de mais rodadas. Se estavam confusas, mudem o
+jeito de escrever os tickets antes de encurtar qualquer coisa. Depois, cronometrem a próxima sessão e
+comparem a mediana dela com {duration.median}.
 
 ## Fontes
 
-Nossos números: rodadas {guidePeriod.text}, veja [a página de dados](/data). Grenning lido em 2026-12-09, Atlassian e o Scrum Guide em 2026-12-22.
+Nossos números: rodadas de {guidePeriod.text}, veja [a página de dados](/data). Grenning consultado em
+9/12/2026; Atlassian e Scrum Guide em 22/12/2026.
 
 <SiteCallout tone="neutral">
   <ul>

@@ -50,3 +50,38 @@ What reading 1 found beyond wording: four guides (decks, large rooms, remote est
 |远程优先团队没有同地小群体|远程优先的团队则不会有一部分人单独聚在同一个地方 (the sentence left with the page's new translation)|
 |它去团队工作的地方找团队。|团队在哪里办公，它就能用到哪里。|
 |别让它顶替清晰。|但别拿它代替把故事弄清楚。|
+## Brazilian Portuguese (2026-12-22)
+
+|Pass|Scope|Major|Minor|
+|-|-|-|-|
+|First, room, start page, strings, documentation|everything listed|16|22|
+|First, guide, guides, glossary|everything listed|39|34|
+|First, blog, comparisons|everything listed|33|28|
+|Fact parity against the current English|every content page and site string file|19|10|
+|Second reader|ten pages|19|22|
+|Third reader|ten pages|5|8|
+|Fourth reader|ten pages|1|6|
+|Fifth reader|ten pages|1|5|
+
+The major errors of every pass are fixed, and no reader ran after the last fix. The later samples did not reach zero.
+
+What was wrong beyond wording: two blog posts, the remote estimation guide and parts of three other guides translated an older English version, with figures, attributions and sources the English no longer has.
+
+### Three lines before and after
+
+|Where|Before|After|
+|-|-|-|
+|Start page, features heading|Repleto de recursos|O que a sala faz|
+|Start page, open source tile|Rode por conta própria|Hospede você mesmo|
+|Blog, spike article|Dê um relógio ao spike|Dê um limite de tempo ao spike|
+
+One memo line is deliberately not taken: "Adorado por times ágeis no mundo todo" stays, because it is the owner's "Loved by agile teams worldwide" (verdict v59) and the memo's "Usado por" would change the claim.
+
+### Deviations from the page map
+
+Titles and descriptions follow `search-words/pt-br.md`. These differ:
+
+- Guide, large rooms: the title is "Planning poker com time grande (10 a 30 pessoas)". Title and H1 are one field.
+- Glossary, Fibonacci and T-shirt sizes: "Sequência de Fibonacci no Scrum: a escala" and "T-shirt size no Scrum: tamanhos de camiseta", for the same reason.
+- Documentation index: the H1 reads as the title, "Como usar o Free Planning Poker", for the same reason.
+- Start page: the H1 stays the wordmark with "Estime seus story points" under it (verdict v67).

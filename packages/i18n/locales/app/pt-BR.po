@@ -26,7 +26,7 @@ msgstr "Votar {label}, selecionada"
 
 #: ../../apps/room/src/shell/kick-dialog.tsx
 msgid "They can take a seat again with the link."
-msgstr "Com o link, pode voltar a ocupar um lugar."
+msgstr "Com o link, a pessoa pode voltar a ocupar um lugar."
 
 #: ../../apps/room/src/shell/people-rail.tsx
 #: ../../apps/room/src/shell/use-rail.tsx
@@ -163,7 +163,7 @@ msgstr "Sem sala"
 
 #: ../../apps/room/src/shell/join.tsx
 msgid "Quiet for a while, and still open"
-msgstr "Quieta há um tempo, mas ainda aberta"
+msgstr "Sem atividade há um tempo, mas ainda aberta"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connecting"
@@ -263,7 +263,7 @@ msgstr "Sair da sala"
 
 #: ../../apps/room/src/shell/seat-switch.tsx
 msgid "Spectate"
-msgstr "Observar"
+msgstr "Assistir"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Not sent yet"
@@ -612,11 +612,11 @@ msgstr "Tópicos"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Expand the result"
-msgstr "Ampliar o resultado"
+msgstr "Expandir o resultado"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Collapse the result"
-msgstr "Reduzir o resultado"
+msgstr "Recolher o resultado"
 
 #: ../../apps/room/src/shell/kick-dialog.tsx
 msgid "Remove"
@@ -717,7 +717,7 @@ msgstr "Distribuição"
 
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "Your seat was given up while you were away. Take a seat again to join the table."
-msgstr "Seu lugar foi liberado enquanto você estava fora. Sente de novo para voltar à mesa."
+msgstr "Seu lugar foi liberado enquanto você estava fora. Sente-se de novo para voltar à mesa."
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "You have no seat in this room."

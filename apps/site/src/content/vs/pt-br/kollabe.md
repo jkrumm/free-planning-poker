@@ -1,6 +1,6 @@
 ---
-title: "Free Planning Poker vs Kollabe: comparação"
-description: "O Kollabe é grátis e sem cadastro para 10 pessoas por sala e 4 reuniões por mês. O Free Planning Poker não tem esses limites. Cada fato tem data e link."
+title: "Alternativa ao Kollabe: Free Planning Poker"
+description: "Kollabe ou Free Planning Poker? Limites, cadastro, anúncios e cookies comparados, cada fato com data e fonte."
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-11
@@ -103,4 +103,4 @@ Ele se conecta ao seu tracker. Os planos pagos importam issues do Jira, GitHub, 
 
 ## Onde o Free Planning Poker é melhor
 
-Cabe muito mais no plano grátis. O do Kollabe para em 10 jogadores e 4 reuniões de planning poker por mês, com 7 dias de histórico. Aqui a sala tem 30 lugares, o número de sessões não é limitado e o histórico permanece.
+No nosso plano, que é grátis, cabe muito mais. O plano grátis do Kollabe para em 10 jogadores e 4 reuniões de planning poker por mês, com 7 dias de histórico. Aqui a sala tem 30 lugares, o número de sessões não é limitado e o histórico permanece.

@@ -9,7 +9,7 @@ questions:
     answer: "Sim, no mesmo campo. O nome anterior continua levando à sala por 30 dias."
 ---
 
-Chega-se a uma sala pelo endereço dela. Uma sala nova recebe um número de seis dígitos, e um time que volta sempre pode reservar um nome.
+Cada sala é acessada pelo endereço dela. Uma sala nova recebe um número de seis dígitos, e um time que sempre volta pode reservar um nome.
 
 ## Reservar um nome
 

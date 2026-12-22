@@ -1,6 +1,6 @@
 ---
-title: Dispersão
-description: "A dispersão é a distância entre a carta mais baixa e a mais alta de uma rodada, e o resultado mais útil do Planning Poker."
+title: "Dispersão no planning poker"
+description: "A distância entre a menor e a maior carta, e o que ela diz ao time."
 published: 2026-11-22
 figure: split
 updated: 2026-12-16
@@ -18,11 +18,11 @@ Quatro developers estimam uma mudança no layout da fatura e jogam 2, 3, 3 e 13.
 
 ## Na sala
 
-O cartão de resultado conta os votos por carta, marca a mais baixa e a mais alta e mostra quem as jogou. Com um baralho numérico, o centro da mesa mostra a média ao lado. O resumo da sessão lista a dispersão de cada tópico, da carta mais baixa à mais alta. O painel Análises mostra a dispersão típica da sala, ou seja, a distância típica entre as duas pontas, contada em posições do baralho para que um baralho de camisetas possa ser comparado com um numérico.
+O cartão de resultado conta os votos por carta, marca a mais baixa e a mais alta e mostra quem as jogou. Com um baralho numérico, o centro da mesa mostra também a média. O resumo da sessão lista a dispersão de cada tópico, da carta mais baixa à mais alta. O painel Análises mostra a dispersão típica da sala, ou seja, a distância típica entre as duas pontas, contada em posições do baralho para que um baralho de camisetas possa ser comparado com um numérico.
 
 ## Fontes
 
-Lido em 2026-12-09.
+Consultado em 2026-12-09.
 
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/planning-poker)
 - [Wikipedia: Planning poker](https://en.wikipedia.org/wiki/Planning_poker)

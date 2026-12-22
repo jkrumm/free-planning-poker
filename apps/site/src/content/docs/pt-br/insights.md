@@ -8,7 +8,7 @@ questions:
   - question: "O que é uma posição no baralho?"
     answer: "Um passo no baralho. Na sequência de Fibonacci, 3 e 8 estão a duas posições de distância."
   - question: "Os nomes fazem parte do histórico?"
-    answer: "Não. O histórico conhece os lugares por número. Os nomes existem apenas na sala em funcionamento."
+    answer: "Não. O histórico conhece os lugares por número. Os nomes existem apenas enquanto a sala está ativa."
 ---
 
 As Análises mostram como a sala estimou até agora. Elas começam a ser preenchidas com a primeira rodada revelada. Uma sessão corresponde a um dia.

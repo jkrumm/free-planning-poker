@@ -5,9 +5,9 @@ import { article } from './strings.frame.pt-br.ts'
 import type { DocsIndexWords } from './strings.docs-index.ts'
 
 export const words: DocsIndexWords = {
-  title: 'Documentação',
+  title: 'Como usar o Free Planning Poker',
   description:
-    'Como o Free Planning Poker funciona: criar uma sala, jogar uma rodada, cuidar da sala e o que fazer quando algo dá errado.',
+    'Como criar uma sala, jogar uma rodada, cuidar da sala e o que fazer quando algo dá errado.',
   lead: 'Como o Free Planning Poker funciona, uma página por recurso. Chegou agora? Comece pela primeira página e depois leia o grupo de que precisar.',
   start: { label: 'Comece aqui', more: 'Ler a primeira página' },
   pages: (count) => (count === 1 ? '1 página' : `${count} páginas`),

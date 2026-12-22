@@ -55,12 +55,12 @@ A sala pode usar um cronômetro de 30, 60 ou 120 segundos. Ele vale a partir da 
 | `N` | Próximo tópico |
 | `E` | Edita o tópico |
 | `Cmd K` ou `Ctrl K` | Lista todos os comandos |
-| `P` | Abrir pessoas |
-| `T` | Abrir tópicos |
-| `I` | Abrir análises |
-| `S` | Abrir configurações |
-| `\` | Fechar o painel |
-| `W` | Alternar entre jogador e espectador |
-| `?` | Mostrar a lista de teclas |
+| `P` | Abre o painel Pessoas |
+| `T` | Abre tópicos |
+| `I` | Abre análises |
+| `S` | Abre configurações |
+| `\` | Fecha o painel |
+| `W` | Alterna entre jogador e espectador |
+| `?` | Mostra a lista de teclas |
 
-No seu dispositivo, você pode desligar as teclas isoladas: **Configurações**, **Este dispositivo**, **Cores, idioma e mais**, **Atalhos de teclado**. `Cmd K`, Enter e Esc continuam.
+No seu dispositivo, você pode desligar as teclas isoladas: **Configurações**, **Este dispositivo**, **Cores, idioma e mais**, **Atalhos de teclado**. `Cmd K`, Enter e Esc continuam funcionando.

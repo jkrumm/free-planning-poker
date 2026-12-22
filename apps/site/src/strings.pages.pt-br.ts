@@ -13,7 +13,7 @@ export const page: PageWords = {
     intro:
       'Eu sou Johannes Krumm e desenvolvo e mantenho o Free Planning Poker. Ele é grátis, de código aberto e sem fins comerciais, e eu o mantenho como pessoa física. Meu código está em [github.com/jkrumm](https://github.com/jkrumm).',
     why: {
-      heading: 'A ideia por trás',
+      heading: 'A ideia por trás do projeto',
       text: 'Um time que quer estimar junto deveria precisar só de um link, não de um cadastro. Você abre uma sala, compartilha o link e estima: sem conta, sem anúncios, sem limite de rodadas nem de salas. O projeto começou em fevereiro de 2023.',
     },
     writing: {
@@ -65,7 +65,7 @@ export const page: PageWords = {
       'Rode o Free Planning Poker na sua própria máquina com um arquivo compose: a imagem publicada e o PostgreSQL, iniciados com poucos comandos.',
     heading: 'Hospedagem própria',
     intro:
-      'O Free Planning Poker é de código aberto (AGPLv3). A sala, a API e o banco de dados rodam a partir de um único arquivo compose: a imagem publicada do app e um contêiner do PostgreSQL 18 com um volume para os dados. Um workflow segue esta página em uma máquina limpa todas as noites, então os comandos abaixo são os que funcionam.',
+      'O Free Planning Poker é de código aberto (AGPLv3). A sala, a API e o banco de dados rodam a partir de um único arquivo compose: a imagem publicada do app e um contêiner do PostgreSQL 18 com um volume para os dados. Um workflow executa os passos desta página em uma máquina limpa todas as noites, então os comandos abaixo são os que funcionam.',
     needs: {
       heading: 'Do que você precisa',
       items: [

@@ -1,6 +1,6 @@
 ---
-title: Tamanhos de camiseta
-description: "Tamanhos de camiseta (T-shirt sizing) são estimativa relativa de PP a GG: rápida para uma primeira passada, imprecisa para fechar uma sprint."
+title: "T-shirt size no Scrum: tamanhos de camiseta"
+description: "T-shirt sizing, a estimativa de PP a GG: quando usar, como mapear para pontos e onde ela falha."
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
@@ -22,7 +22,7 @@ Camisetas são um dos baralhos prontos, de XS a XXL. Os tamanhos correspondem ao
 
 ## Fontes
 
-Lido em 2026-12-09.
+Consultado em 2026-12-09.
 
 - [TeamRetro: T-shirt sizing](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)
 - [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)

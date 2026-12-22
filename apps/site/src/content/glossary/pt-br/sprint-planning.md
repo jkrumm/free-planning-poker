@@ -1,6 +1,6 @@
 ---
-title: Planejamento da sprint
-description: "O planejamento da sprint (Sprint Planning) é o evento do Scrum que abre a sprint: o time todo planeja o trabalho que será feito nela."
+title: "Planejamento da sprint: o que é"
+description: "O evento do Scrum que abre a sprint: quem participa, quanto dura e onde entra a estimativa."
 published: 2026-11-22
 figure: agreement
 updated: 2026-12-16
@@ -22,7 +22,7 @@ A maior parte do trabalho acontece antes da reunião: refine e estime os tópico
 
 ## Fontes
 
-Lido em 2026-12-09.
+Consultado em 2026-12-09.
 
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/planning-poker)
