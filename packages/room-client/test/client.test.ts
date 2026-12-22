@@ -1132,8 +1132,9 @@ describe('commands', () => {
     const taken = t.client.send(clearVote(round))
     expect(t.client.state.getSnapshot().ownVote).toBeNull()
     expect(back(t)).toEqual([])
-    expect(await picked).toEqual({ ok: true })
-    expect(await taken).toEqual({ ok: true })
+    // No room saw them: ok, so nothing is refused, and unsent, so nobody counts them.
+    expect(await picked).toEqual({ ok: true, unsent: true })
+    expect(await taken).toEqual({ ok: true, unsent: true })
     expect(t.client.state.getSnapshot().pending).toEqual([])
     expect(t.client.state.getSnapshot().ownVote).toBeNull()
   })
@@ -1145,7 +1146,7 @@ describe('commands', () => {
     t.sockets.last.end(1006)
     const first = t.client.send(vote(round, '5'))
     void t.client.send(vote(round, '8'))
-    expect(await first).toEqual({ ok: true })
+    expect(await first).toEqual({ ok: true, unsent: true })
     expect(back(t)).toEqual([
       expect.objectContaining({ type: 'poker.vote', payload: { round, card: '8' } }),
     ])
@@ -1160,7 +1161,7 @@ describe('commands', () => {
     void t.client.send(vote(round, '8'))
     const last = t.client.send(vote(round, '3'))
     expect(back(t)).toEqual([])
-    expect(await last).toEqual({ ok: true })
+    expect(await last).toEqual({ ok: true, unsent: true })
     expect(t.client.state.getSnapshot().ownVote).toMatchObject({ card: '3', pending: false })
   })
 
