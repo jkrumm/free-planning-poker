@@ -9,8 +9,8 @@ The speed targets that fail a pull request. `make budgets` runs all of them and 
 | Room entry JavaScript | 180 kB gzip | size-limit, `apps/room/.size-limit.js` (`make size-room`) | job `check`, inside `make check`'s build |
 | Room JavaScript before the first seat | 300 kB gzip | the same | the same |
 | A site page's JavaScript outside islands | 12 kB gzip | size-limit, `apps/site/.size-limit.js` (`make size-site`) | job `site`, inside `make site` |
-| Site lab run: `/`, `/guide`, `/self-hosting` (mobile), `/` (desktop) | LCP 2000 ms, CLS 0.1, TBT 200 ms | Lighthouse CI, `scripts/budgets/lighthouserc.cjs` (`make lab-site`) | job `site` |
-| Room shell lab run: `/room`, `/room/<fresh slug>` (mobile) | the same | the same (`make lab-room`) | job `lab-room` |
+| Site lab run: `/`, `/guide`, `/self-hosting` (mobile), `/` (desktop) | LCP 2000 ms, CLS 0.1, TBT 200 ms | Lighthouse CI, `scripts/budgets/lighthouserc.cjs` (`make lab-site`) | `nightly.yml`, job `lab-site` |
+| Room shell lab run: `/room`, `/room/<fresh slug>` (mobile) | the same | the same (`make lab-room`) | `nightly.yml`, job `lab-room` |
 
 kB are thousands of bytes.
 

@@ -117,7 +117,7 @@ One workflow, `ci.yml`, on pull requests and on pushes to `master`. Hosted runne
 
 The decisions behind the pipeline, each with its reason:
 
-- **Lanes by a file and a script, not by `paths:` on the workflow.** A workflow that a path filter skips leaves its required check pending forever; a job skipped by a condition counts as passed. `.github/lanes` holds one line per lane with its path specs (`app`: the core, the API, the client, the table and the room app; `site`: the marketing site and its content; `arena`: the table and its entries), `.github/lanes.sh` diffs against the base, and the Makefile reads the same file, so local and CI agree on what a change touches. A change under `.github/`, to `bun.lock` or to the root `package.json` runs every lane. This is weatherorb's mechanism.
+- **Lanes by a file and a script, not by `paths:` on the workflow.** A workflow that a path filter skips leaves its required check pending forever; a job skipped by a condition counts as passed. `.github/lanes` holds one line per lane with its path specs (`app`: the core, the API, the client, the table and the room app; `site`: the marketing site and its content), `.github/lanes.sh` diffs against the base, and the Makefile reads the same file, so local and CI agree on what a change touches. A change under `.github/`, to `bun.lock` or to the root `package.json` runs every lane. This is weatherorb's mechanism.
 - **One gate job.** Branch protection names `ci` and nothing else, so adding or renaming a job never blocks merges. The gate passes a skipped lane only when `lanes` said to skip it.
 - **Cancel superseded runs on pull requests only.** The concurrency group is the workflow plus the pull request number; pushes to `master` always finish, because they deploy.
 - **No dependency cache beyond the Bun binary, unless measurement says otherwise.** Bun's own benchmark puts a frozen install of a 220-package app at about one second without a cache and 0.2 s with one, so a restore step has under a second to win. The foundation row measured both on a hosted runner on 2026-11-21: 0.7 to 2.6 s without a cache, 3.1 s plus a 1 s restore with one, so CI keeps none. It is revisited if the install passes 15 s.
@@ -131,6 +131,7 @@ The decisions behind the pipeline, each with its reason:
 - the outage test with Postgres down for 60 s
 - the whole matrix of the polish suite: about a thousand screens
 - the interface tests with the whole language sweep (`UI_SWEEP=full`)
+- the Lighthouse lab budgets of the site and of the room shell; a pull request holds the size budgets
 
 A scheduled run is best effort on GitHub, so nothing depends on it having run. A red nightly is a signal to the factory, not a merge blocker.
 

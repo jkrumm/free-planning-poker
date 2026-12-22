@@ -116,6 +116,44 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  # The lab budgets (docs/v9/evidence/budgets.md), Lighthouse CI: of the site's beta build, served statically, and of the
+  # room shell served by the API image, which the target builds itself. The size budgets are ci.yml's. Node is set up only
+  # for Lighthouse, which needs 22.19 or newer.
+  lab-site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.24.0
+      - run: bun install --frozen-lockfile
+      - run: make site-beta
+      - run: make lab-site
+
+  lab-room:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Docker Hub refuses anonymous pulls from a rate-limited runner address: pulls go through a mirror.
+      - run: .github/docker-mirror.sh
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.24.0
+      - run: bun install --frozen-lockfile
+      - run: make lab-room
+
   # The interface harness with its whole language sweep (apps/room/test/ui/cases.ts, ALL_CASES): every state in es, fr, zh,
   # pt-BR and the pseudo-locale, of which a pull request runs five states. On arm64, as the baselines.
   ui:
