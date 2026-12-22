@@ -26,7 +26,7 @@ facts:
     source: "https://planningpokeronline.com/pricing/"
     read: 2026-12-09
     ahead: us
-    ours: "Keine Grenze für abgestimmte Themen. Die Themen-Warteschlange fasst bis zu 200 Themen, gefüllt aus einer eingefügten Liste oder dem CSV-Export eines Trackers."
+    ours: "Keine Grenze für abgestimmte Themen. Die Themen-Warteschlange fasst bis zu 200 Themen, und lässt sich mit einer eingefügten Liste oder dem CSV-Export eines Trackers füllen."
   - topic: "Spieler"
     claim: "„Unlimited players“ in Basic."
     source: "https://planningpokeronline.com/pricing/"
@@ -95,7 +95,7 @@ questions:
 
 ## Wo Planning Poker Online besser ist
 
-Planning Poker Online ist mit deinem Tracker verbunden. Linear ist nativ angebunden, und im Atlassian Marketplace gibt es ein Jira-Plugin. Free Planning Poker hat zum Start keine Tracker-Integration: Du fügst eine Liste ein oder lädst einen CSV-Export hoch und kopierst das Ergebnis heraus. Der kostenlose Tarif dort hat keine Spielergrenze, während unser Raum 30 Spieler fasst. Es zeigt Siegel für ISO 27001 und DSGVO, und wir haben kein Zertifikat.
+Planning Poker Online lässt sich mit deinem Tracker verbinden. Linear ist nativ angebunden, und im Atlassian Marketplace gibt es ein Jira-Plugin. Free Planning Poker hat zum Start keine Tracker-Integration: Du fügst eine Liste ein oder lädst einen CSV-Export hoch und kopierst das Ergebnis heraus. Der kostenlose Tarif dort hat keine Spielergrenze, während unser Raum 30 Spieler fasst. Planning Poker Online zeigt Siegel für ISO 27001 und DSGVO, und wir haben kein Zertifikat.
 
 ## Wo Free Planning Poker besser ist
 

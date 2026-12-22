@@ -6,12 +6,12 @@ order: 11
 feature: settings
 questions:
   - question: "Ändert eine Einstellung nur meinen Bildschirm?"
-    answer: "Raum-Einstellungen ändern sich für alle. Profil- und Geräte-Einstellungen gehören dir."
+    answer: "Raumeinstellungen gelten für alle. Profil- und Geräteeinstellungen betreffen nur dich."
   - question: "Wo verlasse ich den Raum?"
-    answer: "Unter Personen, mit Raum verlassen."
+    answer: "Unter „Personen“ mit „Raum verlassen“."
 ---
 
-Der Zahnrad-Button öffnet die Einstellungen: das letzte Symbol rechts im Raum (oder drücke S). Auf dem Handy steht er im Menü unten rechts (die drei Punkte); während der Raum verbindet oder gesperrt ist, sitzt er in der oberen Leiste. Du kannst sie mitten in der Runde ändern.
+Der Zahnrad-Button öffnet die Einstellungen: das letzte Symbol rechts im Raum (oder drücke S). Auf dem Handy steht er im Menü unten rechts (die drei Punkte); während der Raum die Verbindung aufbaut oder gesperrt ist, sitzt er in der oberen Leiste. Du kannst sie mitten in der Runde ändern.
 
 <figure><img src="/docs/img/settings.webp" alt="Die Einstellungen neben dem Tisch in drei Gruppen: dieser Raum mit Kartenset und automatischem Aufdecken, dein Profil mit deinem Namen, dieses Gerät mit Tönen" width="1280" height="800" loading="lazy" /></figure>
 
@@ -38,10 +38,10 @@ Dein **Name** wird auf diesem Gerät gespeichert und an deinem Platz angezeigt.
 
 ## Dieses Gerät
 
-- **Töne:** kurze Klänge für eine Karte, das Aufdecken, Einigkeit, ein tiefer Ton bei einem festgelegten Wert, ein Anstupsen und eine neue Person, und zwei sehr leise: Jemand anderes hat abgestimmt, und alle haben abgestimmt.
+- **Töne:** kurze Klänge für eine Karte, das Aufdecken, Einigkeit, ein Anstupsen und eine neue Person, dazu ein tiefer Ton bei einem festgelegten Wert und zwei sehr leise: Jemand anderes hat abgestimmt, und alle haben abgestimmt.
 - **Farbschema** und **Sprache:** siehe [Hell und Dunkel](/docs/light-and-dark) und [Sprachen](/docs/languages).
 - **Ruhemodus:** keine Reaktionen, kein Konfetti, kein Ton und keine Bewegung.
 - **Vibration:** ein kurzes Vibrieren, wenn du deine Karte legst. Nicht auf dem iPhone.
 - **Hinweise bei Kommen und Gehen:** standardmäßig an; eine [Meldung, wenn jemand beitritt, geht oder entfernt wird](/docs/join-and-leave).
-- **Tastenkürzel:** standardmäßig an; ausgeschaltet bewirken einzelne Tasten wie `R` und `N` nichts. `Cmd K`, Eingabe und Esc bleiben.
+- **Tastenkürzel:** standardmäßig an; ausgeschaltet bewirken einzelne Tasten wie `R` und `N` nichts. `Cmd K`, Eingabetaste und Esc bleiben.
 - **Auf Standard zurücksetzen:** setzt Töne, Ruhemodus, Vibration, Hinweise und Tastenkürzel nach einer Rückfrage auf den Stand eines neuen Geräts. Die Einstellungen des Raums bleiben, wie sie sind.

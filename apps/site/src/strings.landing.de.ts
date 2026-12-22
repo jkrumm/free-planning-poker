@@ -139,7 +139,7 @@ export const landingDe: LandingWords = {
     nearNext: 'Entscheide dich für eine Karte oder stimme noch einmal ab.',
     split: 'Noch keine Einigkeit.',
     splitNext:
-      'Wer am niedrigsten und am höchsten liegt, begründet zuerst die eigene Wahl, dann stimmen alle noch einmal ab.',
+      'Wer am niedrigsten und wer am höchsten liegt, begründet zuerst die eigene Wahl, dann stimmen alle noch einmal ab.',
     noEstimate: 'In dieser Runde gibt es keine Schätzung.',
     talkNext: 'Sprecht darüber und stimmt noch einmal ab.',
   },
@@ -170,7 +170,7 @@ export const landingDe: LandingWords = {
     },
     reactions: {
       title: 'Reaktionen',
-      text: 'Wirf jemandem aus dem Team ein Emoji zu oder eins auf den Tisch.',
+      text: 'Wirf ein Emoji nach jemandem aus dem Team oder auf den Tisch.',
     },
     lock: {
       title: 'Räume mit Passwort',
