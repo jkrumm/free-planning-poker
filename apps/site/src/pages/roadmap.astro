@@ -1,23 +1,25 @@
 ---
 import Base from '../layouts/base.astro'
-import { coming, next } from '../data/next.ts'
+import { coming, plans } from '../data/next.ts'
 import changelog from '../../../../CHANGELOG.md?raw'
-import { parseChangelog, parseFragments } from '../lib/changelog.ts'
+import { firstNotes, leadParagraphs, parseChangelog } from '../lib/changelog.ts'
 import { strings } from '../strings.en.ts'
 
-// The newest three releases, with their compare links. Older releases are one click away on GitHub, because the
-// full changelog would outgrow the page's budget (test/budget.site.test.ts).
+// The newest release with its first notes, then the two before it as one line each: the full changelog is one click
+// away on GitHub, and the page stays short.
 const shownReleases = 3
-const releases = parseChangelog(changelog).slice(0, shownReleases)
+const shownNotes = 12
+const [newest, ...older] = parseChangelog(changelog).slice(0, shownReleases)
+const notes = newest && firstNotes(newest.sections, shownNotes)
 
-// The notes of the next release, as they are pending at build time. Cutting it consumes the files and the section goes.
-const pending = parseFragments(
-  import.meta.glob<string>('../../../../.changes/unreleased/*.{yaml,md}', {
+// The lead of the next release, if one is pending at build time. The pending fragments are not read.
+const lead = Object.values(
+  import.meta.glob<string>('../../../../.changes/unreleased/lead.md', {
     query: '?raw',
     import: 'default',
     eager: true,
   }),
-)
+).flatMap(leadParagraphs)
 ---
 
 <Base
@@ -28,33 +30,29 @@ const pending = parseFragments(
   <p>Below is what comes next, and the latest releases, read from the changelog when the site was built.</p>
 
   <h2>What is next</h2>
-  <dl>
-    {
-      next.map((item) => (
-        <>
-          <dt>{item.title}</dt>
-          <dd>{item.summary}</dd>
-        </>
-      ))
-    }
-  </dl>
+  <p>None of them has a date.</p>
+  {
+    plans.map((group) => (
+      <>
+        <h3>{group.title}</h3>
+        <dl>
+          {group.items.map((item) => (
+            <>
+              <dt>{item.title}</dt>
+              <dd>{item.summary}</dd>
+            </>
+          ))}
+        </dl>
+      </>
+    ))
+  }
 
   {
-    pending.sections.length > 0 && (
+    lead.length > 0 && (
       <>
         <h2>Coming in {coming}</h2>
-        {pending.lead.map((paragraph) => (
+        {lead.map((paragraph) => (
           <p>{paragraph}</p>
-        ))}
-        {pending.sections.map((section) => (
-          <>
-            <h3>{section.title}</h3>
-            <ul>
-              {section.items.map((item) => (
-                <li>{item.text}</li>
-              ))}
-            </ul>
-          </>
         ))}
       </>
     )
@@ -62,15 +60,15 @@ const pending = parseFragments(
 
   <h2>Releases</h2>
   {
-    releases.map((release) => (
+    newest && notes && (
       <section>
         <h3>
-          {release.compare ? <a href={release.compare}>{release.version}</a> : release.version}
-          {release.title && <> — {release.title}</>}{' '}
-          <time datetime={release.date}>{release.date}</time>
+          {newest.compare ? <a href={newest.compare}>{newest.version}</a> : newest.version}
+          {newest.title && <> — {newest.title}</>}{' '}
+          <time datetime={newest.date}>{newest.date}</time>
         </h3>
-        {release.lead.map((paragraph) => <p>{paragraph}</p>)}
-        {release.sections.map((section) => (
+        {newest.lead.map((paragraph) => <p>{paragraph}</p>)}
+        {notes.sections.map((section) => (
           <>
             {section.title && <h4>{section.title}</h4>}
             <ul>
@@ -80,15 +78,31 @@ const pending = parseFragments(
             </ul>
           </>
         ))}
+        {notes.more > 0 && (
+          <p>
+            <a href={strings.releases.href}>{notes.more} more changes on GitHub</a>
+          </p>
+        )}
       </section>
-    ))
+    )
   }
+  <ul>
+    {
+      older.map((release) => (
+        <li>
+          {release.compare ? <a href={release.compare}>{release.version}</a> : release.version}
+          {release.title && <> — {release.title}</>}{' '}
+          <time datetime={release.date}>{release.date}</time>
+        </li>
+      ))
+    }
+  </ul>
   <p><a href={strings.releases.href}>All releases on GitHub</a></p>
 
   <h2>Contribute</h2>
   <p>
     Free Planning Poker is an open-source project, and I am always happy to receive contributions from the users of
-    this app. If you want to help, feel free reach out to me or to create a pull request on GitHub.
+    this app. If you want to help, feel free to reach out to me or to create a pull request on GitHub.
   </p>
   <p>
     If you have any feature suggestions or want to report a bug, feel free to use the contact form or create an issue on GitHub.
