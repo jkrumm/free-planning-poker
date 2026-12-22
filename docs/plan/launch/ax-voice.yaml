@@ -3,9 +3,6 @@ kind: bug
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
 after: [ax-demo-silent]
-# Until the design branches have landed: they edit the same files.
-gates:
-  - date: '2026-12-23'
 facts:
   why: "Three speakers talk without order: each vote is said twice, the countdown every second, the average and the spread at the same moment, and a new topic not at all. After joining, reveal, decision and next topic the focus falls to the page body, so a screen-reader user searches for the next button four times a topic."
   what: "apps/room/src/shell/announcer.tsx, apps/room/src/features/round/use-round-voice.ts, the live lines of packages/table/src/table.tsx, a focus hook in the shell, e2e/polish/keyboard.e2e.ts."

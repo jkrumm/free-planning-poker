@@ -2,9 +2,6 @@ title: "No English left inside translated pages: screen-reader words in the land
 kind: bug
 seat: {role: lead, moveUp: true}
 repo: free-planning-poker
-# Until the branches design/entry and design/round have landed: they edit the same files.
-gates:
-  - date: '2026-12-23'
 facts:
   why: "Screen readers hear English in every translated landing page (\"min 1, max 4, last 2\" from the result card) and \"1 x 3 and lowest\" in Spanish, French and Portuguese. reading-time.ts counts a run of Han characters as one word, so the long Chinese guide says 3 minutes."
   what: "apps/site/src/components/landing (shot.tsx, game.tsx), packages/table/src/result.ts:25, apps/site/src/lib/reading-time.ts, and their tests."

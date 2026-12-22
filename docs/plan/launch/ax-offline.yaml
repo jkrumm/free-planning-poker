@@ -4,9 +4,6 @@ seat: {tier: opus, effort: high, why: "Connection state, pending votes and notic
 prio: 60
 repo: free-planning-poker
 after: [ax-storage]
-# Until the branches design/entry and design/round have landed: they edit the same files.
-gates:
-  - date: '2026-12-23'
 facts:
   why: "With one line cut, the voter reads \"2 of 3 voted\" and \"Your seat and your vote are kept\" while the others read \"1 of 3\"; after the reveal the room refuses the vote with \"The room did not accept that\". The client listens for online and not for offline, so the room plays on for up to 26 s. A refusal sits hidden under the banner as an empty bar and pushes the table down 56 px. Behind a proxy that blocks WebSockets the card \"The table appears in a moment\" never ends."
   what: "packages/room-client/src/client.ts and backoff.ts, apps/room/src/shell/status.tsx, room-shell.tsx, the own card in packages/table/src/table.tsx, packages/i18n, apps/site/src/content/docs/connection.md with translations, apps/room/test/ui cases."
