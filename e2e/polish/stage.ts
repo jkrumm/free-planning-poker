@@ -8,7 +8,9 @@
 import { type Scenario, SCENARIOS } from '@fpp/table/scenarios'
 import {
   expect,
+  expectRevealed,
   expectSeated,
+  expectVoting,
   type Fixtures,
   type RoomOptions,
   type Seat,
@@ -123,9 +125,13 @@ export async function stage(
           break
         case 'reveal':
           await operator.send('poker.reveal', { round: operator.round() })
+          // The acks are the operator's: the page draws later. Its next vote must not land in the round before, so
+          // the reveal is waited for too, or a page still in round one passes for the one a revote opens.
+          await expectRevealed(viewer.page)
           break
         case 'revote':
           await operator.send('poker.revote', { round: operator.round() })
+          await expectVoting(viewer.page)
           break
         case 'settle':
           await operator.send('poker.settle', { round: operator.round(), card: action.card })
