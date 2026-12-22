@@ -20,11 +20,17 @@ export function withoutLanguageLinks(html: string): string {
     .replace(new RegExp(languageMenuMarkup, 'g'), '')
 }
 
-/** The four builds `make site` writes: the real site for both targets, the fixture content for both targets. */
-export type Output = 'production' | 'beta' | 'fixture-production' | 'fixture-beta'
+/** The five builds `make site` writes: the real site for both targets and with every language published, the fixture content for both targets. */
+export type Output = 'production' | 'beta' | 'published' | 'fixture-production' | 'fixture-beta'
 
 export const realOutputs: Output[] = ['production', 'beta']
-export const allOutputs: Output[] = ['production', 'beta', 'fixture-production', 'fixture-beta']
+export const allOutputs: Output[] = [
+  'production',
+  'beta',
+  'published',
+  'fixture-production',
+  'fixture-beta',
+]
 
 export function outputRoot(output: Output): string {
   const root = join(import.meta.dir, '..', 'dist', output)

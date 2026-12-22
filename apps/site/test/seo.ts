@@ -1,7 +1,7 @@
 /**
  * The SEO rules of an indexable page (docs/v9/research/r29-site-seo-2026.md, section 15), as pure functions over the facts
  * parsed from a built page: each returns what is wrong, and an empty list is a pass. seo-audit.site.test.ts runs them over
- * every page of the four builds, seo.test.ts against planted faults.
+ * every page of the five builds, seo.test.ts against planted faults.
  */
 import { LANDING_LANGUAGES } from '../src/data/landing-languages.ts'
 import { canonicalPath } from '../src/lib/canonical.ts'
