@@ -13,30 +13,8 @@ const FAILS = new Set(['moderate', 'serious', 'critical'])
 const line = (finding: AxeResults['violations'][number]): string =>
   `${finding.impact} ${finding.id}: ${finding.help} (${finding.nodes.map((node) => node.target.join(' ')).join(', ')})`
 
-/**
- * Runs in the page. basalt-ui portals an open menu and a tooltip to `body`, outside every landmark, and takes no other
- * place for them (upstream issue_9641): axe's `region` is not asked about what lies in such a portal. Every other
- * rule is, and `region` is for the rest of the page.
- */
-async function run() {
-  const { violations } = await (
-    window as unknown as { axe: { run: () => Promise<AxeResults> } }
-  ).axe.run()
-  return violations
-    .map((finding) =>
-      finding.id === 'region'
-        ? {
-            ...finding,
-            nodes: finding.nodes.filter(
-              (node) =>
-                document.querySelector(String(node.target[0]))?.closest('[data-base-ui-portal]') ===
-                null,
-            ),
-          }
-        : finding,
-    )
-    .filter((finding) => finding.nodes.length > 0)
-}
+const run = async () =>
+  (await (window as unknown as { axe: { run: () => Promise<AxeResults> } }).axe.run()).violations
 
 export async function accessibilityFindings(page: Page) {
   await page.addScriptTag({ path: SOURCE })
