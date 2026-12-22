@@ -38,7 +38,7 @@ These cannot be retrofitted. A change to one is a plan change with the owner's v
 
 The split is made at the Cloudflare edge: a Worker route on `/*`, and narrower routes with no Worker for `/room*`, `/_room/*` and `/api/*` that fall through to the tunnel and Traefik. Proven on the beta host on 2026-11-23 (row `v9-edge-routing`, `evidence/edge-routing.md`): the routes with no Worker carry `/room*`, `/_room/*`, `/api/*` and the WebSocket, so the fallback (the Worker proxying those paths with `fetch`) is not built. The Alchemy stack (`infra/alchemy.run.ts`) keeps those routes. Until cutover the whole of v9 runs on `https://next.free-planning-poker.com` with `X-Robots-Tag: noindex`.
 
-The API container serves the SPA it was built with, so client and server ship as one image and one version. The same image with a Postgres container is the self-hosting story and the system under test in E2E.
+The API container serves the SPA it was built with, so client and server ship as one image and one version. It holds no docs: a `/docs` or `/docs/*` request that reaches it, as on a self-hosted install, is a 302 to the same path on the public site. The same image with a Postgres container is the self-hosting story and the system under test in E2E.
 
 ## Repo map
 
