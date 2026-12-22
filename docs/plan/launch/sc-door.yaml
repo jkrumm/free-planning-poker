@@ -1,0 +1,20 @@
+title: "The door has limits that people never meet: different addresses asked per client, open sockets per client, and time to say hello"
+kind: feature
+seat: {tier: opus, effort: high, why: "Limits on the join path of a live product: too tight locks teams out, too loose protects nobody, and the load test must still run."}
+repo: free-planning-poker
+after: [ln-room-limit]
+facts:
+  why: "Lookups and socket upgrades have no limit of their own, a socket that never says hello stays open for over a minute, a few wrong passwords pause a locked room for everybody, and an upgrade alone renews the hold of an address nobody uses."
+  what: "apps/api/src/app/rate-limit.ts, apps/api/src/http/rooms.ts, apps/api/src/ws (edge.ts, bun.transport.ts), packages/room-core/src/runtime/limits.ts and runtime.ts, apps/api/src/app/rooms.ts, load/, docs/v9/protocol.md."
+  change: |-
+    1. A client may ask for 100 different addresses in ten minutes, lookups and upgrades together; the same address again is free. Beyond it 429 with retry-after, which the join screen treats as no answer yet.
+    2. 200 sockets per client, and 10 seconds to say hello.
+    3. A locked room pauses after 60 wrong passwords a minute instead of 10; the limit of 5 per client stays.
+    4. The hold of an address is renewed by a seat, not by an upgrade.
+    The load test sets its own values.
+  acceptance: |-
+    - Server tests: the 101st address is refused on both paths while the first still answers and another client is untouched; the 201st socket is refused; an upgrade without hello leaves release_at as it was.
+    - A simulator seed for a silent socket.
+    - An office of 30 people behind one address joins one room and reloads twice without a refusal: a test.
+    - The k6 run of load/ still passes with its own settings; `make check` passes.
+  decided: "The numbers are this plan's, 2026-12-22; each is one constant."
