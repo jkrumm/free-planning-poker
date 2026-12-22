@@ -78,6 +78,27 @@ test('the demo loads once the page is idle; the result card and the phone wait f
   await expect(page.locator('[data-shot="phone"] astro-island[ssr]')).toHaveCount(0)
 })
 
+test('a translated page hydrates its islands with the words its HTML holds', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /hydrat|React error/i.test(message.text()))
+      errors.push(message.text())
+  })
+  await serve(page, away)
+  await page.goto(`${origin}/de`)
+  await heroHydrated(page)
+  const shot = page.locator('[data-shot="result"]')
+  await shot.hover()
+  await expect(shot.locator('astro-island[ssr]')).toHaveCount(0)
+  await expect(shot.locator('[aria-label^="Resize "]')).toHaveCount(0)
+  await expect(shot.locator('[data-slot="table-resize"]').first()).toHaveAttribute(
+    'aria-label',
+    /\S/,
+  )
+  expect(errors).toEqual([])
+})
+
 test('the demo runs by itself until a visitor reaches for it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await serve(page, away)
