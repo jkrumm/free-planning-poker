@@ -20,8 +20,8 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <!--
-      The frame of a room link, painted before any file has come: the header bar and the join card as shapes, without a
-      word, where the app's first screen puts them (shell/join.tsx). The app replaces it. Its colours are the tokens'
+      The frame of a room link, painted before any file has come: the header bar and the join card as plain boxes,
+      without a word and nothing a browser counts as content (no SVG, image or gradient), where the app's first screen puts them (shell/join.tsx). The app replaces it. Its colours are the tokens'
       (test/head.test.ts holds the table's); the scheme is the one basalt-ui's script has set on the root.
     -->
     <style>
@@ -70,13 +70,20 @@
         padding: 8px 16px;
         border-bottom: 1px solid var(--line);
       }
-      .frame-bar svg,
-      .frame-card svg {
-        display: block;
-        fill: var(--mute);
+      .frame div div {
+        box-sizing: border-box;
+        border-radius: 8px;
+        background: var(--mute);
       }
-      .frame-language {
+      .frame-bar .frame-mark {
+        width: 24px;
+        height: 24px;
+        margin-block: 2px;
+        border-radius: 6px;
+      }
+      .frame-bar .frame-language {
         width: 112px;
+        height: 28px;
       }
       .frame-card {
         display: flex;
@@ -86,16 +93,44 @@
         padding: 40px 16px;
       }
       .frame-card .frame-table {
+        position: relative;
         width: 100%;
         max-width: 576px;
-        height: auto;
+        aspect-ratio: 2;
+        border-radius: 9999px;
+        background: var(--rail);
+      }
+      .frame-table .frame-felt {
+        position: absolute;
+        inset: 5.4% 2.7%;
+        border-radius: 9999px;
+        background: var(--felt);
       }
       .frame-card .frame-form {
         width: 100%;
         max-width: 320px;
+        padding-top: 4px;
+        border-radius: 0;
+        background: none;
+      }
+      .frame-form .frame-label {
+        width: 72px;
+        height: 12px;
+        margin-bottom: 10px;
+        border-radius: 6px;
+      }
+      .frame-form .frame-field {
+        height: 40px;
+        margin-bottom: 16px;
+        border: 1px solid var(--line);
+        background: var(--field);
+      }
+      .frame-form .frame-button {
+        height: 40px;
+        background: var(--button);
       }
       @media (min-width: 480px) {
-        .frame-language {
+        .frame-bar .frame-language {
           width: 144px;
         }
         .frame-card {
@@ -115,25 +150,18 @@
     <div id="root">
       <div class="frame" aria-hidden="true">
         <div class="frame-bar">
-          <svg width="24" height="28"><rect y="2" width="24" height="24" rx="6" /></svg>
-          <svg class="frame-language" height="28"><rect width="100%" height="28" rx="8" /></svg>
+          <div class="frame-mark"></div>
+          <div class="frame-language"></div>
         </div>
         <div class="frame-card">
-          <svg class="frame-table" viewBox="0 0 480 240">
-            <rect width="480" height="240" rx="120" style="fill: var(--rail)" />
-            <rect x="13" y="13" width="454" height="214" rx="107" style="fill: var(--felt)" />
-          </svg>
-          <svg class="frame-form" height="122">
-            <rect y="4" width="72" height="12" rx="6" />
-            <rect
-              y="26"
-              width="100%"
-              height="40"
-              rx="8"
-              style="fill: var(--field); stroke: var(--line)"
-            />
-            <rect y="82" width="100%" height="40" rx="8" style="fill: var(--button)" />
-          </svg>
+          <div class="frame-table">
+            <div class="frame-felt"></div>
+          </div>
+          <div class="frame-form">
+            <div class="frame-label"></div>
+            <div class="frame-field"></div>
+            <div class="frame-button"></div>
+          </div>
         </div>
       </div>
     </div>
