@@ -113,7 +113,7 @@ export const landingZh: LandingWords = {
   proof: {
     users: '用户',
     estimates: '估算次数',
-    caption: '全球敏捷团队的共同选择',
+    caption: '深受全球敏捷团队喜爱',
   },
   start: chromeZh.start,
   join: {
@@ -234,7 +234,7 @@ export const landingZh: LandingWords = {
       { icon: 'map', title: '自行运行', text: '在自己的服务器上托管一份副本。' },
       { icon: 'user', title: '无需账号', text: '开一个房间，分享链接即可。' },
       { icon: 'cookie', title: '我们不设置 Cookie', text: '无需接受，所以没有弹窗。' },
-      { icon: 'eye', title: '暗中投票', text: '亮牌前牌不离开服务器。' },
+      { icon: 'eye', title: '投票保密', text: '亮牌前牌不离开服务器。' },
       { icon: 'ban', title: '没有广告', text: '网站上没有，房间里也没有。' },
     ],
     links: [
@@ -244,7 +244,7 @@ export const landingZh: LandingWords = {
     ],
   },
   guide: {
-    title: '规划扑克指南',
+    title: '计划扑克指南',
     text: '一轮怎么进行、用哪套牌、投票不一致时怎么办。',
     link: { text: '阅读指南', href: '/guide' },
     chapters: [
@@ -252,7 +252,7 @@ export const landingZh: LandingWords = {
       { text: '牌组与刻度', href: '/guide#decks-and-scales' },
       { text: '故事点，以及为什么不用小时', href: '/guide#story-points-and-why-not-hours' },
       { text: '跨度意味着什么', href: '/guide#what-a-spread-means' },
-      { text: '远程规划扑克', href: '/guide#remote-planning-poker' },
+      { text: '远程计划扑克', href: '/guide#remote-planning-poker' },
     ],
   },
   contact: {
@@ -280,7 +280,7 @@ export const landingZh: LandingWords = {
     ],
   },
   compare: {
-    heading: '规划扑克工具对比',
+    heading: '计划扑克工具对比',
     columns: {
       tool: '工具',
       account: '账号',

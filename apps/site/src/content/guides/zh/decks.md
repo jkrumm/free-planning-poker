@@ -1,5 +1,5 @@
 ---
-title: "团队该用哪种规划扑克牌组？"
+title: "团队该用哪种计划扑克牌组？"
 description: "斐波那契、修正斐波那契、T 恤尺码、2 的幂或自定义数值：各牌组适合什么场景，在 Free Planning Poker 里如何对应。"
 published: 2026-11-22
 figure: result

@@ -436,7 +436,7 @@ msgstr "结果"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Planning poker table"
-msgstr "规划扑克牌桌"
+msgstr "计划扑克牌桌"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Agreement"

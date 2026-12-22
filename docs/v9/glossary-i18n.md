@@ -6,7 +6,7 @@ Address: German `du`, Spanish `tú` (neutral, no `vosotros`), French `vous`, Chi
 
 |en|de|es|fr|zh-Hans|pt-BR|note|
 |-|-|-|-|-|-|-|
-|planning poker|Planning Poker|planning poker|planning poker|规划扑克|planning poker|es, fr, pt-BR keep the English name; "Free Planning Poker" is a product name and stays|
+|planning poker|Planning Poker|planning poker|planning poker|计划扑克|planning poker|es, fr, pt-BR keep the English name; "Free Planning Poker" is a product name and stays|
 |story points|Story Points|puntos de historia|story points|故事点|story points|French and Brazilian teams say it in English|
 |room|Raum|sala|salle|房间|sala||
 |table|Tisch|mesa|table|牌桌|mesa|the people seated, and the drawing of them|
