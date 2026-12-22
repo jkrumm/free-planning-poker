@@ -85,6 +85,33 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
     await ann.unmount()
   })
 
+  /** The link of an open menu: its words, where it goes and that it leaves this tab, and the seat, alone. */
+  const documentation = () => {
+    const link = anywhere('help-docs')
+    return [link.textContent, link.getAttribute('href'), link.getAttribute('target')]
+  }
+  const DOCS = ['Documentation', '/docs', '_blank']
+
+  test('the help menu links the documentation in a new tab, on a phone too', async () => {
+    const { world, ann } = await open('192.0.2.210')
+    await ann.click(ann.byId('help'))
+    expect(documentation()).toEqual(DOCS)
+    await ann.unmount()
+
+    const phone = await openSeat(world, { path, ip: '192.0.2.211', profile: 'Bo', width: 360 })
+    await phone.click(phone.byId('help'))
+    expect(documentation()).toEqual(DOCS)
+    await phone.unmount()
+  })
+
+  test('the room menu of a phone on a status screen links the documentation too', async () => {
+    const world = createWorld({ code: 'Tür #1' })
+    const ann = await openSeat(world, { path, ip: '192.0.2.212', profile: 'Cy', width: 360 })
+    await ann.click(ann.byId('room-menu'))
+    expect(documentation()).toEqual(DOCS)
+    await ann.unmount()
+  })
+
   test('hovering an icon shows its name, a line and its key; leaving ends it', async () => {
     const { ann } = await open('192.0.2.201')
     useFakeTimers()
