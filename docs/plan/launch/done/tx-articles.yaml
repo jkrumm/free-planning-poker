@@ -1,8 +1,10 @@
 title: "The guides and posts say it once, in fewer words and with our own figures: points and hours become one page, round length and disagreement quote what we measured"
 kind: docs
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [tx-true]
+after: [ tx-true ]
+issue: 9335
+outcome: done
 facts:
   why: "Two pages answer the query \"story points vs hours\" and compete. Six texts repeat \"one to three rounds\", 16 name Mountain Goat Software, none quotes our own record: 15,565 rounds, 75 s median from start to reveal, and 47 % agreement with two voters against 3 % with ten or more. Ten opinions stand in the first person of an owner who never said them."
   what: "apps/site/src/content/guides/*.md, apps/site/src/content/blog/*.md, apps/site/src/content/report/data.md, apps/site/src/data/figures.json (read, never typed)."
