@@ -1,0 +1,19 @@
+title: "/api/stats/traffic answers who visits: v1's page views, countries, devices and sources from the import, and Umami's daily aggregates from the switch on"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [st-metrics]
+facts:
+  why: "\"I don't see any traffic then on the new analytics page\" (the owner, 2026-12-22). v1's 98,785 page views lie in stat_daily per route and day, and no route reads them. v1's country, device and source figures are not imported at all and die with its database."
+  what: "apps/api/src/jobs/import-v1, apps/api/src/core/stat-metrics.ts, a new job in apps/api/src/jobs beside the rollup, apps/api/src/http/stats.ts, apps/api/src/env.ts, docs/v9/ARCHITECTURE.md (HTTP API and Measurement), apps/site/src/lib/privacy-facts.ts."
+  change: |-
+    1. The importer counts v1's visits per day by country, device class and source group (search, ads, teams and chat, other sites, direct or unknown), aggregates only.
+    2. A daily job reads yesterday's visits from Umami's API by page group, country, device, source group with a server-side key from the environment and writes the same metrics under their own origin. Without a key it skips and says so once in the log.
+    3. GET /api/stats/traffic?days=30|90|365|all answers page views and visits per day, the ranked lists, and the date where the counter changed. Buckets under ten in the window fold into "other" when read. Never a city, a referrer hostname or a room.
+  acceptance: |-
+    - A server test against a fake Umami: both origins join at the seam, small buckets fold, no hostname in the answer.
+    - Without a key the job skips and the route still answers v1's figures.
+    - After a refresh of the beta, `curl 'https://next.free-planning-poker.com/api/stats/traffic?days=365'` holds page views, at least ten countries, devices and sources; quote it.
+    - `make check` passes.
+  decided: "Countries are public from ten visits on, as v1 showed them. Umami counted 77 % of v1's figure on the same days, so the seam is named and never smoothed."
+  not: "Creating the key: the owner does it once (an Errand)."

@@ -1,0 +1,17 @@
+title: "The statistics tell the truth at midnight and say how closely teams agree: series end at the last rolled day, seven complete days are compared, and rounds are counted by voters and by spread"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+facts:
+  why: "workingWeeks counts the running day as a whole one: at 23:57 UTC on a Monday rounds showed -69 %, at 00:09 on Tuesday -75 %, with no change in use. Returning users and rooms fall to 0 every night until the hourly job has run (485, then 0, at 00:12 UTC). The best story is missing: in 68 % of rounds the lowest and highest card are the same or neighbours. /analytics counts one-voter rounds as consensus (21 %), /data does not (18 %)."
+  what: "apps/api/src/core/stat-metrics.ts, apps/api/src/db/rollups.ts (readHistory), the calendar helper behind workingWeeks (stat-calendar.ts), apps/api/src/http/stats.ts, apps/api/src/jobs/import-v1, docs/v9/evidence/stats-rollups.md."
+  change: |-
+    1. Every series of /api/stats/history ends at the last rolled day; no day without rows reads as zero.
+    2. /api/stats gains last7: the last seven complete days, the seven before, and the change, for votes, rounds, new voters and rooms.
+    3. Two daily metrics over all history: rounds by number of voters (2, 3-4, 5-6, 7-9, 10+) split by agreement, and rounds by distance between lowest and highest card in deck positions (0, 1, 2, more). Rounds with two or more votes; custom decks are left out. /api/stats gains agreement with both.
+    4. The consensus rate counts rounds with two or more voters, everywhere.
+  acceptance: |-
+    - A server test at 00:01 on a Tuesday: the series end on Monday, and Tuesday is in neither span of last7.
+    - After a refresh of the beta: for 1 December 2025 to 30 November 2026 the shares read 17.5 % same card and 50.8 % one apart, or the difference is explained; quote the read.
+    - `make check` passes.
+  not: "The page (st-page). Traffic (st-traffic)."
