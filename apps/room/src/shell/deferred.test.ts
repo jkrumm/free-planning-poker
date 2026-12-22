@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { addPart, loadDeferred, partFailure, watchChunkFailures } from './deferred.tsx'
+import { addPart, deferred, loadDeferred, partFailure, watchChunkFailures } from './deferred.tsx'
 
 // room-shell.tsx is itself such a part, and only its chunk registers the palette, which binds the keys.
 test('loadDeferred also loads the parts that a part registers as it loads', async () => {
@@ -13,6 +13,25 @@ test('loadDeferred also loads the parts that a part registers as it loads', asyn
   })
   await loadDeferred()
   expect(loaded).toEqual(['inner'])
+})
+
+// Vite announces a part's failed chunk too, before the part hears of it: one failure, gone when the part arrives.
+test('a part that loads on a later try is no longer missing, though Vite announced its failure', async () => {
+  const page = new EventTarget()
+  watchChunkFailures(page)
+  let tries = 0
+  deferred(async () => {
+    if (++tries === 1) {
+      const payload = new TypeError('Failed to fetch dynamically imported module')
+      page.dispatchEvent(Object.assign(new Event('vite:preloadError'), { payload }))
+      throw payload
+    }
+    return { Part: () => null }
+  }, 'Part')
+  await loadDeferred()
+  expect(partFailure()).toBeInstanceOf(TypeError)
+  await loadDeferred()
+  expect(partFailure()).toBeUndefined()
 })
 
 // basalt-ui's rail loads its icons and panel as a chunk of its own and says nothing when that fails: the rail stays
