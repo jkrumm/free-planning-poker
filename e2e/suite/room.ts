@@ -40,7 +40,12 @@ export type Room = {
   /** One more seat on this room: a new context, a name, a seat. `url` is the address it opens (an invite link). */
   join(
     name: string,
-    options?: { readonly url?: string; readonly contextOptions?: BrowserContextOptions },
+    options?: {
+      readonly url?: string
+      readonly contextOptions?: BrowserContextOptions
+      /** A browser that blocks site data: reading either store throws. */
+      readonly blockedStorage?: boolean
+    },
   ): Promise<Seat>
 }
 
@@ -49,6 +54,16 @@ export type Fixtures = {
 }
 
 const BASE = process.env['E2E_BASE_URL'] ?? ''
+
+/** What a browser with site data blocked does: the read of `window.localStorage` itself throws. */
+const blockStorage = () => {
+  for (const name of ['localStorage', 'sessionStorage'])
+    Object.defineProperty(window, name, {
+      get: () => {
+        throw new DOMException('The operation is insecure.', 'SecurityError')
+      },
+    })
+}
 
 async function newSeat(
   browser: Browser,
@@ -163,6 +178,7 @@ export const test = base.extend<Fixtures>({
           baseURL,
           joinOptions.contextOptions ?? contextOptions,
         )
+        if (joinOptions.blockedStorage) await seat.page.addInitScript(blockStorage)
         await seat.page.goto(joinOptions.url ?? `/room/${slug}`)
         await take(seat)
         return seat
