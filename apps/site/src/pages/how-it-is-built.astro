@@ -51,7 +51,7 @@ const source = (name: keyof typeof sources) => ({ href: sourceUrl(sources[name])
           <h2>{journey.stops[0].title}</h2><p>{journey.stops[0].text}</p>
         </li>
         <li>
-          <div class={s.stop} aria-hidden="true"><span class={s.server}><b>{journey.server}</b><PlayingCard label={journey.card} /></span></div>
+          <div class={s.stop} aria-hidden="true"><span class={s.server}><b>{journey.server}</b><PlayingCard label={journey.card} /></span><PlayingCard label={null} /></div>
           <h2>{journey.stops[1].title}</h2><p>{journey.stops[1].text}</p>
         </li>
         <li>
@@ -98,9 +98,9 @@ const source = (name: keyof typeof sources) => ({ href: sourceUrl(sources[name])
         <ul class={s.machine}>
           {rules.machine.map((part) => (
             <li>
-              <ul aria-label={rules.takes}>{part.takes.map((one) => (<li>{one}</li>))}</ul>
+              <ul aria-label={rules.takes}>{part.takes.map((one) => (<li>{one.text}{'card' in one && <PlayingCard label={one.card} />}</li>))}</ul>
               <b>{part.name}</b>
-              <ul aria-label={rules.gives}>{part.gives.map((one) => (<li>{one}</li>))}</ul>
+              <ul aria-label={rules.gives}>{part.gives.map((one) => (<li>{one.text}{'card' in one && <PlayingCard label={one.card} />}</li>))}</ul>
             </li>
           ))}
         </ul>
@@ -109,10 +109,13 @@ const source = (name: keyof typeof sources) => ({ href: sourceUrl(sources[name])
 
     <section class={g.chapter} aria-labelledby={simulator.id}>
       <h2 id={simulator.id} class={g.title}>{simulator.heading}</h2>
-      <div class={s.columns}>{simulator.text.map((text) => (<Prose><p>{filled(text)}</p></Prose>))}</div>
+      <div class={s.columns}>
+        <Prose><p>{filled(simulator.text[0])}</p></Prose>
+        <Prose className="grid gap-5">{simulator.text.slice(1).map((text) => (<p>{filled(text)}</p>))}</Prose>
+      </div>
       <Simulator client:interaction opening={opening} words={simulator} />
       <div class={s.columns}>
-        {simulator.notes.map((note) => (<Prose><h3>{note.title}</h3><p>{filled(note.text)}</p></Prose>))}
+        <Prose><h3>{simulator.note.title}</h3><p>{filled(simulator.note.text)}</p></Prose>
       </div>
       <p class={s.source}>{words.source} <a href={source('simulator').href}>{source('simulator').text}</a></p>
     </section>

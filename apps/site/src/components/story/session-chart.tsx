@@ -46,6 +46,7 @@ export function SessionChart({ session, words, fresh }: SessionChartProps) {
 
   return (
     <figure className={s.chart}>
+      <p className={s.caption}>{words.caption}</p>
       <div
         key={`${session.seed}-${session.hash}`}
         className={s.drawing}

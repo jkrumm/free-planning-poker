@@ -5,6 +5,14 @@
   margin: 0;
 }
 
+.caption {
+  margin: 0;
+  font-size: var(--basalt-text-md);
+  line-height: var(--basalt-text-md-lh);
+  font-weight: var(--basalt-weight-medium);
+  color: var(--basalt-ink);
+}
+
 .drawing {
   --name: calc(var(--basalt-space) * 12);
 
@@ -36,7 +44,7 @@
     display: grid;
     grid-template-columns: var(--name) minmax(0, 1fr);
     align-items: center;
-    block-size: calc(var(--basalt-space) * 9);
+    block-size: calc(var(--basalt-space) * 11);
     border-block-start: 1px solid var(--basalt-hairline);
     font-size: var(--basalt-text-sm);
     line-height: var(--basalt-text-sm-lh);
@@ -81,16 +89,16 @@
 }
 
 .voted {
-  inline-size: calc(var(--basalt-space) * 2);
-  block-size: calc(var(--basalt-space) * 3);
+  inline-size: calc(var(--basalt-space) * 1);
+  block-size: calc(var(--basalt-space) * 3.5);
   outline: 1px solid var(--basalt-card);
 }
 
 /* What the network did stands above and below the line, so that it never covers a vote. */
 .lost,
 .doubled {
-  inline-size: calc(var(--basalt-space) * 1.5);
-  block-size: calc(var(--basalt-space) * 1.5);
+  inline-size: calc(var(--basalt-space) * 1);
+  block-size: calc(var(--basalt-space) * 1);
 }
 
 .lost {
@@ -221,13 +229,17 @@
   }
 
   .lanes li {
-    block-size: calc(var(--basalt-space) * 11);
     font-size: var(--basalt-text-md);
   }
 
   .voted {
     inline-size: calc(var(--basalt-space) * 2.5);
-    block-size: calc(var(--basalt-space) * 3.5);
+  }
+
+  .lost,
+  .doubled {
+    inline-size: calc(var(--basalt-space) * 1.5);
+    block-size: calc(var(--basalt-space) * 1.5);
   }
 
   .clock [data-odd] {

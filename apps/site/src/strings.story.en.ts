@@ -6,22 +6,22 @@ export const story = {
   description:
     'One vote from click to reveal while the network fails and the server is replaced. With the real rules and the room simulator to run in your browser.',
   heading: 'How it is built',
-  lead: 'In {swaps:word} load tests we replaced the server in the middle of a round. Simulated players had {votes} votes confirmed, and every one was on the table at the reveal. This page follows one vote.',
+  lead: 'We replaced the server in the middle of a round and counted the votes at the reveal. The players were simulated, the server and its database were the real ones. This page follows one vote.',
   figures: [
     { figure: 'votes', label: 'votes confirmed' },
     { figure: 'swaps', label: 'servers replaced mid-round' },
-    { figure: 'missing', label: 'votes missing' },
+    { figure: 'missing', label: 'missing at the reveal' },
   ],
   source: 'Source:',
   journey: {
     label: 'The way of one vote',
     card: '8',
     stops: [
-      { title: 'You pick an 8', text: 'Your browser sends it once, under an id of its own.' },
-      { title: 'The server keeps it', text: 'The others learn that you voted.' },
+      { title: 'You pick an 8', text: 'Your browser sends it to the server.' },
+      { title: 'The server keeps it', text: 'The others see a card, face down.' },
       {
         title: 'A new server takes over',
-        text: 'It reads the room from the database, your 8 included.',
+        text: 'It has your 8 before the cards turn.',
       },
       { title: 'All cards turn', text: 'Now everybody receives the 8.' },
     ],
@@ -34,7 +34,7 @@ export const story = {
     heading: 'What the others receive',
     text: [
       'A card that is only covered on the screen can still be read in the browser’s network tab. So the server keeps your card and sends the others an empty field.',
-      'One line decides it. It runs here as it runs on the server: pick a card and compare the two messages.',
+      'One line decides it. It runs here as it runs on the server: pick a card and compare the message sent to you with the one sent to Pål, the other player.',
     ],
     hand: 'Your card',
     you: 'You',
@@ -54,17 +54,29 @@ export const story = {
     id: 'three-functions',
     heading: 'Three functions',
     text: [
-      'Every rule of a room is in three functions. They get all they need as arguments, the time and new ids too, and return a value.',
-      'The same input always gives the same room. That is why a whole session can be replayed from one number.',
+      'Three functions hold every rule of a room. The first turns a click into events, the second applies them to the room, and the third cuts out what one player may see.',
+      'They get all they need as arguments, the time and new ids too. So the same input always gives the same room, and a whole session can be replayed from one number.',
     ],
     machine: [
       {
         name: 'decide',
-        takes: ['the room', 'a command', 'the time'],
-        gives: ['events', 'or a refusal'],
+        takes: [
+          { text: 'the room' },
+          { text: 'your vote', card: '8' },
+          { text: 'the time, a new id' },
+        ],
+        gives: [{ text: 'an event', card: '8' }, { text: 'or a refusal' }],
       },
-      { name: 'evolve', takes: ['the room', 'one event'], gives: ['the new room'] },
-      { name: 'project', takes: ['the room', 'one seat'], gives: ['what that seat may see'] },
+      {
+        name: 'evolve',
+        takes: [{ text: 'the room' }, { text: 'the event', card: '8' }],
+        gives: [{ text: 'the new room', card: '8' }],
+      },
+      {
+        name: 'project',
+        takes: [{ text: 'the new room', card: '8' }, { text: 'Pål' }],
+        gives: [{ text: 'what Pål may see', card: null }],
+      },
     ],
     takes: 'takes',
     gives: 'returns',
@@ -76,7 +88,9 @@ export const story = {
     text: [
       'The repository holds a simulator for whole rooms. Bots vote, change their minds and fall asleep on a phone. The network between them loses messages, doubles them and mixes up their order. In some sessions the server is replaced.',
       'After every step it checks the rules, for example that every confirmed vote is in the reveal. A session is one number, and {nightly} of them run every night.',
+      'The switch plants a bug: it turns off the check that a vote names the round that is open. A vote that arrives late then counts in the next round.',
     ],
+    caption: 'One session in one room: a row is a player, a gap in its line a lost connection.',
     number: 'Session number',
     invalid: 'A whole number up to 4294967295.',
     run: 'Run',
@@ -114,16 +128,10 @@ export const story = {
       broken: 'Session {seed}: rule broken',
       idle: 'Session {seed}: not run',
     },
-    notes: [
-      {
-        title: 'The planted bug',
-        text: 'The switch turns off one check: that a vote names the round that is open. A vote that arrives late then counts in the next round.',
-      },
-      {
-        title: 'A real one',
-        text: 'Session {found} failed without any help. A vote arrived twice, the room had cleared it in between, and its sender’s own screen kept a card the server no longer held. The session is a test now.',
-      },
-    ],
+    note: {
+      title: 'A real bug',
+      text: 'Session {found} failed without the switch. A vote arrived twice, the room had cleared it in between, and its sender’s own screen kept a card the server no longer held. The session is a test now.',
+    },
   },
   swap: {
     id: 'replacing-the-server',
@@ -141,7 +149,7 @@ export const story = {
       },
       {
         title: 'The new one takes the room',
-        text: 'The first browser that returns makes it claim the record. The count goes to 8. Every browser shows the secret of its seat and finds its card again.',
+        text: 'When the first browser is back, the new server writes its name into the record, and the count goes to 8. Each browser proves which seat is its own and finds its card again.',
       },
       {
         title: 'A late write is refused',
@@ -163,16 +171,16 @@ export const story = {
       nextStates: ['', 'ready', 'ready', 'runs the room', 'runs the room'],
       refused: '7 is not 8: nothing written',
     },
-    end: 'In the load tests a seat waited a median of {waitFrom} to {waitTo} seconds.',
+    end: 'For the players this is a pause. In the load tests half of them were back after {waitFrom} to {waitTo} seconds, depending on the run.',
   },
   measured: {
     id: 'the-websocket-bake-off',
     heading: 'The WebSocket bake-off',
     text: [
-      'We built the connection three times and gave each version the same test: {burst} seats vote at the same moment. A bar is the time after which 99 of 100 votes and reveals had reached their whole room.',
-      'Bun’s own handler won. Elysia came close enough for {pairedRuns} more runs in pairs, and Bun was faster in {pairedWins}. The next commit deleted the other two.',
+      'We built the part of the server that holds the WebSocket connections three times and gave each version the same test: {burst} simulated players vote at the same moment. A bar shows how long it took until 99 of 100 votes and reveals had reached everybody in their room.',
+      'These {bakeRuns} runs were too noisy to decide between Bun and Elysia. So the two ran {pairedRuns} more times in pairs, and Bun’s own handler was faster in {pairedWins}. The next commit deleted the other two.',
     ],
-    label: '99 of 100 delivered after',
+    label: 'Time until 99 of 100 had arrived',
     unit: '{ms} ms',
     rows: [
       { name: 'Bun', note: 'kept', figure: 'bun' },
@@ -193,12 +201,12 @@ export const story = {
       {
         mark: '{fullRoom}',
         unit: 'ms',
-        text: 'In full rooms of {fullRoomSeats}, 99 of 100 messages arrived within this time. Our limit is {limit}, so little room is left.',
+        text: 'In full rooms of {fullRoomSeats}, 99 of 100 messages arrived within this time. Our limit is {limit} ms, so there is little to spare.',
       },
       {
         mark: '{missed}',
         unit: 'ms',
-        text: 'One of the {swaps:word} server swaps missed that limit. We never found out why. Two repeats stayed under it.',
+        text: 'One of the {swaps:word} server swaps took this long and missed the limit of {limit} ms. We never found out why. Two repeats stayed under it.',
       },
       {
         mark: '{unsaved}',
@@ -207,8 +215,8 @@ export const story = {
       },
       {
         mark: '0',
-        unit: 'tests in production',
-        text: 'All of this was measured on a virtual machine that other work shared. {spoiled:Word} runs were spoiled by that work and repeated.',
+        unit: 'runs on the live server',
+        text: 'Every time on this page comes from a virtual machine that shared its host with other work. {spoiled:Word} runs were spoiled by that work and repeated.',
       },
     ],
   },

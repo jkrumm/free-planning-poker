@@ -8,8 +8,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  justify-content: space-between;
-  gap: calc(var(--basalt-space) * 5);
+  gap: calc(var(--basalt-space) * 5) calc(var(--basalt-space) * 8);
 }
 
 .hand {
