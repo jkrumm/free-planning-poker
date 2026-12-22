@@ -47,6 +47,20 @@ export type Group = {
   readonly first: number
 }
 
+/** A player the round still waits for. */
+export type Waiting = {
+  readonly seat: SeatIndex
+  readonly name: string
+  /** Why they are not at the table; `null` for somebody who is still thinking. */
+  readonly absent: 'away' | 'reconnecting' | 'gone' | null
+}
+
+/** The host lets the card poke who has not voted: whether a poke would be taken now, and the way to send one. */
+export type Pokes = {
+  readonly resting: boolean
+  readonly send: (seat: SeatIndex) => void
+}
+
 export type Result = {
   readonly key: string
   readonly revealed: boolean
@@ -60,6 +74,8 @@ export type Result = {
   readonly voted: readonly string[]
   /** The players the round still waits for, in table order, as the count on the felt has them; none once revealed. */
   readonly missing: readonly string[]
+  /** The same players with their seats and why one is not here, for a card that offers to poke them. */
+  readonly waiting: readonly Waiting[]
   readonly outcome: {
     readonly outcome: Outcome
     readonly low: string
@@ -105,9 +121,18 @@ export function resultOf(input: {
       .toSorted((a, b) => (orderOf.get(a) ?? a) - (orderOf.get(b) ?? b))
       .map((seat) => nameOf.get(seat) ?? '')
   const voted = inOrder(round.votes.map((vote) => vote.seat))
-  const missing = revealed
+  const place = ({ seat }: { readonly seat: Seat }) => orderOf.get(seat.index) ?? seat.index
+  const waiting = revealed
     ? []
-    : inOrder(counted.filter((voter) => !voter.voted).map((voter) => voter.seat.index))
+    : counted
+        .filter((voter) => !voter.voted)
+        .toSorted((a, b) => place(a) - place(b))
+        .map(({ seat }): Waiting => ({
+          seat: seat.index,
+          name: seat.name,
+          absent: seat.presence === 'active' ? null : seat.presence,
+        }))
+  const missing = waiting.map((player) => player.name)
   const tallies = summary?.counts ?? []
   const voters = summary?.voters ?? 0
   const numbered = tallies.filter((tally) => tally.value !== null)
@@ -151,7 +176,7 @@ export function resultOf(input: {
       seats.length,
       rounds.length,
       voted.join(','),
-      missing.join(','),
+      waiting.map(({ name, absent }) => `${name}:${absent ?? ''}`).join(','),
     ].join('|'),
     revealed,
     groups,
@@ -160,6 +185,7 @@ export function resultOf(input: {
     cast: round.votes.length,
     voted,
     missing,
+    waiting,
     outcome: outcomeFrom(summary),
     low: groups.find((group) => group.lowest) ?? null,
     high: groups.find((group) => group.highest) ?? null,
@@ -240,6 +266,10 @@ export type PanelProps = {
    */
   readonly delayOf: ((label: string) => number | undefined) | null
   readonly onDecide: (card: Card) => void
+  /** Beside a felt the list of who has not voted may poke them; `null` where it is names alone. */
+  readonly pokes: Pokes | null
+  /** The viewer's own seat, which nobody pokes from here. */
+  readonly self: SeatIndex
   /** Beside the table the card may be widened: whether it is, and the way to say so. */
   readonly expanded: boolean
   readonly onExpand: (expanded: boolean) => void

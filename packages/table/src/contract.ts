@@ -52,6 +52,8 @@ export type Intent =
   | { readonly type: 'react'; readonly emoji: string; readonly to: SeatIndex | null }
   /** Remove another person from the room (the room's command `seat.kick`). */
   | { readonly type: 'kick'; readonly seat: SeatIndex }
+  /** Nudge a player who has no card on the table yet; offered only where the host passes `TableProps.pokes`. */
+  | { readonly type: 'poke'; readonly seat: SeatIndex }
 
 export type IntentType = Intent['type']
 
@@ -67,6 +69,7 @@ export const INTENT_TYPES: readonly IntentType[] = [
   'next',
   'react',
   'kick',
+  'poke',
 ]
 
 /**
@@ -204,6 +207,8 @@ export type TableMessages = {
    * removal.
    */
   readonly remove?: (name: string) => string
+  /** "Poke Anna": the button on the name of a player who has not voted. Optional with `TableProps.pokes`. */
+  readonly poke?: (name: string) => string
   /** "Throw 👍 at Anna", or at the table when `name` is `null`. */
   readonly react: (input: { readonly emoji: string; readonly name: string | null }) => string
   /** The reactions a person may throw. */
@@ -301,6 +306,11 @@ export type TableProps = {
    * a player; for a spectator where the cards would stand, and in that row once the cards to decide on stand there.
    */
   readonly seatSwitch?: ReactNode
+  /**
+   * The result card's list of who has not voted offers to poke each of them (`messages.poke`, the intent `poke`):
+   * `ready`, or `resting` while the host takes none. Absent, or without that word: the list is names alone.
+   */
+  readonly pokes?: 'ready' | 'resting'
   /** No sound, tick or confetti before this, on the clock of `now`: the host sets it after its own reconnect. */
   readonly quietUntil?: number
 }

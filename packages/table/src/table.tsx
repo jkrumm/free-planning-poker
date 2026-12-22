@@ -45,7 +45,7 @@ import { dockRow, handCountsOf, layoutOf, playfulOf, type Point, type TextStep }
 import { useMarks, type Marks } from './memory.ts'
 import { DELAY, lineAt, motionVars, type Vars } from './motion.ts'
 import { Plain } from './plain.tsx'
-import { joinNames, resultOf, type PanelProps } from './result.ts'
+import { joinNames, resultOf, type PanelProps, type Pokes } from './result.ts'
 import styles from './table.module.css'
 
 /** A name is measured in what a person sees as one letter. */
@@ -70,6 +70,16 @@ function seating(view: View) {
     orderOf: new Map(ring.map((seat, order) => [seat.index, order])),
     watchers: view.seats.filter((seat) => seat.role !== 'player'),
   }
+}
+
+/** The pokes a host offers on its result card, or `null` where it offers none or has no word for them. */
+function usePokes({ pokes, messages, onIntent }: TableProps): Pokes | null {
+  const offered = pokes !== undefined && messages.poke !== undefined
+  const resting = pokes === 'resting'
+  return useMemo(
+    () => (offered ? { resting, send: (seat) => onIntent({ type: 'poke', seat }) } : null),
+    [offered, resting, onIntent],
+  )
 }
 
 /** Stands where a part still loads and draws nothing: the arena's scorecard waits for it to go before it looks. */
@@ -130,6 +140,8 @@ const Panel = memo(
     before.onDecide === after.onDecide &&
     before.expanded === after.expanded &&
     before.onExpand === after.onExpand &&
+    before.pokes === after.pokes &&
+    before.self === after.self &&
     before.still === after.still &&
     before.turning === after.turning &&
     before.ring === after.ring,
@@ -296,6 +308,8 @@ function Alone({
         onDecide={decide}
         expanded={false}
         onExpand={unmoved}
+        pokes={null}
+        self={view.self}
         summary
         still
         turning={false}
@@ -311,16 +325,9 @@ function Alone({
  * on a wide box, with the people who watch under it. It is as high as it is up to the box's height, and scrolls there.
  * Expanded, it widens over what stands at its start, to twice the box or 640 px, until the next round.
  */
-function Beside({
-  view,
-  now,
-  size,
-  messages,
-  onIntent,
-  preferences,
-  round,
-  turning,
-}: TableProps & { readonly round: RoundView; readonly turning: boolean }) {
+function Beside(props: TableProps & { readonly round: RoundView; readonly turning: boolean }) {
+  const { view, now, size, messages, onIntent, preferences, round, turning } = props
+  const pokes = usePokes(props)
   const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])
   const { ring, orderOf, watchers } = seating(view)
   const topic = view.topics.find((candidate) => candidate.id === round.topic)
@@ -372,6 +379,8 @@ function Beside({
             onDecide={decide}
             expanded={expanded}
             onExpand={setExpanded}
+            pokes={pokes}
+            self={view.self}
             still={preferences.reducedMotion}
             turning={turning}
             ring={ring.length}
@@ -411,38 +420,42 @@ function Watching({
   )
 }
 
-function Felt({
-  view,
-  now,
-  size,
-  preferences,
-  messages,
-  onIntent,
-  center,
-  docked = false,
-  part = 'all',
-  hostCounts = false,
-  hostReveals = false,
-  emphasizeReveal = false,
-  onResults,
-  keyHints,
-  seatSwitch,
-  round,
-  playful,
-  consensus,
-  cheer,
-  thrown,
-  marks,
-}: TableProps & {
-  readonly round: RoundView
-  /** Reactions are offered and drawn. */
-  readonly playful: boolean
-  readonly consensus: boolean
-  /** The round to celebrate. */
-  readonly cheer: string | null
-  readonly thrown: TableProps['effects']
-  readonly marks: Marks
-}) {
+function Felt(
+  props: TableProps & {
+    readonly round: RoundView
+    /** Reactions are offered and drawn. */
+    readonly playful: boolean
+    readonly consensus: boolean
+    /** The round to celebrate. */
+    readonly cheer: string | null
+    readonly thrown: TableProps['effects']
+    readonly marks: Marks
+  },
+) {
+  const {
+    view,
+    now,
+    size,
+    preferences,
+    messages,
+    onIntent,
+    center,
+    docked = false,
+    part = 'all',
+    hostCounts = false,
+    hostReveals = false,
+    emphasizeReveal = false,
+    onResults,
+    keyHints,
+    seatSwitch,
+    round,
+    playful,
+    consensus,
+    cheer,
+    thrown,
+    marks,
+  } = props
+  const pokes = usePokes(props)
   const revealed = round.state === 'revealed'
   const play = !preferences.reducedMotion
   const turning = play && marks.turn === 'reveal'
@@ -1214,6 +1227,8 @@ function Felt({
                   onDecide={decide}
                   expanded={expanded}
                   onExpand={setExpanded}
+                  pokes={pokes}
+                  self={view.self}
                   still={!play}
                   turning={turning}
                   ring={ring.length}

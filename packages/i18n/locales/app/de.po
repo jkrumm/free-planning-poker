@@ -536,6 +536,10 @@ msgstr "Dein Name"
 msgid "Decided: {label}"
 msgstr "Entschieden: {label}"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Poke {name}"
+msgstr "{name} anstupsen"
+
 #: ../../apps/room/src/shell/use-rail.tsx
 msgid "The queue and the session summary"
 msgstr "Die Warteschlange und die Sitzungszusammenfassung"

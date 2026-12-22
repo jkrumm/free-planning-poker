@@ -19,6 +19,7 @@ import {
   markOf,
   toneOf,
   useFormats,
+  usePoked,
   useVoters,
   votersHeight,
   votersIn,
@@ -125,11 +126,25 @@ export function ResultPanel({
   delayOf,
   expanded,
   onExpand,
+  pokes,
+  self,
   summary = false,
 }: PanelProps) {
   const words = messages.result
   const { number } = useFormats(messages.locale)
-  const tables = useVoters({ result, messages, decided, compact: place === 'under', delayOf })
+  const players = usePoked(result, pokes)
+  const poked = useMemo(
+    () => (pokes === null ? null : { players, self, pokes }),
+    [players, self, pokes],
+  )
+  const tables = useVoters({
+    result,
+    messages,
+    decided,
+    compact: place === 'under',
+    delayOf,
+    poked,
+  })
   // The scale is the deck, so a card nobody played is a gap a person sees; a card without a number is drawn only
   // when someone played it.
   const bars: readonly Bar[] = useMemo(() => {
@@ -236,7 +251,7 @@ export function ResultPanel({
               DELAY.chart(faces),
             ),
           }}
-          bodySize={{ height: votersHeight(result, words.missing !== undefined) }}
+          bodySize={{ height: votersHeight(result, words.missing !== undefined, players) }}
           body={votersIn(tables)}
         />
       </div>

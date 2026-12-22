@@ -113,11 +113,11 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `reveal` | button of the phone's dock, or of the round bar where the felt has none: reveal the cards (else `centre-reveal`) |
 | `confirm-reveal` | dialog: players are still thinking |
 | `reveal-confirm`, `reveal-cancel` | buttons: reveal anyway, keep voting |
-| `missing` | who is still thinking, 20 s into a round |
+| `missing` | who is still thinking, 20 s into a round: the Votes card's second list from 700 px, above the people in a phone's sheet |
 | `missing-seat` | one of them; `data-seat` |
 | `poke` | button: poke that seat |
 | `countdown` | the ring: the automatic reveal is coming |
-| `cancel-reveal` | button: stop it |
+| `cancel-reveal` | button: stop it, where the felt has none (a phone, or the invitation in the felt's middle; else `centre-cancel`) |
 | `result` | the votes after the reveal: the table's result card, and in the Room sheet the segment's body; a played card is `[data-face]` in it |
 | `result-summary` | the average and the decision, the first line of the result card in the Room sheet (not under the table, where the felt says them) |
 | `final-values` | in the phone's Room sheet: the row of cards that can be the final value |

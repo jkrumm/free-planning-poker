@@ -22,6 +22,7 @@ export const MESSAGES: TableMessages = {
   decide: 'Decide',
   timer: { label: 'Voting time', reads: (clock) => `Voting time ${clock}` },
   remove: (name) => `Remove ${name}`,
+  poke: (name) => `Poke ${name}`,
   react: ({ emoji, name }) => (name === null ? `Throw ${emoji}` : `Throw ${emoji} at ${name}`),
   reactions: ['👍', '🎉'],
   progress: ({ voted, players }) => `${voted} of ${players} voted`,
