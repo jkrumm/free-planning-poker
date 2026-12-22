@@ -19,7 +19,7 @@ export type SeatError = 'unknown_room' | 'not_seated'
 /** Who may read a room's history: any seat of that room, a spectator's included. */
 export type ReadError = 'invalid_slug' | 'unknown_room' | 'not_seated' | 'unavailable'
 
-/** Too many rooms made or named, by one client or over all: the seconds until it may try again. */
+/** Too many rooms made or named, or too many addresses asked for: the seconds until the client may try again. */
 export type Limited = {
   readonly ok: false
   readonly error: 'rate_limited'
@@ -34,9 +34,10 @@ export type RoomsApi = {
   }) => Promise<
     Outcome<{ room: RoomCreatedBody }, 'invalid_name' | 'name_held' | 'unavailable'> | Limited
   >
-  readonly lookup: (
-    slug: string,
-  ) => Promise<Outcome<{ room: RoomLookupBody }, 'invalid_slug' | 'unavailable'>>
+  readonly lookup: (input: {
+    readonly slug: string
+    readonly client: string | null
+  }) => Promise<Outcome<{ room: RoomLookupBody }, 'invalid_slug' | 'unavailable'> | Limited>
   readonly setAccess: (input: {
     readonly slug: string
     readonly token: string | undefined
@@ -143,12 +144,17 @@ export function roomRoutes(api: RoomsApi, client: (request: Request) => string |
         response: {
           200: Lookup,
           400: Err('invalid_slug'),
+          429: Err('rate_limited'),
           503: Err('unavailable'),
         },
       },
-      async ({ params, status }) => {
-        const result = await api.lookup(params.slug)
+      async ({ params, request, set, status }) => {
+        const result = await api.lookup({ slug: params.slug, client: client(request) })
         if (result.ok) return status(200, result.room)
+        if (result.error === 'rate_limited') {
+          set.headers['retry-after'] = String(result.retryAfter)
+          return status(429, { error: result.error })
+        }
         if (result.error === 'invalid_slug') return status(400, { error: result.error })
         return status(503, { error: result.error })
       },

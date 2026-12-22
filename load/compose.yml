@@ -12,6 +12,9 @@ services:
     environment:
       # The origin k6 sends; the API refuses a socket whose Origin it does not list.
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://load.test}
+      # Every seat comes from the one k6 container. With no header the proxy's private address is no client, so the limits per
+      # client (sockets, addresses, rooms) count nobody, whatever the shell or an .env file sets.
+      CLIENT_IP_HEADER: ''
 
   # The container the old one is replaced by: the same image on the same database, started before the handoff and
   # healthy, as RollHook has it (docs/v9/ARCHITECTURE.md, Server). The proxy sends nothing to it until the old one drains.
@@ -25,6 +28,7 @@ services:
       DATABASE_URL: postgres://fpp:${POSTGRES_PASSWORD}@postgres:5432/fpp
       VISITOR_KEY: ${VISITOR_KEY}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://load.test}
+      CLIENT_IP_HEADER: ''
     init: true
     mem_limit: 512m
     stop_grace_period: 30s

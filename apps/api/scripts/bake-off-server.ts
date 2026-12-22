@@ -11,7 +11,6 @@ if (name === undefined || !(name in ADAPTERS))
   throw new Error(`usage: bake-off-server <${Object.keys(ADAPTERS).join('|')}> <port>`)
 const started = await startServer(name as AdapterName, Number(portText))
 // Every room of the run uses the bake-off's deck; the directory opens a room at its first visit.
-const resolve = started.rooms.directory.resolve
 const opened = new Set<string>()
 
 const say = (message: Record<string, unknown>) => console.log(JSON.stringify(message))
@@ -38,8 +37,8 @@ for await (const line of console) {
   }
   if (command === 'flood' && slugText !== undefined) {
     const slug = parseSlug(slugText)
-    const key = slug === undefined ? null : await resolve(slug)
-    if (key === null) throw new Error(`no room at ${slugText}`)
+    const key = slug === undefined ? undefined : started.rooms.put(slug)
+    if (key === undefined) throw new Error(`no room at ${slugText}`)
     const frame = JSON.parse(rest.join(' ')) as Extract<ServerFrame, { frame: 'evt' }>
     const before = stats()
     // One event per millisecond: a reading seat keeps up across processes, a paused one fills its buffers.

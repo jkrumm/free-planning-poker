@@ -1,6 +1,6 @@
 /**
  * What the room routes and the socket's directory do with Postgres and the live rooms (docs/v9/ARCHITECTURE.md,
- * Room model and HTTP API): numbers drawn and claimed, names booked, addresses resolved and held by visits, the lock
+ * Room model and HTTP API): numbers drawn and claimed, names booked, addresses resolved and held by seats, the lock
  * and the name changed for a seat in the room, a spectator's included. Business errors come back as values (`RoomsApi`).
  */
 import type { IdSource, RoomKey, RoomRuntime } from '@fpp/room-core/server'
@@ -32,7 +32,7 @@ import { listHistory } from '../db/rounds.ts'
 import { type DbServices, type Run, transact } from '../db/run.ts'
 import type { Health } from '../http/app.ts'
 import type { Failure, Limited, RoomsApi, SeatError } from '../http/rooms.ts'
-import { createRateLimit } from './rate-limit.ts'
+import { createAddressLimit, createRateLimit } from './rate-limit.ts'
 import type { RoomDirectory } from '../ws/edge.ts'
 
 /** `count` numbers of `NUMBER_DIGITS` digits, each uniformly drawn from `bytes`. */
@@ -93,9 +93,11 @@ export function postgresRooms(deps: RoomsDeps): {
     perClient: ROOMS_PER_CLIENT,
     overall: ROOMS_OVERALL,
   })
+  /** One count for lookups and upgrades: both say whether an address leads to a room. */
+  const addresses = createAddressLimit({ now: () => now().getTime() })
   /** Addresses resolved before, so a room in play is still reached while Postgres is away. */
   const known = new Map<Slug, RoomKey>()
-  /** The addresses a visit held again on the UTC day `touchedDay`: one write per address and day. */
+  /** The addresses a seat held again on the UTC day `touchedDay`: one write per address and day. */
   const touched = new Set<Slug>()
   let touchedDay = ''
 
@@ -245,14 +247,20 @@ export function postgresRooms(deps: RoomsDeps): {
     )
   }
 
-  const lookup: RoomsApi['lookup'] = (raw) => {
-    const slug = parseSlug(raw)
-    if (slug === undefined || slug !== raw)
+  const lookup: RoomsApi['lookup'] = (input) => {
+    const slug = parseSlug(input.slug)
+    if (slug === undefined || slug !== input.slug)
       return Promise.resolve({ ok: false, error: 'invalid_slug' })
+    const wait = addresses.ask(input.client, slug)
+    if (wait !== undefined) return Promise.resolve(limited(wait))
     return run(
       Effect.gen(function* () {
         const found = yield* attempt(resolveAddress({ slug, now: now() }))
-        if (Result.isFailure(found)) return unavailable(found.failure)
+        if (Result.isFailure(found)) {
+          // Typed here, as in `setName`.
+          const away: Failure<'unavailable'> = unavailable(found.failure)
+          return away
+        }
         const resolved = found.success
         if (resolved === null) return { ok: true as const, room: { state: 'free' as const } }
         const live = deps.runtime()?.inspect(String(resolved.roomId))?.state
@@ -350,34 +358,33 @@ export function postgresRooms(deps: RoomsDeps): {
   }
 
   const directory: RoomDirectory = {
-    resolve: (slug) =>
-      run(
-        Effect.gen(function* () {
-          const key = yield* keyOf(slug)
-          if (key === 'unavailable' || key === null) return key
-          const day = now().toISOString().slice(0, 10)
-          if (day !== touchedDay) {
-            touched.clear()
-            touchedDay = day
-          }
-          if (!touched.has(slug)) {
-            touched.add(slug)
-            // A visit holds the address again; a failed touch is retried by the next visit of another day. A bug in it is
-            // reported, an outage is not, and the drain interrupts a touch still running: the next visit repeats it.
-            yield* Effect.forkIn(
-              attempt(touchAddress({ roomId: Number(key), slug, now: now() })).pipe(
-                Effect.tap((touch) =>
-                  Result.isFailure(touch) && touch.failure instanceof DbDefect
-                    ? Effect.sync(() => deps.failed(touch.failure))
-                    : Effect.void,
-                ),
-              ),
-              deps.scope,
-            )
-          }
-          return key
-        }),
-      ),
+    resolve: (slug, client) => {
+      const wait = addresses.ask(client, slug)
+      return wait === undefined ? run(keyOf(slug)) : Promise.resolve(limited(wait))
+    },
+    seated: (slug, key) => {
+      const day = now().toISOString().slice(0, 10)
+      if (day !== touchedDay) {
+        touched.clear()
+        touchedDay = day
+      }
+      if (touched.has(slug)) return
+      touched.add(slug)
+      // A failed touch is retried by the next seat of another day. A bug in it is reported, an outage is not, and the
+      // drain interrupts a touch still running: the next seat repeats it.
+      void run(
+        Effect.forkIn(
+          attempt(touchAddress({ roomId: Number(key), slug, now: now() })).pipe(
+            Effect.tap((touch) =>
+              Result.isFailure(touch) && touch.failure instanceof DbDefect
+                ? Effect.sync(() => deps.failed(touch.failure))
+                : Effect.void,
+            ),
+          ),
+          deps.scope,
+        ),
+      )
+    },
   }
 
   const health = () =>

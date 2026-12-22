@@ -14,6 +14,7 @@ import type {
 import { BlockList, isIP, isIPv4, isIPv6 } from 'node:net'
 import { parseSlug, type ServerFrame, type Slug } from '@fpp/room-core/types'
 import type { App } from '../http/app.ts'
+import type { Limited } from '../http/rooms.ts'
 import type { Spa } from '../http/spa.ts'
 
 const WS_PREFIX = '/api/ws/'
@@ -42,11 +43,38 @@ export const SOCKET_OPTIONS = {
 
 /**
  * The rooms an address leads to. An address that leads nowhere is refused before the upgrade, and one the directory
- * cannot look up now (its database is away) is answered 503, so the client tries again.
+ * cannot look up now (its database is away) is answered 503, so the client tries again. A client that asks for too
+ * many different addresses is answered 429.
  */
 export type RoomDirectory = {
-  // oxlint-disable-next-line typescript/no-redundant-type-constituents -- 'unavailable' is a sentinel, never a key
-  readonly resolve: (slug: Slug) => Promise<RoomKey | null | 'unavailable'>
+  readonly resolve: (
+    slug: Slug,
+    client: string | null,
+    // oxlint-disable-next-line typescript/no-redundant-type-constituents -- 'unavailable' is a sentinel, never a key
+  ) => Promise<RoomKey | null | 'unavailable' | Limited>
+  /** A socket opened at this address has taken a seat: the visit that holds the address again. */
+  readonly seated: (slug: Slug, room: RoomKey) => void
+}
+
+/** Sockets one client may hold open at once. An office shares one address, and a reload may overlap the old socket. */
+export const SOCKETS_PER_CLIENT = 200
+
+/** The open sockets of each client; one that cannot be told apart (null) is not counted. */
+export function clientSockets() {
+  const open = new Map<string, number>()
+  return {
+    full: (client: string | null) =>
+      client !== null && (open.get(client) ?? 0) >= SOCKETS_PER_CLIENT,
+    opened(client: string | null) {
+      if (client !== null) open.set(client, (open.get(client) ?? 0) + 1)
+    },
+    closed(client: string | null) {
+      if (client === null) return
+      const left = (open.get(client) ?? 0) - 1
+      if (left > 0) open.set(client, left)
+      else open.delete(client)
+    },
+  }
 }
 
 export type RoomServerOptions = {
@@ -96,17 +124,23 @@ export function slugOfPath(pathname: string): string | undefined {
 }
 
 export type Admission =
-  | { readonly ok: true; readonly room: RoomKey; readonly ip: string | null }
+  | {
+      readonly ok: true
+      readonly room: RoomKey
+      readonly slug: Slug
+      readonly ip: string | null
+    }
   | { readonly ok: false; readonly response: Response }
 
-const refused = (status: number) => ({
+const refused = (status: number, headers: Readonly<Record<string, string>> = {}) => ({
   ok: false as const,
-  response: new Response(null, { status, headers: { 'cache-control': 'no-store' } }),
+  response: new Response(null, { status, headers: { 'cache-control': 'no-store', ...headers } }),
 })
 
 /**
  * Checks a socket's upgrade request before it opens: a foreign or missing Origin is 403 (cross-site WebSocket
- * hijacking), a path that is no room address or an address that leads nowhere is 404. Only the canonical form of an
+ * hijacking), a path that is no room address or an address that leads nowhere is 404, a client with too many sockets
+ * or past its number of different addresses is 429. Only the canonical form of an
  * address is accepted; nothing is read from the query string.
  */
 export async function admit(
@@ -114,6 +148,7 @@ export async function admit(
   deps: {
     readonly origins: ReadonlySet<string>
     readonly rooms: RoomDirectory
+    readonly sockets: Pick<ReturnType<typeof clientSockets>, 'full'>
     readonly clientIpHeader?: string | undefined
     /** The socket's peer address. */
     readonly peer: string
@@ -124,10 +159,14 @@ export async function admit(
   const raw = slugOfPath(new URL(request.url).pathname)
   const slug = parseSlug(raw)
   if (slug === undefined || slug !== raw) return refused(404)
-  const room = await deps.rooms.resolve(slug)
+  const ip = clientIp(request, deps.clientIpHeader, deps.peer)
+  const room = await deps.rooms.resolve(slug, ip)
   if (room === 'unavailable') return refused(503)
   if (room === null) return refused(404)
-  return { ok: true, room, ip: clientIp(request, deps.clientIpHeader, deps.peer) }
+  if (typeof room === 'object') return refused(429, { 'retry-after': String(room.retryAfter) })
+  // Last, with nothing awaited between it and the upgrade: upgrades that wait side by side cannot pass it together.
+  if (deps.sockets.full(ip)) return refused(429)
+  return { ok: true, room, slug, ip }
 }
 
 /** An IPv6 address as eight 16-bit groups. `URL` writes it in its one canonical form, an embedded IPv4 as hex. */

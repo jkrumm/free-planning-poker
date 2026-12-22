@@ -8,6 +8,7 @@ import {
   type RoomKey,
   type Transport,
 } from '@fpp/room-core/server'
+import type { Slug } from '@fpp/room-core/types'
 import { ATTR, SPAN } from '@fpp/telemetry/names'
 import type { ServerWebSocket } from 'bun'
 import { AsyncLocalStorage } from 'node:async_hooks'
@@ -15,6 +16,7 @@ import { drainListener, drainSockets } from 'basalt-server/lifecycle'
 import { SpanKind, SpanStatusCode, withSpan } from 'basalt-server/telemetry'
 import {
   admit,
+  clientSockets,
   encode,
   MAX_BODY_BYTES,
   peers,
@@ -27,7 +29,12 @@ import {
   within,
 } from './edge.ts'
 
-type Data = { readonly id: ConnectionId; readonly room: RoomKey; readonly ip: string | null }
+type Data = {
+  readonly id: ConnectionId
+  readonly room: RoomKey
+  readonly slug: Slug
+  readonly ip: string | null
+}
 
 /**
  * The async context of this module's import, outside every span. Bun calls `open` from inside `upgrade`: upgraded from
@@ -40,6 +47,7 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
   // The set the drain closes and waits on: `open` adds, `close` deletes (basalt-server's WEBSOCKETS.md).
   const live = new Set<ServerWebSocket<Data>>()
   const origins = new Set(options.origins)
+  const perClient = clientSockets()
 
   const transport: Transport = {
     send(conn, frame) {
@@ -91,6 +99,7 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
           const admission = await admit(request, {
             origins,
             rooms: options.rooms,
+            sockets: perClient,
             clientIpHeader: options.clientIpHeader,
             peer: bun.requestIP(incoming)?.address ?? '',
           })
@@ -98,7 +107,8 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
             answered(admission.response.status)
             return admission.response
           }
-          const data: Data = { id: crypto.randomUUID(), room: admission.room, ip: admission.ip }
+          const { room: key, slug, ip } = admission
+          const data: Data = { id: crypto.randomUUID(), room: key, slug, ip }
           if (outside(() => bun.upgrade(incoming, { data }))) {
             answered(101)
             return undefined
@@ -113,7 +123,9 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
       open(ws) {
         sockets.set(ws.data.id, ws)
         live.add(ws)
-        runtime.open(ws.data.id, { room: ws.data.room, ip: ws.data.ip })
+        const { id, room: key, slug, ip } = ws.data
+        perClient.opened(ip)
+        runtime.open(id, { room: key, ip, seated: () => options.rooms.seated(slug, key) })
       },
       message(ws, message) {
         // The protocol is JSON text; a binary frame reaches the runtime as no frame at all and is refused there.
@@ -122,6 +134,7 @@ export async function serveBun(options: RoomServerOptions): Promise<RoomServer> 
       close(ws) {
         sockets.delete(ws.data.id)
         live.delete(ws)
+        perClient.closed(ws.data.ip)
         runtime.closed(ws.data.id)
       },
     },

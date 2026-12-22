@@ -14,10 +14,12 @@ export const RUNTIME_LIMITS = {
   strikes: 10,
   strikeWindowMs: 10_000,
   /** Wrong access codes within `attemptWindowMs`: per room, per IP address; then a pause of `attemptBlockMs`. */
-  roomAttempts: 10,
+  roomAttempts: 60,
   addressAttempts: 5,
   attemptWindowMs: 60_000,
   attemptBlockMs: 60_000,
+  /** A socket that has not said `hello` this long after it opened is closed. */
+  helloMs: 10_000,
   /** The application heartbeat, and the silence after which a socket counts as dead. */
   pingIntervalMs: 25_000,
   silenceMs: 60_000,

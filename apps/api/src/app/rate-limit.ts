@@ -51,3 +51,48 @@ export function createRateLimit(options: {
     },
   }
 }
+
+/** Different room addresses one client may ask for within the window, by lookup and by upgrade together. */
+export const ADDRESSES_PER_CLIENT = 100
+
+export type AddressLimit = {
+  /** Seconds until the client may ask for a new address, or undefined and the address is counted. */
+  readonly ask: (client: string | null, address: string) => number | undefined
+}
+
+/**
+ * How many different addresses a client asks for within the window, so nobody walks through the numbers. An address
+ * asked for within it is free, however often: a team behind one line reloads its room as it likes. A null client
+ * cannot be told apart and is not counted. In memory, per process, like `createRateLimit`.
+ */
+export function createAddressLimit(options: { readonly now: () => number }): AddressLimit {
+  /** When each client last asked for each address. Both maps are in order of the last question, the oldest first. */
+  const byClient = new Map<string, Map<string, number>>()
+  const expired = (stamp: number | undefined, now: number) =>
+    stamp === undefined || now - stamp >= WINDOW_MS
+
+  return {
+    ask(client, address) {
+      if (client === null) return undefined
+      const now = options.now()
+      const asked = byClient.get(client) ?? new Map<string, number>()
+      for (const [old, stamp] of asked) {
+        if (!expired(stamp, now)) break
+        asked.delete(old)
+      }
+      const [oldest] = asked.values()
+      if (!asked.has(address) && asked.size >= ADDRESSES_PER_CLIENT && oldest !== undefined)
+        return Math.max(1, Math.ceil((oldest + WINDOW_MS - now) / 1000))
+      asked.delete(address)
+      asked.set(address, now)
+      byClient.delete(client)
+      byClient.set(client, asked)
+      // A client that never returns leaves nothing behind.
+      for (const [key, stamps] of byClient) {
+        if (!expired([...stamps.values()].at(-1), now)) break
+        byClient.delete(key)
+      }
+      return undefined
+    },
+  }
+}
