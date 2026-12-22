@@ -1,0 +1,29 @@
+---
+import type { MarkdownHeading } from 'astro'
+import { SiteArticle } from 'basalt-ui/static'
+import { pageToc } from '../lib/toc.ts'
+import { localeOfPath } from '../lib/translations.ts'
+import { frameWords } from '../strings.frame.ts'
+import LanguageLinks from './language-links.astro'
+
+/**
+ * The article frame of a page that is no article (contact, self-hosting, /data, the roadmap): the same h1, left edge
+ * and "On this page" as components/article-frame.astro, without its byline, action and search entry, so it ships no
+ * script.
+ */
+interface Props {
+  /** The page's one h1. */
+  title: string
+  /** The h2 of the text, each with the id its element carries. */
+  headings?: readonly MarkdownHeading[]
+}
+
+const { title, headings = [] } = Astro.props
+const toc = pageToc(headings)
+const strings = frameWords(localeOfPath(Astro.url.pathname.replace(/\.html$/, '')))
+---
+
+<SiteArticle title={title} toc={toc} tocLabel={toc === undefined ? undefined : strings.onThisPage} tocDepth={2}>
+  <LanguageLinks slot="meta" />
+  <slot />
+</SiteArticle>

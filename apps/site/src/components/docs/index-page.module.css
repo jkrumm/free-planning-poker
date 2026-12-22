@@ -11,7 +11,7 @@
   inline-size: 100%;
   max-inline-size: 72rem;
   margin-inline: auto;
-  padding: calc(var(--basalt-space) * 12) calc(var(--basalt-space) * 4)
+  padding: calc(var(--basalt-space) * 10) calc(var(--basalt-space) * 4)
     calc(var(--basalt-space) * 16);
 }
 
@@ -22,9 +22,11 @@
   max-inline-size: 44rem;
 }
 
+/* The h1 of the article frame (basalt-ui's SiteArticle). */
 .title {
   margin: 0;
-  font-size: var(--text-headline);
+  font-family: var(--basalt-font-head);
+  font-size: var(--basalt-text-display);
   line-height: var(--basalt-text-display-lh);
   font-weight: var(--basalt-weight-strong);
   letter-spacing: var(--basalt-tracking-head);
@@ -173,6 +175,13 @@
   font-size: var(--basalt-text-sm);
 }
 
+/* The article frame's space above the h1: 10 steps, 14 from its wide tier. */
+@container (width >= 50rem) {
+  .page {
+    padding-block-start: calc(var(--basalt-space) * 14);
+  }
+}
+
 @container (width >= 64rem) {
   /*
    * Two stacked columns, groups 1 and 3 at the start, 2 and 4 at the end, in the order of the markup: a grid would share
@@ -192,7 +201,15 @@
       clear: inline-end;
     }
   }
+  /*
+   * The left edge of an article with "On this page": its 56rem text, 3rem gap and 14rem list, centered, inside the
+   * frame's gutter of 6 steps.
+   */
+  .page {
+    max-inline-size: calc(73rem + var(--basalt-space) * 12);
+    padding-inline: calc(var(--basalt-space) * 6);
+  }
   .title {
-    font-size: var(--text-hero);
+    font-size: var(--text-headline);
   }
 }
