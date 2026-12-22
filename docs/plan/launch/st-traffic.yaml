@@ -8,7 +8,7 @@ facts:
   what: "apps/api/src/jobs/import-v1, apps/api/src/core/stat-metrics.ts, a new job in apps/api/src/jobs beside the rollup, apps/api/src/http/stats.ts, apps/api/src/env.ts, docs/v9/ARCHITECTURE.md (HTTP API and Measurement), apps/site/src/lib/privacy-facts.ts."
   change: |-
     1. The importer counts v1's visits per day by country, device class and source group (search, ads, teams and chat, other sites, direct or unknown), aggregates only.
-    2. A daily job reads yesterday's visits that carry the tag v9 (v1 and v9 share one website id) from Umami's API by page group, country, device, source group with a server-side key from the environment and writes the same metrics under their own origin. Without a key it skips and says so once in the log.
+    2. A daily job reads yesterday's visits that carry the tag v9 (v1 and v9 share one website id) from Umami's API by page group, country, device, source group with UMAMI_URL and UMAMI_API_KEY from the environment (the stored address is a bare host: add https:// as e2e/parity/umami.ts does) and writes the same metrics under their own origin. Without a key it skips and says so once in the log.
     3. GET /api/stats/traffic?days=30|90|365|all answers page views and visits per day, the ranked lists, and the date where the counter changed. Buckets under ten in the window fold into "other" when read. Never a city, a referrer hostname or a room.
   acceptance: |-
     - A server test against a fake Umami: both origins join at the seam, small buckets fold, no hostname in the answer.
