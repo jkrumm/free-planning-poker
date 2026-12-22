@@ -132,23 +132,22 @@ export type Admission =
     }
   | { readonly ok: false; readonly response: Response }
 
-const refused = (status: number, headers: Readonly<Record<string, string>> = {}) => ({
+export const refused = (status: number, headers: Readonly<Record<string, string>> = {}) => ({
   ok: false as const,
   response: new Response(null, { status, headers: { 'cache-control': 'no-store', ...headers } }),
 })
 
 /**
  * Checks a socket's upgrade request before it opens: a foreign or missing Origin is 403 (cross-site WebSocket
- * hijacking), a path that is no room address or an address that leads nowhere is 404, a client with too many sockets
- * or past its number of different addresses is 429. Only the canonical form of an
- * address is accepted; nothing is read from the query string.
+ * hijacking), a path that is no room address or an address that leads nowhere is 404, a client past its number
+ * of different addresses is 429. The client's sockets are the adapter's to count, at the upgrade itself. Only the
+ * canonical form of an address is accepted; nothing is read from the query string.
  */
 export async function admit(
   request: Request,
   deps: {
     readonly origins: ReadonlySet<string>
     readonly rooms: RoomDirectory
-    readonly sockets: Pick<ReturnType<typeof clientSockets>, 'full'>
     readonly clientIpHeader?: string | undefined
     /** The socket's peer address. */
     readonly peer: string
@@ -164,8 +163,6 @@ export async function admit(
   if (room === 'unavailable') return refused(503)
   if (room === null) return refused(404)
   if (typeof room === 'object') return refused(429, { 'retry-after': String(room.retryAfter) })
-  // Last, with nothing awaited between it and the upgrade: upgrades that wait side by side cannot pass it together.
-  if (deps.sockets.full(ip)) return refused(429)
   return { ok: true, room, slug, ip }
 }
 
