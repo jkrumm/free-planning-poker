@@ -70,11 +70,7 @@ export const firstSeatFiles = (manifest: Manifest): string[] =>
 /** The files requested before a room link's name field, which hold neither the room's frame nor the table. */
 export function nameFieldFiles(manifest: Manifest): string[] {
   const files = filesFrom(manifest, NAME_FIELD_ROOTS)
-  const late = [
-    'src/shell/room-shell.tsx',
-    'src/shell/table-stage.tsx',
-    '../../packages/table/src/entry.tsx',
-  ]
+  const late = FIRST_SEAT_ROOTS.filter((key) => !NAME_FIELD_ROOTS.includes(key))
   for (const key of late)
     if (files.includes(manifest[key]?.file ?? ''))
       throw new Error(`${key} loads before the name field`)
