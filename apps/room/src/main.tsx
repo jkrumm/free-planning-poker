@@ -20,6 +20,7 @@ import { activatorOf, i18n } from './i18n.ts'
 import type { Catalogue } from './merged-catalogue.ts'
 import { schemeOf } from './prefs.ts'
 import { createAppRouter } from './router.ts'
+import { loadRoom } from './shell/room-parts.ts'
 
 const origin = window.location.origin
 /** The highest a phone is on its side, where the room's dock is a column at the right (shell/phone-frame.tsx). */
@@ -154,10 +155,14 @@ const env: AppEnv = {
 // The stored scheme before the first paint, so a dark choice never flashes light; BasaltRoot keeps it after.
 setScheme(schemeOf(store.prefs.get().theme))
 
-// Nothing is shown before the language is: a message never flashes in the wrong one.
-await env.activate(
-  pickLanguage({ stored: store.prefs.get().language, browser: navigator.languages }),
-)
+// The frame index.html draws stays until there is a screen to put in its place. Nothing is shown before the language is:
+// a message never flashes in the wrong one. A device with a name goes straight into the room, so it waits for that too.
+const atRoom = /^\/room\/./.test(window.location.pathname)
+await Promise.all([
+  env.activate(pickLanguage({ stored: store.prefs.get().language, browser: navigator.languages })),
+  router.load(),
+  atRoom && store.profile.get() !== null ? loadRoom() : null,
+])
 
 const root = document.getElementById('root')
 if (root === null) throw new Error('index.html has no #root')

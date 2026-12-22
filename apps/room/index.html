@@ -19,9 +19,124 @@
       content="A green card table seen from above: six cards lie face down at their places, and the place marked You is still empty"
     />
     <meta name="twitter:card" content="summary_large_image" />
+    <!--
+      The frame of a room link, painted before any file has come: the header bar and the join card as shapes, without a
+      word, where the app's first screen puts them (shell/join.tsx). The app replaces it. Its colours are the tokens'
+      (test/head.test.ts holds the table's); the scheme is the one basalt-ui's script has set on the root.
+    -->
+    <style>
+      html {
+        background: #efeff3;
+      }
+      body {
+        margin: 0;
+      }
+      .frame {
+        --line: #2626291a;
+        --field: #fcfcff;
+        --button: #262629;
+        --mute: #2626291f;
+        --felt: #2f6b4f;
+        --rail: #8a6950;
+        min-height: 100dvh;
+      }
+      :root[data-theme='dark'] {
+        background: #27272a;
+      }
+      :root[data-theme='dark'] .frame {
+        --line: #e5e5e91a;
+        --field: #363639;
+        --button: #e5e5e9;
+        --mute: #e5e5e91f;
+        --felt: #1f4a37;
+        --rail: #5f4838;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme]) {
+          background: #27272a;
+        }
+        :root:not([data-theme]) .frame {
+          --line: #e5e5e91a;
+          --field: #363639;
+          --button: #e5e5e9;
+          --mute: #e5e5e91f;
+          --felt: #1f4a37;
+          --rail: #5f4838;
+        }
+      }
+      .frame-bar {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .frame-bar svg,
+      .frame-card svg {
+        display: block;
+        fill: var(--mute);
+      }
+      .frame-language {
+        width: 112px;
+      }
+      .frame-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+        padding: 40px 16px;
+      }
+      .frame-card .frame-table {
+        width: 100%;
+        max-width: 576px;
+        height: auto;
+      }
+      .frame-card .frame-form {
+        width: 100%;
+        max-width: 320px;
+      }
+      @media (min-width: 480px) {
+        .frame-language {
+          width: 144px;
+        }
+        .frame-card {
+          padding-top: 96px;
+        }
+      }
+      /* The list of rooms has the same bar and no join card. */
+      [data-frame='list'] .frame-card {
+        display: none;
+      }
+    </style>
+    <script>
+      if (!/^\/room\/./.test(location.pathname)) document.documentElement.dataset.frame = 'list'
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="frame" aria-hidden="true">
+        <div class="frame-bar">
+          <svg width="24" height="28"><rect y="2" width="24" height="24" rx="6" /></svg>
+          <svg class="frame-language" height="28"><rect width="100%" height="28" rx="8" /></svg>
+        </div>
+        <div class="frame-card">
+          <svg class="frame-table" viewBox="0 0 480 240">
+            <rect width="480" height="240" rx="120" style="fill: var(--rail)" />
+            <rect x="13" y="13" width="454" height="214" rx="107" style="fill: var(--felt)" />
+          </svg>
+          <svg class="frame-form" height="122">
+            <rect y="4" width="72" height="12" rx="6" />
+            <rect
+              y="26"
+              width="100%"
+              height="40"
+              rx="8"
+              style="fill: var(--field); stroke: var(--line)"
+            />
+            <rect y="82" width="100%" height="40" rx="8" style="fill: var(--button)" />
+          </svg>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

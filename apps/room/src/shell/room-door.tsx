@@ -1,11 +1,12 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, Suspense, useEffect, useRef, useState } from 'react'
 import { useAppEnv } from '../app-env.tsx'
+import { RoutePending } from '../components/route-pending.tsx'
 import { inviteLink } from '../features/access/link.ts'
 import { isMade, noteCopied } from '../features/home/created.ts'
 import { NEW, useNewRoom } from '../features/lobby/use-new-room.ts'
 import { usePrefs } from '../prefs.ts'
 import { type Entry, JoinScreen } from './join.tsx'
-import { RoomShell } from './room-shell.tsx'
+import { loadRoom, RoomShell } from './room-parts.ts'
 
 /** How long the join screen takes to go once the room is there: basalt's base duration, as its class says. */
 const FADE_MS = 250
@@ -16,7 +17,8 @@ const COVER_MS = 1_000
 /**
  * The way into a room: the join screen first, on a device without a name, then the room's frame around the table.
  * `/room/new` is the same page while its room is made, so the address changes under the person and nothing else does.
- * The join screen stays over the room until the room has answered, a second at most, then fades.
+ * The join screen stays over the room until the room has answered, a second at most, then fades. The room's frame and
+ * table are chunks of their own, fetched once this has mounted.
  */
 export function RoomDoor(props: {
   readonly slug: string
@@ -37,6 +39,8 @@ export function RoomDoor(props: {
     setCover('open')
     setAsks(!named)
   }
+
+  useEffect(() => void loadRoom(), [])
 
   const copyLink = async (made: string) => {
     if (await env.copy(inviteLink(env.origin, made, null))) noteCopied(env, made)
@@ -77,14 +81,16 @@ export function RoomDoor(props: {
   return (
     <>
       {inRoom ? (
-        <RoomShell
-          slug={slug}
-          code={entry.slug === slug ? entry.code : undefined}
-          panel={panel}
-          onAnswer={lift}
-        >
-          {props.children}
-        </RoomShell>
+        <Suspense fallback={<RoutePending />}>
+          <RoomShell
+            slug={slug}
+            code={entry.slug === slug ? entry.code : undefined}
+            panel={panel}
+            onAnswer={lift}
+          >
+            {props.children}
+          </RoomShell>
+        </Suspense>
       ) : null}
       {cover === 'gone' ? null : (
         <JoinScreen

@@ -11,6 +11,7 @@ import { basalt } from 'basalt-ui/vite'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import { umamiScriptTags } from '@fpp/telemetry/umami-script'
+import { unblockStyles } from './scripts/shell-html.ts'
 
 /**
  * Umami's two tags in the shell's head, from the build's public `FPP_UMAMI_WEBSITE_ID` and `FPP_UMAMI_DOMAINS`; no tag
@@ -25,6 +26,15 @@ function umami(): Plugin {
     name: 'umami-script',
     transformIndexHtml: (html) =>
       tags === '' ? html : html.replace('</head>', () => `${tags}</head>`),
+  }
+}
+
+/** The build's stylesheet must not hold back the frame index.html draws (scripts/shell-html.ts). */
+function unblockedStyles(): Plugin {
+  return {
+    name: 'unblocked-styles',
+    apply: 'build',
+    transformIndexHtml: { order: 'post', handler: unblockStyles },
   }
 }
 
@@ -71,6 +81,7 @@ export default defineConfig({
     shellForRooms(),
     marksToolbar(),
     umami(),
+    unblockedStyles(),
   ],
   // basalt-ui too: Bun installs one copy per optional-peer set, and the room and packages/table can get different ones.
   resolve: { dedupe: ['react', 'react-dom', 'basalt-ui'] },
@@ -98,11 +109,18 @@ export default defineConfig({
           groups: [
             // The number of parts that share a module moves with every chunk added: the menu joins `common`, and with it the
             // entry, at one share less, and at two more it is pulled in whole by `popups`.
-            { name: 'common', minShareCount: 16, maxModuleSize: 8_000 },
+            { name: 'common', minShareCount: 17, maxModuleSize: 8_000 },
             // The room's own rules and client, less what only the topic queue reads.
             {
               name: 'core',
               test: /packages\/(room-core|room-client)\/src\/(?!csv|paste|sim|bots)/,
+            },
+            {
+              // What the join screen draws of the seat's parts, with the small modules on its way: its own file, so the name
+              // field waits for none of the rest, and so the parts that became files of their own cost no extra requests.
+              name: 'door',
+              test: /basalt-ui\/dist\/(page\/heading|core\/(use-control|control-scope|clipboard|local-control))\.js|lucide-react\/dist\/esm\/(Icon|createLucideIcon|defaultAttributes|context|shared|icons\/lock\.)|src\/(features\/home\/(lookup|created|create-room)|shell\/(deferred|room-parts|role|use-poke|use-room-clock|use-door))/,
+              priority: 1,
             },
             // The parts of basalt-ui that every first seat draws: one file compresses to 12 kB less than their thirty.
             {
