@@ -3,7 +3,6 @@
  * acceptance 2): when it says reconnecting, what each close code ends in, and how a vote waits and returns.
  */
 import { describe, expect, test } from 'bun:test'
-import { WAITS } from '../src/backoff.ts'
 import { createRoomClient, EFFECT_TTL_MS, type ClientPorts, type RoomLookup } from '../src/index.ts'
 import { WAITS } from '../src/backoff.ts'
 import { fakeClock, fakeSockets, portsOf, signalsOf, SLUG, table, welcomeFrame } from './support.ts'
