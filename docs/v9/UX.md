@@ -254,7 +254,7 @@ Product copy follows the `broad` register of the voice guide:
 
 The room speaks its visitor's language from the first release: English, German, Spanish, French, Simplified Chinese and Brazilian Portuguese in 9.0.0. The landing page is built in the same six. Portuguese joined because v1's voters from Brazil and Portugal outnumber its French- and Chinese-speaking ones; Chinese stays, because a product that speaks no Chinese cannot learn how many Chinese teams would use it. Japanese and Korean are the next candidates for the same reason, chosen by the browser languages Umami records.
 
-- The language is each person's own. It follows the browser on the first visit and a switch in the settings afterwards, and a room link never carries it, so a mixed team shares one link.
+- The language is each person's own. It follows the browser on the first visit and a switch in the settings afterwards; going into a room from a translated page of the site stores that page's language where none is stored; and a room link never carries it, so a mixed team shares one link.
 - Nothing a person reads is written into a component. Counts, dates and numbers follow the language's rules, and the layout holds German's longer labels and a right-to-left script.
 - Room numbers and generated passwords use digits and Latin letters only, so they can be read out in any language.
 - Translations are files in the repository. All six are complete in every change and the checks insist on all of them. Spanish, French, Chinese and Portuguese were filled in one pass when the room was whole, against a glossary of the fixed terms, and each was checked by translating it back.

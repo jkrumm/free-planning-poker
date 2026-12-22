@@ -8,6 +8,7 @@
  */
 import { track } from '@fpp/telemetry/browser'
 import { UMAMI_EVENT } from '@fpp/telemetry/umami'
+import { carryLanguage } from '../../scripts/room-language.ts'
 import { strings } from '../../strings.en.ts'
 import { joinHref, parseJoin, RECENT_KEY, recentRooms } from './ways.ts'
 
@@ -70,6 +71,7 @@ function wireJoin(page: Document) {
       return
     }
     track(UMAMI_EVENT.landingCta, { location: 'hero', way: 'join' })
+    carryLanguage()
     window.location.assign(joinHref(target))
   })
 }

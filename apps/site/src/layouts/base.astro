@@ -4,6 +4,7 @@ import { buttonVariants } from 'basalt-ui/ui/button'
 import { Prose, SiteFooter, SiteHeader, ThemeSwitch } from 'basalt-ui/static'
 import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'
 import SiteHead from 'basalt-ui/astro/SiteHead.astro'
+import RoomLanguage from '../components/room-language.astro'
 import BreadcrumbList from '../components/schema/breadcrumb-list.astro'
 import Organization from '../components/schema/organization.astro'
 import WebSite from '../components/schema/web-site.astro'
@@ -150,6 +151,7 @@ for (const e of document.querySelectorAll('[data-astro-source-file]')) {
       </p>
       <p><a href="#top">{chrome.backToTop}</a></p>
     </SiteFooter>
+    {locale !== 'en' && <RoomLanguage />}
     {import.meta.env.DEV && <script is:inline set:html={sourceMirror} />}
     {import.meta.env.DEV && <script is:inline src="/marks/toolbar.js" data-repo="free-planning-poker"></script>}
   </body>

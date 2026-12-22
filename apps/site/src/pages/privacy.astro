@@ -23,7 +23,7 @@ const owner = standIn
     on <a href="https://github.com/jkrumm/free-planning-poker" target="_blank" rel="noopener noreferrer">GitHub</a>,
     so what the app does can be checked.
   </p>
-  <p><small>Last updated: 11 December 2026</small></p>
+  <p><small>Last updated: 22 December 2026</small></p>
 
   <section id="summary">
     <h2>In short</h2>
@@ -168,8 +168,9 @@ const owner = standIn
       <li><code>basalt:panel:rail:width</code>: how wide you dragged the side panel.</li>
     </ul>
     <p>
-      The room app writes these as you use it; the other pages write only <code>basalt:scheme</code>, when you pick a
-      theme. Your name, avatar, device id, seat secret and a room's access code are sent to our server when you join
+      The room app writes these as you use it. The other pages write two things: <code>basalt:scheme</code> when you
+      pick a theme, and the language of a translated page into <code>prefs</code> when you go from it into a room and no
+      language is stored yet. Your name, avatar, device id, seat secret and a room's access code are sent to our server when you join
       a room. If you used the earlier version, its stored name, preferences, recent room and device id are copied
       into these keys once, and its own keys stay until you remove them. Clearing your browser's site data removes
       everything; you lose your seats and your recent rooms with it.
