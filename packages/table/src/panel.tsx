@@ -170,30 +170,32 @@ export function ResultPanel({
   const full = result.revealed
   // A round that agreed has one bar and one row, and the felt says the rest: no chart, no foot.
   const split = full && result.groups.length > 1
-  // What the room decided, in words, once it has. The orange bars of a split's two ends say who differs; the owner
-  // took the line that named them out (docs/v9/evidence/table-pick.md).
-  const line = split && decided !== null ? messages.decided(decided) : undefined
+  // After a second vote on the topic, what the round before ran from and to: a room sees that it moved.
+  const before = result.before === null ? undefined : words.before?.(result.before)
   if (place === 'under') {
     // Where no felt shows the average, the answer leads: the people and the cards follow it.
     const lead =
       summary && full && result.average !== null
         ? messages.average(number.format(result.average))
         : undefined
+    // The card on the felt says the decision; a sheet lies over the felt, so there the lead says it.
+    const line = split && decided !== null ? messages.decided(decided) : undefined
     return (
       <div className={styles.column}>
         {lead === undefined ? null : (
           <p className={styles.lead} data-testid="result-summary">
             <span>{lead}</span>
             {line === undefined ? null : <span>{line}</span>}
+            {before === undefined ? null : <span>{before}</span>}
           </p>
         )}
         <VotersTable tables={tables} />
-        {line === undefined || lead !== undefined ? null : (
+        {before === undefined || lead !== undefined ? null : (
           <p
             className={delayOf === null ? styles.foot : styles.footIn}
             style={{ '--d': DELAY.outcome } as Vars}
           >
-            {line}
+            {before}
           </p>
         )}
       </div>
@@ -210,13 +212,14 @@ export function ResultPanel({
     votes: words.votes,
     width: size.w - CHART_INSET,
   }
-  // The foot, one line: the average, then the line in words. The cards on offer stand on the buttons under the
-  // table. While the reveal plays it arrives with the outcome on the felt, once the chart stands: no line names a
-  // card before it has turned.
+  // The foot, one line: the average, then the round before. The cards on offer stand on the buttons under the table and
+  // the decided one in the middle of the felt. While the reveal plays the foot arrives with the outcome on the felt, once
+  // the chart stands: no line names a card before it has turned.
   const average =
     split && result.average !== null ? messages.average(number.format(result.average)) : undefined
+  const facts = [average, before].filter((fact) => fact !== undefined)
   const footer: FrameFooter | undefined =
-    average === undefined ? undefined : { line: line === undefined ? average : [average, line] }
+    facts.length === 0 ? undefined : { line: facts.length === 1 ? facts[0]! : facts }
   // Only a revealed result is worth widening, and the icon's path holds a 21, which no page may hold before the reveal
   // (the room's privacy check).
   const { expand, collapse } = words

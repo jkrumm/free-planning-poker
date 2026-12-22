@@ -121,6 +121,11 @@ export type ResultMessages = {
    * table. Optional: without it the card lists only who has voted.
    */
   readonly missing?: string
+  /**
+   * "Round before: 1 to 21", or "Round before: 5" where both ends are one card: after a second vote on a topic, what
+   * the first ran from and to. Optional: without it the card names no earlier round.
+   */
+  readonly before?: (input: { readonly low: string; readonly high: string }) => string
   /** The title of the card that lists who watches: "Spectators". */
   readonly spectators: string
   /** The button that widens the result card beside the table, and the one that takes the width back. */
@@ -226,7 +231,7 @@ export type TableMessages = {
   readonly median: (value: string) => string
   readonly mostCommon: (value: string) => string
   readonly average: (value: string) => string
-  /** "Decided: 5". */
+  /** "Decided: 5": what the felt says to a reader once the room has decided; a person sees the card over `result.decided`. */
   readonly decided: (label: string) => string
   readonly untitledTopic: string
   /** "Round 3". */

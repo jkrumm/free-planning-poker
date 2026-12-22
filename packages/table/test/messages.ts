@@ -55,6 +55,8 @@ export const MESSAGES: TableMessages = {
     agreementOn: ({ count, total, label: card }) => `${count} of ${total} on ${card}`,
     extremes: ({ lowest, highest }) => `${lowest} voted lowest, ${highest} highest`,
     decided: 'Decided',
+    before: ({ low, high }) =>
+      low === high ? `Round before: ${low}` : `Round before: ${low} to ${high}`,
     missing: 'Not voted yet',
     spectators: 'Spectators',
     expand: 'Expand the result',

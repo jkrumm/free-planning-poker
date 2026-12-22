@@ -17,10 +17,14 @@ export type Marks = {
    * back to their seats instead of vanishing.
    */
   readonly swept: Swept | null
+  /** The room decided the revealed round while the table watched: the card lands in the middle. */
+  readonly landed: boolean
 }
 
 export type Swept = {
   readonly cards: readonly { readonly seat: number; readonly label: string }[]
+  /** The card in the middle, where the room had decided on one. */
+  readonly decided: string | null
 }
 
 export type Snapshot = {
@@ -34,7 +38,7 @@ export type Snapshot = {
 
 type Memory = Snapshot & { readonly key: string; readonly marks: Marks }
 
-const NONE: Marks = { dealt: new Set(), turn: null, thrown: new Set(), swept: null }
+const NONE: Marks = { dealt: new Set(), turn: null, thrown: new Set(), swept: null, landed: false }
 
 const keyOf = (snapshot: Snapshot) =>
   [
@@ -42,6 +46,7 @@ const keyOf = (snapshot: Snapshot) =>
     snapshot.revealed ? 1 : 0,
     snapshot.voted.join(','),
     snapshot.effects.join(','),
+    snapshot.faces.decided ?? '',
   ].join('|')
 
 function advance(before: Memory, now: Snapshot, key: string): Memory {
@@ -54,6 +59,13 @@ function advance(before: Memory, now: Snapshot, key: string): Memory {
   if (sameRound && now.revealed === before.revealed) swept = before.marks.swept
   else if (!sameRound && !now.revealed && before.revealed) swept = before.faces
 
+  const decided = now.faces.decided
+  const landed =
+    sameRound &&
+    before.revealed &&
+    decided !== null &&
+    (decided !== before.faces.decided || before.marks.landed)
+
   const dealt = new Set<number>()
   if (sameRound && !now.revealed && !before.revealed) {
     const had = new Set(before.voted)
@@ -65,7 +77,7 @@ function advance(before: Memory, now: Snapshot, key: string): Memory {
   const thrown = new Set<string>()
   for (const id of now.effects) if (!known.has(id) || before.marks.thrown.has(id)) thrown.add(id)
 
-  return { ...now, key, marks: { dealt, turn, thrown, swept } }
+  return { ...now, key, marks: { dealt, turn, thrown, swept, landed } }
 }
 
 export function useMarks(now: Snapshot): Marks {

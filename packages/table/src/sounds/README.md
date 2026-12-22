@@ -9,5 +9,6 @@ Each file is made by `packages/table/scripts/sounds.ts` from sines and seeded no
 | `ready.wav` | everyone has voted, once per round | 0.3 s | this repository's |
 | `reveal.wav` | the cards turn | 0.36 s | this repository's |
 | `consensus.wav` | every card is the same | 0.9 s | this repository's |
+| `decided.wav` | somebody decides the round on a card | 0.42 s | this repository's |
 | `poke.wav` | somebody pokes you | 0.28 s | this repository's |
 | `joined.wav` | somebody joins | 0.32 s | this repository's |

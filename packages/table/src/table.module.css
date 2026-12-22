@@ -404,19 +404,12 @@
   line-height: var(--basalt-text-sm-lh);
 }
 
-.decided {
-  color: var(--chalk-soft);
-  font-size: var(--basalt-text-sm);
-  font-weight: var(--basalt-weight-medium);
-  line-height: var(--basalt-text-sm-lh);
-}
-
-/* A consensus: the room of the one stack in the middle of the felt. */
+/* The room of the card in the middle of the felt: the stack of a consensus, or the card the room decided on. */
 
 .stackRoom {
   flex-shrink: 0;
   inline-size: var(--cw);
-  block-size: calc(var(--ch) + 28px);
+  block-size: var(--room);
 }
 
 /* Seats: a name plate on the rail, a card spot on the felt in front of it. */
@@ -812,6 +805,45 @@
 
 .swept .back {
   transform: rotateY(180deg);
+}
+
+/*
+ * The card the room decided on, over the middle of the felt: it rises into its place as it is chosen, and leaves with
+ * the round.
+ */
+.middleCard {
+  inline-size: var(--cw);
+  block-size: var(--ch);
+  border-radius: var(--basalt-radius-chip);
+  pointer-events: none;
+}
+
+.landing {
+  animation: land var(--m-rise) backwards;
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translate(calc((var(--x) - 50%) * var(--dir)), calc(var(--y) - 50% + 24px))
+      scale(0.8);
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+.leaving {
+  animation: leave var(--m-enter) forwards;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(calc((var(--x) - 50%) * var(--dir)), calc(var(--y) - 50%)) scale(0.8);
+  }
 }
 
 /* The next steps: basalt-ui's buttons in a row, the cards to decide on as one group after its label. */

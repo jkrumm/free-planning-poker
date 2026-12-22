@@ -9,7 +9,7 @@ import { cuesBetween, distribution, isConsensus } from '@fpp/room-core/view'
 import { useEffect, useRef, useState } from 'react'
 import type { Preferences, TableEffect } from './contract.ts'
 import { hapticTick } from './haptics.ts'
-import { CELEBRATE_AT } from './motion.ts'
+import { CELEBRATE_AT, LANDS_AT } from './motion.ts'
 import { playSound, unlockSound } from './sounds.ts'
 
 const GESTURES = ['pointerup', 'click', 'keydown'] as const
@@ -57,8 +57,15 @@ export function useFeel(
       // The last missing vote is heard as the ready cue alone.
       if ((cue === 'ready' && !ready) || (cue === 'voted' && ready)) continue
       if (cue === 'placed' && vibrating) hapticTick()
-      // The chime comes with the confetti, once the cards are gathered.
-      if (sounding) playSound(cue, cue === 'consensus' && !quiet ? CELEBRATE_AT / 1000 : 0)
+      // The chime comes with the confetti, once the cards are gathered; the decision's tone as its card lands.
+      const after = quiet
+        ? 0
+        : cue === 'consensus'
+          ? CELEBRATE_AT
+          : cue === 'decided'
+            ? LANDS_AT
+            : 0
+      if (sounding) playSound(cue, after / 1000)
       if (cue === 'consensus' && !quiet) setCheer(view.activity.current)
     }
   }, [view, effects, sounding, vibrating, quiet, quietUntil, now])

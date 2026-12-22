@@ -203,6 +203,24 @@ describe('cues', () => {
     expect(cuesBetween(revealed([five]), revealed([five]), [], ctx())).toEqual([])
   })
 
+  test('a decision the room makes after the reveal, and not the one a consensus makes by itself', () => {
+    const shown = revealed([five, five])
+    const decide = (view: View, label: string, decidedBy: 'settled' | 'agreed'): View => ({
+      ...view,
+      topics: view.topics.map((topic) => ({
+        ...topic,
+        final: { label, value: Number(label), decidedBy, round: view.activity.current },
+      })),
+    })
+    const settled = decide(shown, '5', 'settled')
+    expect(cuesBetween(shown, settled, [], ctx())).toEqual(['decided'])
+    expect(cuesBetween(settled, settled, [], ctx())).toEqual([])
+    expect(cuesBetween(settled, decide(shown, '8', 'settled'), [], ctx())).toEqual(['decided'])
+    expect(cuesBetween(shown, decide(shown, '5', 'agreed'), [], ctx())).toEqual([])
+    expect(cuesBetween(voted, settled, [], ctx())).toEqual(['reveal', 'consensus'])
+    expect(cuesBetween(shown, settled, [], ctx({ quietUntil: NOW + 1 }))).toEqual([])
+  })
+
   const others = four.seats
     .filter((one) => one.index !== four.self)
     .map((one) => ({ seat: one.index, card: null }))

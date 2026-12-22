@@ -10,6 +10,8 @@
  * each turn, home by 1360) and plays its one celebration from 900 to 1500. The table, the names and the card spots
  * never move. Nothing moves after 1.5 s.
  *
+ * A decision: the chosen card rises 24 px into the middle of the felt in 400 ms, its word with it. The votes stay.
+ *
  * A round that ends (vote again, next topic): its cards turn face down and go back to their seats in one short wave
  * (240 ms of starts, each card done 500 ms after its own), while the hand is dealt back.
  */
@@ -25,6 +27,9 @@ export const OUTCOME_AT = 700
 
 /** When the confetti and the chime of a consensus start, in ms after the round turned. */
 export const CELEBRATE_AT = 900
+
+/** When the card of a decision is as good as in its place (it takes 400 ms, most of the way early): its tone. */
+export const LANDS_AT = 180
 
 /** The wave of turning cards starts within this span, so 30 seats finish as fast as 6. */
 const WAVE = 360
@@ -52,6 +57,7 @@ export function motionVars(still: boolean) {
       flip: '0ms',
       lift: '0ms',
       enter: '0ms',
+      rise: '0ms',
       fast: '0ms',
     }
   return {
@@ -65,6 +71,8 @@ export function motionVars(still: boolean) {
     lift: 'var(--basalt-dur-slow) var(--basalt-ease)',
     /** Something that only appears: a line of text. */
     enter: 'var(--basalt-dur-base) var(--basalt-ease-enter)',
+    /** The card of a decision rising into the middle. */
+    rise: 'var(--basalt-dur-slow) var(--basalt-ease-enter)',
     /** A hover, a press. */
     fast: 'var(--basalt-dur-fast) var(--basalt-ease)',
   }
@@ -82,6 +90,8 @@ export const DELAY = {
   chart: (faces: readonly number[]) => beat(Math.max(0, ...faces)),
   /** The outcome line and the next steps. */
   outcome: beat(OUTCOME_AT),
+  /** The word under the card of a decision, so that it stands with it. */
+  word: beat(150),
   /** A card of the round that ended turning face down and going back to its seat, in table order, within 240 ms. */
   sweep: (order: number, seats: number) =>
     beat(seats <= 1 ? 0 : order * Math.min(24, 240 / (seats - 1))),
