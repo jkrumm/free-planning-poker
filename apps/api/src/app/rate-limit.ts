@@ -2,11 +2,12 @@
  * A sliding window of submissions per client and over all clients (v1's `feedback.ts`, kept: three per client and 30
  * overall within 10 minutes). A submission counts from the moment it is let through, whether or not its upstream then
  * answers, because it cost the upstream a call. In memory, per process: a restart or a second process starts empty,
- * and the overall cap is what bounds a client that forges its key.
+ * and the overall cap is what bounds a client that forges its key. A null client (`clientIp` in `ws/edge.ts` cannot
+ * tell it apart) meets the overall cap alone.
  */
 export type RateLimit = {
   /** Seconds until the client may try again, or undefined and the attempt is counted. */
-  readonly take: (client: string) => number | undefined
+  readonly take: (client: string | null) => number | undefined
 }
 
 const WINDOW_MS = 10 * 60 * 1000
@@ -36,11 +37,16 @@ export function createRateLimit(options: {
         if (kept.length === 0) byClient.delete(key)
         else byClient.set(key, kept)
       }
-      const mine = byClient.get(client) ?? []
-      const oldest = mine.length >= perClient ? mine[0] : all.length >= overall ? all[0] : undefined
+      const mine = client === null ? [] : (byClient.get(client) ?? [])
+      const oldest =
+        client !== null && mine.length >= perClient
+          ? mine[0]
+          : all.length >= overall
+            ? all[0]
+            : undefined
       if (oldest !== undefined) return Math.max(1, Math.ceil((oldest + windowMs - now) / 1000))
       all.push(now)
-      byClient.set(client, [...mine, now])
+      if (client !== null) byClient.set(client, [...mine, now])
       return undefined
     },
   }

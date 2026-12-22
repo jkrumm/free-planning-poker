@@ -1,0 +1,3 @@
+kind: Fixed
+body: 'Limits per client count an IPv6 network as one client. Self-hosted behind a proxy without CLIENT_IP_HEADER, everyone behind it no longer shares one limit; only the overall limits apply.'
+time: 2026-12-22T03:26:00+00:00

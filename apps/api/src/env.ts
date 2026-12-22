@@ -9,7 +9,7 @@ export type Env = {
   readonly origins: readonly string[]
   /**
    * The single-valued header the edge overwrites with the client's address (`CLIENT_IP_HEADER`, e.g.
-   * `cf-connecting-ip`); unset in development. Never `x-forwarded-for`: a client writes its first entry.
+   * `cf-connecting-ip`); unset in development, where only the overall caps apply. Never `x-forwarded-for`: a client writes its first entry.
    */
   readonly clientIpHeader: string | undefined
   /** The collector's base URL (`OTEL_EXPORTER_OTLP_ENDPOINT`); unset means no telemetry is exported. */

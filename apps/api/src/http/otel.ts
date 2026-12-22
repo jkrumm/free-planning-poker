@@ -9,7 +9,7 @@ import { foreignTo } from './messages.ts'
 
 export type BrowserLogsApi = {
   /** Seconds until the client may send again, or undefined and the request is counted. */
-  readonly take: (client: string) => number | undefined
+  readonly take: (client: string | null) => number | undefined
   readonly now: () => number
   readonly forward: (records: readonly BrowserRecord[]) => Promise<void>
 }
@@ -18,7 +18,7 @@ type Deps = {
   readonly api: BrowserLogsApi
   /** `ALLOWED_ORIGINS`: the one list the socket checks too. */
   readonly origins: ReadonlySet<string>
-  readonly client: (request: Request) => string
+  readonly client: (request: Request) => string | null
 }
 
 export function otelRoutes({ api, origins, client }: Deps) {

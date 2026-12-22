@@ -27,7 +27,7 @@ import {
   within,
 } from './edge.ts'
 
-type Data = { readonly id: ConnectionId; readonly room: RoomKey; readonly ip: string }
+type Data = { readonly id: ConnectionId; readonly room: RoomKey; readonly ip: string | null }
 
 /**
  * The async context of this module's import, outside every span. Bun calls `open` from inside `upgrade`: upgraded from

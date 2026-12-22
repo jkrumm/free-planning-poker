@@ -81,7 +81,7 @@ export const makeMessages = (options: MessagesOptions) =>
           }),
         )
 
-    const contact = (input: ContactInput, from: string) => {
+    const contact = (input: ContactInput, from: string | null) => {
       if (options.gateway === undefined)
         return Effect.succeed<SendResult>({ ok: false, error: 'unavailable' })
       const wait = contactLimit.take(from)
@@ -101,7 +101,7 @@ export const makeMessages = (options: MessagesOptions) =>
       })
     }
 
-    const feedback = (input: FeedbackInput, from: string) => {
+    const feedback = (input: FeedbackInput, from: string | null) => {
       if (options.door === undefined)
         return Effect.succeed<SendResult>({ ok: false, error: 'unavailable' })
       const wait = feedbackLimit.take(from)
