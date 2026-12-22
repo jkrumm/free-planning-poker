@@ -1,8 +1,10 @@
 title: "An iPhone's browser runs the room every night: the smoke journeys and the thumb tests in WebKit, and one picture with higher contrast"
 kind: chore
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [ci-lean]
+after: [ ci-lean ]
+issue: 9382
+outcome: done
 facts:
   why: "Every browser test names Chromium only. An iPhone runs WebKit. No test sets prefers-contrast, where the felt's text once turned dark on green."
   what: ".github/workflows/nightly.yml, e2e/suite/playwright.config.ts, apps/room/test/ui."
