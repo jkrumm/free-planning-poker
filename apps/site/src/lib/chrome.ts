@@ -1,8 +1,17 @@
-import type { SiteLink, SiteLinkGroup, SiteNavItem } from 'basalt-ui/static'
+import type { SiteLink, SiteLinkGroup, SiteNavItem, SiteNavMenu } from 'basalt-ui/static'
 import type { LandingLocale } from '../data/landing-languages.ts'
 import { strings, type ChromeStrings } from '../strings.en.ts'
 import type { Target } from './target.ts'
-import { localizedHref, withoutLocale, type PageIndex } from './translations.ts'
+import {
+  landingLanguages,
+  localePath,
+  localizedHref,
+  readPageIndex,
+  shownLocales,
+  withoutLocale,
+  type LandingLanguage,
+  type PageIndex,
+} from './translations.ts'
 
 /** What this build shows: each of these has a page only while its collection has an entry to show. */
 export type Visible = { blog: boolean; docs: boolean; glossary: boolean; vs: boolean }
@@ -43,6 +52,35 @@ export function headerLinks(
     local(pages.roadmap, path),
     ...(visible.blog ? [local(words.blog, path)] : []),
   ]
+}
+
+/**
+ * The header's language menu: the versions of the page at `path` this build has, each by its own name, the current one
+ * marked (which also opens the list in the phone menu). The item is the current language's code (EN, DE), so a visitor
+ * who landed on the wrong one finds it without reading the page. A page in one language has no menu.
+ */
+export function languageMenu(
+  path: string,
+  locale: LandingLocale,
+  target: Target,
+  title: string,
+  index: PageIndex = readPageIndex(),
+  languages: readonly LandingLanguage[] = landingLanguages,
+): SiteNavMenu | undefined {
+  const page = withoutLocale(path)
+  const shown = shownLocales(page, target, index, languages)
+  if (shown.length < 2) return undefined
+  const versions = languages.filter((language) => shown.includes(language.locale))
+  const current = versions.find((language) => language.locale === locale)
+  if (current === undefined) return undefined
+  const entries = versions.map((language) => ({
+    href: localePath(language.locale, page),
+    label: language.name,
+    ...(language === current ? { current: true } : {}),
+  }))
+  // The code, not the name: the names are too wide for a bar that also holds the search and the start button.
+  const code = current.locale.split('-')[0]!.toUpperCase()
+  return { label: code, menu: [{ title, entries }] }
 }
 
 export interface StackPart {

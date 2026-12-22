@@ -30,7 +30,6 @@ import { guideStrings } from '../../strings.guide.ts'
 import { landingStrings } from '../../strings.landing.ts'
 import Byline from '../byline.astro'
 import ChipNav from '../chip-nav.astro'
-import LanguageLinks from '../language-links.astro'
 import { landingMessages } from '../landing/catalogue.ts'
 import { Game } from '../landing/game.tsx'
 import { tableMessages } from '../landing/table-messages.ts'
@@ -171,7 +170,6 @@ const more = (slug: string) => pages.get(slug)
     <h1>{data.heading}</h1>
     <p>{data.description}</p>
     <Byline published={data.published} updated={data.updated} body={withGuideFigures(body)} />
-    <LanguageLinks />
     <ul class={s.fan} aria-hidden="true">{cast.map((label) => (<li><PlayingCard label={label} /></li>))}</ul>
   </header>
 

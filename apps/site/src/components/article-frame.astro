@@ -9,7 +9,6 @@ import { frameWords } from '../strings.frame.ts'
 import ArticleAction from './article-action.astro'
 import ArticleShot from './article-shot.astro'
 import Byline from './byline.astro'
-import LanguageLinks from './language-links.astro'
 import SectionNav from './section-nav.astro'
 
 interface Props {
@@ -65,8 +64,7 @@ const pageType = section === undefined || section === 'guides' ? 'guide' : secti
     related={related}
     relatedLabel={related === undefined ? undefined : strings.article.readNext}
   >
-    {byline && <Byline slot="meta" published={published} updated={updated} body={body} />}<LanguageLinks slot="meta" />
-    {section && <SectionNav slot="nav" section={section} current={current} />}
+    {byline && <Byline slot="meta" published={published} updated={updated} body={body} />}    {section && <SectionNav slot="nav" section={section} current={current} />}
     {/* Two slot names again: a page without an action passes none, so SiteArticle draws none. */}
     {action === true ? <ArticleAction slot="action" /> : <Fragment slot="none" />}
     <slot name="before" />

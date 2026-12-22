@@ -1,7 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 import { LANDING_LANGUAGES } from '../src/data/landing-languages.ts'
 import { landingStrings } from '../src/strings.landing.ts'
-import { canonicalOf, listFiles, metaOf, outputRoot, readText, visibleText } from './output.ts'
+import {
+  canonicalOf,
+  listFiles,
+  metaOf,
+  outputRoot,
+  readText,
+  visibleText,
+  withoutLanguageLinks,
+} from './output.ts'
 
 const origin = 'https://free-planning-poker.com'
 const german = LANDING_LANGUAGES.find((language) => language.locale === 'de')
@@ -146,7 +154,8 @@ describe('the documentation in German, in a build with German published', () => 
   })
 
   test('the English index lists no German page', async () => {
-    const index = await readText(root(), 'docs.html')
+    // The header's language menu links the German index.
+    const index = withoutLanguageLinks(await readText(root(), 'docs.html'))
     expect(index).not.toContain('href="/de/docs')
     expect(index).not.toContain('published-doc')
   })

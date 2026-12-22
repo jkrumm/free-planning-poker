@@ -4,7 +4,6 @@ import { SiteArticle } from 'basalt-ui/static'
 import { pageToc } from '../lib/toc.ts'
 import { localeOfPath } from '../lib/translations.ts'
 import { frameWords } from '../strings.frame.ts'
-import LanguageLinks from './language-links.astro'
 
 /**
  * The article frame of a page that is no article (contact, self-hosting, /data, the roadmap): the same h1, left edge
@@ -24,6 +23,5 @@ const strings = frameWords(localeOfPath(Astro.url.pathname.replace(/\.html$/, ''
 ---
 
 <SiteArticle title={title} toc={toc} tocLabel={toc === undefined ? undefined : strings.onThisPage} tocDepth={2}>
-  <LanguageLinks slot="meta" />
   <slot />
 </SiteArticle>

@@ -21,6 +21,7 @@ import {
   readText,
   realOutputs,
   textOf,
+  withoutLanguageLinks,
 } from './output.ts'
 
 const siteRoot = join(import.meta.dir, '..')
@@ -285,7 +286,8 @@ describe('the cluster guides', () => {
   test.each(guideClusters)(
     '%s answers one question first, links the pillar and its siblings, and is dated',
     async (id) => {
-      const html = await readText(beta, `guides/${id}.html`)
+      // The header's language menu names the page itself.
+      const html = withoutLanguageLinks(await readText(beta, `guides/${id}.html`))
       const source = readFileSync(clusterFile(id), 'utf8')
       const published = dayOf(source, 'published')
       const updated = dayOf(source, 'updated')
@@ -298,7 +300,7 @@ describe('the cluster guides', () => {
       // The section navigation marks the page itself; no other link leads back to it, the list of its languages aside.
       const marked = new RegExp(`<a href="/guides/${id}" aria-current="page"`, 'g')
       expect(html.match(marked)?.length).toBe(1)
-      const beside = html.replace(marked, '').replace(/<nav [^>]*data-languages[\s\S]*?<\/nav>/, '')
+      const beside = html.replace(marked, '')
       expect(beside).not.toContain(`href="/guides/${id}"`)
       const title = /^title: (.*)$/m.exec(source)?.[1] ?? ''
       // A comparison is the question as a reader types it, without the mark.

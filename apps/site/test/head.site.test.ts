@@ -50,7 +50,7 @@ describe.each(allOutputs)('the head of every page, build %s', (output) => {
 
 // The mark is decorative (empty alt), so the name stays the link's text.
 const brandMark =
-  /<a [^>]*href="[^"]*"[^>]*>\s*<img src="\/favicon\.svg" alt(?:="")? width="28" height="28"[^>]*>\s*[^<\s]/
+  /<a [^>]*href="[^"]*"[^>]*>\s*<img src="\/favicon\.svg" alt(?:="")? width="28" height="28"[^>]*>\s*(?:<span[^>]*>)?[^<\s]/
 
 const once = (html: string, pattern: RegExp) => [...html.matchAll(new RegExp(pattern, 'g'))].length
 
