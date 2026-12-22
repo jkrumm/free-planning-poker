@@ -9,6 +9,8 @@ import { join } from 'node:path'
 import { expectAccessible } from './axe.ts'
 import {
   ALL_CASES,
+  HEIGHTS,
+  layoutFor,
   nameOf,
   pullRequestCases,
   ROUND_STATES,
@@ -295,6 +297,8 @@ async function openKick(page: Page, item: Case) {
 /** A round whose scenario seats people who only watch: their card stands under the result, and loads after it. */
 function hasWatchers(item: Case): boolean {
   if (item.state.feature !== 'round') return false
+  // The narrow layout (a phone, held upright or on its side) draws no watchers' card in the table.
+  if (layoutFor(item.width, HEIGHTS[item.width]) === 'narrow') return false
   const scenario = ROUND_STATES[item.state.name]?.scenario
   return (SCENARIOS.find((one) => one.id === scenario)?.people.spectators.length ?? 0) > 0
 }
