@@ -12,7 +12,12 @@ import { createSpa } from '../src/http/spa.ts'
 import { startServer, type Started } from './contract/harness.ts'
 
 const SHELL =
-  '<!doctype html><title>shell</title><script type="module" src="/_room/assets/index-AbCd1234.js"></script>'
+  '<!doctype html><title>Free Planning Poker</title><meta property="og:title" content="Planning poker room" /><meta property="og:image" content="https://free-planning-poker.com/_room/link-preview.png" /><script type="module" src="/_room/assets/index-AbCd1234.js"></script>'
+const ORIGIN = 'https://rooms.example.com'
+const titled = (title: string) =>
+  SHELL.replace('<title>Free Planning Poker', () => `<title>${title}`)
+    .replace('content="Planning poker room"', () => `content="${title}"`)
+    .replace('https://free-planning-poker.com', ORIGIN)
 let dir = ''
 let server: Started
 let base = ''
@@ -27,7 +32,7 @@ beforeAll(async () => {
   writeFileSync(join(dir, 'favicon.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>')
   writeFileSync(join(dir, 'favicon.ico'), 'ico')
   // A trailing separator in the directory, as an operator may write it, serves as well.
-  const spa = createSpa(`${dir}/`)
+  const spa = createSpa(`${dir}/`, ORIGIN)
   if (spa === undefined) throw new Error('the fixture build has no shell')
   const port = await freePort()
   server = await startServer('bun', port, { spa })
@@ -40,7 +45,15 @@ afterAll(async () => {
 })
 
 test('a room address answers the shell, which is never cached', async () => {
-  for (const path of ['/room', '/room/', '/room/abc', '/room/new', '/room/team-alpha?embed=1']) {
+  const untitled = SHELL.replace('https://free-planning-poker.com', ORIGIN)
+  const pages = {
+    '/room': untitled,
+    '/room/': untitled,
+    '/room/new': untitled,
+    '/room/abc': titled('Join abc'),
+    '/room/team-alpha?embed=1': titled('Join team-alpha'),
+  }
+  for (const [path, page] of Object.entries(pages)) {
     const response = await fetch(base + path)
     expect(response.status).toBe(200)
     expect(response.headers.get('cache-control')).toBe('no-cache')
@@ -48,8 +61,39 @@ test('a room address answers the shell, which is never cached', async () => {
     expect(response.headers.get('content-security-policy')).toBe("frame-ancestors 'none'")
     // The room's address is its path: no request the page makes carries it as a Referer.
     expect(response.headers.get('referrer-policy')).toBe('no-referrer')
-    expect(await response.text()).toBe(SHELL)
+    expect(await response.text()).toBe(page)
   }
+})
+
+test('a room link names its room in the preview, from the address alone', async () => {
+  const page = async (path: string) => (await fetch(base + path)).text()
+  expect(await page('/room/482913')).toBe(titled('Join room 482913'))
+  // As the room itself reads an address: in lower case, a v1 one mapped.
+  expect(await page('/room/Team-Alpha')).toBe(titled('Join team-alpha'))
+  expect(await page('/room/Caf%C3%A9%20Berlin')).toBe(titled('Join cafe-berlin'))
+})
+
+test('nothing of a hostile address reaches the page', async () => {
+  const hostile = [
+    '"><script>alert(1)</script>',
+    '"onload="alert(1)',
+    "$&$`$'",
+    '</title><img src=x>',
+    'a&b<c>"d\'e',
+    '\u202Eevil',
+  ]
+  for (const text of hostile) {
+    const response = await fetch(`${base}/room/${encodeURIComponent(text)}`)
+    const page = await response.text()
+    const [title, ...rest] = [...page.matchAll(/<title>([^<]*)<\/title>/g)].map((match) => match[1])
+    expect(rest).toEqual([])
+    expect(title).toMatch(/^(Free Planning Poker|Join [a-z0-9-]{3,30})$/)
+    expect(page.match(/<script/g)).toHaveLength(1)
+    expect(page).not.toContain('<img')
+    expect(page.length).toBeLessThan(SHELL.length + 100)
+  }
+  // A broken escape is the plain page, not an error.
+  expect((await fetch(`${base}/room/%E0%A4%A`)).status).toBe(200)
 })
 
 test('a hashed file is cached as immutable, a file without a hash is not', async () => {
