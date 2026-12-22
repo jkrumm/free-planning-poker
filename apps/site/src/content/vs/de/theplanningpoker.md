@@ -1,7 +1,7 @@
 ---
 title: "Alternative zu The Planning Poker: Free Planning Poker"
 heading: "The Planning Poker und Free Planning Poker im Vergleich"
-description: "Grenzen, Konto, Cookies von The Planning Poker, mit Quelle und Lesedatum."
+description: "Grenzen, Konto und Cookies von The Planning Poker, mit Quelle und Lesedatum."
 published: 2026-12-11
 updated: 2026-12-22
 draft: false
