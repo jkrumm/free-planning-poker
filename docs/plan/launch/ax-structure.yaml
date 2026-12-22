@@ -1,0 +1,17 @@
+title: "The room by keyboard: one tab stop for the hand, a switch for the single keys, headings in order, and full chalk on the felt in light"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [ax-voice]
+# Until the design branches have landed: they edit the same files.
+gates:
+  - date: '2026-12-23'
+facts:
+  why: "From Reset to the end of the page a keyboard passes 21 stops, 9 of them in the hand. R resets everybody's round and N closes the topic by a single key that cannot be switched off (WCAG 2.1.4, level A). Felt text in light reads at 3.7:1."
+  what: "packages/table (hand, --chalk-soft), apps/room/src/shell/palette.tsx, apps/room/src/features/settings, the panels' headings and landmarks, apps/room/test/ui/axe.ts, docs/v9/UX.md section Accessibility, packages/i18n."
+  change: "1. The hand is one tab stop with arrow keys; digits keep working. 2. \"Keyboard shortcuts\" under This device, on by default; Cmd+K, Escape and Enter stay. 3. Card titles are h2, the panel icons lie in a landmark, the result is one region, no resize handles in the vote list. 4. Progress, average and Reset on the felt take the full chalk."
+  acceptance: |-
+    - At most 11 stops from Reset to the end; axe's moderate findings fail the interface tests.
+    - With the switch off, R and N do nothing.
+    - A pixel contrast test over the glow gives 4.5:1 in both schemes.
+    - `make check-fast` and `make ui-test` pass.
