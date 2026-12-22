@@ -6,6 +6,9 @@
  * `/docs`, which the site serves and this image does not: where no edge takes it first, it redirects to the public site.
  * Everything else is not this module's.
  *
+ * Text is compressed here, so an install with no compressing proxy in front sends it small. A hashed file is compressed
+ * once, on the first request for it, and the bytes are kept.
+ *
  * The shell carries the room's content policy: everything from this origin. Inline styles are allowed; of inline
  * scripts only the build's own run, each named by its hash.
  *
@@ -14,6 +17,8 @@
  */
 import { existsSync } from 'node:fs'
 import { join, normalize, resolve, sep } from 'node:path'
+import { promisify } from 'node:util'
+import { brotliCompress, constants, gzip } from 'node:zlib'
 import { parseV1Address } from '@fpp/room-core/types'
 
 export type Spa = (request: Request) => Promise<Response | undefined>
@@ -32,6 +37,48 @@ const ICONS = new Set(['/favicon.ico', '/favicon.svg'])
 const HASHED = /-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/
 
 const IMMUTABLE = 'public, max-age=31536000, immutable'
+
+/** The built files worth compressing; pictures and fonts already are. */
+const TEXT = /\.(js|css|html|svg|json)$/
+
+type Encoding = 'br' | 'gzip'
+
+const brotli = promisify(brotliCompress)
+const deflate = promisify(gzip)
+
+/** The encoding to answer in: brotli before gzip, none where the request takes neither or refuses it with `q=0`. */
+function encodingOf(request: Request): Encoding | undefined {
+  const accepted = (request.headers.get('accept-encoding') ?? '')
+    .split(',')
+    .map((part) => part.trim().toLowerCase().split(';'))
+    .filter(([, weight]) => !/^\s*q=0(\.0*)?$/.test(weight ?? ''))
+    .map(([name]) => name)
+  return (['br', 'gzip'] as const).find((encoding) => accepted.includes(encoding))
+}
+
+/** Off the event loop. `quality` is brotli's: high for a file that is kept, low for a page made per request. */
+function compress(data: Uint8Array | string, encoding: Encoding, quality: number) {
+  return encoding === 'br'
+    ? brotli(data, { params: { [constants.BROTLI_PARAM_QUALITY]: quality } })
+    : deflate(data)
+}
+
+/** A body as it is sent: the headers say how it is encoded, and a HEAD says the same as its GET. */
+function reply(
+  request: Request,
+  body: Uint8Array | string | Bun.BunFile,
+  headers: Record<string, string>,
+  encoding?: Encoding,
+): Response {
+  if (encoding !== undefined) {
+    headers['content-encoding'] = encoding
+    headers['content-length'] = String((body as Uint8Array).byteLength)
+  }
+  return new Response(
+    request.method === 'HEAD' ? null : (body as Uint8Array<ArrayBuffer> | string),
+    { headers },
+  )
+}
 
 const notFound = () =>
   new Response('not found', { status: 404, headers: { 'cache-control': 'no-store' } })
@@ -90,16 +137,34 @@ export function createSpa(dir: string, origin?: string): Spa | undefined {
   const shell = join(base, 'index.html')
   if (!existsSync(shell)) return undefined
   const root = base + sep
+  // By encoding and path; bounded by the files of the build, which never change under one process.
+  const kept = new Map<string, Promise<Uint8Array>>()
+  const compressedFile = (path: string, encoding: Encoding) => {
+    const key = `${encoding} ${path}`
+    const found = kept.get(key)
+    if (found !== undefined) return found
+    const made = Bun.file(path)
+      .bytes()
+      .then((data) => compress(data, encoding, 9))
+    kept.set(key, made)
+    // A read that failed is tried again on the next request.
+    made.catch(() => kept.delete(key))
+    return made
+  }
   const serveFile = async (request: Request, path: string) => {
     const file = Bun.file(path)
     if (!(await file.exists())) return notFound()
-    return new Response(request.method === 'HEAD' ? null : file, {
-      headers: {
-        'content-type': file.type,
-        'cache-control': HASHED.test(path) ? IMMUTABLE : 'no-cache',
-        'x-content-type-options': 'nosniff',
-      },
-    })
+    const hashed = HASHED.test(path)
+    const headers: Record<string, string> = {
+      'content-type': file.type,
+      'cache-control': hashed ? IMMUTABLE : 'no-cache',
+      'x-content-type-options': 'nosniff',
+    }
+    if (!hashed || !TEXT.test(path)) return reply(request, file, headers)
+    headers['vary'] = 'accept-encoding'
+    const encoding = encodingOf(request)
+    if (encoding === undefined) return reply(request, file, headers)
+    return reply(request, await compressedFile(path, encoding), headers, encoding)
   }
   return async (request) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') return undefined
@@ -107,15 +172,17 @@ export function createSpa(dir: string, origin?: string): Spa | undefined {
     if (DOCS.test(pathname)) return Response.redirect(PUBLIC_SITE + pathname, 302)
     if (SHELL.test(pathname)) {
       const page = shellFor(await Bun.file(shell).text(), pathname, origin)
-      return new Response(request.method === 'HEAD' ? null : page, {
-        headers: {
-          'content-type': 'text/html; charset=utf-8',
-          'cache-control': 'no-cache',
-          'content-security-policy': policyOf(page),
-          'referrer-policy': 'no-referrer',
-          'x-content-type-options': 'nosniff',
-        },
-      })
+      const headers = {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-cache',
+        'content-security-policy': policyOf(page),
+        'referrer-policy': 'no-referrer',
+        'x-content-type-options': 'nosniff',
+        vary: 'accept-encoding',
+      }
+      const encoding = encodingOf(request)
+      if (encoding === undefined) return reply(request, page, headers)
+      return reply(request, await compress(page, encoding, 4), headers, encoding)
     }
     if (ICONS.has(pathname)) return serveFile(request, join(base, pathname))
     if (!pathname.startsWith(ASSET_PREFIX)) return undefined
