@@ -428,7 +428,9 @@ const LONGEST_DECK = Array.from({ length: 20 }, (_, nth) => ({
   value: nth + 1,
 }))
 
-test('thumb: a 20-card deck on its side, every card a tap away', async ({ room }) => {
+test('thumb: a 20-card deck on its side, every card a tap away', async ({ room, browserName }) => {
+  // Safe-area insets are set over CDP, which only Chromium has: WebKit holds the flat screen alone.
+  const cdpInsets = browserName === 'chromium'
   const { seats, slug } = await room(1, { contextOptions: TOUCH })
   const { page } = seats[0]!
   await page.setViewportSize(LANDSCAPE[0])
@@ -444,15 +446,19 @@ test('thumb: a 20-card deck on its side, every card a tap away', async ({ room }
     await expect(cards).toHaveCount(22)
     // The next step takes a tap only once somebody voted.
     await operator.vote('5')
-    const cdp = await page.context().newCDPSession(page)
+    const cdp = cdpInsets ? await page.context().newCDPSession(page) : undefined
     // The whole height of the screen, and what a browser's own bar leaves of it.
     for (const [height, insets] of [
       [390, {}],
-      [390, INSETS],
-      [340, INSETS],
+      ...(cdpInsets
+        ? ([
+            [390, INSETS],
+            [340, INSETS],
+          ] as const)
+        : ([[340, {}]] as const)),
     ] as const) {
       await page.setViewportSize({ width: LANDSCAPE[0].width, height })
-      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets })
+      await cdp?.send('Emulation.setSafeAreaInsetsOverride', { insets })
       await settle(page)
       const name = `${height} ${'left' in insets ? 'with insets' : 'flat'}`
       // The hand may scroll in its box; the next step under it stays where it is.
@@ -474,7 +480,12 @@ test('thumb: a 20-card deck on its side, every card a tap away', async ({ room }
 
 test('thumb: on its side, the notch at the left clears the bar, the strip and every plate', async ({
   room,
+  browserName,
 }) => {
+  test.skip(
+    browserName !== 'chromium',
+    'safe-area insets are set over CDP, which only Chromium has',
+  )
   const set = await stage(room, scenario('9-voting'), { contextOptions: TOUCH })
   try {
     const { page } = set.viewer

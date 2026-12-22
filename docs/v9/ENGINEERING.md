@@ -132,6 +132,7 @@ The decisions behind the pipeline, each with its reason:
 - the outage test with Postgres down for 60 s
 - the whole matrix of the polish suite: about a thousand screens
 - the interface tests with the whole language sweep (`UI_SWEEP=full`)
+- the `@smoke` journeys and the thumb cases in Playwright's WebKit, the engine of an iPhone's browser
 - the Lighthouse lab budgets of the site and of the room shell; a pull request holds the size budgets
 
 A scheduled run is best effort on GitHub, so nothing depends on it having run. A red nightly is a signal to the factory, not a merge blocker.

@@ -135,6 +135,9 @@ export async function stage(
       }
     }
     await expectSeated(viewer.page, joins.length)
+    // A new room says that its invite link was copied, over the strip for a few seconds, where the browser allowed the
+    // copy (WebKit does, headless Chromium does not): the screen is measured without it.
+    await expect(viewer.page.getByTestId('room-notice')).toHaveCount(0)
     // Every vote is on the felt before anything is measured. A card still on its way there stretches the felt and its own
     // box, and `settle` can only wait for an animation that has started.
     const sinceRevote = actions.slice(actions.findLastIndex((action) => action.do === 'revote') + 1)
