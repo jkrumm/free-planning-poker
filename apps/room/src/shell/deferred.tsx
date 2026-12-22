@@ -27,7 +27,9 @@ const firstFailure = (): unknown => failures.values().next().value
  */
 export function watchChunkFailures(page: EventTarget): void {
   page.addEventListener('vite:preloadError', (event) => {
-    failures.set(event, (event as Event & { readonly payload: unknown }).payload)
+    // By the error itself: a part that asked for the chunk takes the entry over, and drops it when a later try succeeds.
+    const { payload } = event as Event & { readonly payload: object }
+    failures.set(payload, payload)
     changed()
   })
 }
@@ -54,6 +56,7 @@ export function deferred<
     } catch (error) {
       // The next one to want it asks again.
       loading = undefined
+      failures.delete(error as object)
       failures.set(self, error)
       changed()
     }
