@@ -41,8 +41,8 @@ Measured on 2026-12-07 on the development host.
 
 | Budget | Now | Limit | Headroom |
 |-|-|-|-|
-| Room entry JavaScript (2026-12-22, modules shared by 16 and more merged, the room's rules and basalt-ui's first-seat parts one chunk each, `apps/room/vite.config.ts`) | 162.74 kB | 180 kB | 17.26 kB |
-| Room JavaScript before the first seat (2026-12-22, the same build, the join screen's table included; 308.33 kB with the groups as they were) | 293.72 kB | 300 kB | 6.28 kB |
+| Room entry JavaScript (2026-12-22, modules shared by 16 and more merged, the room's rules and basalt-ui's first-seat parts one chunk each, `apps/room/vite.config.ts`) | 162.90 kB | 180 kB | 17.10 kB |
+| Room JavaScript before the first seat (2026-12-22, the same build, the join screen's table included; 308.33 kB with the groups as they were) | 293.89 kB | 300 kB | 6.11 kB |
 | Before that: room entry JavaScript (2026-12-11, modules shared by 15 and more merged and the popup libraries one chunk, `apps/room/vite.config.ts`; one catalogue chunk per language) | 162.89 kB | 180 kB | 17.11 kB |
 | Before that: room JavaScript before the first seat (2026-12-11, the same build; 298.63 kB with a chunk per catalogue file and popup module, 295.24 kB with the catalogues alone merged) | 291.22 kB | 300 kB | 8.78 kB |
 | Site JavaScript, largest page (landing, with analytics) | 7.42 kB | 12 kB | 4.58 kB |
