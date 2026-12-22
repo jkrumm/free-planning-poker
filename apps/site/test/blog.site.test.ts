@@ -15,7 +15,6 @@ const betaPosts = [
   'how-long-should-a-planning-poker-round-take',
   'how-to-estimate-a-story-you-do-not-understand',
   'is-agile-dead',
-  'story-points-vs-hours',
   'team-never-agrees-on-an-estimate',
   'why-still-estimate',
 ]
@@ -80,18 +79,8 @@ describe('fixture content, beta build', () => {
 })
 
 describe('real content', () => {
-  // Two posts are published; the argued posts and the tracker how-to wait for the owner's read, all drafts.
-  const publishedPosts = [
-    'how-long-should-a-planning-poker-round-take',
-    'team-never-agrees-on-an-estimate',
-  ]
-  const draftPosts = [
-    'is-agile-dead',
-    'estimate-jira-tickets-with-planning-poker',
-    'how-to-estimate-a-story-you-do-not-understand',
-    'why-still-estimate',
-    'story-points-vs-hours',
-  ]
+  const publishedPosts = betaPosts
+  const draftPosts: string[] = []
 
   test('production has the published posts, their index entries and feed items, and no draft', async () => {
     const root = outputRoot('production')

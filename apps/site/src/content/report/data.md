@@ -2,7 +2,8 @@
 title: 'A year of planning poker in figures'
 description: 'How often teams agree, which cards are played and how long an estimation round takes: aggregate figures from the rounds played on Free Planning Poker.'
 published: 2026-12-03
-draft: true
+updated: 2026-12-22
+draft: false
 ---
 
 ## Method
@@ -20,7 +21,6 @@ Version 1 did not record which cards a round held. It did record single estimati
 - **A round** is one reveal. A topic that is voted on again counts as another round.
 - **Agreement** means everyone who voted played the same card. It is counted over rounds with at least two votes, because one voter cannot disagree. The live statistics page counts every round, so its consensus rate differs.
 - **Duration** runs from the start of the round to the reveal; for version 1 it is the duration version 1 stored. Rounds under one second or over an hour are left out, as a table left open is not a discussion.
-- **Weekdays and hours** are those of the reveal in UTC, not the team's local time.
 
 ### What is left out
 

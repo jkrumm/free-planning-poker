@@ -2,35 +2,26 @@ import { describe, expect, test } from 'bun:test'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import figures from '../src/data/figures.json'
-import { allOutputs, listFiles, metaOf, outputRoot, readText, visibleText } from './output.ts'
+import { allOutputs, metaOf, outputRoot, readText, visibleText } from './output.ts'
 import { jsonLdBlocks, schemaProblems } from './schema.ts'
 
-// /data is a draft until the owner removes the flag: beta builds it, production holds nothing of it.
-const production = allOutputs.filter((output) => output.endsWith('production'))
-const beta = allOutputs.filter((output) => output.endsWith('beta'))
+// /data is published: every build holds it. It opens with its findings and prints no table by hour or weekday.
 const repository = join(import.meta.dir, '..', '..', '..')
 
-describe.each(production)('the yearly figures in %s', (output) => {
-  test('no file, no link and no sitemap entry of /data', async () => {
-    const root = outputRoot(output)
-    const files = await listFiles(root)
-    expect(files.filter((file) => /(^|\/)data(\.|\/)/.test(file))).toEqual([])
-    const naming = []
-    for (const file of files.filter((name) => /\.(html|xml|txt|json|md)$/.test(name))) {
-      const text = await readText(root, file)
-      if (/(href="|\.com)\/data(\.json)?(?![\w/-])/.test(text)) naming.push(file)
-    }
-    expect(naming).toEqual([])
-  })
-})
-
-describe.each(beta)('the yearly figures in %s', (output) => {
+describe.each(allOutputs)('the yearly figures in %s', (output) => {
   const page = () => readText(outputRoot(output), 'data.html')
 
-  test('is built as a draft and linked from the statistics page', async () => {
+  test('is built, indexable and linked from the statistics page', async () => {
     const root = outputRoot(output)
-    expect(metaOf(await page(), 'robots')).toBe('noindex, nofollow')
+    expect(metaOf(await page(), 'robots')).toBe('index, follow')
     expect(await readText(root, 'analytics.html')).toContain('href="/data"')
+  })
+
+  test('opens with its findings, the method after them, and no table by hour or weekday', async () => {
+    const text = visibleText(await page())
+    expect(text.indexOf('How often teams agree')).toBeLessThan(text.indexOf('A figure is shown'))
+    expect(text).not.toContain('Rounds by weekday')
+    expect(text).not.toContain('Rounds by hour')
   })
 
   test('carries valid Dataset and Article data, and serves the file it names', async () => {
@@ -54,7 +45,12 @@ describe.each(beta)('the yearly figures in %s', (output) => {
     const linked = [...html.matchAll(/href="[^"]*\/blob\/master\/([^"]+\.sql)"/g)].map(
       (match) => match[1] ?? '',
     )
-    expect(linked.toSorted()).toEqual(figures.figures.map((figure) => figure.query).toSorted())
+    expect(linked.toSorted()).toEqual(
+      figures.figures
+        .filter((figure) => figure.id !== 'hours')
+        .map((figure) => figure.query)
+        .toSorted(),
+    )
     expect(linked.filter((query) => !existsSync(join(repository, query)))).toEqual([])
   })
 
