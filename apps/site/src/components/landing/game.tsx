@@ -310,9 +310,11 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
     [tell, open, self, nth],
   )
 
+  // Playing by itself the demo announces nothing: its table's lines stay quiet until a visitor takes over.
   const preferences: Preferences = {
     calm: true,
     reducedMotion: still,
+    quiet: auto === true && mode !== 'own',
     sound: false,
     theme: 'light',
   }
