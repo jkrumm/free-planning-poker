@@ -12,11 +12,44 @@ import { homedir, tmpdir } from 'node:os'
 import { extname, join, resolve } from 'node:path'
 import { cpuSlowdown, FASTEST, SLOWEST } from './calibration'
 import { asEdge } from './edge'
-import config from './lighthouserc.cjs'
+import load from './lighthouserc.cjs'
+import line from './lighthouserc.line.cjs'
 
 const root = resolve(import.meta.dir, '../..')
 const lhci = join(root, 'node_modules/.bin/lhci')
-const rc = join(import.meta.dir, 'lighthouserc.cjs')
+
+/** The two passes: each its configuration file and, for a URL's path, the limit of each figure it holds. */
+type Pass = {
+  readonly name: 'simulated' | 'slowed line'
+  readonly rc: string
+  readonly limits: (url: string) => Readonly<Record<string, Assertion>>
+  /** What the desktop preset needs beside it in this pass. */
+  readonly desktop: readonly string[]
+}
+type Assertion = (typeof load.ci.assert.assertions)['largest-contentful-paint']
+
+const PASSES: readonly Pass[] = [
+  {
+    name: 'simulated',
+    rc: join(import.meta.dir, 'lighthouserc.cjs'),
+    limits: () => load.ci.assert.assertions,
+    desktop: [],
+  },
+  {
+    name: 'slowed line',
+    rc: join(import.meta.dir, 'lighthouserc.line.cjs'),
+    limits: (url) =>
+      line.ci.assert.assertMatrix.find((each) => new RegExp(each.matchingUrlPattern).test(url))
+        ?.assertions ?? {},
+    // The preset names a simulated line only (40 ms, 10 Mbit/s): the really slowed one gets those figures with the
+    // factors Lighthouse applies to its mobile line.
+    desktop: [
+      '--settings.throttling.requestLatencyMs=150',
+      '--settings.throttling.downloadThroughputKbps=9216',
+      '--settings.throttling.uploadThroughputKbps=9216',
+    ],
+  },
+]
 
 /** The newest bundled headless shell in Playwright's cache. */
 function headlessShell(): string {
@@ -152,7 +185,7 @@ async function room(): Promise<Target> {
   return { origin, profiles: [{ name: 'mobile', paths: ['/room', `/room/${slug}`] }], stop }
 }
 
-async function lighthouse(args: string[], cwd: string): Promise<number> {
+async function lighthouse(args: string[], cwd: string, rc: string): Promise<number> {
   const run = Bun.spawn([lhci, ...args, `--config=${rc}`], {
     cwd,
     env,
@@ -192,7 +225,7 @@ const median = (values: number[]) =>
 /** The flag that slows this host's CPU to the lab's phone, from the benchmark index of three runs of one page. */
 async function calibrate(url: string): Promise<string> {
   const directory = await mkdtemp(join(work, 'calibration-'))
-  const collected = await lighthouse(['collect', `--url=${url}`], directory)
+  const collected = await lighthouse(['collect', `--url=${url}`], directory, PASSES[0]!.rc)
   if (collected !== 0) throw new Error(`lhci collect (calibration) exited ${collected}`)
   const speed = median(
     (await reportsIn(directory)).map((each) => each.environment?.benchmarkIndex ?? Number.NaN),
@@ -206,23 +239,25 @@ async function calibrate(url: string): Promise<string> {
 }
 
 /** Each URL's medians beside their limits, with the element behind a figure that is over. */
-async function report(directory: string, profile: string): Promise<void> {
+async function report(directory: string, profile: string, pass: Pass): Promise<void> {
   const reports = await reportsIn(directory)
   for (const url of new Set(reports.map((each) => each.requestedUrl))) {
     const runs = reports.filter((each) => each.requestedUrl === url)
     const path = new URL(url).pathname
     const over: string[] = []
-    const figures = METRICS.map(([audit, label, format]) => {
+    const limits = pass.limits(url)
+    const figures = METRICS.flatMap(([audit, label, format]) => {
+      const limit = limits[audit]?.[1].maxNumericValue
+      if (limit === undefined) return []
       const value = median(runs.map((each) => each.audits[audit]?.numericValue ?? Number.NaN))
-      const limit = config.ci.assert.assertions[audit][1].maxNumericValue
       if (!(value <= limit)) over.push(label)
-      return `${label} ${format(value)} / limit ${format(limit)}${value <= limit ? '' : ' OVER'}`
+      return [`${label} ${format(value)} / limit ${format(limit)}${value <= limit ? '' : ' OVER'}`]
     })
     // The host's speed as Lighthouse measured it and the slowdown the run applied, as the report itself records it.
     const speed = Math.round(runs[0]?.environment?.benchmarkIndex ?? Number.NaN)
     const slowdown = runs[0]?.configSettings?.throttling?.cpuSlowdownMultiplier
     console.log(
-      `lighthouse ${profile} ${path} (median of ${runs.length}, benchmark ${speed}, CPU ${slowdown}x): ${figures.join(', ')}`,
+      `lighthouse ${pass.name} ${profile} ${path} (median of ${runs.length}, benchmark ${speed}, CPU ${slowdown}x): ${figures.join(', ')}`,
     )
     if (over.includes('LCP')) {
       const node = runs[0]?.audits['lcp-breakdown-insight']?.details?.items?.find(
@@ -246,21 +281,25 @@ let failed = false
 try {
   const first = `${target.origin}${target.profiles[0]?.paths[0] ?? '/'}`
   const calibrated = await calibrate(first)
-  for (const profile of target.profiles) {
-    const directory = await mkdtemp(join(work, `${profile.name}-`))
-    const collected = await lighthouse(
-      [
-        'collect',
-        ...profile.paths.map((path) => `--url=${target.origin}${path}`),
-        // The desktop preset slows no CPU, so there is nothing to calibrate.
-        profile.name === 'desktop' ? '--settings.preset=desktop' : calibrated,
-      ],
-      directory,
-    )
-    if (collected !== 0) throw new Error(`lhci collect (${profile.name}) exited ${collected}`)
-    await report(directory, profile.name)
-    if ((await lighthouse(['assert'], directory)) !== 0) failed = true
-  }
+  for (const pass of PASSES)
+    for (const profile of target.profiles) {
+      const directory = await mkdtemp(join(work, `${profile.name}-`))
+      const collected = await lighthouse(
+        [
+          'collect',
+          ...profile.paths.map((path) => `--url=${target.origin}${path}`),
+          // The desktop preset slows no CPU, so there is nothing to calibrate.
+          ...(profile.name === 'desktop'
+            ? ['--settings.preset=desktop', ...pass.desktop]
+            : [calibrated]),
+        ],
+        directory,
+        pass.rc,
+      )
+      if (collected !== 0) throw new Error(`lhci collect (${profile.name}) exited ${collected}`)
+      await report(directory, profile.name, pass)
+      if ((await lighthouse(['assert'], directory, pass.rc)) !== 0) failed = true
+    }
 } finally {
   await target.stop()
   await rm(work, { recursive: true, force: true })

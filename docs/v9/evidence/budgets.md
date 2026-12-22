@@ -10,12 +10,15 @@ The speed targets that fail a pull request. `make budgets` runs all of them and 
 | Room JavaScript before the name field | 200 kB gzip | the same | the same |
 | Room JavaScript before the first seat | 305 kB gzip | the same | the same |
 | A site page's JavaScript outside islands | 12 kB gzip | size-limit, `apps/site/.size-limit.js` (`make size-site`) | job `site`, inside `make site` |
-| Site lab run: `/`, `/guide`, `/self-hosting` (mobile), `/` (desktop) | LCP 2000 ms, CLS 0.1, TBT 200 ms | Lighthouse CI, `scripts/budgets/lighthouserc.cjs` (`make lab-site`) | `nightly.yml`, job `lab-site` |
-| Room shell lab run: `/room`, `/room/<a room just made>` (mobile) | the same | the same (`make lab-room`) | `nightly.yml`, job `lab-room` |
+| A site page's first paint: its HTML, blocking stylesheets and preloaded fonts | 100 KiB gzip | `apps/site/test/budget.site.test.ts` (`make site`) | job `site`, inside `make site` |
+| Site lab run: `/`, `/guide`, `/self-hosting` (mobile), `/` (desktop) | simulated: LCP 2000 ms, CLS 0.1, TBT 200 ms; slowed line: LCP 2000 ms, CLS 0.1 | Lighthouse CI, `scripts/budgets/lighthouserc.cjs` and `lighthouserc.line.cjs` (`make lab-site`) | `nightly.yml`, job `lab-site` |
+| Room shell lab run: `/room`, `/room/<a room just made>` (mobile) | simulated: the same; slowed line: LCP 8500 ms, CLS 0.1 | the same (`make lab-room`) | `nightly.yml`, job `lab-room` |
 
 kB are thousands of bytes.
 
 ## What counts
+
+- **A site page's first paint.** The HTML as served (islands and language links included), every `<link rel="stylesheet">` but a print one, and every preloaded font, each gzipped. A font the stylesheet only names loads after the paint and does not count. The limit is meant to be 90 KiB. It stands at 100 because the largest page (the Chinese landing page) measured 96.7 kB on 2026-12-22, part of it utility rules of basalt-ui that no page uses.
 
 - **Room entry.** The shell's module script and every chunk it preloads (`apps/room/scripts/budget.ts`), 20 files today. A route (the room's holds the feature registry), a language's catalogue and the table load on demand and are not counted. A heavy import into the room's own chunks is the next gate's.
 - **To the first seat.** The entry, then the room's route (which holds the feature registry), the table's route, the table and the English catalogue, each with its static imports (`firstSeatFiles` in `apps/room/scripts/budget.ts`, from Vite's manifest), 49 files today. The join screen is counted too, though a device with a name never draws it. What a feature does not draw with the first seat (panels, settings, sheets, the command palette, dialogs) is a chunk behind `deferred` (`apps/room/src/shell/deferred.tsx`): fetched after the table is drawn. The figure is of the static graph at a phone's width, so a `deferred` part drawn with the first seat loads unseen: from 1100 px the panels are, and neither gate counts them.
@@ -25,6 +28,23 @@ kB are thousands of bytes.
 ## Lab profile
 
 Lighthouse's default mobile profile: a mid-range phone (412 x 823 px at 1.75 device pixels) on simulated slow 4G (150 ms round trip, 1.6 Mbit/s) with the CPU slowed four times on a host of benchmark index 3500 and in proportion on any other (below), in Playwright's headless shell. The landing page also runs with Lighthouse's desktop preset. Each URL runs three times and the median of each figure is held to its limit. The site is served from `apps/site/dist/beta`, the room from the API image and `deploy/compose.yml`. Both lab servers gzip text, as the public host's edge does (`scripts/budgets/edge.ts`): the API itself compresses nothing.
+
+## Two passes: simulated and slowed line
+
+Every URL runs twice. The simulated pass loads the page unthrottled and computes what a slow phone would have seen. On 2026-12-22 it reported 909 ms for `/guide`, where a really slowed line measured 1.7 s, so it did not see that the preloaded fonts delayed every page. The slowed-line pass slows the line and the CPU for real (Chrome's DevTools throttling): 562.5 ms added to each request and 1.47 Mbit/s down, Lighthouse's figures for the same slow 4G; the desktop run takes 150 ms and 9.2 Mbit/s. It holds LCP and CLS. It holds no blocking time: on a really slowed line the landing page's demo, which plays by itself, keeps the CPU busy, and on one hosted runner in ten (benchmark 3873, slowed 4.67 times) Lighthouse never found a quiet window and had no figure. Where it had one, the landing page's was 298 to 378 ms (nine runs) against the simulated 4 ms.
+
+Ten runs on hosted runners (`ubuntu-24.04`, run 51152183521, 2026-12-22), each the median of three loads:
+
+| Slowed line | LCP, ten medians | CLS | Limit on LCP |
+|-|-|-|-|
+| `/` mobile | 1672 to 1706 ms | 0.002 | 2000 ms |
+| `/guide` | 1622 to 1656 ms | 0.038 | 2000 ms |
+| `/self-hosting` | 1515 to 1552 ms | 0.014 | 2000 ms |
+| `/` desktop | 522 to 665 ms | 0.006 | 2000 ms |
+| `/room` | 7823 to 7868 ms | 0.011 | 8500 ms |
+| `/room/<fresh slug>` | 6559 to 6592 ms | 0.001 | 8500 ms |
+
+The room's figures are far above the site's because its lab serves the image as users self-host it, which compresses nothing.
 
 ## The CPU slowdown
 
@@ -91,7 +111,7 @@ The room's two figures are of the build. In a browser (Chromium against a local 
 
 ## Time in CI
 
-The size gates take under a second each. Job `site` grew from 67 to 81 s to 183 to 187 s with the twelve lab runs, and job `lab-room` takes 104 to 128 s beside the two end-to-end shards of that time. Neither is on the longest path of a run, which is job `ui` (705 to 963 s on 2026-12-07), so a pull request's wall clock does not move. That clock was already 15 to 20 minutes, over the 8 minutes of `../ENGINEERING.md`, Targets.
+The size gates take under a second each. Job `site` grew from 67 to 81 s to 183 to 187 s with the twelve lab runs, and job `lab-room` takes 104 to 128 s beside the two end-to-end shards of that time. The lab jobs are nightly only; the slowed-line pass doubles their runs, to about five minutes for `lab-site`. Neither is on the longest path of a run, which is job `ui` (705 to 963 s on 2026-12-07), so a pull request's wall clock does not move. That clock was already 15 to 20 minutes, over the 8 minutes of `../ENGINEERING.md`, Targets.
 
 ## What it replaced
 
