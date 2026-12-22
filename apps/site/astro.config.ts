@@ -37,7 +37,7 @@ export default defineConfig({
   compressHTML: true,
   server: { port: 7738, allowedHosts },
   // A CSS module's class is a short hash, not its name, file and line: the landing page names about a hundred of them
-  // and its HTML has 13 kB gzip, slot content included (test/budget.site.test.ts).
+  // and its HTML has a gzip budget, slot content included (test/budget.site.test.ts).
   // Dev only: the factory's marks listener (the toolbar and its submit path), same origin through the dev server.
   vite: {
     css: { modules: { generateScopedName: '_[hash:base64:6]' } },

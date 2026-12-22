@@ -1,0 +1,146 @@
+---
+title: "O Agile morreu?"
+description: "O rótulo cansou e os rituais somem, mas lotes pequenos, feedback rápido e dimensionar junto não: guarde a conversa que acha trabalho oculto."
+published: 2026-12-19
+updated: 2026-12-22
+figure: split
+questions:
+  - question: "Planning poker não é só um ritual do Scrum?"
+    answer: "Não. James Grenning o descreveu em 2002 para o planejamento de releases. Precisa de uma história e algumas cartas, não de sprints nem papéis."
+  - question: "Se toda história é pequena, para que estimar?"
+    answer: "Talvez nem precise. Uma rodada vale o tempo em histórias que ainda não são pequenas ou que ninguém consegue dimensionar de cara."
+  - question: "Um experimento pequeno basta?"
+    answer: "Não. Ele mostra um mecanismo, trabalho esquecido aparecendo em grupo, não o tamanho dele. Faça uma rodada e veja o que o seu time encontra."
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import ArticleBars from '../../../components/article-bars.astro'
+import ArticleShot from '../../../components/article-shot.astro'
+import post from '../../../data/posts/is-agile-dead.json'
+
+export const fmt = createFormat({ locale: 'pt-BR' })
+export const percent = (value) => `${value}%`
+export const hours = (value) => `${fmt.number(value)} h`
+export const [scrumThen, scrumNow, hybrid] = post.adoption.rows.map((row) => row.value)
+export const [alone, together] = post.estimates.rows.map((row) => row.hours)
+export const groupSize = post.estimates.participants / post.estimates.groups
+export const claims = [
+  "Fica com os valores, abandona a palavra.",
+  "Venceu como rótulo, falhou na prática.",
+  "O processo veio antes das pessoas; retomem a palavra.",
+  "A IA muda as ferramentas, não a necessidade de se adaptar.",
+  "As ideias seguem vivas com outros nomes.",
+]
+export const adoption = [
+  "Times usando Scrum, State of Agile 2022",
+  "Times usando Scrum, State of Agile 2024",
+  "Modelos híbridos, misturados ou caseiros, 18º relatório",
+]
+export const groups = [
+  "Times de elite",
+  "Times de baixo desempenho",
+]
+export const reported = [
+  "Menos de um dia",
+  "De um a seis meses",
+]
+export const estimates = [
+  "Média de 20 estimativas individuais",
+  "Média de 5 estimativas em grupo",
+]
+
+<Lead>
+  O Agile como rótulo cansou, e as cerimônias montadas em volta dele estão morrendo. O Agile como ideia, não. Lotes pequenos, feedback rápido e um time que dimensiona o trabalho junto continuam de pé. Largue os rituais que ninguém usa. Guarde a única conversa que acha trabalho escondido, que é exatamente o que é uma rodada de planning poker.
+</Lead>
+
+## O rótulo está gasto
+
+"O Agile morreu" vem sendo escrito desde pelo menos 2014. Dave Thomas, que assinou o Manifesto, escreveu isso na época: fiquem com os valores, larguem a palavra, "take a small step towards your goal". Leia os cinco posts abaixo e o padrão se repete: a marca pertence a consultorias e certificados, a prática pertence aos times. Nenhum deles argumenta que trabalhar em passos pequenos parou de funcionar. Eles discutem quem é dono de uma palavra, e um time pode sair dessa briga sem perder uma única prática. Stefan Wolpers até diz para onde as ideias foram: product discovery e entrega contínua.
+
+<SiteDataTable
+  label="Cinco posts que dizem que o Agile morreu"
+  locale="pt-BR"
+  columns={[
+    { key: 'author', label: "Autor", rowHeader: true },
+    { key: 'published', label: "Publicado" },
+    { key: 'claim', label: "O que defende", wrap: true },
+  ]}
+  rows={post.debate.map((row, at) => ({
+    author: { value: row.author, href: row.url },
+    published: row.published,
+    claim: claims[at],
+  }))}
+/>
+
+## As pesquisas contra o Scrum
+
+Este é o argumento mais forte contra essa afirmação. Entre os relatórios State of Agile de 2022 e 2024, o uso do Scrum caiu de {scrumThen}% para {scrumNow}%. No 18º relatório, {hybrid}% dizem rodar um modelo híbrido, misturado ou caseiro. Alguns times aparam o Scrum até virar algo só deles. Corte primeiro a cerimônia mantida só porque o framework a lista.
+
+Leia os números com cuidado. Os {scrumThen}% e {scrumNow}% vêm do comentário de Maarten Dalmijn sobre os relatórios, não de uma comparação igual por igual. A 18ª pesquisa tem quase {post.adoption.respondents} respondentes, a maioria coaches e consultores em empresas grandes, e a Digital.ai não perguntou sobre frameworks no nível do time, então não consegue contar os times que desistiram. Essas pesquisas registram o nome que os times dão ao método, não se ainda trabalham em passos pequenos e pedem feedback.
+
+<Figure caption="Parcela dos respondentes. Três perguntas diferentes, então leia cada barra sozinha.">
+  <ArticleBars
+    rows={post.adoption.rows.map((row, at) => ({
+      label: adoption[at],
+      value: row.value,
+      text: percent(row.value),
+    }))}
+    max={100}
+  />
+</Figure>
+
+## As ideias se sustentam
+
+As práticas por baixo têm evidência melhor que o rótulo. O relatório DORA de 2019 viu que times de elite levam uma mudança do commit à produção em menos de um dia, e os de baixo desempenho em um a seis meses. Pelos pontos médios do próprio relatório, isso é {post.leadTime.ratio} vezes mais rápido. Ele compara categorias de pesquisa e liga o relógio no commit, então mostra uma associação, não uma causa.
+
+O DORA ainda orienta terminar o trabalho em horas ou em uns dois dias. Diz que lotes pequenos, junto com trabalho visível e feedback de clientes, preveem o desempenho de entrega e da organização. Um lote pequeno também limita o estrago de um palpite ruim: dois dias perdidos, não dois meses.
+
+<SiteDataTable
+  label="Lead time para mudanças, DORA 2019"
+  locale="pt-BR"
+  columns={[
+    { key: 'group', label: "Grupo", rowHeader: true },
+    { key: 'leadTime', label: "Lead time, horas usadas na razão", wrap: true },
+  ]}
+  rows={post.leadTime.rows.map((row, at) => ({
+    group: groups[at],
+    leadTime: `${reported[at]} (${hours(row.hours)})`,
+  }))}
+/>
+
+## Dimensionar junto acha trabalho oculto
+
+Mais um número. Num experimento de 2003, {post.estimates.participants} profissionais estimaram um projeto sozinhos e a média foi de {fmt.number(alone)} horas. Depois, {post.estimates.groups} grupos de {groupSize} o estimaram juntos, com média de {fmt.number(together)}. {post.estimates.forgotten} participantes escreveram que atividades esquecidas eram o principal motivo de os próprios números serem menores. Os grupos conversaram livremente, então não era planning poker, e {post.estimates.participants} pessoas são uma amostra pequena. O que se aproveita é o mecanismo. Numa rodada as cartas ficam viradas para baixo até todos terem uma, então um 3 ao lado de um 13 aparece antes de alguém conseguir ancorar a sala. Alguém pode ter visto um trabalho que os outros não viram, e a discussão que vem depois é a parte útil. Trabalho que aparece depois de o plano estar feito é o que quebra o plano.
+
+<Figure caption="Um projeto, estimado sozinho e em grupos de quatro, em horas.">
+  <ArticleBars
+    rows={post.estimates.rows.map((row, at) => ({
+      label: estimates[at],
+      value: row.hours,
+      text: hours(row.hours),
+    }))}
+  />
+</Figure>
+
+## Faça uma rodada nesta semana
+
+Pegue o próximo ticket que ninguém consegue dimensionar de cara, abra uma sala, compartilhe o link e votem ao mesmo tempo. Se as cartas se dividirem, deixem quem votou mais baixo e mais alto explicar antes de alguém mudar. Uma divisão muitas vezes quer dizer que duas pessoas imaginam um trabalho diferente, e você descobre isso antes de o sprint começar. Uma história que se termina em um ou dois dias não precisa de rodada. [Abra uma sala](/room/new) com o próximo ticket pouco claro.
+
+<Figure caption="O resultado de uma rodada: a carta mais baixa e a mais alta se destacam.">
+  <ArticleShot id="result" />
+</Figure>
+
+## Fontes
+
+Lidas em {post.read}. Os cinco posts acima têm seus próprios links.
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.sources.map((row) => (
+      <li key={row.url}>
+        <a href={row.url}>{row.label}</a>
+      </li>
+    ))}
+  </ul>
+</SiteCallout>

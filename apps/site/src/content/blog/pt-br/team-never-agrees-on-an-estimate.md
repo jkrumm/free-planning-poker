@@ -15,7 +15,7 @@ questions:
     answer: "Geralmente porque o time compara com coisas diferentes: faltam histórias de referência em comum, falta uma definição de pronto compartilhada ou os itens chegam sem preparo."
 ---
 
-O que um time deve fazer quando nunca concorda em uma estimativa? Primeiro, veja se é um item ou a maioria deles. Um item travado tem uma saída curta: mais uma rodada, um valor que todos consigam apoiar ou deixá-lo para depois. Desacordo na maioria dos itens raramente é problema de votação: o time mede coisas diferentes, e mais rodadas não resolvem isso.
+O que um time deve fazer quando nunca concorda em uma estimativa? Primeiro, veja se é um item ou a maioria deles. Um item travado tem uma saída curta: mais uma rodada, um valor que todos consigam apoiar ou deixá-lo para depois. Desacordo na maioria dos itens raramente é um problema de votação. Em geral, o time está medindo em relação a coisas diferentes, e mais rodadas não resolvem isso.
 
 ## É mesmo um desacordo?
 
@@ -25,11 +25,11 @@ Se a sua retrospectiva diz “a gente nunca concorda”, conte primeiro. Nas dua
 
 ## Um item travado
 
-**Deixe as pontas explicarem.** Quem deu o voto mais baixo e o mais alto fala primeiro. A carta alta muitas vezes esconde um risco; a baixa, um atalho. Não tente convencer ninguém a mudar de número: pergunte o que viu.
+**Deixe as pontas explicarem.** Quem deu o voto mais baixo e o mais alto fala primeiro. A carta alta muitas vezes esconde um risco; a baixa, um atalho. Não tente convencer ninguém a mudar de número: pergunte o que a pessoa viu.
 
 **Dê nome à premissa.** Duas perguntas funcionam bem: o que precisaria ser verdade para isto ser um 3, e o que precisaria ser verdade para um 13? A Mountain Goat Software sugere exatamente isso ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/getting-better-story-point-estimates)). As respostas costumam ser fatos que alguém pode conferir.
 
-**Vote mais uma vez.** Que seja a segunda ou terceira votação do item, e a última. Se as cartas ainda divergirem, sugira um valor e pergunte se todos conseguem apoiá-lo. Apoiar é menos do que concordar: significa que as preocupações foram ouvidas e que o número é bom o bastante para a decisão. A Mountain Goat Software prefere isso a tirar a média e diz que, se o time insiste em uma fórmula, a mediana é melhor. ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)).
+**Vote mais uma vez.** Que seja a segunda ou terceira votação do item, e a última. Se as cartas ainda divergirem, sugira um valor e pergunte se todos conseguem apoiá-lo. Apoiar é menos do que concordar: significa que as preocupações foram ouvidas e que o número é bom o bastante para a decisão. A Mountain Goat Software prefere isso a tirar a média e diz que, quando o time insiste em uma fórmula, a mediana é melhor que a média ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)).
 
 **Ou deixe para depois.** O artigo original de Grenning é tranquilo quanto a isso: se não houver consenso, não se desgaste, é uma história entre muitas. Adie, quebre ou fique com a estimativa baixa ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Eu deixaria de lado a terceira opção em qualquer coisa que tenha prazo. Um item deixado para depois com uma pergunta por escrito é honesto. Um número em que ninguém acredita vai parar em um plano.
 
@@ -61,7 +61,7 @@ Um time que concorda em tudo logo na primeira votação pode estar ancorado. As 
 
 A pesquisa dá apoio à conversa, com um limite. Em um projeto de software, as estimativas que um grupo acordou com Planning Poker foram menos otimistas e mais precisas do que a média das estimativas individuais para as mesmas tarefas ([Moløkken-Østvold, Haugen e Benestad, 2008](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)). Um estudo com times de estudantes encontrou o efeito contrário entre os estudantes: o Planning Poker piorou o excesso de otimismo deles. Especialistas no mesmo estudo se saíram melhor com ele do que com uma média simples, e os autores concluem que o viés cai com a experiência ([Mahnič e Hovelja, 2012](https://dl.acm.org/doi/10.1016/j.jss.2012.04.005)).
 
-Foram só dois estudos. A discussão ajuda mais quando quem conversa conhece o trabalho. Em código novo, nenhuma regra de votação cria esse conhecimento. Faça um spike antes de estimar.
+São dois estudos isolados. Minha leitura: a discussão ajuda mais quando quem conversa conhece o trabalho. Se o seu time é novo em uma base de código, nenhuma regra de votação vai criar esse conhecimento. Gaste uma hora em um spike e depois estime.
 
 ## Confira se funcionou
 
@@ -73,7 +73,7 @@ O Free Planning Poker cuida do resto:
 - **Votar de novo** mantém o tópico e limpa as cartas.
 - O painel Análises mostra a parcela de rodadas com consenso e a dispersão típica.
 
-Acompanhe esses dois números. Se não mudarem com as histórias de referência, olhe para os tickets.
+Acompanhe esses dois números por algumas sessões. Se eles não mudarem depois que as histórias de referência estiverem em uso, olhe para os tickets.
 
 Para ver o método do começo ao fim, leia o [guia de Planning Poker](/pt-br/guide).
 

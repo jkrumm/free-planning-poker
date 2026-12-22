@@ -1,0 +1,136 @@
+---
+title: "看不懂的故事怎么估？"
+description: "先别估：一个数字会让模糊的故事看起来准备好了。先点明未知，拆分或做探路，再对学到的东西投票。"
+published: 2026-12-19
+updated: 2026-12-22
+figure: split
+questions:
+  - question: "? 牌不就是回避估算的办法吗？"
+    answer: "只有在它之后什么都没发生时才是。这张牌开启一个由某人回答的问题，回答之后投票照样进行。"
+  - question: "能把探路任务放进冲刺吗？"
+    answer: "可以，把它当作带着问题和交付物的小时预算。它不带故事点，结束时得到的是决定，而不是发布的代码。"
+  - question: "如果产品负责人今天就要一个数字呢？"
+    answer: "给一个粗略的大小，并说明浮动范围。等这个故事要进下一个冲刺时，别让它顶替清晰。"
+  - question: "每个模糊的故事都需要探路吗？"
+    answer: "不需要。Mountain Goat Software 认为滥用是常见错误：探路会推迟价值，只留给过度的不确定性。"
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import ArticleShot from '../../../components/article-shot.astro'
+import post from '../../../data/posts/how-to-estimate-a-story-you-do-not-understand.json'
+
+export const fmt = createFormat({ locale: 'zh-CN' })
+export const { low, high } = post.rough.cone
+export const cardNames = ["? 牌","很大的牌","牌面相差很远"]
+export const cardSays = ["我对它理解得不够，估不了。","现在太大了，估了也没用。","团队可能在给不同的故事投票。"]
+export const cardNext = ["问清缺什么。如果仍未解决，记下问题，让故事保持未估算。","拆分它、做一次探路，或等产品负责人澄清范围。","退回去，按原因或范围拆分。"]
+export const unknowns = ["目标、范围或假设","“完成”意味着什么","范围：里面藏着好几个结果","原因或大小：没人做过"]
+export const unknownFix = ["请产品负责人决定，或梳理这个故事。","问清要满足什么才算完成，并写下来。","把它拆成纵向切片。","做一次限时探路，然后估算真正的故事。"]
+export const spikeLabels = ["一个问题","一个时钟","一个交付物"]
+export const spikeTexts = ["团队唯一不知道的事。没有问题，它就只是一个多了几步的未估算故事。","固定的小时数。时间到了由某人拍板，拍板结果可以是追加小时。","知识：一份笔记、一个原型、一条建议或一次测量。不是发布出去的功能。"]
+export const roughWhen = ["给路线图或待办列表排序","下一个冲刺的工作","日常的普通不确定性"]
+export const roughFine = ["一个大而粗略的数字就够了。","先把故事弄清楚，粗略数字代替不了这一步。","投票然后继续。探路只留给极端的不确定性。"]
+
+<Lead>
+  先别估。数字会让模糊的故事看起来准备好了，计划就会当它准备好了。先点明不知道什么，然后去问、去拆或去探路。等团队设想的是同一件工作再投票。一轮计划扑克能帮上第一步：? 牌也是一票。
+</Lead>
+
+## 这里为什么数字有害
+
+Mountain Goat Software 一句话说清了：数字会让模糊的故事显得比实际更成熟。看板上的一个 5 会被加进冲刺总数，而猜测时的疑虑不会跟着走。两周后没人记得这个 5 意思是“大概吧，只要那个 API 不出幺蛾子”。
+
+面对看不懂的故事，诚实的回答就是一张说明这一点的牌。一轮投票给出三种信号，每一种都指向下一步。
+
+<SiteDataTable
+  label="一轮里不寻常的牌告诉你什么"
+  locale="zh-CN"
+  columns={[
+    { key: 'card', label: "牌", rowHeader: true },
+    { key: 'says', label: "它在说", wrap: true },
+    { key: 'next', label: "下一步", wrap: true },
+  ]}
+  rows={post.cards.map((row, at) => ({
+    card: { value: cardNames[at], href: row.url },
+    says: cardSays[at],
+    next: cardNext[at],
+  }))}
+/>
+
+## 点明未知
+
+不同的缺口需要不同的药方，所以在第二次投票前，大声问清你们缺的是哪一种。答案决定下一步由谁行动：产品负责人、团队，还是带着时钟的开发者。直白地问：缺口在我们想要什么、怎么做，还是它有多大？
+
+加更多细节很少管用。TeamRetro 的结论很干脆：得到的是更长的工单，不是更准的估算。真正管用的是拆分。如果没人知道怎么做，拆出一个探路任务。如果范围太宽，切纵向切片。藏着多个结果的故事其实是多个故事，今天就能估出其中一个。
+
+<SiteDataTable
+  label="不知道什么，以及怎么办"
+  locale="zh-CN"
+  columns={[
+    { key: 'unknown', label: "不知道什么", rowHeader: true, wrap: true },
+    { key: 'fix', label: "怎么办", wrap: true },
+  ]}
+  rows={post.unknowns.map((row, at) => ({
+    unknown: { value: unknowns[at], href: row.url },
+    fix: unknownFix[at],
+  }))}
+/>
+
+## 给探路定个时钟
+
+探路（spike）是预算固定的调研。团队选定一个问题和一个小时数。目的是之后能诚实地估算真正的故事。探路是时间盒，不是故事，所以它上面的数字是预算，不是预测。
+
+TeamRetro 指出假探路的两个特征：没有具体问题，或者交付物写着“功能已做完”。Mike Cohn 补上界限：探路用于过度的不确定性，绝不用于普通的不确定性，也绝不指望把不确定性完全消除。时间到了，写下学到了什么、还有什么未解决。然后故事回到下一轮，这次有东西可投了。
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.spike.rows.map((row, at) => (
+      <li key={row.label}>
+        <a href={row.url}>{spikeLabels[at]}</a>：{spikeTexts[at]}
+      </li>
+    ))}
+  </ul>
+</SiteCallout>
+
+## 然后对学到的东西投票
+
+问题有了答案，就对真正的故事投票。如果牌仍相差很远，可能有两个人设想的是不同的工作。让出最低和最高牌的人说说看到了什么，然后再投一次。这场对话比任何公式都有价值，也胜过一个团队不相信的数字。别指望回到原来的数字。13 掉到 5，可能说明未知才是成本所在。记下来。
+
+像任何一轮那样进行：扣牌，一起亮。拿下一个没人能一眼估出大小的故事[开一个房间](/room/new)。仍然模糊的故事先搁置，问题写在旁边。
+
+<Figure caption="房间里呈现的一次意见分歧。">
+  <ArticleShot id="split" />
+</Figure>
+
+## 什么时候粗略数字就够
+
+反对等待的理由在这里。给路线图排序的产品负责人在一切还不清晰时就需要大小，Mountain Goat Software 允许为此使用大而粗略的数字。它只要求粗略数字不能在近期工作上顶替清晰。
+
+也要留意范围宽度。McConnell 写道，最初的估算可能向任一方向偏差 {fmt.number(high)} 倍：从 {fmt.number(low)}x 到 {fmt.number(high)}x。他称这是熟练估算者的最好情况。不确定性锥只在决定消除了变数时收窄，而不是靠时间流逝。所以给一个区间，并说明它有多宽。
+
+<SiteDataTable
+  label="什么时候粗略数字就够了"
+  locale="zh-CN"
+  columns={[
+    { key: 'when', label: "何时", rowHeader: true, wrap: true },
+    { key: 'fine', label: "怎么办", wrap: true },
+  ]}
+  rows={post.rough.rows.map((row, at) => ({
+    when: { value: roughWhen[at], href: row.url },
+    fine: roughFine[at],
+  }))}
+/>
+
+## 来源
+
+读取日期：{post.read}。McConnell 的锥描述的是整个项目，不是单个故事，请把它当作关于范围宽度的提醒，而不是换算系数。
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.sources.map((row) => (
+      <li key={row.url}>
+        <a href={row.url}>{row.label}</a>
+      </li>
+    ))}
+  </ul>
+</SiteCallout>

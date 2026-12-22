@@ -1,0 +1,146 @@
+---
+title: "敏捷已死吗？"
+description: "标签疲了，仪式在褪色，但小批量、快速反馈和一起估大小没有过时：保留那场能发现隐藏工作的对话。"
+published: 2026-12-19
+updated: 2026-12-22
+figure: split
+questions:
+  - question: "计划扑克不就是个 Scrum 仪式吗？"
+    answer: "不是。James Grenning 在 2002 年为发布规划描述了它。它只需要一个故事和几张牌，不需要冲刺或角色。"
+  - question: "如果每个故事都很小，为什么还要估算？"
+    answer: "也许不需要。一轮投票的时间值得花在还不够小、或没人能一眼估出大小的故事上。"
+  - question: "一个小实验够吗？"
+    answer: "不够。它展示了一个机制（被遗忘的工作在小组里浮出水面），而不是它有多大。试一轮，看看你的团队会发现什么。"
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import ArticleBars from '../../../components/article-bars.astro'
+import ArticleShot from '../../../components/article-shot.astro'
+import post from '../../../data/posts/is-agile-dead.json'
+
+export const fmt = createFormat({ locale: 'zh-CN' })
+export const percent = (value) => `${value}%`
+export const hours = (value) => `${fmt.number(value)} h`
+export const [scrumThen, scrumNow, hybrid] = post.adoption.rows.map((row) => row.value)
+export const [alone, together] = post.estimates.rows.map((row) => row.hours)
+export const groupSize = post.estimates.participants / post.estimates.groups
+export const claims = [
+  "保留价值观，丢掉这个词。",
+  "作为标签赢了，在实践中输了。",
+  "流程跑到了人前面，把这个词拿回来。",
+  "AI 改变工具，改变不了适应的需要。",
+  "这些理念换了名字继续活着。",
+]
+export const adoption = [
+  "使用 Scrum 的团队，State of Agile 2022",
+  "使用 Scrum 的团队，State of Agile 2024",
+  "混合、拼合或自创模式，第 18 期报告",
+]
+export const groups = [
+  "精英团队",
+  "低绩效团队",
+]
+export const reported = [
+  "不到一天",
+  "一到六个月",
+]
+export const estimates = [
+  "20 份个人估算的平均值",
+  "5 份小组估算的平均值",
+]
+
+<Lead>
+  作为标签的敏捷已经疲了，围绕它搭起来的仪式正在消亡。作为理念的敏捷没有。小批量、快速反馈、一起估大小的团队，这些依然站得住。扔掉没人用的仪式。保留那一场能发现隐藏工作的对话，而一轮计划扑克正是如此。
+</Lead>
+
+## 这个标签已经用旧了
+
+“敏捷已死”至少从 2014 年就有人在写了。签署过敏捷宣言的 Dave Thomas 当时就写过：保留价值观，丢掉这个词，“take a small step towards your goal”。读一读下面五篇文章，模式总是重复：品牌归咨询师和认证机构，实践归团队。没有一篇说小步工作不再管用。他们争的是一个词归谁，而团队完全可以退出这场争执，一项实践也不丢。Stefan Wolpers 甚至指出了这些理念去了哪里：产品探索和持续交付。
+
+<SiteDataTable
+  label="五篇宣称敏捷已死的文章"
+  locale="zh-CN"
+  columns={[
+    { key: 'author', label: "作者", rowHeader: true },
+    { key: 'published', label: "发布日期" },
+    { key: 'claim', label: "观点", wrap: true },
+  ]}
+  rows={post.debate.map((row, at) => ({
+    author: { value: row.author, href: row.url },
+    published: row.published,
+    claim: claims[at],
+  }))}
+/>
+
+## 不利于 Scrum 的调查
+
+这是反对上述说法最有力的论据。从 2022 到 2024 年的 State of Agile 报告，Scrum 的使用率从 {scrumThen}% 降到 {scrumNow}%。第 18 期报告里，{hybrid}% 的人说自己用的是混合、拼合或自创模式。一些团队正在把 Scrum 裁成自己的样子。先砍掉那些只因框架里列了才保留的仪式。
+
+这些数字要谨慎看。{scrumThen}% 和 {scrumNow}% 来自 Maarten Dalmijn 对报告的评论，并非同口径比较。第 18 期调查的受访者将近 {post.adoption.respondents} 人，大多是大公司的教练和顾问，而且 Digital.ai 没有询问团队层面的框架，所以数不出放弃的团队。这些调查记录的是团队给自己的方法起的名字，而不是他们是否仍在小步工作、征求反馈。
+
+<Figure caption="受访者占比。三个问题各不相同，请分开看每一条。">
+  <ArticleBars
+    rows={post.adoption.rows.map((row, at) => ({
+      label: adoption[at],
+      value: row.value,
+      text: percent(row.value),
+    }))}
+    max={100}
+  />
+</Figure>
+
+## 这些理念依然成立
+
+底下的实践比标签更有证据支撑。DORA 2019 年报告发现，精英团队从提交到上线不到一天，低绩效团队要一到六个月。按报告自己的区间中值算，快了 {post.leadTime.ratio} 倍。它比较的是调查分类，时钟从提交时开始，所以显示的是相关性，不是因果。
+
+DORA 至今仍建议团队在几小时到一两天内完成工作。它说小批量加上可见的工作和客户反馈，能预测交付和组织绩效。小批量也限制了估错的损失：丢两天，而不是两个月。
+
+<SiteDataTable
+  label="变更前置时间，DORA 2019"
+  locale="zh-CN"
+  columns={[
+    { key: 'group', label: "组别", rowHeader: true },
+    { key: 'leadTime', label: "前置时间，计算比值所用小时", wrap: true },
+  ]}
+  rows={post.leadTime.rows.map((row, at) => ({
+    group: groups[at],
+    leadTime: `${reported[at]} (${hours(row.hours)})`,
+  }))}
+/>
+
+## 一起估大小能发现隐藏工作
+
+再给一个数字。2003 年的一项实验中，{post.estimates.participants} 名专业人员各自估算一个项目，平均 {fmt.number(alone)} 小时。随后 {post.estimates.groups} 个每组 {groupSize} 人的小组一起估算，平均 {fmt.number(together)} 小时。{post.estimates.forgotten} 名参与者写道，自己数字偏低的主要原因是漏掉了一些活动。小组是自由讨论的，所以这不是计划扑克，{post.estimates.participants} 人也是个小样本。能带走的是机制。一轮投票里，牌扣到所有人出齐，于是 3 和 13 的差距在任何人能给全场定锚之前就暴露出来。可能有人看到了别人没看到的工作，随后的争论才是有用的部分。计划定好之后才冒出来的工作，就是打乱计划的东西。
+
+<Figure caption="同一个项目，单独估算和四人一组估算的结果（小时）。">
+  <ArticleBars
+    rows={post.estimates.rows.map((row, at) => ({
+      label: estimates[at],
+      value: row.hours,
+      text: hours(row.hours),
+    }))}
+  />
+</Figure>
+
+## 本周就来一轮
+
+挑下一个没人能一眼估出大小的工单，开一个房间，分享链接，同时投票。牌如果分开，让出最低和最高牌的人先解释，别人再改。分歧往往说明两个人设想的是不同的工作，而你在冲刺开始前就知道了。一两天能做完的故事不需要投票。拿下一个说不清的工单[开一个房间](/room/new)。
+
+<Figure caption="一轮的结果：最低和最高的牌很显眼。">
+  <ArticleShot id="result" />
+</Figure>
+
+## 来源
+
+读取日期：{post.read}。上面五篇文章各自附有链接。
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.sources.map((row) => (
+      <li key={row.url}>
+        <a href={row.url}>{row.label}</a>
+      </li>
+    ))}
+  </ul>
+</SiteCallout>

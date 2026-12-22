@@ -1,0 +1,136 @@
+---
+title: "Wie schätzt du eine unverstandene Story?"
+description: "Noch gar nicht: Eine Zahl lässt eine unklare Story reif wirken. Benenne das Unbekannte, teile oder spike es und stimm über das Gelernte ab."
+published: 2026-12-19
+updated: 2026-12-22
+figure: split
+questions:
+  - question: "Ist eine ?-Karte nicht nur ein Weg, der Schätzung auszuweichen?"
+    answer: "Nur, wenn nichts darauf folgt. Die Karte eröffnet eine Frage, die jemand beantwortet, und die Abstimmung kommt zurück, sobald sie beantwortet ist."
+  - question: "Können wir einen Spike in den Sprint nehmen?"
+    answer: "Ja, als Stundenbudget mit einer Frage und einem Ergebnis. Er trägt keine Story Points und endet mit einer Entscheidung, nicht mit ausgeliefertem Code."
+  - question: "Und wenn der Product Owner heute eine Zahl braucht?"
+    answer: "Gib eine grobe Größe an und sag, wie weit sie streut. Lass sie nicht für Klarheit herhalten, wenn die Story für den nächsten Sprint ansteht."
+  - question: "Braucht jede unklare Story einen Spike?"
+    answer: "Nein. Mountain Goat Software nennt Übernutzung einen häufigen Fehler: Ein Spike verzögert den Nutzen, also behaltet ihn für übermäßige Unsicherheit."
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import ArticleShot from '../../../components/article-shot.astro'
+import post from '../../../data/posts/how-to-estimate-a-story-you-do-not-understand.json'
+
+export const fmt = createFormat({ locale: 'de' })
+export const { low, high } = post.rough.cone
+export const cardNames = ["Eine ?-Karte","Eine sehr große Karte","Weit auseinander liegende Karten"]
+export const cardSays = ["Ich verstehe das nicht gut genug, um zu schätzen.","Gerade zu groß, um sinnvoll zu schätzen.","Das Team stimmt vielleicht über verschiedene Storys ab."]
+export const cardNext = ["Fragt, was fehlt. Bleibt es offen, notiert die Frage und lasst die Story ungeschätzt.","Teilt sie, macht einen Spike oder wartet, bis der Product Owner den Umfang geklärt hat.","Schickt sie zurück und teilt nach Ursache oder Umfang."]
+export const unknowns = ["Ziel, Umfang oder Annahmen","Was „fertig“ heißt","Der Umfang: Er versteckt mehrere Ergebnisse","Ursache oder Größe: Niemand hat das je gemacht"]
+export const unknownFix = ["Bittet den Product Owner zu entscheiden oder verfeinert die Story.","Fragt, was wahr sein muss, damit die Story als abgeschlossen zählt, und schreibt es auf.","Teilt in vertikale Schnitte.","Macht einen zeitlich begrenzten Spike und schätzt dann die eigentliche Story."]
+export const spikeLabels = ["Eine Frage","Eine Uhr","Ein Ergebnis"]
+export const spikeTexts = ["Das eine, was das Team nicht weiß. Ohne Frage ist es eine ungeschätzte Story mit Extraschritten.","Eine feste Stundenzahl. Läuft sie ab, entscheidet jemand, und die Entscheidung darf mehr Stunden heißen.","Wissen: eine Notiz, ein Prototyp, eine Empfehlung oder eine Messung. Nicht das ausgelieferte Feature."]
+export const roughWhen = ["Roadmap oder Backlog ordnen","Arbeit für den nächsten Sprint","Alltägliche, gewöhnliche Unsicherheit"]
+export const roughFine = ["Eine große, grobe Zahl reicht.","Klärt zuerst die Story; eine grobe Zahl ersetzt das nicht.","Stimmt ab und macht weiter. Ein Spike ist nur für extreme Unsicherheit."]
+
+<Lead>
+  Schätze sie noch nicht. Eine Zahl lässt eine unklare Story reif wirken, und der Plan behandelt sie dann so. Benennt zuerst, was unbekannt ist, dann fragt nach, teilt oder macht einen Spike. Stimmt ab, sobald sich das Team dieselbe Arbeit vorstellt. Eine Planning-Poker-Runde hilft beim ersten Schritt: Auch eine ?-Karte ist eine Stimme.
+</Lead>
+
+## Warum eine Zahl hier schadet
+
+Mountain Goat Software sagt es in einem Satz: Eine Zahl kann eine unklare Story reifer wirken lassen, als sie ist. Eine 5 auf dem Board wandert in die Sprint-Summe, und der Zweifel, der zur Vermutung gehörte, reist nicht mit. Zwei Wochen später weiß niemand mehr, dass die 5 „wahrscheinlich, wenn die API sich benimmt“ bedeutete.
+
+Die ehrliche Antwort auf eine unverstandene Story ist eine Karte, die das sagt. Eine Runde liefert drei Signale, und jedes benennt den nächsten Schritt.
+
+<SiteDataTable
+  label="Was eine ungewöhnliche Karte in einer Runde sagt"
+  locale="de"
+  columns={[
+    { key: 'card', label: "Karte", rowHeader: true },
+    { key: 'says', label: "Sie sagt", wrap: true },
+    { key: 'next', label: "Nächster Schritt", wrap: true },
+  ]}
+  rows={post.cards.map((row, at) => ({
+    card: { value: cardNames[at], href: row.url },
+    says: cardSays[at],
+    next: cardNext[at],
+  }))}
+/>
+
+## Benennt das Unbekannte
+
+Nicht jede Lücke braucht dieselbe Kur, also fragt laut, welche ihr habt, vor der zweiten Abstimmung. Die Antwort entscheidet, wer als Nächstes dran ist: der Product Owner, das Team oder eine Entwicklerin mit Uhr. Fragt schlicht: Liegt die Lücke in dem, was wir wollen, wie wir es bauen oder wie groß es ist?
+
+Mehr Details lösen es selten. TeamRetros Urteil ist deutlich: Ihr bekommt ein längeres Ticket, keine schärfere Schätzung. Die Arbeit macht das Teilen. Weiß niemand, wie es geht, gliedert einen Spike aus. Ist der Umfang zu breit, schneidet vertikale Scheiben. Eine Story, die mehrere Ergebnisse versteckt, sind mehrere Storys, und eine davon könnt ihr heute schätzen.
+
+<SiteDataTable
+  label="Was unbekannt ist und was dagegen zu tun ist"
+  locale="de"
+  columns={[
+    { key: 'unknown', label: "Was unbekannt ist", rowHeader: true, wrap: true },
+    { key: 'fix', label: "Was zu tun ist", wrap: true },
+  ]}
+  rows={post.unknowns.map((row, at) => ({
+    unknown: { value: unknowns[at], href: row.url },
+    fix: unknownFix[at],
+  }))}
+/>
+
+## Gebt dem Spike eine Uhr
+
+Ein Spike ist Recherche mit festem Budget. Das Team wählt eine Frage und eine Stundenzahl. Ziel ist, die eigentliche Story danach ehrlich zu schätzen. Ein Spike ist eine Timebox, keine Story, die Zahl darauf ist also ein Budget, keine Prognose.
+
+TeamRetro nennt die zwei Zeichen eines unechten Spikes: keine konkrete Frage oder ein Ergebnis, das „das Feature ist gebaut“ lautet. Mike Cohn ergänzt die Grenze: Nutzt Spikes bei übermäßiger Unsicherheit, nie bei der gewöhnlichen, und nie, um Unsicherheit ganz zu beseitigen. Ist die Uhr abgelaufen, schreibt auf, was ihr gelernt habt und was noch offen ist. Dann geht die Story in die nächste Runde zurück, jetzt mit etwas, worüber man abstimmen kann.
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.spike.rows.map((row, at) => (
+      <li key={row.label}>
+        <a href={row.url}>{spikeLabels[at]}</a>: {spikeTexts[at]}
+      </li>
+    ))}
+  </ul>
+</SiteCallout>
+
+## Dann über das Gelernte abstimmen
+
+Sobald die Frage beantwortet ist, stimmt über die echte Story ab. Liegen die Karten noch weit auseinander, stellen sich vielleicht zwei Menschen verschiedene Arbeit vor. Lasst die niedrigste und die höchste Stimme sagen, was sie sehen, dann stimmt noch einmal ab. Dieses Gespräch ist mehr wert als jede Formel und mehr als eine Zahl, der das Team nicht glaubt. Erwartet nicht die alte Zahl zurück. Fällt eine 13 auf eine 5, war vielleicht das Unbekannte der Aufwand. Notiert das.
+
+Führt sie wie jede Runde: Karten verdeckt, gemeinsam aufdecken. [Öffne einen Raum](/room/new) mit der nächsten Story, die niemand auf einen Blick einschätzen kann. Eine weiterhin unklare Story bleibt geparkt, mit der Frage daneben.
+
+<Figure caption="Eine uneinige Runde, wie der Raum sie zeigt.">
+  <ArticleShot id="split" />
+</Figure>
+
+## Wann eine grobe Zahl reicht
+
+Hier das Argument gegen das Warten. Ein Product Owner, der eine Roadmap ordnet, braucht Größen, bevor etwas klar ist, und Mountain Goat Software erlaubt dafür große, grobe. Verlangt wird nur, dass eine grobe Zahl nicht für Klarheit bei naher Arbeit einsteht.
+
+Achtet auch auf die Breite. McConnell schreibt, dass eine erste Schätzung in beide Richtungen um den Faktor {fmt.number(high)} danebenliegen kann: {fmt.number(low)}x bis {fmt.number(high)}x. Er nennt das den besten Fall für geübte Schätzende. Der Kegel verengt sich nur, wenn Entscheidungen Variabilität beseitigen, nicht durch verstreichende Tage. Gebt also eine Spanne an und sagt, wie breit sie ist.
+
+<SiteDataTable
+  label="Wann eine grobe Zahl reicht"
+  locale="de"
+  columns={[
+    { key: 'when', label: "Wann", rowHeader: true, wrap: true },
+    { key: 'fine', label: "Was zu tun ist", wrap: true },
+  ]}
+  rows={post.rough.rows.map((row, at) => ({
+    when: { value: roughWhen[at], href: row.url },
+    fine: roughFine[at],
+  }))}
+/>
+
+## Quellen
+
+Gelesen am {post.read}. McConnells Kegel beschreibt ganze Projekte, keine einzelnen Storys, nehmt ihn also als Warnung vor der Breite, nicht als Umrechnungsfaktor.
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.sources.map((row) => (
+      <li key={row.url}>
+        <a href={row.url}>{row.label}</a>
+      </li>
+    ))}
+  </ul>
+</SiteCallout>

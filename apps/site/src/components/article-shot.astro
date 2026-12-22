@@ -13,7 +13,7 @@ const strings = frameWords(localeOfPath(Astro.url.pathname))
 const { width, height } = figureSizes[id]
 const file = (scheme: 'light' | 'dark') => ({ src: figureSrc(id, scheme), width, height })
 // A picture of the real room in both schemes: the page's scheme shows one file and only that file is fetched. The alt names
-// what the picture shows and the text around it says why, so there is no caption: the guide's page has little of its HTML budget left.
+// what the picture shows and the text around it says why, so there is no caption.
 ---
 
 <SitePicture

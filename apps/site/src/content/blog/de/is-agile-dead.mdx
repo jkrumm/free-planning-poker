@@ -1,0 +1,146 @@
+---
+title: "Ist Agile tot?"
+description: "Das Etikett ist müde und die Rituale verblassen, kleine Schritte, schnelles Feedback und gemeinsames Schätzen nicht: Behaltet das Gespräch."
+published: 2026-12-19
+updated: 2026-12-22
+figure: split
+questions:
+  - question: "Ist Planning Poker nicht einfach ein Scrum-Ritual?"
+    answer: "Nein. James Grenning beschrieb es 2002 für die Release-Planung. Es braucht eine Story und ein paar Karten, keine Sprints und keine Rollen."
+  - question: "Wenn jede Story klein ist, wozu überhaupt schätzen?"
+    answer: "Vielleicht gar nicht. Eine Runde lohnt sich bei Storys, die noch nicht klein sind oder die niemand auf einen Blick einschätzen kann."
+  - question: "Reicht ein kleines Experiment?"
+    answer: "Nein. Es zeigt einen Mechanismus, nämlich dass vergessene Arbeit in der Gruppe auftaucht, nicht dessen Größe. Probiert eine Runde aus und seht, was euer Team findet."
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import ArticleBars from '../../../components/article-bars.astro'
+import ArticleShot from '../../../components/article-shot.astro'
+import post from '../../../data/posts/is-agile-dead.json'
+
+export const fmt = createFormat({ locale: 'de' })
+export const percent = (value) => `${value} %`
+export const hours = (value) => `${fmt.number(value)} h`
+export const [scrumThen, scrumNow, hybrid] = post.adoption.rows.map((row) => row.value)
+export const [alone, together] = post.estimates.rows.map((row) => row.hours)
+export const groupSize = post.estimates.participants / post.estimates.groups
+export const claims = [
+  "Behält die Werte, streicht das Wort.",
+  "Als Etikett gewonnen, in der Praxis gescheitert.",
+  "Der Prozess kam vor den Menschen; holt das Wort zurück.",
+  "KI ändert die Werkzeuge, nicht die Notwendigkeit, sich anzupassen.",
+  "Die Ideen leben unter anderen Namen weiter.",
+]
+export const adoption = [
+  "Teams mit Scrum, State of Agile 2022",
+  "Teams mit Scrum, State of Agile 2024",
+  "Hybride, gemischte oder selbst gebaute Modelle, 18. Report",
+]
+export const groups = [
+  "Elite-Teams",
+  "Schwache Teams",
+]
+export const reported = [
+  "Weniger als ein Tag",
+  "Ein bis sechs Monate",
+]
+export const estimates = [
+  "Durchschnitt aus 20 Einzelschätzungen",
+  "Durchschnitt aus 5 Gruppenschätzungen",
+]
+
+<Lead>
+  Agile als Etikett ist müde, und die Zeremonien darum herum sterben. Agile als Idee nicht. Kleine Schritte, schnelles Feedback und ein Team, das Arbeit gemeinsam schätzt, halten noch. Streicht die Rituale, die niemand nutzt. Behaltet das eine Gespräch, das versteckte Arbeit findet, und genau das ist eine Planning-Poker-Runde.
+</Lead>
+
+## Das Etikett ist abgenutzt
+
+„Agile ist tot“ wird mindestens seit 2014 geschrieben. Dave Thomas, der das Manifest mit unterschrieben hat, schrieb es damals: Behaltet die Werte, lasst das Wort fallen, „take a small step towards your goal“. Liest du die fünf Beiträge unten, wiederholt sich das Muster: Die Marke gehört Beratern und Zertifikaten, die Praxis den Teams. Keiner davon argumentiert, dass Arbeiten in kleinen Schritten nicht mehr funktioniert. Sie streiten darüber, wem ein Wort gehört, und diesen Streit kann ein Team verlassen, ohne eine einzige Praxis zu verlieren. Stefan Wolpers nennt sogar, wohin die Ideen gewandert sind: Product Discovery und Continuous Delivery.
+
+<SiteDataTable
+  label="Fünf Beiträge, die Agile für tot erklären"
+  locale="de"
+  columns={[
+    { key: 'author', label: "Wer", rowHeader: true },
+    { key: 'published', label: "Erschienen" },
+    { key: 'claim', label: "Worum es geht", wrap: true },
+  ]}
+  rows={post.debate.map((row, at) => ({
+    author: { value: row.author, href: row.url },
+    published: row.published,
+    claim: claims[at],
+  }))}
+/>
+
+## Die Umfragen gegen Scrum
+
+Das ist das stärkste Argument gegen diese These. Zwischen den State-of-Agile-Reports 2022 und 2024 fiel die Scrum-Nutzung von {scrumThen} % auf {scrumNow} %. Im 18. Report sagen {hybrid} %, sie fahren ein hybrides, gemischtes oder selbst gebautes Modell. Manche Teams stutzen Scrum zu etwas Eigenem zurecht. Streicht zuerst die Zeremonie, die nur bleibt, weil das Framework sie auflistet.
+
+Lies die Zahlen mit Vorsicht. Die {scrumThen} % und {scrumNow} % stammen aus Maarten Dalmijns Kommentar zu den Reports, nicht aus einem direkten Vergleich. Die 18. Umfrage hat knapp {post.adoption.respondents} Befragte, meist Coaches und Beraterinnen in großen Firmen, und Digital.ai fragte nicht nach Frameworks auf Teamebene, kann also keine Teams zählen, die ausgestiegen sind. Diese Umfragen halten fest, wie Teams ihre Methode nennen, nicht, ob sie noch in kleinen Schritten arbeiten und Feedback einholen.
+
+<Figure caption="Anteil der Befragten. Drei verschiedene Fragen, also jeden Balken für sich lesen.">
+  <ArticleBars
+    rows={post.adoption.rows.map((row, at) => ({
+      label: adoption[at],
+      value: row.value,
+      text: percent(row.value),
+    }))}
+    max={100}
+  />
+</Figure>
+
+## Die Ideen halten
+
+Die Praktiken darunter sind besser belegt als das Etikett. Der DORA-Report 2019 fand, dass Elite-Teams eine Änderung in unter einem Tag vom Commit in die Produktion bringen und schwache Teams in einem bis sechs Monaten. Nach den Mittelwerten des Reports selbst ist das {post.leadTime.ratio}-mal schneller. Er vergleicht Umfragekategorien und startet die Uhr beim Commit, zeigt also einen Zusammenhang, keine Ursache.
+
+DORA rät Teams weiterhin, Arbeit in Stunden bis wenigen Tagen abzuschließen. Kleine Schritte, zusammen mit sichtbarer Arbeit und Kundenfeedback, sagen laut DORA die Liefer- und Organisationsleistung voraus. Ein kleiner Schritt begrenzt auch den Schaden einer schlechten Schätzung: zwei verlorene Tage, nicht zwei Monate.
+
+<SiteDataTable
+  label="Durchlaufzeit für Änderungen, DORA 2019"
+  locale="de"
+  columns={[
+    { key: 'group', label: "Gruppe", rowHeader: true },
+    { key: 'leadTime', label: "Durchlaufzeit, Stunden für das Verhältnis", wrap: true },
+  ]}
+  rows={post.leadTime.rows.map((row, at) => ({
+    group: groups[at],
+    leadTime: `${reported[at]} (${hours(row.hours)})`,
+  }))}
+/>
+
+## Gemeinsames Schätzen findet versteckte Arbeit
+
+Noch eine Zahl. In einem Experiment von 2003 schätzten {post.estimates.participants} Fachleute ein Projekt allein und kamen im Schnitt auf {fmt.number(alone)} Stunden. Danach schätzten {post.estimates.groups} Gruppen zu je {groupSize} es gemeinsam und kamen auf {fmt.number(together)}. {post.estimates.forgotten} Teilnehmende schrieben, vergessene Tätigkeiten seien der Hauptgrund für ihre niedrigeren Zahlen. Die Gruppen redeten frei, das war also kein Planning Poker, und {post.estimates.participants} Personen sind eine kleine Stichprobe. Was bleibt, ist der Mechanismus. In einer Runde bleiben die Karten verdeckt, bis alle eine haben, so zeigt sich eine 3 neben einer 13, bevor jemand den Raum ankern kann. Vielleicht hat jemand Arbeit gesehen, die die anderen nicht sahen, und der Streit danach ist der nützliche Teil. Arbeit, die erst nach dem Plan auftaucht, ist das, was den Plan sprengt.
+
+<Figure caption="Ein Projekt, allein und in Vierergruppen geschätzt, in Stunden.">
+  <ArticleBars
+    rows={post.estimates.rows.map((row, at) => ({
+      label: estimates[at],
+      value: row.hours,
+      text: hours(row.hours),
+    }))}
+  />
+</Figure>
+
+## Diese Woche eine Runde
+
+Nimm das nächste Ticket, das niemand auf einen Blick einschätzen kann, öffne einen Raum, teile den Link und stimmt gleichzeitig ab. Gehen die Karten auseinander, lasst die niedrigste und die höchste Stimme erklären, bevor sich jemand bewegt. Eine Spaltung heißt oft, dass sich zwei Leute verschiedene Arbeit vorstellen, und das erfahrt ihr, bevor der Sprint beginnt. Eine Story, die in ein, zwei Tagen fertig ist, braucht keine Runde. [Öffne einen Raum](/room/new) mit dem nächsten unklaren Ticket.
+
+<Figure caption="Das Ergebnis einer Runde: Die niedrigste und die höchste Karte stechen heraus.">
+  <ArticleShot id="result" />
+</Figure>
+
+## Quellen
+
+Gelesen am {post.read}. Die fünf Beiträge oben sind direkt verlinkt.
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.sources.map((row) => (
+      <li key={row.url}>
+        <a href={row.url}>{row.label}</a>
+      </li>
+    ))}
+  </ul>
+</SiteCallout>

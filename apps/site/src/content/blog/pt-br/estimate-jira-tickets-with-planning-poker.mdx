@@ -1,0 +1,119 @@
+---
+title: "Como estimar tickets do Jira com planning poker"
+description: "Cole as linhas dos tickets ou solte o CSV numa sala, estimem em time e copiem os valores de volta: a integração só acrescenta a escrita de volta."
+published: 2026-12-16
+updated: 2026-12-22
+figure: voting
+questions:
+  - question: "Ele grava a estimativa de volta no Jira?"
+    answer: "Não. Copie o resumo como Markdown ou exporte como CSV e coloque os valores no tracker você mesmo."
+  - question: "Quais exportações posso soltar?"
+    answer: "A exportação CSV do Jira, Linear e Azure DevOps e os dados de visão separados por tabulação do GitHub Projects, em arquivo CSV ou TSV de no máximo 5 MB."
+  - question: "Quantos tickets cabem numa sala?"
+    answer: "A fila comporta 200 tópicos esperando ou sendo estimados."
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import post from '../../../data/posts/estimate-jira-tickets-with-planning-poker.json'
+
+export const fmt = createFormat({ locale: 'pt-BR' })
+export const { limits, linearCap } = post
+export const [jira, linear, github, azure] = post.trackers
+export const connects = [
+  "Jira, GitHub, Azure DevOps, Linear; sincroniza de volta",
+  "Linear nativo, Jira por um plugin",
+  "Jira e Linear; envia de volta",
+]
+
+<Lead>
+  Você não precisa de integração para estimar tickets do Jira com planning poker. Cole as linhas dos tickets ou solte a exportação CSV numa sala, estimem em time e copiem os valores de volta do resumo. O que a integração acrescenta é a escrita de volta, e para um refinamento semanal isso é copiar uma vez e colar uma vez.
+</Lead>
+
+## Traga os tickets
+
+Há duas portas de entrada, e nenhuma se conecta ao seu tracker. Cole um ticket por linha. Uma linha que começa com uma chave como `SHOP-123` a mantém como referência do tópico. Um link do Jira, Linear, GitHub, GitLab ou Azure DevOps também preenche o provedor e o site. A sala lê o texto e não faz nenhuma requisição.
+
+Ou solte a exportação do tracker. A sala acha cada coluna pelo cabeçalho e mostra o que o arquivo contém antes de acrescentar qualquer coisa. O arquivo termina em <code>{limits.extensions[0]}</code> ou <code>{limits.extensions[1]}</code> e tem no máximo {limits.megabytes} MB. Uma lista colada serve para poucos tickets; a exportação, para uma visão inteira do backlog.
+
+<SiteDataTable
+  label="Exportações de trackers que a sala lê"
+  locale="pt-BR"
+  columns={[
+    { key: 'tracker', label: "Tracker", rowHeader: true },
+    { key: 'menu', label: "Opção de exportação" },
+    { key: 'columns', label: "Colunas que a sala lê", wrap: true },
+  ]}
+  rows={post.trackers.map((row) => ({
+    tracker: row.tracker,
+    menu: { value: row.menu, href: row.help },
+    columns: row.columns,
+  }))}
+/>
+
+<Figure caption="Três linhas coladas: duas chaves e um link do Jira.">
+  <pre>
+    <code>{post.paste.lines.join('\n')}</code>
+  </pre>
+</Figure>
+
+O Linear limita a exportação a {fmt.number(linearCap.members)} issues para membros e {fmt.number(linearCap.admins)} para admins. A fila comporta {limits.topics} tópicos, então filtre antes a exportação para o refinamento.
+
+## Estimem juntos
+
+Conduza a rodada como sempre: abra a sala, compartilhe o link, todos escolhem uma carta, depois revelem. Cada ticket é um tópico na fila, e **Próximo tópico** pega o próximo à espera. Quando as cartas se dividem, quem votou mais baixo e mais alto explica antes de alguém mudar. O [guia de estimativa remota](/guides/remote-estimation) cobre a sessão numa chamada.
+
+O tracker guarda o ticket e a sala guarda a conversa sobre ele. Um 3 ao lado de um 13 geralmente significa que duas pessoas imaginam um trabalho diferente, e descobrir isso é o sentido da rodada. Defina o valor final no tópico quando o time concordar e siga para o próximo ticket.
+
+<SiteCallout tone="neutral">
+  A chave e o link do ticket ficam no tópico durante a rodada, então ninguém vota num título solto. Todos veem a qual ticket o número pertence.
+</SiteCallout>
+
+<Figure caption="A fila.">
+  <img
+    src="/docs/img/topics.webp"
+    alt="Cinco tópicos: um concluído em 5, um pulado, um sendo estimado, dois esperando"
+    width="384"
+    height="372"
+    loading="lazy"
+  />
+</Figure>
+
+## Copie os valores de volta
+
+O [resumo](/docs/summary) lista cada tópico com o valor final, a dispersão, as rodadas e o tempo. **Copiar como Markdown** põe uma tabela na área de transferência. **Exportar CSV** salva um arquivo com o nome da sala e o dia. **Atualizar resumo** lê o resumo de novo após uma mudança tardia.
+
+<Figure caption="O Markdown que o resumo copia, para três tópicos.">
+  <pre>
+    <code>{post.summary.lines.join('\n')}</code>
+  </pre>
+</Figure>
+
+Cole a tabela como comentário no ticket do sprint, ou abra o CSV e copie `final_value` ao lado dos seus tickets. A exportação lista o título de cada tópico e, para um link colado, o link. Ela deixa a chave de fora, então use títulos que você consiga buscar no Jira. Um tópico sem valor final aparece como aberto.
+
+O CSV abre numa planilha, onde uma coluna de valores finais cola de uma vez. Acrescente no comentário o motivo ao lado de cada número, por exemplo "8: o job de exportação é novo". O próximo refinamento começa pela dúvida de vocês.
+
+## Quando você precisa de escrita de volta
+
+Escrever de volta é a única coisa que falta neste caminho. Um time que estima centenas de tickets por sprint, ou precisa manter um campo sincronizado sem passo humano, fica melhor com uma ferramenta que grava de volta. Trace a linha na própria cópia: enquanto colar os valores de um refinamento levar menos tempo que a rodada, a integração é mais uma coisa para manter. Quatrocentos valores por sprint, conferidos por um script, são trabalho para software. As páginas abaixo dizem a que cada uma se conecta.
+
+<SiteCallout tone="warn" title="O que falta no v9">
+  O v9, versão que este post descreve, não tem conexão com tracker nem escrita de volta. A sala lê o que você cola ou solta e não grava nada de volta.
+</SiteCallout>
+
+<SiteDataTable
+  label="Ferramentas que se conectam a um tracker"
+  locale="pt-BR"
+  columns={[
+    { key: 'tool', label: "Ferramenta", rowHeader: true },
+    { key: 'connects', label: "Conexão com o tracker", wrap: true },
+    { key: 'page', label: "Comparação" },
+  ]}
+  rows={post.tools.map((row, at) => ({
+    tool: row.tool,
+    connects: connects[at],
+    page: { value: 'vs ' + row.tool, href: row.page },
+  }))}
+/>
+
+Cada página diz onde aquela ferramenta está à frente. Para testar o outro caminho, [abra uma sala](/room/new) e cole os tickets do seu próximo refinamento.

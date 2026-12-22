@@ -1,0 +1,146 @@
+---
+title: "¿Ha muerto Agile?"
+description: "La etiqueta está gastada y sus rituales se apagan; los lotes pequeños, el feedback rápido y dimensionar juntos, no: conserva la conversación."
+published: 2026-12-19
+updated: 2026-12-22
+figure: split
+questions:
+  - question: "¿No es el planning poker solo un ritual de Scrum?"
+    answer: "No. James Grenning lo describió en 2002 para la planificación de entregas. Necesita una historia y unas pocas cartas, no sprints ni roles."
+  - question: "Si toda historia es pequeña, ¿para qué estimar?"
+    answer: "Quizá no haga falta. Una ronda compensa en historias que aún no son pequeñas o que nadie sabe dimensionar de un vistazo."
+  - question: "¿Basta con un experimento pequeño?"
+    answer: "No. Muestra un mecanismo, que el trabajo olvidado aflora en grupo, no su magnitud. Probad una ronda y mirad qué encuentra tu equipo."
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import ArticleBars from '../../../components/article-bars.astro'
+import ArticleShot from '../../../components/article-shot.astro'
+import post from '../../../data/posts/is-agile-dead.json'
+
+export const fmt = createFormat({ locale: 'es' })
+export const percent = (value) => `${value} %`
+export const hours = (value) => `${fmt.number(value)} h`
+export const [scrumThen, scrumNow, hybrid] = post.adoption.rows.map((row) => row.value)
+export const [alone, together] = post.estimates.rows.map((row) => row.hours)
+export const groupSize = post.estimates.participants / post.estimates.groups
+export const claims = [
+  "Conserva los valores, abandona la palabra.",
+  "Ganó como etiqueta, fracasó en la práctica.",
+  "El proceso llegó antes que las personas; recuperad la palabra.",
+  "La IA cambia las herramientas, no la necesidad de adaptarse.",
+  "Las ideas siguen vivas con otros nombres.",
+]
+export const adoption = [
+  "Equipos con Scrum, State of Agile 2022",
+  "Equipos con Scrum, State of Agile 2024",
+  "Modelos híbridos, mezclados o propios, informe n.º 18",
+]
+export const groups = [
+  "Equipos de élite",
+  "Equipos de bajo rendimiento",
+]
+export const reported = [
+  "Menos de un día",
+  "De uno a seis meses",
+]
+export const estimates = [
+  "Promedio de 20 estimaciones individuales",
+  "Promedio de 5 estimaciones en grupo",
+]
+
+<Lead>
+  Agile como etiqueta está gastado, y las ceremonias montadas a su alrededor se están muriendo. Agile como idea, no. Los lotes pequeños, el feedback rápido y un equipo que dimensiona el trabajo junto siguen en pie. Quitad los rituales que nadie usa. Conservad la única conversación que encuentra trabajo oculto, que es justo lo que es una ronda de planning poker.
+</Lead>
+
+## La etiqueta está gastada
+
+«Agile ha muerto» se escribe al menos desde 2014. Dave Thomas, firmante del Manifiesto, lo escribió entonces: conservad los valores, soltad la palabra, «take a small step towards your goal». Lee los cinco artículos de abajo y el patrón se repite: la marca pertenece a consultoras y certificados; la práctica, a los equipos. Ninguno sostiene que trabajar en pasos pequeños haya dejado de funcionar. Discuten de quién es una palabra, y un equipo puede abandonar esa pelea sin perder una sola práctica. Stefan Wolpers incluso dice adónde fueron las ideas: al product discovery y la entrega continua.
+
+<SiteDataTable
+  label="Cinco artículos que dicen que Agile ha muerto"
+  locale="es"
+  columns={[
+    { key: 'author', label: "Autoría", rowHeader: true },
+    { key: 'published', label: "Publicado" },
+    { key: 'claim', label: "Qué sostiene", wrap: true },
+  ]}
+  rows={post.debate.map((row, at) => ({
+    author: { value: row.author, href: row.url },
+    published: row.published,
+    claim: claims[at],
+  }))}
+/>
+
+## Las encuestas contra Scrum
+
+Este es el argumento más fuerte contra esa idea. Entre los informes State of Agile de 2022 y 2024, el uso de Scrum cayó del {scrumThen} % al {scrumNow} %. En el informe n.º 18, el {hybrid} % dice usar un modelo híbrido, mezclado o propio. Algunos equipos recortan Scrum hasta hacerlo suyo. Recorta primero la ceremonia que solo se mantiene porque el marco la enumera.
+
+Lee las cifras con cuidado. El {scrumThen} % y el {scrumNow} % vienen del comentario de Maarten Dalmijn sobre los informes, no de una comparación equivalente. La encuesta n.º 18 tiene casi {post.adoption.respondents} respuestas, sobre todo de coaches y consultores en grandes empresas, y Digital.ai no preguntó por los marcos a nivel de equipo, así que no puede contar equipos que lo hayan dejado. Estas encuestas registran cómo llaman los equipos a su método, no si siguen trabajando en pasos pequeños y pidiendo feedback.
+
+<Figure caption="Proporción de quienes respondieron. Tres preguntas distintas, así que lee cada barra por separado.">
+  <ArticleBars
+    rows={post.adoption.rows.map((row, at) => ({
+      label: adoption[at],
+      value: row.value,
+      text: percent(row.value),
+    }))}
+    max={100}
+  />
+</Figure>
+
+## Las ideas se sostienen
+
+Las prácticas de fondo tienen mejor evidencia que la etiqueta. El informe DORA de 2019 halló que los equipos de élite llevan un cambio del commit a producción en menos de un día, y los de bajo rendimiento en uno a seis meses. Según los puntos medios del propio informe, eso es {post.leadTime.ratio} veces más rápido. Compara categorías de encuesta y pone el reloj en marcha en el commit, así que muestra una asociación, no una causa.
+
+DORA sigue recomendando terminar el trabajo en horas o en un par de días. Dice que los lotes pequeños, junto con el trabajo visible y el feedback de clientes, predicen el rendimiento de entrega y de la organización. Un lote pequeño también limita el daño de una mala estimación: dos días perdidos, no dos meses.
+
+<SiteDataTable
+  label="Plazo de entrega de cambios, DORA 2019"
+  locale="es"
+  columns={[
+    { key: 'group', label: "Grupo", rowHeader: true },
+    { key: 'leadTime', label: "Plazo de entrega, horas usadas para la razón", wrap: true },
+  ]}
+  rows={post.leadTime.rows.map((row, at) => ({
+    group: groups[at],
+    leadTime: `${reported[at]} (${hours(row.hours)})`,
+  }))}
+/>
+
+## Dimensionar juntos halla trabajo oculto
+
+Una cifra más. En un experimento de 2003, {post.estimates.participants} profesionales estimaron un proyecto a solas y promediaron {fmt.number(alone)} horas. Después, {post.estimates.groups} grupos de {groupSize} lo estimaron juntos y promediaron {fmt.number(together)}. {post.estimates.forgotten} participantes escribieron que las actividades olvidadas eran la razón principal de que sus cifras fueran más bajas. Los grupos hablaron libremente, así que no era planning poker, y {post.estimates.participants} personas son una muestra pequeña. Lo que se traslada es el mecanismo. En una ronda las cartas quedan boca abajo hasta que todos tienen una, así que un 3 junto a un 13 aparece antes de que nadie pueda anclar la sala. Alguien puede haber visto trabajo que los demás no vieron, y la discusión que sigue es la parte útil. El trabajo que aflora después de hacer el plan es el que rompe el plan.
+
+<Figure caption="Un proyecto, estimado a solas y en grupos de cuatro, en horas.">
+  <ArticleBars
+    rows={post.estimates.rows.map((row, at) => ({
+      label: estimates[at],
+      value: row.hours,
+      text: hours(row.hours),
+    }))}
+  />
+</Figure>
+
+## Haz una ronda esta semana
+
+Toma el próximo ticket que nadie sepa dimensionar de un vistazo, abre una sala, comparte el enlace y votad a la vez. Si las cartas se separan, que el voto más bajo y el más alto se expliquen antes de que nadie cambie. Una división suele significar que dos personas imaginan un trabajo distinto, y lo sabéis antes de que empiece el sprint. Una historia que puedes terminar en uno o dos días no necesita ronda. [Abre una sala](/room/new) con el próximo ticket poco claro.
+
+<Figure caption="El resultado de una ronda: destacan la carta más baja y la más alta.">
+  <ArticleShot id="result" />
+</Figure>
+
+## Fuentes
+
+Leídas el {post.read}. Los cinco artículos de arriba se enlazan solos.
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.sources.map((row) => (
+      <li key={row.url}>
+        <a href={row.url}>{row.label}</a>
+      </li>
+    ))}
+  </ul>
+</SiteCallout>

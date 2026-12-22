@@ -1,93 +1,93 @@
 ---
-title: O time deve estimar em story points ou em horas?
-description: "Dimensione o backlog em story points, cote datas fixas e trabalho faturável em horas sem nunca converter por taxa fixa. Entenda o porquê e o que fazer."
+title: "Story points ou horas?"
+description: "Dimensione o backlog em story points, dê em horas as datas fixas e o trabalho faturável, e nunca converta um no outro com uma taxa fixa. Por quê, e o que fazer."
 published: 2026-12-09
 figure: result
 updated: 2026-12-22
+draft: false
 questions:
-  - question: Dá para converter story points em horas?
-    answer: "Não por uma taxa fixa. A Mountain Goat Software considera má ideia equiparar um ponto a um número definido de horas, porque a estimativa passa a depender de quem faz o trabalho. Para chegar a uma data, divida os pontos restantes pelos pontos que o time conclui por sprint."
-  - question: O Scrum exige story points?
-    answer: "Não. O Scrum Guide de 2020 não os menciona. Ele diz que os developers que farão o trabalho são responsáveis pelo dimensionamento e deixa a unidade a critério do time."
-  - question: Dois times podem comparar suas velocidades?
-    answer: "Não. Cada time calibra a própria escala, então um 5 em um time não é um 5 em outro. A velocidade de um time só diz algo sobre aquele time."
-  - question: A sala permite estimar em horas?
-    answer: "Sim. Monte um baralho personalizado com os valores em horas que o time usa. Cada carta é um número ou um nome curto com seu número, como 1d=8."
+  - question: "Dá para converter story points em horas?"
+    answer: "Não com uma taxa fixa, porque aí a estimativa depende de quem faz o trabalho. Para ter uma data, divida os pontos que faltam pelos pontos que o time conclui por sprint."
+  - question: "O Scrum exige story points?"
+    answer: "Não. O Guia do Scrum de 2020 não os menciona. Ele diz que os developers que farão o trabalho são responsáveis pelo dimensionamento e deixa a unidade por conta do time."
+  - question: "Dois times podem comparar a velocidade?"
+    answer: "Não. Cada time calibra a própria escala, então um 5 num time não é um 5 em outro. A velocidade de um time só diz algo sobre esse time."
+  - question: "Dá para estimar em horas na sala?"
+    answer: "Sim. Crie um baralho personalizado com os valores em horas que o seu time usa. Cada carta é um número, ou um nome curto com seu número, como 1d=8."
 ---
 
-O time deve estimar em [story points](/glossary/story-points) ou em horas? Dimensione o backlog e planeje as sprints em story points. Use horas quando dinheiro ou uma data dependem da resposta: um ticket faturável, um orçamento de preço fechado, um lançamento. Não converta um no outro por uma taxa fixa.
+[Story points](/glossary/story-points) ou horas? Dimensione o backlog em story points. Use horas para uma tarefa que uma pessoa vai terminar nesta semana e sempre que dinheiro ou uma data fixa dependam da resposta. Nunca converta um no outro com uma taxa fixa.
 
 ## A diferença
 
 | | Story points | Horas |
 |-|-|-|
-| A pergunta | Qual o tamanho disto perto daquilo? | Quanto tempo vai levar? |
-| Depende de | A escala compartilhada do time | Quem faz o trabalho |
-| Reuniões e interrupções | Absorvidas pela [velocidade](/glossary/velocity) com o tempo | Muitas vezes ficam de fora |
-| Serve para | [Planejamento de sprint](/glossary/sprint-planning) e ordem do backlog | Prazos fixos, orçamentos, trabalho faturável |
+| A pergunta | Qual o tamanho disto perto daquilo? | Quanto tempo isto vai levar? |
+| Depende de | A escala compartilhada do time | A pessoa que faz o trabalho |
+| Interrupções | Com o tempo, absorvidas pela [velocidade](/glossary/velocity) | Muitas vezes ficam de fora |
+| Serve para | [Sprint planning](/glossary/sprint-planning) e ordem do backlog | Prazos, orçamentos, trabalho faturável |
 
-Tabela baseada na [comparação da Atlassian](https://www.atlassian.com/agile/project-management/estimation).
+A tabela segue a [comparação da Atlassian](https://www.atlassian.com/agile/project-management/estimation).
 
-## Story point é esforço, não relógio
+## Pontos são um tamanho que o time compartilha
 
-A Mountain Goat Software define story points como uma unidade para o esforço total necessário para implementar por completo um item do backlog. Três coisas entram nesse esforço: o volume de trabalho, a complexidade e o risco ou a incerteza envolvidos ([Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/what-are-story-points)).
+Um story point representa o esforço para concluir um item do backlog: a quantidade de trabalho, sua complexidade e o risco envolvido ([Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/what-are-story-points)). Esforço ainda leva tempo. O que um ponto não é: um número fixo de horas. Só as proporções importam: um 2 é o dobro do esforço de um 1, seja quem for que pegue.
 
-Os pontos não estão desligados do tempo. A mesma página diz que esforço é uma questão de tempo, de quanto algo vai demorar para ficar pronto. O que um ponto não é: um número *fixo* de horas. Só as proporções importam: uma história 2 tem o dobro do esforço de uma história 1, seja quem for o responsável.
+Pense em dois desenvolvedores inventados que dimensionam três histórias. O mais novo precisa de mais horas em cada uma.
 
-Um dev sênior e um recém-chegado podem discutir para sempre quantas horas uma tarefa leva, porque cada um leva um tempo diferente. Mas podem concordar que ela tem mais ou menos o dobro do tamanho da tela de login que os dois conhecem.
+| História | Ana, horas | Ben, horas | Time, pontos |
+|-|-|-|-|
+| Formulário de login | 4 | 10 | 1 |
+| Redefinição de senha | 8 | 20 | 2 |
+| Login único (SSO) | 20 | 50 | 5 |
+
+As horas deles nunca batem. A ordem bate: a redefinição é o dobro do formulário de login, e o login único, cinco vezes. É sobre essa ordem que o time pode votar.
+
+Pontos não são mais precisos. Num experimento de 2022, 102 desenvolvedores profissionais foram divididos ao acaso para estimar as mesmas tarefas em pontos ou em horas de trabalho. Os pontos foram menos precisos e demoraram mais para sair ([Jørgensen e Escott](https://dl.acm.org/doi/abs/10.1016/j.infsof.2021.106782)). A utilidade deles é o time conseguir declarar um tamanho em conjunto.
+
+## Horas ficam dentro da história
+
+Depois de dimensionada a história, quem a pega pode dividi-la em tarefas e planejá-las em horas para a semana. Esse plano confere se a história cabe no sprint. Ninguém o soma num total da história nem o divide em pontos. Se as tarefas somarem duas semanas, a história está grande demais.
 
 ## Por que uma taxa de conversão estraga tudo
 
-"Um ponto são oito horas" parece inofensivo. A Mountain Goat Software chama isso de erro: para um desenvolvedor rápido, um ponto pode ser 2 horas, para um júnior, 8, e para o time como um todo, 3,2 ([Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)). Quando um ponto vira um número de horas, a estimativa volta a depender de quem faz o trabalho.
+"Um ponto são oito horas" parece inofensivo. Para um desenvolvedor rápido um ponto pode ser 2 horas, para um júnior, 8 ([Don't equate story points to hours](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)). Uma taxa fixa faz a estimativa voltar a depender de quem faz o trabalho, e um gestor vai multiplicá-la até virar uma data.
 
-## O Scrum não pede nenhum dos dois
+## Datas vêm do histórico de vocês
 
-O [Scrum Guide](https://scrumguides.org/scrum-guide.html) não menciona story points. Ele diz que os developers que farão o trabalho são responsáveis pelo dimensionamento. Também descreve a quebra dos itens selecionados em itens de trabalho de um dia ou menos durante a Sprint Planning. Isso é um jeito de planejar, não uma regra sobre a unidade do backlog.
+Pontos viram data pela velocidade, os pontos que um time conclui num sprint. Divida o que falta pelo seu sprint recente mais rápido e pelo mais lento e informe os dois. Num exemplo inventado, restam 120 pontos e os sprints fizeram de 17 a 23, então a resposta é de seis a oito sprints. Reuniões e interrupções já estão dentro desse número.
 
-## Quando a hora é a melhor unidade
+A previsão se apoia no histórico de vocês, não na unidade. Um estudo com 55 projetos concluiu que contar histórias previa quase tão bem quanto somar pontos, com grande incerteza nos dois casos ([Little e Verhoef](https://toddlittleweb.com/Papers/Estimates%20or%20NoEstimates%20HICSS%202016-06-15.pdf)). Se as pessoas ou as histórias de referência mudarem, meçam de novo.
+
+## Quando usar horas
 
 - **Alguém paga por hora.** Um cliente cobrado por tempo quer tempo.
-- **A data é fixa.** A Atlassian cita orçamentos, contratos com clientes e lançamentos com data marcada como casos que costumam pedir estimativas em tempo, em um nível diferente do dimensionamento de sprint a sprint ([Atlassian](https://www.atlassian.com/agile/project-management/estimation)).
-- **Uma pessoa faz o trabalho.** A estimativa em pontos existe para conciliar ritmos diferentes. Com um só desenvolvedor, não há o que conciliar.
+- **A data é fixa.** Orçamentos, contratos com clientes e lançamentos com data marcada costumam pedir estimativas em tempo, num nível diferente do dimensionamento do sprint ([Atlassian](https://www.atlassian.com/agile/project-management/estimation)).
+- **Uma pessoa faz o trabalho.** Pontos existem para ligar ritmos diferentes, e aqui não há o que ligar.
 
-Se quase todo item leva menos de um dia, pule a estimativa e conte os itens concluídos por semana.
+Se quase toda história leva menos de um dia, pule a estimativa e conte o que o time termina por semana. O Scrum também não pede pontos: o [Guia do Scrum](https://scrumguides.org/scrum-guide.html) deixa a unidade com os developers que fazem o trabalho.
 
-## Como tirar uma data dos pontos
-
-Horas tentam porque parecem uma data. Os pontos também dão uma, pela velocidade: os pontos que o time conclui em uma sprint.
-
-Faltam 120 pontos e as três últimas sprints concluíram 28, 34 e 31. A média é 31, o que dá cerca de quatro sprints. A resposta honesta é um intervalo: 3,5 sprints no melhor ritmo e 4,3 no pior, ou seja, "de quatro a cinco". Reuniões e interrupções já estão nesse número, porque a velocidade é o que foi concluído apesar delas.
-
-Isso exige escala estável. Se mudarem as pessoas ou as histórias de referência, meça de novo antes de prometer uma data.
-
-## A objeção que vale ouvir
-
-Ron Jeffries escreve que talvez tenha inventado os story points e que, se foi ele, hoje lamenta. No XP, os times primeiro estimavam histórias em tempo, depois em "dias ideais", que levavam cerca de três dias reais cada, e então passaram a chamar esses dias de pontos. Lamenta o mau uso: prever "quando vamos terminar" com eles é, na melhor das hipóteses, fraco, e comparar times pela velocidade faz mal. Seu conselho é abandonar as estimativas que não geram valor para o time ([Ron Jeffries](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)).
-
-Teste: se o time consegue citar uma decisão que mudou por causa de um valor em pontos, fique com os pontos. Se não, a unidade não é o seu problema.
-
-## Como levar um time das horas para os pontos
+## Passando de horas para pontos
 
 1. Escolham duas ou três histórias concluídas de que todos se lembram. Chamem a pequena de 2 e a grande de 8.
-2. Estimem as novas histórias contra essas, não contra o relógio. A pergunta é "é maior que a tela de login?".
-3. Não publiquem uma tabela de conversão. Vão usá-la.
-4. Acompanhem a velocidade por algumas sprints antes de prometer algo com base nela.
-5. Deixem as horas onde são devidas: contratos, faturamento, um plano de lançamento.
+2. Estimem as histórias novas comparando com essas, não com o relógio.
+3. Não publiquem uma tabela de conversão. As pessoas vão usá-la.
+4. Meçam a velocidade por alguns sprints antes de prometer qualquer coisa com ela.
 
-## No Free Planning Poker
+Ron Jeffries, que talvez tenha inventado os story points, aconselha abandonar estimativas que não trazem valor ao time ([Story points revisited](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)). Use isso como teste: cite uma decisão que mudou por causa de um valor em pontos. Se não conseguir, o problema não é a unidade.
 
-O baralho padrão da sala é o Fibonacci, com Fibonacci modificada, tamanhos de camiseta e potências de dois ao lado. Se o time estima em horas, monte um baralho personalizado, como `1 2 4 8 16 24 40`. Um baralho personalizado aceita até 20 cartas, cada uma um número ou um nome curto com seu número.
+## Na sala
 
-A sala mede a distância entre dois votos em posições do baralho, não nos números. Consenso e quase consenso funcionam igual, quer as cartas digam horas, pontos ou tamanhos.
-
-A sala não calcula velocidade nem converte unidades. No fim, o resumo lista cada tópico com o valor final, para copiar como Markdown ou exportar como CSV e levar para o seu tracker.
+Fibonacci é o baralho padrão. Um time que estima em horas pode criar o próprio, como `1 2 4 8 16 24 40`, com até 20 cartas. A sala não calcula velocidade nem converte unidades. O resumo lista cada tópico com o valor final, para copiar como Markdown ou exportar como CSV.
 
 ## Fontes
 
-Lido em 2026-12-09.
+Lidas em 2026-12-22.
 
 - [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)
 - [Mountain Goat Software: What are story points?](https://www.mountaingoatsoftware.com/blog/what-are-story-points)
 - [Mountain Goat Software: Don't equate story points to hours](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)
+- [Jørgensen and Escott: Relative estimates of software development effort (2022)](https://dl.acm.org/doi/abs/10.1016/j.infsof.2021.106782)
+- [Little and Verhoef: To estimate or #NoEstimates (HICSS 2016)](https://toddlittleweb.com/Papers/Estimates%20or%20NoEstimates%20HICSS%202016-06-15.pdf)
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
 - [Ron Jeffries: Story points revisited](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)

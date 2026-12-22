@@ -16,7 +16,7 @@ questions:
     answer: "Kurz. Laut Atlassian brauchen die meisten Teams etwa 30 Minuten für das Backlog Refinement. Hört zur gebuchten Zeit auf und parkt den Rest."
 ---
 
-Wie läuft eine [Planning-Poker-Sitzung](/glossary/planning-poker) remote ab? Teile die Themen vor dem Call. Stimmt verdeckt ab und deckt gleichzeitig auf. Hört zuerst die niedrigste und die höchste Stimme und parkt, was nach drei Runden noch unklar ist.
+Wie läuft eine [Planning-Poker-Sitzung](/glossary/planning-poker) remote ab? Teile die Themen vor dem Call. Stimmt verdeckt ab und deckt gleichzeitig auf. Hört zuerst die niedrigste und die höchste Stimme und parkt, was nach drei Runden noch unklar ist. Die Reihenfolge zählt mehr als das Tool.
 
 ## Vor dem Call
 
@@ -28,7 +28,7 @@ Wie läuft eine [Planning-Poker-Sitzung](/glossary/planning-poker) remote ab? Te
 
 **Lade die Themen.** Tippe ein Thema pro Zeile, füge Zeilen ein, die mit einem Tracker-Schlüssel beginnen, oder zieh den CSV-Export aus Jira, Linear, GitHub oder Azure DevOps hinein. Der Raum fasst bis zu 200 Themen, die warten oder gerade geschätzt werden.
 
-**Benenne zwei Personen.** Eine leitet die Sitzung und deckt auf, eine schreibt die Annahmen mit. Ein Raum hat keinen Besitzer: Jeder kann aufdecken, festlegen und weitergehen.
+**Benenne zwei Personen.** Eine leitet die Sitzung und deckt auf, eine schreibt die Annahmen mit. Ein Raum hat keinen Besitzer, also kann jeder Spieler aufdecken, festlegen und weitergehen.
 
 ## Vor dem ersten Thema klären
 
@@ -55,7 +55,7 @@ Lasst das Thema auf dem Bildschirm, während ihr redet. Der Raum zeigt es in der
 
 ## Was remote schiefgeht
 
-Remote Schätzen scheitert, wenn alle nebenbei anderes tun oder eine Person das Team auf eine Zahl einschwört, bevor die anderen nachgedacht haben. Mountain Goat Software rät der Moderation, leisem Widerspruch Raum zu geben ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Verdeckte Karten erledigen die halbe Arbeit. Die andere Hälfte: die stille Person namentlich fragen.
+Remote Schätzen scheitert, wenn alle nebenbei anderes tun oder eine Person das Team auf eine Zahl einschwört, bevor die anderen nachgedacht haben. Mountain Goat Software rät der Moderation, leisem Widerspruch Raum zu geben ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)). Verdeckte Karten erledigen die halbe Arbeit. Die andere Hälfte ist, die stille Person namentlich zu fragen.
 
 **Jemand hat nicht abgestimmt.** Die Stimmenkarte neben dem Tisch nennt, wer fehlt. Nach 20 Sekunden, sobald eine Karte liegt, können alle diese Person anstupsen.
 
@@ -63,20 +63,20 @@ Remote Schätzen scheitert, wenn alle nebenbei anderes tun oder eine Person das 
 
 **Eine Verbindung bricht ab.** Beim Neuladen oder bei einem kurzen Netzausfall bleiben Platz und Karte zwei Minuten erhalten. Danach nimmt die Person neu Platz.
 
-**Das halbe Team sitzt in einem Büro.** Gemischte Setups sind der schwierige Fall. Martin Fowler nennt es sehr schwer, Externe wirksam einzubinden, wenn die meisten am selben Ort sitzen. Ein Remote-first-Team hat laut demselben Artikel keine Untergruppen an einem gemeinsamen Ort ([Martin Fowler](https://martinfowler.com/articles/remote-or-co-located.html)). Alle sollten vom eigenen Laptop mit eigener Kamera teilnehmen, auch die fünf, die sich einen Besprechungsraum teilen. Sonst legt das Büro die Schätzung fest, während die Remote-Leute zusehen.
+**Das halbe Team sitzt in einem Büro.** Gemischte Setups sind der schwierige Fall. Martin Fowler nennt es sehr schwer, externe Mitarbeitende wirksam einzubinden, wenn die meisten am selben Ort sitzen. Ein Remote-first-Team hat laut demselben Artikel keine Untergruppen an einem gemeinsamen Ort ([Martin Fowler](https://martinfowler.com/articles/remote-or-co-located.html)). Alle sollten vom eigenen Laptop mit eigener Kamera teilnehmen, auch die fünf, die sich einen Besprechungsraum teilen. Sonst legt das Büro die Schätzung fest, während die Remote-Leute zusehen.
 
 **Das Team spricht mehrere Sprachen.** Der Link trägt keine Sprache, also liest jede Person den Raum in ihrer eigenen. Zur Wahl stehen Englisch, Deutsch, Spanisch, Französisch, vereinfachtes Chinesisch und brasilianisches Portugiesisch. Die letzten vier sind als Beta markiert, bis jemand mit diesen Sprachkenntnissen sie durchgelesen hat.
 
-**Jemand ist am Handy.** Die Karten sind mit einem Daumen erreichbar.
+**Jemand ist am Handy.** Auch dort funktioniert der Raum. Die Karten sind mit einem Daumen erreichbar.
 
 ## Zeitzonen
 
-Eine Live-Sitzung braucht eine Stunde, die alle schaffen. Gibt es keine, hilft auch ein gemeinsamer Raum nicht. Teilt das Schätzen nach Regionen auf, jedes Team bemisst seine eigenen Themen, oder lasst die Entwickler schriftlich im Tracker kommentieren und klärt es in der nächsten gemeinsamen Zeit.
+Eine Live-Sitzung braucht eine Stunde, die alle schaffen. Gibt es keine, hilft auch ein gemeinsamer Raum nicht. Teilt das Schätzen nach Regionen auf, jedes Team bemisst seine eigenen Themen, oder lasst die Entwickler schriftlich im Tracker kommentieren und klärt es in der nächsten gemeinsamen Zeit. Beides ist besser als eine Sitzung, in der das halbe Team schläft.
 ## Nach dem Call
 
-Die Zusammenfassung listet jedes Thema mit Endwert, [Streuung](/glossary/spread), Rundenzahl und Dauer. Kopiere sie als Markdown oder CSV in deinen Tracker: Der Raum schreibt nichts zurück. Die Themen bleiben beim Raum, ein geparktes ist nächste Woche noch da.
+Die Zusammenfassung listet jedes Thema mit Endwert, [Streuung](/glossary/spread), Rundenzahl und Dauer der Runden auf. Kopiere sie als Markdown oder exportiere sie als CSV und trag die Werte in deinen Tracker ein: Der Raum schreibt nichts dorthin zurück. Die Themen bleiben beim Raum, ein geparktes ist nächste Woche noch da.
 
-Ziehen sich die Sitzungen, zeigt die Auswertung des Raums die typische Streuung und den Median bis zum Aufdecken. Streuen viele Themen stark, prüf die Beschreibungen.
+Ziehen sich die Sitzungen, schau in die Auswertung des Raums. Sie zeigt die typische Streuung und die mittlere Zeit (Median) bis zum Aufdecken. Eine große Streuung bei vielen Themen ist ein Grund zu prüfen, wie die Beschreibungen verfasst sind.
 
 ## Quellen
 

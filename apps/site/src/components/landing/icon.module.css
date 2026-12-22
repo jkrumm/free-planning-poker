@@ -1,6 +1,6 @@
 /*
  * The few line icons of the landing page (Lucide shapes, ISC) as masks drawn at the current ink: inline SVG paths in
- * the page were bytes of its 13 kB (test/budget.site.test.ts), and the stylesheet is not. The mask is on ::before, so
+ * the page counted against its HTML budget (test/budget.site.test.ts), and the stylesheet is not. The mask is on ::before, so
  * an icon may carry its own border and padding.
  */
 .icon {

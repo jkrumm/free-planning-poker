@@ -1,0 +1,123 @@
+---
+title: "为什么还要估算？"
+description: "估算的价值在于它逼出的对话，而不是数字：每个故事盲投一次，在分歧最大处花五分钟。"
+published: 2026-12-19
+updated: 2026-12-22
+figure: voting
+questions:
+  - question: "估算不就变成截止日期了吗？"
+    answer: "可能会，这正是 #NoEstimates 指出的危害。让数字留在团队内部，绝不把它累加成日期，把分歧当作产出。"
+  - question: "为什么不直接数工单？"
+    answer: "要日期就数工单：上面的研究发现差别不大。但计数看不出两个人设想的是不同的工作，而这正是一轮投票的用处。"
+  - question: "如果资深者的一票左右了全场怎么办？"
+    answer: "所以牌要扣着。每个人在看到任何数字之前先表态，第一个声音就设不了锚。"
+  - question: "每个故事都需要一轮吗？"
+    answer: "不需要。一两天能做完的工作用不着。把这五分钟花在没人能一眼估出大小的故事上。"
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import ArticleBars from '../../../components/article-bars.astro'
+import ArticleShot from '../../../components/article-shot.astro'
+import post from '../../../data/posts/why-still-estimate.json'
+
+export const fmt = createFormat({ locale: 'zh-CN' })
+export const hours = (value) => `${fmt.number(value)} h`
+export const { countVersusPoints, correlation } = post.forecast
+export const [lowAnchor, noAnchor, highAnchor] = post.anchors.rows.map((row) => row.hours)
+export const barLabels = [
+  "被告知客户预期 50 小时",
+  "什么都没告知",
+  "被告知客户预期 1,000 小时",
+]
+
+<Lead>
+  估算的价值在于它逼出的对话，而不在它给出的数字。#NoEstimates 说得对：变成承诺的数字会造成伤害。它说团队该停止追问谁看到了什么，这就错了。保留最省事的版本：每个故事盲投一次，然后在分歧最大处花五分钟。
+</Lead>
+
+## 数字会变成承诺
+
+Ron Jeffries 点出了真正的风险。团队一旦有了估算，就“almost impossible to resist turning these estimates into commitments”，而这对团队协作有害。那个数字是在平静时刻做的猜测，截止日期却把它当事实。Jeffries 宁可完全不做估算，因为估算“implicated in the application of undue pressure”。
+
+Scrum 指南也不要求用点数。它只说做这项工作的开发者负责估大小，冲刺的承诺是冲刺目标，而不是故事点总数。所以数字是可选的。连估大小一起丢掉会失去什么，是另一个问题，本文剩下的部分就讲它。
+
+<SiteDataTable
+  label="批评者和 Scrum 指南怎么说估算"
+  locale="zh-CN"
+  columns={[
+    { key: 'who', label: "谁", rowHeader: true },
+    { key: 'said', label: "原话", wrap: true },
+  ]}
+  rows={post.quotes.map((row) => ({
+    who: { value: row.who, href: row.url },
+    said: row.said,
+  }))}
+/>
+
+## 数故事个数预测得一样好
+
+反对投票轮次的最有力理由在这里。Little 和 Verhoef 在 {countVersusPoints.projects} 个敏捷项目上比较了两种预测：一种按每个迭代完成的故事数，一种按故事点。按计数得出的预测范围是按点数的 {fmt.number(countVersusPoints.ratio)} 倍，也就是数数略胜一点，两者范围都很宽。Tawosi 等人发现点数只能松散地反映进行中的时间：在 {correlation.projects} 个开源项目上，平均相关系数为 {fmt.number(correlation.spearman)}。想要日期，就数完成的故事，不必估大小。
+
+两项研究都要谨慎看。第一项是事后回顾，用的是各项目的最终总数，并没有检验结束前做出的预测。第二项测的是经过的时间（含等待），不是工作量。两者都没问一轮投票会给团队对工作的认识带来什么。日期需要计数，共同的认识需要对话。
+
+<SiteDataTable
+  label="#NoEstimates 背后的两项研究"
+  locale="zh-CN"
+  columns={[
+    { key: 'study', label: "研究", rowHeader: true },
+    { key: 'found', label: "发现", wrap: true },
+    { key: 'limit', label: "局限", wrap: true },
+  ]}
+  rows={[
+    {
+      study: { value: 'Little 和 Verhoef', href: countVersusPoints.url },
+      found: `在 ${countVersusPoints.projects} 个项目上，计数和点数预测得一样（比值 ${fmt.number(countVersusPoints.ratio)}）`,
+      limit: "事后回顾，基于最终总数",
+    },
+    {
+      study: { value: "Tawosi 等人", href: correlation.url },
+      found: `在 ${fmt.number(correlation.issues)} 个工单上，点数与时间的相关系数为 ${fmt.number(correlation.spearman)}`,
+      limit: "经过时间，开源项目",
+    },
+  ]}
+/>
+
+## 为什么投票要保密
+
+说出口的数字会把别人拉过去。在 Jørgensen 和 Sjøberg 的实验里，{post.anchors.professionals} 名专业人员在三种条件下估算同一份规格说明。被告知客户预期 50 小时的人，中位数是 {fmt.number(lowAnchor)} 小时；什么都没被告知的是 {fmt.number(noAnchor)} 小时；被告知 1,000 小时的是 {fmt.number(highAnchor)} 小时。他们都被要求忽略这个提示。在计划扑克里，牌要扣到所有人出齐，资深者的 3 不会摆在桌上把新人的 13 拉过去。扣牌不多花任何时间。
+
+光靠讨论消除不了偏差。Mahnič 和 Hovelja 的 {post.anchors.teams.count} 个学生团队讨论后反而更乐观。Moløkken-Østvold 和 Haugen 在一个真实项目里看到相反的结果：共识估算比对同一批人的数字做机械合并更不乐观、也更准。把对话当作产出，把平均值当作副产品。
+
+<Figure caption="同一份规格说明的估算中位数（小时），按专业人员收到且应当忽略的提示分组。">
+  <ArticleBars
+    rows={post.anchors.rows.map((row, at) => ({
+      label: barLabels[at],
+      value: row.hours,
+      text: hours(row.hours),
+    }))}
+  />
+</Figure>
+
+## 在分歧最大处花五分钟
+
+每个故事盲投一次，一起亮牌。牌如果分开，出最低和最高牌的人说说自己设想的是什么，然后再投一次。记下分歧在哪里，这条记录就是你们的梳理清单。熬过两轮的分歧说明这个故事该拆开，而不是一个需要争论的数字。同一个故事上一张 3 挨着一张 13，往往说明两个人设想的工作不同。现在就弄清楚，别等到冲刺第四天。
+
+一两天能做完的工作就跳过这一轮，数一数就够了。让数字留在团队内部，绝不把它累加成承诺。拿下一个没人能一眼估出大小的故事[开一个房间](/room/new)。
+
+<Figure caption="意见分开的一轮：先听最低和最高的那张牌。">
+  <ArticleShot id="split" />
+</Figure>
+
+## 来源
+
+读取日期：{post.read}。
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.sources.map((row) => (
+      <li key={row.url}>
+        <a href={row.url}>{row.label}</a>
+      </li>
+    ))}
+  </ul>
+</SiteCallout>

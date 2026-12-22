@@ -4,7 +4,11 @@
  * A page of its own that stays in English is listed with its reason (`englishOnly`), so it never reads as forgotten.
  *
  *   bun apps/site/scripts/translation-status.ts                      every language
- *   bun apps/site/scripts/translation-status.ts --complete <locale>  exit 1 while an entry is missing or has drifted
+ *   bun apps/site/scripts/translation-status.ts --complete <locale>  exit 1 while an entry is missing, has drifted or
+ *                                                                    is cut short
+ *
+ * The test beside this file runs --complete over the site's content for every language, so `make check-fast` holds it: a
+ * page that is added or changed in English is translated in the same change. `excepted` names what is not held.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -20,6 +24,41 @@ export const englishOnly = [
   },
 ] as const
 
+/** Entries --complete does not hold, and why. */
+export const excepted = [
+  {
+    entry: 'pillar/guide',
+    reason:
+      'the guide was rebuilt in English and its translations still show the old one (la-guide)',
+  },
+] as const
+
+// A translation in Latin script runs about as long as the English or longer; under this share of its characters, part of
+// the text is missing. Chinese says the same in half the characters, so it is not measured.
+const minimumShare = 0.85
+const latinLocales = new Set(['de', 'es', 'fr', 'pt-br'])
+
+const stringsIn = (value: unknown): string[] =>
+  typeof value === 'string'
+    ? [value]
+    : typeof value === 'object' && value !== null
+      ? Object.values(value).flatMap(stringsIn)
+      : []
+
+/**
+ * The characters a reader gets from an entry: the strings of its frontmatter and its body, without addresses, comments
+ * and the import and export blocks of an .mdx file, which hold code and table data.
+ */
+export function textLength({ data, body = '' }: ParsedEntry): number {
+  return [...stringsIn(data), body.replace(/^(import|export) [\s\S]*?(\n\n|$(?![\s\S]))/gm, '')]
+    .join(' ')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\]\([^)]*\)/g, ']')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim().length
+}
+
 export type Status = {
   locale: string
   total: number
@@ -27,6 +66,8 @@ export type Status = {
   missing: string[]
   /** Where a translation no longer matches its English entry (lib/translations.ts, driftProblems). */
   drift: string[]
+  /** Translations in Latin script with less than the minimum share of the English text. */
+  short: string[]
 }
 
 type Entry = { collection: string; slug: string; locale: string }
@@ -68,6 +109,15 @@ export function translationStatus(root: string): Status[] {
             (problem) => `${locale}/${name(entry)}: ${problem}`,
           ),
         ),
+      short: english
+        .filter((entry) => latinLocales.has(locale) && present.has(name(entry)))
+        .flatMap((entry) => {
+          const share =
+            textLength(parsed(root, { ...entry, locale })) / textLength(parsed(root, entry))
+          return share < minimumShare
+            ? [`${locale}/${name(entry)}: ${Math.floor(share * 100)} % of the English text`]
+            : []
+        }),
     }
   })
 }
@@ -82,6 +132,7 @@ export function report(statuses: Status[], args: string[]): { lines: string[]; c
       lines: [
         ...statuses.map(counted),
         ...englishOnly.map(({ path, reason }) => `English only: ${path} (${reason})`),
+        ...excepted.map(({ entry, reason }) => `Not checked: ${entry} (${reason})`),
       ],
       code: 0,
     }
@@ -92,7 +143,13 @@ export function report(statuses: Status[], args: string[]): { lines: string[]; c
       lines: [`usage: translation-status.ts [--complete ${translatedLocales.join('|')}]`],
       code: 2,
     }
-  const problems = [...status.missing.map((entry) => `missing: ${entry}`), ...status.drift]
+  const held = (problem: string) =>
+    !excepted.some(({ entry }) => problem === entry || problem.startsWith(`${locale}/${entry}:`))
+  const problems = [
+    ...status.missing.filter(held).map((entry) => `missing: ${entry}`),
+    ...status.drift.filter(held),
+    ...status.short.filter(held),
+  ]
   return { lines: [counted(status), ...problems], code: problems.length > 0 ? 1 : 0 }
 }
 
