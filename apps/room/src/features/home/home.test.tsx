@@ -261,29 +261,41 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
     }
   })
 
-  test('the last table stands, out of reach, until the next room answers', async () => {
-    const world = createWorld()
-    const ann = await openSeat(world, {
-      path: `/room/${ADDRESS}`,
-      ip: '192.0.2.76',
-      profile: 'Ann',
-      storage: remembered([{ slug: 'other-team', daysAgo: 1 }], world.clock.now()),
-      fetch: async () => held(),
-    })
-    await ann.click(ann.byId('switcher'))
-    const other = [...document.querySelectorAll<HTMLElement>('[data-testid="recent-open"]')].find(
-      (link) => link.getAttribute('href') === '/room/other-team',
-    )!
-    world.line.down = true
-    await ann.click(other)
-    expect(ann.byId('room').hasAttribute('inert')).toBe(true)
-    expect(ann.byId('table')).toBeDefined()
-    expect(ann.maybeById('status-screen')).toBeNull()
-    // A room that does not come up is not hidden for ever.
-    await world.advance(4_000)
-    expect(ann.byId('room').hasAttribute('inert')).toBe(false)
-    expect(ann.maybeById('table')).toBeNull()
-    await ann.unmount()
+  test('a switch keeps the last table for 300 ms at most, then says that it is connecting', async () => {
+    // The next room does not come up; or the last one never answers the leave, which holds nobody back.
+    for (const slow of ['next', 'last'] as const) {
+      const world = createWorld()
+      const ann = await openSeat(world, {
+        path: `/room/${ADDRESS}`,
+        ip: '192.0.2.76',
+        profile: 'Ann',
+        storage: remembered([{ slug: 'other-team', daysAgo: 1 }], world.clock.now()),
+        fetch: async () => held(),
+      })
+      if (slow === 'last')
+        (ann.env.tabs as { elsewhere: () => Promise<boolean> }).elsewhere = () =>
+          Promise.withResolvers<boolean>().promise
+      await ann.click(ann.byId('switcher'))
+      const other = [...document.querySelectorAll<HTMLElement>('[data-testid="recent-open"]')].find(
+        (link) => link.getAttribute('href') === '/room/other-team',
+      )!
+      world.line.down = true
+      await flush(async () => other.click())
+      await world.advance(250)
+      expect(ann.byId('room').hasAttribute('inert')).toBe(true)
+      expect(ann.byId('table')).toBeDefined()
+      expect(ann.maybeById('status-screen')).toBeNull()
+      // From then on the last table is gone for good, and the card is there without the wait a first connection has.
+      for (let step = 0; step < 8; step += 1) {
+        await world.advance(100)
+        expect(ann.maybeById('table')).toBeNull()
+        expect(ann.byId('status-screen').textContent).toContain('Connecting to the room…')
+        expect(ann.byId('room').dataset['held']).toBe('over')
+      }
+      expect(ann.byId('room').hasAttribute('inert')).toBe(false)
+      expect(ann.sockets.at(-1)).toContain('other-team')
+      await ann.unmount()
+    }
   })
 
   test('Start planning books the typed name, opens the room and says the link was copied', async () => {
