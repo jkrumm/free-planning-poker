@@ -1,8 +1,10 @@
 title: "A room stays bounded and says no more than needed: closed topics leave memory after 500, reactions come from the list, history reads are limited, and a locked room keeps its name to itself"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [rn-whole-commands]
+after: [ rn-whole-commands ]
+issue: 9411
+outcome: done
 facts:
   why: "The limit of 200 topics counts open ones only, so a long session grows its state without end. A reaction may be any text of 16 characters. History reads have no limit. The lookup of a locked room answers its booked name as primary, which nothing uses."
   what: "packages/room-core/src (kernel.decide.ts, kernel.evolve.ts, poker.evolve.ts, protocol/schema.ts), apps/api/src/db/history.ts, apps/api/src/http/history.ts, apps/api/src/app/rooms.ts, docs/v9/ARCHITECTURE.md, docs/v9/protocol.md."

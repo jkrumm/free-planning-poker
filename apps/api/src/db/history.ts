@@ -27,7 +27,7 @@ const VISITORS = 'visitors'
 /** Rooms whose last written row and queue are remembered, to write only what changed; past it, a room writes whole. */
 const REMEMBERED_ROOMS = 10_000
 
-type Written = { row: string; topics: Map<string, string> }
+type Written = { row: string; topics: Map<string, { text: string; position: number }> }
 
 const queueTopic = (topic: Topic, position: number): QueueTopic => ({
   id: topic.id,
@@ -66,17 +66,21 @@ export function postgresHistory(deps: {
         accessEpoch: entry.accessEpoch,
       }
       const row = JSON.stringify(update)
-      const topics = new Map<string, string>()
+      const topics: Written['topics'] = new Map()
       const changed: QueueTopic[] = []
+      // A topic that only shifted, as every one does when the room lets an older one go: one statement moves them all.
+      const moved: { id: string; position: number }[] = []
       entry.topics.forEach((topic, position) => {
         const stored = queueTopic(topic, position)
-        const text = JSON.stringify(stored)
-        topics.set(topic.id, text)
-        if (before?.topics.get(topic.id) !== text) changed.push(stored)
+        const text = JSON.stringify({ ...stored, position: 0 })
+        topics.set(topic.id, { text, position })
+        const held = before?.topics.get(topic.id)
+        if (held?.text !== text) changed.push(stored)
+        else if (held.position !== position) moved.push({ id: topic.id, position })
       })
       const removed = [...(before?.topics.keys() ?? [])].filter((id) => !topics.has(id))
       const rowChanged = before?.row !== row
-      if (!rowChanged && changed.length === 0 && removed.length === 0) return
+      if (!rowChanged && changed.length === 0 && moved.length === 0 && removed.length === 0) return
       if (written.size >= REMEMBERED_ROOMS && before === undefined) written.clear()
       written.set(key, { row, topics })
       const roomId = Number(key)
@@ -86,7 +90,13 @@ export function postgresHistory(deps: {
           transact(
             Effect.gen(function* () {
               if (rowChanged) yield* updateRoom({ roomId, row: update, now: now() })
-              yield* writeQueue({ roomId, topics: changed, removed })
+              yield* writeQueue({
+                roomId,
+                topics: changed,
+                removed,
+                moved,
+                whole: before === undefined,
+              })
             }),
           ),
         ),

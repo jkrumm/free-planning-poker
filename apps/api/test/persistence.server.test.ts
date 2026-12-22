@@ -172,6 +172,15 @@ describe('the lock', () => {
     expect(Object.keys(body).toSorted()).toEqual(['access', 'createdAt', 'state'])
     expect(body).toMatchObject({ state: 'held', access: 'locked' })
 
+    const named = await put(
+      `/rooms/${slug}/name`,
+      { name: 'quiet-name' },
+      auth(alice.welcome.seatToken),
+    )
+    expect(named.status).toBe(200)
+    // Under its old number too: the booked name is the primary address, and it stays in the room.
+    expect(await (await api.http(`/rooms/${slug}`)).json()).not.toHaveProperty('primary')
+
     const stranger = await TestClient.open(api.ws(slug))
     open.push(stranger)
     stranger.send(hello({ name: 'Eve' }))

@@ -10,7 +10,8 @@ import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-se
 import type { DbClient } from './db.ts'
 import { postgresRooms } from '../src/app/rooms.ts'
 import { bookName } from '../src/db/addresses.ts'
-import type { Run } from '../src/db/run.ts'
+import { type Run, transact } from '../src/db/run.ts'
+import { writeQueue } from '../src/db/topics.ts'
 import { SUMMARY_CSV_COLUMNS, TOPICS_CSV_COLUMNS } from '../src/http/history.format.ts'
 import { createRoom, prepare, query, roomIdOf, startApi } from './api.ts'
 import { join, type TestClient } from './contract/client.ts'
@@ -301,6 +302,50 @@ describe('who may read', () => {
           { error: 'not_seated' },
         ])
       }
+  })
+})
+
+describe('what a long session and a busy reader get', () => {
+  test('an untitled topic nobody revealed is not stored once the room moves on', async () => {
+    const slug = await createRoom(api)
+    const alice = track(await join(api.ws(slug), { name: 'Alice' }))
+    const untitled = alice.welcome.view.topics[0]!.id
+    await starting(alice.client, 'topic.next', { round: alice.welcome.view.activity.current })
+    await until(
+      async () =>
+        (await count(sql`SELECT count(*) AS n FROM fpp.topic WHERE id = ${untitled}`)) === 0,
+      'the untitled topic is gone',
+      10_000,
+    )
+  })
+
+  test('history lists a closed topic the room let go of', async () => {
+    const slug = await createRoom(api)
+    const alice = track(await join(api.ws(slug), { name: 'Alice' }))
+    const roomId = await roomIdOf(db, slug)
+    const evicted = crypto.randomUUID()
+    await db.db.execute(sql`
+      INSERT INTO fpp.topic (id, room_id, position, title, state)
+      VALUES (${evicted}, ${roomId}, 0, 'Long ago', 'done')`)
+    await db.run(transact(writeQueue({ roomId, topics: [], removed: [evicted], whole: true })))
+    const body = (await (await read(slug, 'summary', 'json', alice.welcome.seatToken)).json()) as {
+      topics: { id: string }[]
+    }
+    expect(body.topics.map((topic) => topic.id)).toContain(evicted)
+  })
+
+  test('the 31st read of a seat within a minute is 429, another seat still reads', async () => {
+    const slug = await createRoom(api)
+    const alice = track(await join(api.ws(slug), { name: 'Alice' }))
+    const bob = track(await join(api.ws(slug), { name: 'Bob' }))
+    for (let n = 0; n < 30; n += 1) {
+      const route = n % 2 === 0 ? 'topics' : 'summary'
+      expect((await read(slug, route, 'json', alice.welcome.seatToken)).status).toBe(200)
+    }
+    const refused = await read(slug, 'topics', 'json', alice.welcome.seatToken)
+    expect([refused.status, await refused.json()]).toEqual([429, { error: 'rate_limited' }])
+    expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0)
+    expect((await read(slug, 'summary', 'json', bob.welcome.seatToken)).status).toBe(200)
   })
 })
 

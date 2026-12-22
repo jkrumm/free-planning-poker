@@ -20,6 +20,7 @@ export type NameCheck = Availability | 'empty' | 'invalid' | 'checking' | 'curre
 function useNameCheck(
   name: string,
   primary: string,
+  locked: boolean,
 ): { readonly check: NameCheck; readonly refuse: () => void } {
   const env = useAppEnv()
   // Orders the lookups and the refusal: a lookup begun before the refusal of its own name may not overwrite it.
@@ -43,7 +44,7 @@ function useNameCheck(
     const handle = timers.setTimeout(async () => {
       clock.current += 1
       const begun = clock.current
-      const availability = await lookupName(env, { name, primary })
+      const availability = await lookupName(env, { name, primary, locked })
       const refused = refusal.current
       const overruled = refused?.name === name && refused.primary === primary && begun < refused.at
       if (!stale && !overruled) setAnswer({ name, primary, availability })
@@ -52,7 +53,7 @@ function useNameCheck(
       stale = true
       timers.clearTimeout(handle)
     }
-  }, [env, ask, name, primary])
+  }, [env, ask, name, primary, locked])
 
   const refuse = () => {
     clock.current += 1
@@ -81,7 +82,7 @@ const TONE = {
 export function Booking(props: { readonly primary: string }) {
   const env = useAppEnv()
   const { t } = useLingui()
-  const { slug } = useRoomContext()
+  const { slug, view } = useRoomContext()
   const { value: typed, set: setTyped, field } = useField('')
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState<{
@@ -91,7 +92,7 @@ export function Booking(props: { readonly primary: string }) {
   const { primary } = props
   // A phone's keyboard capitalises the first letter; an address has no case.
   const name = typed.trim().toLowerCase()
-  const { check, refuse } = useNameCheck(name, primary)
+  const { check, refuse } = useNameCheck(name, primary, view?.room.access === 'locked')
   const blocked =
     check === 'empty' || check === 'invalid' || check === 'current' || check === 'taken'
 

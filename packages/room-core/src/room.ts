@@ -5,7 +5,12 @@
  * time and new ids arrive in `ctx`.
  */
 import { DECKS, DEFAULT_DECK_ID } from './decks.ts'
-import { decideKernel, decideKernelServer, type KernelActivity } from './kernel/kernel.decide.ts'
+import {
+  decideKernel,
+  decideKernelServer,
+  type KernelActivity,
+  retired,
+} from './kernel/kernel.decide.ts'
 import { evolveKernel, seatOf } from './kernel/kernel.evolve.ts'
 import {
   decidePoker,
@@ -130,7 +135,7 @@ export function decide(state: RoomState, input: Input, ctx: Ctx): DomainEvent[] 
   }
   if (!Array.isArray(primary) || primary.length === 0) return primary
   const after = primary.reduce(evolve, state)
-  return [...primary, ...followPoker(after, primary, ctx)]
+  return [...primary, ...followPoker(after, primary, ctx), ...retired(after, primary)]
 }
 
 /** Applies one event. The only place the room changes; `step` adds only the id of the command to its log. */

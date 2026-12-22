@@ -110,6 +110,35 @@ describe('a queue change', () => {
     expect((await storedTopics(roomId)).map((row) => row.id)).toEqual([first])
   })
 
+  test('a shifted topic moves, and a whole queue sweeps the untitled open row it lacks', async () => {
+    const roomId = await db.run(createRoom())
+    const [kept, unseen, closed] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()]
+    await db.run(
+      transact(
+        writeQueue({
+          roomId,
+          topics: [
+            { ...queued(closed, 0), title: '', state: 'skipped' },
+            { ...queued(unseen, 1), title: '' },
+            queued(kept, 2),
+          ],
+          removed: [],
+        }),
+      ),
+    )
+    await db.run(
+      transact(
+        writeQueue({ roomId, topics: [], removed: [], moved: [{ id: kept, position: -1 }] }),
+      ),
+    )
+    // Ahead of the other two only if the move was written.
+    expect((await storedTopics(roomId)).map((row) => row.id)).toEqual([kept, closed, unseen])
+    await db.run(
+      transact(writeQueue({ roomId, topics: [queued(kept, 5)], removed: [], whole: true })),
+    )
+    expect((await storedTopics(roomId)).map((row) => row.id)).toEqual([closed, kept])
+  })
+
   test('a removal of an unplayed queued topic issues no SAVEPOINT either', async () => {
     const roomId = await db.run(createRoom())
     const [kept, removed] = [crypto.randomUUID(), crypto.randomUUID()]

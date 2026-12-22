@@ -192,6 +192,32 @@ function next(
   return events
 }
 
+/**
+ * What leaves the room once a topic closed: the closed one if it is untitled and was never revealed, and past
+ * `LIMITS.closedTopics` the closed ones that stand first in the queue, never the one just closed. A topic's rounds
+ * leave with it; history keeps the rows of an evicted one.
+ */
+export function retired(state: RoomState, events: readonly DomainEvent[]): DomainEvent[] {
+  const closing = events.find((event) => event.type === 'topic.closed')
+  if (closing === undefined) return []
+  const just = closing.payload.topic
+  const closed = state.topics.filter((topic) => topic.state === 'done' || topic.state === 'skipped')
+  const empty = closed.find(
+    (topic) =>
+      topic.id === just &&
+      topic.state === 'skipped' &&
+      topic.title === null &&
+      topic.url === null &&
+      topic.ref === null,
+  )
+  const excess = closed.length - (empty === undefined ? 0 : 1) - LIMITS.closedTopics
+  const oldest = excess > 0 ? closed.filter((topic) => topic.id !== just).slice(0, excess) : []
+  return [...(empty === undefined ? [] : [empty]), ...oldest].map((topic) => ({
+    type: 'topic.removed',
+    payload: { topic: topic.id },
+  }))
+}
+
 /** Decides a kernel command the server issues. */
 export function decideKernelServer(
   state: RoomState,

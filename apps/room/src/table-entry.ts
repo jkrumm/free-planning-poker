@@ -14,6 +14,7 @@ import {
   type Command,
   type Deck,
   type Fx,
+  REACTIONS,
   SPECIAL_CARDS,
   type View,
 } from '@fpp/room-core/types'
@@ -51,8 +52,6 @@ export const tableEffects = (effects: readonly RoomEffect[]): readonly TableEffe
       ? { ...base, kind: 'reaction', to: effect.payload.to, emoji: effect.payload.emoji }
       : { ...base, kind: 'poke', to: effect.payload.to, emoji: POKE }
   })
-
-const REACTIONS = ['👍', '🎉', '🤔', '☕', '🔥']
 
 /** A seat's status in words. */
 const statusText = (seat: SeatStatus): string => {

@@ -45,7 +45,8 @@ export function createRateLimit(options: {
             ? all[0]
             : undefined
       if (oldest !== undefined) return Math.max(1, Math.ceil((oldest + windowMs - now) / 1000))
-      all.push(now)
+      // With no overall cap, the list over all clients is never read.
+      if (Number.isFinite(overall)) all.push(now)
       if (client !== null) byClient.set(client, [...mine, now])
       return undefined
     },

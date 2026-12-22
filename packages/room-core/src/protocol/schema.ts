@@ -17,7 +17,7 @@ import {
   type TopicRef,
 } from '../values.ts'
 import { parseDisplayName, parseSeatName } from '../names.ts'
-import { LIMITS, NACK_REASONS } from './names.ts'
+import { LIMITS, NACK_REASONS, REACTIONS } from './names.ts'
 import type * as T from './types.ts'
 
 /** A schema whose only constructor is a value object's parser. */
@@ -266,7 +266,13 @@ export const EventSchema = z.discriminatedUnion('type', [
 ])
 
 export const FxSchema = z.discriminatedUnion('type', [
-  def('seat.react', z.object({ emoji: z.string().min(1).max(16), to: SeatIndexSchema.nullable() })),
+  def(
+    'seat.react',
+    z.object({
+      emoji: z.string().refine((emoji) => (REACTIONS as readonly string[]).includes(emoji)),
+      to: SeatIndexSchema.nullable(),
+    }),
+  ),
   def('seat.poke', z.object({ to: SeatIndexSchema })),
 ])
 
