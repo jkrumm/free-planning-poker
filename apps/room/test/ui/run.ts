@@ -1,7 +1,8 @@
 /**
  * Runs the interface tests in the pinned Playwright image: `bun apps/room/test/ui/run.ts <test|shots|update>`, from the
  * Makefile, after the harness page is built. Inside that image already (UI_IN_IMAGE, set by step.Dockerfile: the factory's
- * step host runs `ui-test` there) the tests run in place and need no Docker. Otherwise nothing is mounted, because a host's Docker may not see the checkout (the
+ * step hosts run the harness there) every mode runs in place, needs no Docker and writes into the worktree, where
+ * project.yaml's `returns` picks it up. Otherwise nothing is mounted, because a host's Docker may not see the checkout (the
  * mini's does not): the little the tests need is staged in a temporary directory, copied into a container with no
  * network, and what the run wrote is copied back. `STATES`, `UI_SWEEP`, `UI_SHARD` and `FACTORY_JUNIT_DIR` come from the environment.
  */
@@ -15,10 +16,6 @@ const mode = process.argv[2]
 if (mode !== 'test' && mode !== 'shots' && mode !== 'update')
   throw new Error('usage: run.ts <test|shots|update>')
 const inImage = process.env['UI_IN_IMAGE'] === '1'
-if (inImage && mode !== 'test')
-  throw new Error(
-    'only the test mode runs inside the image: ui-shots and ui-shots-update write files, on the mini',
-  )
 const image = process.env['UI_IMAGE']
 if (!inImage && !image)
   throw new Error('UI_IMAGE is not set: run through make ui-test, ui-shots or ui-shots-update')
@@ -76,12 +73,30 @@ function must(args: readonly string[]): string {
   return done.stdout?.toString().trim() ?? ''
 }
 
+/** After an update: only a green run of every case knows which baselines lost theirs. */
+function prune(exitCode: number): void {
+  if (mode !== 'update' || states !== '' || process.env['UI_SHARD'] || exitCode !== 0) return
+  for (const file of pruneBaselines(baselines, join(app, 'ui-results/seen')))
+    console.log(`deleted ${file}: no case compares it`)
+}
+
 if (inImage) {
+  // A step host is handed what the worktree holds of the returned directories: an earlier run's output goes first.
+  for (const out of ['ui-shots', 'ui-results'])
+    rmSync(join(app, out), { recursive: true, force: true })
   const run = Bun.spawnSync(
     ['node', 'node_modules/@playwright/test/cli.js', 'test', '-c', 'test/ui/playwright.config.ts'],
-    { cwd: app, stdout: 'inherit', stderr: 'inherit' },
+    {
+      cwd: app,
+      env: { ...process.env, UI_MODE: mode },
+      stdout: 'inherit',
+      stderr: 'inherit',
+    },
   )
-  process.exit(run.exitCode)
+  // A run killed by a signal has no exit code: it failed.
+  const exitCode = run.exitCode ?? 1
+  prune(exitCode)
+  process.exit(exitCode)
 }
 
 const staged = mkdtempSync(join(tmpdir(), 'fpp-ui-'))
@@ -125,10 +140,7 @@ try {
   }
   if (mode === 'update') {
     back('apps/room/test/ui/baselines', baselines)
-    // Only a green run of every case knows which baselines lost theirs.
-    if (states === '' && !process.env['UI_SHARD'] && code === 0)
-      for (const file of pruneBaselines(baselines, join(app, 'ui-results/seen')))
-        console.log(`deleted ${file}: no case compares it`)
+    prune(code)
   }
   if (junit !== '') back('junit', junit)
 } finally {

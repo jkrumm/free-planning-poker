@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check-fast-static check-fast-steps check fmt fmt-check lint types boundaries test test-server spec build site site-run site-beta site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score e2e e2e-polish e2e-beta parity umami-visits beta-refresh site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next verify-v9 logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
+.PHONY: help load check-fast check-fast-static check-fast-steps check fmt fmt-check lint types boundaries test test-server spec build site site-run site-beta site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score arena-score-run e2e e2e-polish e2e-beta parity umami-visits beta-refresh site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next verify-v9 logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -208,10 +208,9 @@ budgets-run:
 	@$(MAKE) --no-print-directory lab-room SLOTTED=1
 	@echo "==> budgets passed"
 
-# A comparison of some states, or of the full sweep (UI_SWEEP=full), has a slot name of its own, `ui-states`: a step host is
-# handed the step's target without these variables and would run the pull request's set. Slot names, not one: `ui-test` is a
-# step of project.yaml that may run on a step host, inside the image of
-# apps/room/test/ui/step.Dockerfile (UI_IN_IMAGE, no Docker); the shots modes write files and so stay on the mini.
+# Each of these is a step of project.yaml that may run on a step host, inside the image of apps/room/test/ui/step.Dockerfile
+# (UI_IN_IMAGE, no Docker). A comparison of some states, or of the full sweep (UI_SWEEP=full), has a slot name of its own,
+# `ui-states`: that step names the variables a host is handed and the pictures it returns, `ui-test` returns nothing.
 ui-test: ## Component tests of the room in the pinned container: axe, overflow, screenshots against the baselines (STATES=<pattern> as below; UI_SWEEP=full: every language sweep)
 	@if $(call app-untouched,$(STATES)$(UI_SWEEP)); then echo "==> interface tests skipped: no change to lane app (CI skips them too)"; else $(call step,interface tests,$(call slot,$(if $(STATES)$(UI_SWEEP),ui-states,ui-test)) $(MAKE) --no-print-directory ui-run UI_MODE=test); fi
 
@@ -305,11 +304,15 @@ arena: ## Build the table arena's gallery (apps/arena/dist) and render every ent
 arena-score: ## Score one table entry: make arena-score ENTRY=<name> (writes arena/scores/<name>/)
 	@test -n "$(ENTRY)" || { echo "usage: make arena-score ENTRY=<name>"; exit 2; }
 	@test -f "arena/entries/$(ENTRY)/index.tsx" || { echo "no entry at arena/entries/$(ENTRY)/index.tsx"; exit 2; }
+	@$(call slot,arena-score) $(MAKE) --no-print-directory arena-score-run
+
+# The whole scoring in one slot, so that a step host builds the gallery it measures.
+arena-score-run:
 	@$(MAKE) --no-print-directory arena
 	@rm -rf "arena/scores/$(ENTRY)"
 	@$(call step,arena static checks,bun apps/arena/scripts/static-score.ts $(ENTRY))
 	@$(call step,arena browser (headless shell),e2e/node_modules/.bin/playwright install --only-shell chromium ffmpeg >/dev/null)
-	@$(call step,arena scorecard (playwright),$(call slot,arena-score) env ARENA_ENTRY=$(ENTRY) e2e/node_modules/.bin/playwright test -c e2e/arena/playwright.config.ts)
+	@$(call step,arena scorecard (playwright),env ARENA_ENTRY=$(ENTRY) e2e/node_modules/.bin/playwright test -c e2e/arena/playwright.config.ts)
 
 # The end-to-end suite (e2e/suite, lane app): one browser context per seat against a stack of its own on a port the system picks. e2e/suite/run.ts
 # builds the room app and the API and runs them as plain processes on a private PostgreSQL (E2E_MODE=native, the default: no Docker
