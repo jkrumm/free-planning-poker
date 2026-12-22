@@ -1,8 +1,10 @@
 title: "The roadmap page is short and true: plans in three groups without dates, one lead for 9.0, the newest release, and no observer seat"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 prio: 95
 repo: free-planning-poker
+issue: 9371
+outcome: done
 facts:
   why: "/roadmap has 5,226 words: 154 pending notes about changes to a version no visitor has used, and 475 bytes of its 20 kB budget left, so any row with a note can turn CI red. It announces \"a silent observer seat\" in words that hide its purpose (support looking into a room), which contradicts what the product promises."
   what: "apps/site/src/pages/roadmap.astro, apps/site/src/data/next.ts, apps/site/src/lib/changelog.ts, docs/v9/UX.md:187 (the observer seat), the budget test."
