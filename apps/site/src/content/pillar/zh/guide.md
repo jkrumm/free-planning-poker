@@ -1,163 +1,233 @@
 ---
 title: "计划扑克完整指南"
 heading: "计划扑克：原理与玩法"
-description: "计划扑克怎么玩：一轮的步骤、牌组与故事点、跨度意味着什么、远程与大团队，以及要避免的错误。"
+description: "八个短章节讲清计划扑克：先试一轮，看看牌为什么要扣着出，再带一张清单走进第一场估算。"
 published: 2026-11-22
-updated: 2026-12-16
-verdict: "每人暗中选牌，一起亮牌，差距引出讨论。"
+updated: 2026-12-22
 questions:
   - question: "什么是计划扑克？"
-    answer: "团队估算工作的一种方法：每人暗中选牌、同时亮牌，讨论最低与最高的差距后再定值。"
+    answer: "团队一起估算工作的一种方法。每人暗中选一张牌，所有牌同时亮出，出最低牌和最高牌的人说明理由，然后团队重新投票。"
   - question: "为什么牌按斐波那契数列排？"
-    answer: "间隔随工作规模增大，和不确定性一样。不用争 6 还是 7，只能选 5 或 8。"
+    answer: "工作越大，间隔越大，和不确定性一样。没人需要在 6 和 7 之间选。"
   - question: "投票相差很远时怎么办？"
-    answer: "请出最低和最高牌的人说明理由再重投。几轮后仍不一致，就澄清或拆分故事。"
+    answer: "请出最低牌和最高牌的人说明理由，再投一次。三轮之后，要么澄清故事，要么拆分它。"
   - question: "故事多大算估不了？"
-    answer: "没人说得清何为完成，或超过团队一个冲刺能接的最大尺寸时。拆开估。"
-  - question: "估算需要人人有账号吗？"
-    answer: "在 Free Planning Poker 不需要：开房间、发链接即可。无账号、无注册、无 Cookie 提示条。"
+    answer: "没人说得清做到什么算完成，或者一个冲刺装不下的时候。拆开，估各个部分。"
+  - question: "估算需要人人注册账号吗？"
+    answer: "在 Free Planning Poker 不需要。开一个房间，把链接发出去就行，也没有 Cookie 提示条。"
 ---
 
-每人暗中选牌、同时亮牌、讨论差距，这就是计划扑克。讨论是重点，数字是副产品。
+## 先试一轮
 
-<!-- figure:split -->
+计划扑克，也叫 scrum poker，是团队一起估算工作的一种方法。这张牌桌上的故事是“结账：用已保存的银行卡支付”。Mara、Pål 和 Friederike-Charlotte（大家叫她 Friederike）已经出了牌。选你的吧。
 
-它也叫 scrum poker。[Scrum Guide](https://scrumguides.org/scrum-guide.html) 不指定估算方法，只说做工作的开发者负责估大小。
+<!-- stage:try -->
 
-## 计划扑克从哪里来
+在我们的房间里，一半的轮次在 {{median}} 秒内就亮牌了。
 
-James Grenning 讲过[来历](https://wingman-sw.com/articles/planning-poker)：2002 年在犹他州 American Fork 的一场 XP 计划会上，两位资深者争论不休，其他人打瞌睡，他便发了记事卡。他 [2002 年 4 月的论文](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)写明玩法：客户读故事，程序员各自写下估算，再一起亮牌。
+## 一轮是怎么进行的
 
-牌组是 1、2、3、5、7、10 天，外加表示太大的无穷大牌。目的是让全队参与，而非只有嗓门大或资深者。Grenning 称此后多数故事一分钟左右，而非 10 到 30 分钟。
+还是这个故事，这次七个人全在。
 
-Mike Cohn 2005 年的书 [Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning) 让它广为人知。[Wikipedia](https://en.wikipedia.org/wiki/Planning_poker) 称它是宽带德尔菲法的变体；Grenning 说当时已忘了德尔菲法（如果知道过的话），灵感来自前东家的无声头脑风暴。
+### 一个故事上桌
 
-## 一轮计划扑克分步走
+产品负责人大声读出故事，说明客户为什么需要它。团队一直问到所有人都知道“完成”是什么意思。
 
-一人主持，产品负责人带条目并答疑，干活的人估算。
+### 每个人暗中选牌
 
-1. **介绍条目。** 是什么、为何重要。
-2. **提问。** 澄清假设，约定何为完成。
-3. **暗中选牌。**
-4. **一起亮牌。**
-5. **谈两端。** 最低和最高者先说。
-6. **重新投票。**
-7. **记录值。** 理解足以做计划就停。
+估算的是这七个人，因为[活是他们干](https://scrumguides.org/scrum-guide.html)。每人扣下一张牌，数字只有自己知道。
 
-不求完全一致。Mountain Goat Software 的说法是[足以支持决定的一致](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)，指估算要服务的决定。一到三轮通常就够，再多就澄清、拆分或请产品负责人定。
+### 所有牌一起亮
 
-暗牌为防锚定：有人一说“大概 3”，大家就往 3 靠或不再思考。私下选牌让人先有自己的看法。
+3、5、5、5、8、8 和 13。六个人觉得是普通的工作。Pål 看到的是大得多的东西。
 
-在 Free Planning Poker 里，亮牌前牌只在服务器上，没人能偷看。
+### 最低和最高的人说明
 
-## 牌组与刻度
+Pål 以为团队得自己保存银行卡号。Friederike 知道这是支付服务商做的事。产品负责人确认了。
 
-牌组是可选的一组值。好牌组间隔随工作增大而变宽，因为[分清 2 和 3 容易，分清 20 和 21 只能靠猜](https://www.atlassian.com/agile/project-management/estimation)。
+### 团队再投一次
 
-- **斐波那契：** 1、2、3、5、8、13、21。房间默认，通常从它开始。
-- **修正斐波那契：** 0、½、1、2、3、5、8、13、20、40、100。高端更圆整，适合含有早期大条目的场次。
-- **T 恤尺码：** XS 到 XXL。用于对没人估过的待办列表做第一遍粗筛。
-- **2 的幂：** 1、2、4、8、16、32、64。每张是前一张的两倍。
-- **自定义：** 团队已经有信得过的刻度时，用自己的值。
+这次七个人都选 5。有人记下来，接着读下一个故事。
 
-每个牌组都有“估不了”的 `?` 牌和休息牌。
+<!-- stage:round -->
 
-为何不用 1 到 21 每个数？刻度越细，争论越细，没人分得清 6 和 7，所以给 [5 或 8](https://www.atlassian.com/agile/project-management/fibonacci-story-points)。为何不只翻倍？“正好两倍”精确过头：约为 5 两倍的任务只能是 [8 或 13](https://en.wikipedia.org/wiki/Planning_poker)。
+一个故事通常[投一到三次](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)就够了。
 
-用法一致比选哪个更重要：换刻度会丢掉预测用的历史。
+## 牌为什么要扣着出
 
-## 故事点，以及为什么不用小时
+设想 Mara 在大家选牌前先说了一句“这是个五”。切到那一轮，看看牌的变化。
 
-故事点衡量[条目间的相对工作量](https://www.mountaingoatsoftware.com/blog/what-are-story-points)，含总量、复杂度和风险。2 约是 1 的两倍，无论谁做。
+Friederike 抬到了 5，Pål 降到了 8。团队看上去几乎一致，却没人问是谁保存银行卡号。
 
-小时做不到：资深和新人耗时不同、争论不休，却能一致认为它是熟悉的登录表单的两倍大。
+<!-- stage:hidden -->
 
-点数与时间有关，但不是固定小时数。一旦规定“一点八小时”，估算又取决于谁做，[相对估算的好处就没了](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)。
+这种现象叫锚定效应。1974 年有个实验：当着受试者的面转动幸运转盘，再让他们估计联合国成员国里非洲国家占百分之几。[转盘上的数字把答案带偏了](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf)，尽管它和问题毫无关系。
 
-默认牌组的参照示例如下。请用团队完成过的故事写自己的版本，例子比措辞重要。
+<!-- stage:wheel -->
+
+在 Free Planning Poker 里，亮牌之前你的牌只在服务器上，别人的浏览器没法提前看到。
+
+## 跨度说明了什么
+
+跨度是最低牌和最高牌之间的距离。常见的有三种形状。
+
+### 很接近
+
+**记下一个。** 大家看到的工作量差不多。在两张牌里定一张，接着看下一个故事。
+
+### 一张离群
+
+**让那个人解释。** 他知道别人漏掉的事，或者反过来。然后再投一次。
+
+### 两派
+
+**问问两边各算了什么。** 团队估的是两个不同的故事。弄清到底指哪个，或者拆开。
+
+<!-- stage:shapes -->
+
+平均值会把这些全藏起来。5 和 13 之间取个 8 看起来公平，可[没人知道两边为什么差这么远](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)。
+
+完全一致很少见，团队越大越少。我们统计了房间里的 {{rounds}} 轮投票。
+
+<!-- stage:agreement -->
+
+像上面这样七到九个投票人，全员选中同一张牌的轮次占 {{agree-7}}。
+
+## 用哪副牌
+
+先用斐波那契（{{deck-fibonacci}}），这是我们房间的默认牌组，除非团队已经有一套顺手的刻度。工作越大，数字间隔越大，因为[分清 2 和 3 很容易，分清 20 和 21 很难](https://www.atlassian.com/agile/project-management/estimation)。
+
+<!-- stage:cards -->
+
+### 改良斐波那契
+
+大数更整，适合讨论早期的大想法。
+
+{{deck-modified-fibonacci}}
+
+### 2 的幂
+
+每张牌是前一张的两倍。
+
+{{deck-powers-of-two}}
+
+### T 恤尺码
+
+没有数字。适合给很长的待办列表过第一遍。
+
+{{deck-t-shirt}}
+
+<!-- stage:decks -->
+
+每副牌还有一张 ?，表示“我还不清楚”，以及一张咖啡杯，表示休息。
+
+## 故事点、小时和日期
+
+故事点说的是一个故事相对另一个有多大。它包含[工作量、复杂度和未知的部分](https://www.mountaingoatsoftware.com/blog/what-are-story-points)。做那张已保存的银行卡，新同事比 Mara 花的时间长，但两人都能说它比登录表单大。
+
+这张表只是起点。请用团队做完过的故事替换每一行。
 
 | 故事点 | 通常意味着什么 |
 |-|-|
-| 1 | 团队做过很多次、只改一处 |
-| 2 | 常规工作，多改几处 |
-| 3 | 步骤清楚，但需要实打实的工作或些许小心 |
-| 5 | 怎么实现还有疑问 |
-| 8 | 一大块工作，有真实的不确定性或风险 |
-| 13 | 大或模糊到值得试着拆分 |
-| 21 | 大到无法计划：进冲刺前先拆 |
+| 1 | 做过很多次，只改一处 |
+| 2 | 例行工作，要多改几处 |
+| 3 | 步骤清楚，需要细心一点 |
+| 5 | 有一部分怎么做还要摸索 |
+| 8 | 一大块，带着实实在在的风险 |
+| 13 | 太大或太模糊，应该试着拆开 |
+| 21 | 一个冲刺装不下：先拆 |
 
-日期靠速率得出：剩余点数除以每冲刺完成点数，以范围报出。当[钱或固定日期取决于它](https://www.atlassian.com/agile/project-management/estimation)时，比如客户合同或发布，小时仍然有用。
+<!-- stage:points -->
 
-故事点也有批评者。最接近其起源的 Ron Jeffries 写道，他[可能发明了故事点，如今很抱歉](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)（如果确实如此）。他认为它预测完工很弱、比较团队有害，建议丢掉没价值的估算。
+总有人要日期。把剩下的点数加起来，除以团队最近几个冲刺完成的量。最慢和最快的冲刺给出一个区间。
 
-## 跨度意味着什么
+合同和固定的发布日期[仍然需要小时数](https://www.atlassian.com/agile/project-management/estimation)。给每个点固定换算成几小时没有用：[那样故事点就不再是相互比较了](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)。
 
-跨度是最低与最高牌的距离。窄说明大家看到同一件事，宽则不是，这比平均值更有价值。
+<!-- stage:dates -->
 
-- **高牌**常指向隐藏工作：数据迁移、测试、安全评审、边界情况。
-- **低牌**可能指向捷径：现成组件或更简设计。
-- **`?`**：条目没准备好，问产品负责人。
+回答时给区间，每个冲刺结束后更新。
 
-别用平均抹掉。5 和 13 之间定成 8 看似公平，却在弄清分歧来由前就[丢掉了分歧](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)。
+## 出问题的时候
 
-在 Free Planning Poker 里，亮牌时，牌在原位正面朝上，中央显示数值牌的平均值。先看结果卡片再看它：各牌票数、最低最高、各人出了什么。一致时牌聚成一摞。
+估算会上的八句话，听到时该怎么办。
 
-<!-- figure:spread -->
+| 你听到什么 | 该怎么办 |
+|-|-|
+| “这是个五，对吧？” | 先出牌。亮牌之后再报数字。 |
+| “干脆取平均吧。” | 听最低和最高的两张说完，再投一次。 |
+| “行吧，那我也出 8。” | 停止投票。记下没解决的问题，先搁置这个故事。 |
+| “我完全不知道这是什么。” | 今天先不估。让产品负责人先说清楚。 |
+| “就不能是个三吗？” | 做什么由产品负责人定。多大由做的人定。 |
+| “那一个 5 到底是几小时？” | 举一个做完的、当时估 5 的故事。 |
+| “别的团队能做 40 点。” | 每个团队有自己的刻度。和自己最近几个冲刺比。 |
+| “每张工单都要有个数字。” | 只估有人要拿来做计划的，其余跳过。 |
 
-## 远程计划扑克
+<!-- stage:phrases -->
 
-远程流程相同，只是看不到谁跟丢、分心或干等。
+如果每周都听到同一句话，把它带到回顾会上。
 
-- **提前发条目。**
-- **保持语音通话。** 牌只显示分歧，不显示原因。
-- **设时间盒，** 到点就停。
-- **点名请沉默者发言。** 暗牌护投票，不护发言。
+## 第一场估算
 
-共享房间代替实体牌：发链接，用电脑或手机加入；粘贴议题或导入 Jira、Linear、GitHub、Azure DevOps 的 CSV，结束时复制为 Markdown 或 CSV。链接不带语言，各看各的语言。
+五个故事、半小时就够开始了。把这张清单复制进会议邀请。
 
-## 大团队玩计划扑克
+**会前**
 
-超过十人左右，先问这是否一个团队。[Scrum Guide](https://scrumguides.org/scrum-guide.html) 称 Scrum 团队通常不超过 10 人，过大应拆成几个团队，共享产品目标和待办列表，各估各的。
+- 挑五个近期可能开工的故事
+- 提前一天发给团队
+- 先定一个做完的、估 3 的故事
+- 开一个房间，发出链接
 
-整组必须一起估算时：
+**每个故事**
 
-- **干活的人投票，** 其他人无牌也可[参与讨论](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)。
-- **看知识不看票数。** 写过相关代码的人[更值得采信](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)。
-- **指定亮牌人。**
-- **只听两端** 再重投。
+- 读出来并回答问题
+- 每人选牌，不报数字
+- 所有牌一起亮
+- 最低和最高的人说明
+- 再投一次，记下数字
 
-一个房间最多 30 名玩家，观众在牌桌旁，从不阻止亮牌。
+**卡住的时候**
 
-## 计划扑克反模式
+- 投了三次仍有分歧：搁置这个故事
+- 分成两派：拆分故事
+- 有人出问号：问产品负责人
+- 时间到了：停下，其余的以后再说
 
-- **亮牌前报数字。** 锚定全场，等于明牌。
-- **给分歧取平均。** 记下数字，什么也没学到。
-- **投到大家放弃。** 累出来的一致不算数，搁置并写下问题。
-- **估没准备好的。** 数字让模糊条目像已排好。
-- **产品负责人压估算。** 他们决定做什么，不决定多大。
-- **点数换算小时。** 只得到多取整一次的小时。
-- **按速率比团队。** 这里的 5 不是那里的 5。
-- **什么都估。** 只需粗略就用快法；没人据此决定就跳过。
+<!-- stage:sheet -->
 
-## 它有效吗？
+### 开语音时
 
-证据有限。2008 年的[一项软件项目研究](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)中一半任务用计划扑克，商定值比个人估算均值没那么乐观，也更准确；单独估其他任务的专家准确度相近。
+保持语音通道畅通：牌能看出有分歧，原因要靠人说。点名问问话少的同事。
 
-别指望它是预测机器。该研究还发现计划扑克任务的实际工作量更多（改动更复杂，可能源于讨论中浮现的问题）。
+### 超过十个人
 
-## 来源
+Scrum Guide 说团队[通常不超过 10 人](https://scrumguides.org/scrum-guide.html)，先想想能不能分成两个团队各自估。否则就让干活的人投票，其他人旁观。一个房间可容纳 30 名玩家。
 
-读取日期：2026-12-09。
+<!-- stage:notes -->
+
+## 背景
+
+### 从哪里来
+
+- **2002：** James Grenning 在美国犹他州 American Fork 参加一场计划会议。两个资深的人在争论，其他人打瞌睡，于是[他发了卡片](https://wingman-sw.com/articles/planning-poker)。[他的论文](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)描述了这个玩法。
+- **2005：** Mike Cohn 出版《[Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning)》，其中有一章讲故事点。
+- **2008：** 研究者在一个真实的软件项目里测试计划扑克。
+- **之后：** Ron Jeffries 写道，[故事点也许是他发明的，现在他很抱歉](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)。
+
+### 有用吗？
+
+在 [2008 年的研究](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)里，一个项目一半的任务用计划扑克估算。团队商定的数字比同一批人各自估值的平均更准。单独估算其他任务的专家，准确度大致相当。
+
+### 资料来源
+
+阅读日期：2026-12-22。
 
 - [James Grenning: Planning Poker, how it started](https://wingman-sw.com/articles/planning-poker)
 - [James Grenning: Planning Poker, the 2002 paper](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)
 - [Mike Cohn: Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning)
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)
-- [Mountain Goat Software: Why the whole team should participate when estimating](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)
 - [Mountain Goat Software: What are story points?](https://www.mountaingoatsoftware.com/blog/what-are-story-points)
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
 - [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)
-- [Atlassian: Fibonacci story points](https://www.atlassian.com/agile/project-management/fibonacci-story-points)
+- [Tversky and Kahneman: Judgment under Uncertainty (1974)](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf)
+- [Moløkken-Østvold, Haugen and Benestad: Using planning poker for combining expert estimates (2008)](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)
 - [Ron Jeffries: Story points revisited](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)
-- [Moløkken-Østvold, Haugen and Benestad: Using planning poker for combining expert estimates](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)
-- [Wikipedia: Planning poker](https://en.wikipedia.org/wiki/Planning_poker)

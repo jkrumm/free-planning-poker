@@ -6,6 +6,7 @@ import {
   guideLists,
   guideRows,
   guideSteps,
+  withHeadingIds,
 } from './guide-chapters.ts'
 
 const html = `<p>Before any chapter.</p>
@@ -65,4 +66,23 @@ test('a former heading that kept its id needs no second anchor', () => {
   expect(formerAnchorsOf('how-a-round-runs')).toEqual(['a-planning-poker-round-step-by-step'])
   expect(formerAnchorsOf('sources')).toEqual([])
   expect(Object.keys(formerGuideAnchors)).toHaveLength(10)
+})
+
+describe('the ids of a translated guide', () => {
+  const english = [
+    { depth: 2, slug: 'try-a-round' },
+    { depth: 3, slug: 'one-outlier' },
+    { depth: 4, slug: 'ignored' },
+  ]
+
+  test('are the English ones, in order', () => {
+    expect(
+      withHeadingIds('<h2 id="eine-runde">Eine</h2><h3 class="a" id="x">Zwei</h3>', english),
+    ).toBe('<h2 id="try-a-round">Eine</h2><h3 class="a" id="one-outlier">Zwei</h3>')
+  })
+
+  test('refuse a heading that is missing or on another level', () => {
+    expect(() => withHeadingIds('<h2 id="a">a</h2>', english)).toThrow('1 headings')
+    expect(() => withHeadingIds('<h2 id="a">a</h2><h2 id="b">b</h2>', english)).toThrow('heading 2')
+  })
 })

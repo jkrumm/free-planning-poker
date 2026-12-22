@@ -34,4 +34,4 @@ The history, the study, the questions and the sources are folded under Backgroun
 - The text is at most 1,700 words with the words in the pictures (`test/guide.site.test.ts`).
 - Chapter 2 is one table that stays in view and changes with the step. Where the steps stack (reduced motion, no scroll timelines, a phone), each shows the same cards in one row on felt with the names under them (on a phone the lowest and the highest), beside its text: a whole table is unreadable at that height.
 - Friederike-Charlotte is named in full once, in chapter 1; every plate says Friederike.
-- English only. A translation keeps the earlier article (`layout: article`) until it is written anew.
+- Every language is the same page: `pillar/<locale>/guide.md` and `src/strings.guide.<locale>.ts`; its chapters and parts carry the English ids.

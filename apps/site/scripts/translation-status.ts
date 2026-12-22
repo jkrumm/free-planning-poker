@@ -8,7 +8,7 @@
  *                                                                    is cut short
  *
  * The test beside this file runs --complete over the site's content for every language, so `make check-fast` holds it: a
- * page that is added or changed in English is translated in the same change. `excepted` names what is not held.
+ * page that is added or changed in English is translated in the same change.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -21,15 +21,6 @@ export const englishOnly = [
     path: '/how-it-is-built',
     reason:
       'its readers read the code, which is English, and a translated technical text goes stale first',
-  },
-] as const
-
-/** Entries --complete does not hold, and why. */
-export const excepted = [
-  {
-    entry: 'pillar/guide',
-    reason:
-      'the guide was rebuilt in English and its translations still show the old one (la-guide)',
   },
 ] as const
 
@@ -135,7 +126,6 @@ export function report(statuses: Status[], args: string[]): { lines: string[]; c
       lines: [
         ...statuses.map(counted),
         ...englishOnly.map(({ path, reason }) => `English only: ${path} (${reason})`),
-        ...excepted.map(({ entry, reason }) => `Not checked: ${entry} (${reason})`),
       ],
       code: 0,
     }
@@ -146,12 +136,10 @@ export function report(statuses: Status[], args: string[]): { lines: string[]; c
       lines: [`usage: translation-status.ts [--complete ${translatedLocales.join('|')}]`],
       code: 2,
     }
-  const held = (problem: string) =>
-    !excepted.some(({ entry }) => problem === entry || problem.startsWith(`${locale}/${entry}:`))
   const problems = [
-    ...status.missing.filter(held).map((entry) => `missing: ${entry}`),
-    ...status.drift.filter(held),
-    ...status.short.filter(held),
+    ...status.missing.map((entry) => `missing: ${entry}`),
+    ...status.drift,
+    ...status.short,
   ]
   return { lines: [counted(status), ...problems], code: problems.length > 0 ? 1 : 0 }
 }

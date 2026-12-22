@@ -15,12 +15,12 @@ export function withoutLanguageLinks(html: string): string {
     .replace(/<nav\b[^>]*\sdata-languages\b[\s\S]*?<\/nav>/g, '')
 }
 
-// A page's HTML is at most 20 kB gzip, without what its islands render (a slot's content counts) and without the head's
+// A page's HTML is at most 21 kB gzip, without what its islands render (a slot's content counts) and without the head's
 // hreflang links and the language list, which every added language enlarges (withoutLanguageLinks); its JavaScript has a
 // budget of its own, 12 kB (make size-site). One number for every page and language: the earlier 13 kB, with exceptions
-// page by page, was met by cutting sentences from translations. 20 kB holds the longest page, the guide, and is under a
+// page by page, was met by cutting sentences from translations. 21 kB holds the longest page, the Chinese guide, and is under a
 // tenth of a second on a slow phone connection; speed is measured in make lab-site.
-const pageBudgetBytes = 20 * 1024
+const pageBudgetBytes = 21 * 1024
 
 test('the language links of a page are left out of its size, nothing else', () => {
   const html = [
@@ -34,7 +34,7 @@ test('the language links of a page are left out of its size, nothing else', () =
 })
 
 describe.each(allOutputs)('page budget, build %s', (output) => {
-  test('every page is at most 20 kB gzip', async () => {
+  test('every page is at most 21 kB gzip', async () => {
     const root = outputRoot(output)
     const over: string[] = []
     for (const rel of await listFiles(root)) {

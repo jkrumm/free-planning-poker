@@ -1,44 +1,30 @@
 ---
 import { render } from 'astro:content'
-import ArticleFrame from '../components/article-frame.astro'
-import ArticleVerdict from '../components/article-verdict.astro'
-import ArticleShot from '../components/article-shot.astro'
-import ChipNav from '../components/chip-nav.astro'
-import FigureSlots from '../components/figure-slots.astro'
 import GuideChapters from '../components/guide/chapters.astro'
 import Article from '../components/schema/article.astro'
-import Questions from '../components/schema/questions.astro'
 import Base from '../layouts/base.astro'
 import { pillarEntry, sectionEntries, translatedPillar, visibleEntry } from '../lib/entries.ts'
 import { guideClusters } from '../lib/entry-schema.ts'
-import { readingMinutes } from '../lib/reading-time.ts'
 import { localePath } from '../lib/translations.ts'
-import { frameWords } from '../strings.frame.ts'
 
 // The glossary terms the pillar's text is about, in reading order.
 const terms = ['planning-poker', 'story-points', 'fibonacci-sequence', 'sprint-planning', 'velocity'] as const
 
 // The page of a language is this one, imported by pages/[lang]/guide.astro with its locale.
 const { locale = 'en' } = Astro.props
-const strings = frameWords(locale)
 const entry = locale === 'en' ? await pillarEntry() : await translatedPillar(locale)
 if (!entry) throw new Error(`no pillar guide shown in ${locale}`)
-const { Content, headings } = await render(entry)
-// The English guide is eight chapters; a translation keeps the one text until it is translated anew (`layout`).
-const chapters = entry.data.layout === 'chapters'
+const { Content } = await render(entry)
+// The ids of the chapters and their parts are the English ones in every language.
+const english = await render(await pillarEntry())
 
 // Links go only where this build shows their target, so no published page links a draft: every guide page, the cluster
 // pages first, and the only page of another section, which has no sibling to link it; then the terms the text is about.
-// The pillar's text is long, so it takes no rail beside the text and lists these as links, not cards.
 const order: readonly string[] = guideClusters
 const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1
-const deeper: { title: string; href: string; note?: string }[] = (await sectionEntries('guides', locale))
+const deeper: { title: string; href: string }[] = (await sectionEntries('guides', locale))
   .toSorted((a, b) => rank(a.slug) - rank(b.slug))
-  .map((page) => ({
-    title: page.data.title,
-    href: localePath(locale, `/guides/${page.slug}`),
-    note: strings.byline.readingTime.replace('{minutes}', String(readingMinutes(page.body ?? ''))),
-  }))
+  .map((page) => ({ title: page.data.title, href: localePath(locale, `/guides/${page.slug}`) }))
 for (const section of ['glossary', 'vs', 'blog', 'docs'] as const) {
   const [first, ...others] = await sectionEntries(section, locale)
   if (first && others.length === 0)
@@ -57,7 +43,7 @@ const guidePages = new Map(
   ]),
 )
 const inChapters = new Set(order.map((slug) => localePath(locale, `/guides/${slug}`)))
-const alone = deeper.filter((link) => !inChapters.has(link.href)).map(({ title, href }) => ({ title, href }))
+const alone = deeper.filter((link) => !inChapters.has(link.href))
 ---
 
 <Base title={entry.data.title} description={entry.data.description} draft={locale !== 'en' && entry.data.draft} locale={locale} article framed>
@@ -68,34 +54,14 @@ const alone = deeper.filter((link) => !inChapters.has(link.href)).map(({ title, 
     published={entry.data.published}
     updated={entry.data.updated}
   />
-  {chapters && (
-    <GuideChapters data={entry.data} body={entry.body ?? ''} pages={guidePages} related={[...alone, ...related]}>
-      <Content />
-    </GuideChapters>
-  )}
-  {!chapters && (<ArticleFrame
-    {...(locale === 'en' ? { id: 'master-the-art-of-planning-poker' } : {})}
-    title={entry.data.heading}
-    lead={entry.data.description}
-    published={entry.data.published}
-    updated={entry.data.updated}
+  <GuideChapters
+    locale={locale}
+    headings={english.headings}
+    data={entry.data}
     body={entry.body ?? ''}
-    headings={headings}
-    action
+    pages={guidePages}
+    related={[...alone, ...related]}
   >
-    <ArticleVerdict slot="before">{entry.data.verdict}</ArticleVerdict>
-    <FigureSlots>
-      <Content />
-      <ArticleShot slot="split" id="split" />
-      <div slot="spread" class="my-8 grid items-start gap-4 *:my-0 @wide:grid-cols-2">
-        <ArticleShot id="result" />
-        <ArticleShot id="agreement" />
-      </div>
-    </FigureSlots>
-    <Questions questions={entry.data.questions} />
-    <Fragment slot="footer">
-      <ChipNav label={strings.moreGuides} links={deeper} />
-      <ChipNav label={strings.relatedTerms} links={related} chips />
-    </Fragment>
-  </ArticleFrame>)}
+    <Content />
+  </GuideChapters>
 </Base>

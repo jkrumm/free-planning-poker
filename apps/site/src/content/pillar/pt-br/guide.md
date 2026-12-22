@@ -1,161 +1,233 @@
 ---
 title: "Planning Poker online: o guia completo"
 heading: "Planning Poker online: como funciona e como jogar"
-description: "Como funciona o Planning Poker online: a rodada passo a passo, baralhos, story points, dispersão, times remotos e grandes e os erros a evitar."
+description: "Como funciona o planning poker em oito capítulos curtos: experimente uma rodada, veja por que as cartas ficam escondidas e comece."
 published: 2026-11-22
-updated: 2026-12-16
-verdict: "Cada um escolhe uma carta em segredo, todos revelam juntos e a diferença abre a conversa."
+updated: 2026-12-22
 questions:
-  - question: O que é planning poker?
-    answer: "Um jeito de o time estimar o trabalho em conjunto. Cada um escolhe uma carta em segredo, todas são reveladas ao mesmo tempo e o time conversa sobre a diferença entre a mais baixa e a mais alta antes de definir um valor."
-  - question: Por que as cartas seguem a sequência de Fibonacci?
-    answer: "Os intervalos entre os números crescem com o tamanho do trabalho, assim como a incerteza. Ninguém precisa discutir se uma história é 6 ou 7: a escolha é 5 ou 8."
-  - question: O que fazer quando os votos estão muito distantes?
-    answer: "Peça a quem jogou a carta mais baixa e a mais alta que explique o raciocínio e votem de novo. Se o time continuar dividido depois de algumas rodadas, esclareça a história ou quebre-a."
-  - question: Quando uma história é grande demais para estimar?
-    answer: "Quando ninguém sabe dizer o que é estar pronta, ou quando ela passa do maior tamanho que o time aceita em uma sprint. Quebre-a e estime as partes."
-  - question: Todos precisam de uma conta para estimar?
-    answer: "No Free Planning Poker, não. Abra uma sala, compartilhe o link e estime. Não há conta, cadastro nem aviso de cookies."
+  - question: "O que é planning poker?"
+    answer: "Um jeito de o time estimar o trabalho em conjunto. Cada um escolhe uma carta em segredo, todas as cartas viram ao mesmo tempo, e quem jogou a mais baixa e a mais alta explica antes de o time votar de novo."
+  - question: "Por que as cartas seguem a sequência de Fibonacci?"
+    answer: "Os intervalos crescem com o tamanho do trabalho, assim como a incerteza. Ninguém precisa escolher entre 6 e 7."
+  - question: "O que fazer quando os votos ficam muito distantes?"
+    answer: "Peça à carta mais baixa e à mais alta que expliquem e votem de novo. Depois de três rodadas, esclareçam a história ou quebrem-na."
+  - question: "Quando uma história é grande demais para estimar?"
+    answer: "Quando ninguém sabe dizer o que é estar pronta, ou quando ela não cabe em uma sprint. Quebrem-na e estimem as partes."
+  - question: "Todos precisam de uma conta para estimar?"
+    answer: "No Free Planning Poker, não. Abra uma sala e compartilhe o link. Também não há aviso de cookies."
 ---
 
-Planning poker é um jeito de o time estimar o trabalho em conjunto. Cada um escolhe uma carta em segredo, as cartas viram ao mesmo tempo e o time conversa sobre a diferença. A conversa importa mais que o número.
+## Experimente uma rodada
 
-<!-- figure:split -->
+Planning poker, também chamado de scrum poker, é um jeito de o time estimar o trabalho em conjunto. A história nesta mesa é “Checkout: pagar com um cartão salvo”. Mara, Pål e Friederike-Charlotte, chamada de Friederike, já colocaram uma carta. Escolha a sua.
 
-Os times também o chamam de scrum poker ou poker de planejamento. O [Scrum Guide](https://scrumguides.org/scrum-guide.html) não cita nenhum método de estimativa. Só diz que os developers dimensionam o trabalho.
+<!-- stage:try -->
 
-## De onde vem o planning poker
+Nas nossas salas, metade das rodadas chega à revelação em até {{median}} segundos.
 
-James Grenning conta [como tudo começou](https://wingman-sw.com/articles/planning-poker): em 2002, em American Fork, Utah, ele facilitava um planning de XP que duas pessoas seniores tomaram com debates enquanto os outros cochilavam. Ele distribuiu fichas ao time. Seu [artigo de abril de 2002](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf) descreve o jogo: o cliente lê uma história, cada programador anota uma estimativa sem discutir e todas as cartas viram juntas.
+## Como é uma rodada
 
-O baralho dele tinha cartas de 1, 2, 3, 5, 7 e 10 dias, mais o infinito para uma história grande demais. O objetivo era o time inteiro participar, não só os mais falantes ou experientes. Grenning relata que a maioria das histórias passou a levar cerca de um minuto, em vez de 10 a 30.
+Aqui está a mesma história com o time inteiro, de sete pessoas.
 
-Mike Cohn popularizou o método com o livro [Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning), de 2005. A [Wikipedia](https://en.wikipedia.org/wiki/Planning_poker) descreve o planning poker como uma variação do método Delphi de banda larga (Wideband Delphi). Grenning diz que já o tinha esquecido e que a ideia veio do brainstorming silencioso de um emprego anterior.
+### Uma história na mesa
 
-## Uma rodada de planning poker, passo a passo
+O product owner lê a história em voz alta e diz por que os clientes a querem. O time pergunta até todo mundo saber o que significa pronto.
 
-Uma pessoa conduz a sessão. O product owner traz os itens e responde perguntas. Quem vai fazer o trabalho estima.
+### Cada um escolhe em segredo
 
-1. **Apresentar um item.** O product owner diz o que é e por que importa.
-2. **Perguntar.** O time esclarece as premissas e combina o que precisa valer para o item estar pronto.
-3. **Escolher em segredo.** Cada um escolhe uma carta e não mostra a ninguém.
-4. **Revelar juntos.** Todas as cartas viram de uma vez.
-5. **Conversar sobre os extremos.** Se as cartas diferem, quem jogou a mais baixa e a mais alta explica primeiro.
-6. **Votar de novo.** O time escolhe outra vez com o que acabou de aprender.
-7. **Registrar um valor.** Parem quando o time entender o item o bastante para planejar com o número.
+Sete pessoas estimam, porque são [quem vai fazer o trabalho](https://scrumguides.org/scrum-guide.html). Cada uma coloca uma carta virada para baixo e guarda o número para si.
 
-A meta não é a concordância perfeita. A Mountain Goat Software fala em [concordância suficiente para sustentar a decisão](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker) para a qual a estimativa serve. De uma a três rodadas costumam bastar. Depois disso, o item pede esclarecimento, divisão ou uma decisão do product owner.
+### Todas as cartas viram juntas
 
-As cartas ficam ocultas por causa da ancoragem. Se alguém diz "deve ser um três", uns puxam o voto para lá, outros param de pensar. Em segredo, cada um forma opinião antes de ouvir os outros.
+3, 5, 5, 5, 8, 8 e 13. Seis pessoas veem um trabalho comum. Pål vê algo muito maior.
 
-No Free Planning Poker, a carta fica no servidor até a revelação. Nenhum outro navegador a recebe, então ninguém consegue espiar.
+### A mais baixa e a mais alta explicam
 
-## Baralhos e escalas
+Pål acha que o time precisa guardar os números dos cartões. Friederike sabe que o provedor de pagamentos faz isso. O product owner confirma.
 
-Um baralho é o conjunto de valores com que o time pode responder. Nos bons baralhos, os intervalos aumentam com o trabalho, porque [distinguir um 2 de um 3 é fácil, e um 20 de um 21 é chute](https://www.atlassian.com/agile/project-management/estimation).
+### O time vota de novo
 
-- **Fibonacci:** 1, 2, 3, 5, 8, 13, 21. O padrão da sala e o ponto de partida usual.
-- **Fibonacci modificada:** 0, ½, 1, 2, 3, 5, 8, 13, 20, 40, 100. Mais arredondada no topo, para sessões com itens grandes e ainda no início.
-- **Tamanhos de camiseta:** de PP a GG (XS a XXL). Para uma primeira passada em um backlog que ninguém dimensionou.
-- **Potências de dois:** 1, 2, 4, 8, 16, 32, 64. Cada carta é o dobro da anterior.
-- **Personalizado:** seus valores, se o time já tem uma escala em que confia.
+Agora os sete escolhem um 5. Alguém anota e lê a próxima história.
 
-Todo baralho da sala tem uma carta `?` para "não sei o suficiente para estimar" e uma carta de pausa.
+<!-- stage:round -->
 
-Por que Fibonacci, e não todos os números de 1 a 21? Passos curtos pedem discussões miúdas. Ninguém distingue de antemão um 6 de um 7, então o baralho oferece [5 ou 8](https://www.atlassian.com/agile/project-management/fibonacci-story-points). E por que não um baralho que só dobra? "Exatamente o dobro do trabalho" promete mais precisão do que alguém tem. Com Fibonacci, uma tarefa com cerca do dobro do tamanho de um 5 precisa ser [um 8 ou um 13](https://en.wikipedia.org/wiki/Planning_poker).
+Para uma história costumam bastar [de um a três votos](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
 
-## Story points, e por que não horas
+## Por que as cartas ficam escondidas
 
-Story point é uma unidade para o [esforço de um item comparado a outro](https://www.mountaingoatsoftware.com/blog/what-are-story-points). Pesa o volume de trabalho, a complexidade e o risco. Um 2 é mais ou menos o dobro de um 1, seja quem for o responsável.
+Imagine que Mara tivesse dito “isso é um cinco” antes de alguém escolher. Mude para essa rodada e observe as cartas.
 
-É isso que as horas não fazem. Um dev sênior e um colega novo levam tempos diferentes na mesma tarefa, então discutem sobre horas. Mas podem concordar que ela tem o dobro do tamanho da tela de login que os dois conhecem.
+Friederike então sobe para o 5 e Pål desce para o 8. O time parece quase de acordo, e ninguém pergunta quem guarda os números dos cartões.
 
-Os pontos não são desligados do tempo: esforço tem a ver com quanto algo demora. Só que um ponto não é um número fixo de horas. Quando "um ponto são oito horas" vira regra, a estimativa volta a depender de quem faz o trabalho e [o benefício da estimativa relativa se perde](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
+<!-- stage:hidden -->
 
-Valores de referência para o baralho padrão. Escreva os seus com histórias já entregues pelo time.
+Esse efeito se chama ancoragem. Em um experimento de 1974, uma roda da fortuna foi girada na frente das pessoas, que depois estimaram qual porcentagem dos países das Nações Unidas é africana. [O número da roda puxou as respostas](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf), embora não tivesse nada a ver com a pergunta.
+
+<!-- stage:wheel -->
+
+No Free Planning Poker sua carta fica no servidor até a revelação, então nenhum outro navegador consegue mostrá-la antes.
+
+## O que a dispersão diz
+
+A dispersão é a distância entre a carta mais baixa e a mais alta. Três formatos aparecem sempre.
+
+### Juntas
+
+**Anote uma.** Todos veem mais ou menos o mesmo trabalho. Fiquem com uma das duas cartas e passem para a próxima história.
+
+### Um ponto fora da curva
+
+**Deixe essa pessoa explicar.** Ela sabe algo que os outros deixaram passar, ou o contrário. Depois votem de novo.
+
+### Dois grupos
+
+**Perguntem o que cada lado incluiu.** O time está estimando duas histórias diferentes. Definam qual é, ou quebrem a história.
+
+<!-- stage:shapes -->
+
+A média esconde tudo isso. Entre um 5 e um 13, um 8 parece justo, e [ninguém descobre por que os dois estavam tão longe](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
+
+Acordo total é raro, e ainda mais raro em um time grande. Contamos em {{rounds}} rodadas nas nossas salas.
+
+<!-- stage:agreement -->
+
+Com sete a nove votantes, como no time acima, todos escolheram a mesma carta em {{agree-7}} das rodadas.
+
+## Quais cartas usar
+
+Comecem com Fibonacci ({{deck-fibonacci}}), o padrão nas nossas salas, a não ser que o time já tenha uma escala de que gosta. Os números se afastam conforme o trabalho cresce, porque [um 2 e um 3 são fáceis de distinguir, um 20 e um 21 não](https://www.atlassian.com/agile/project-management/estimation).
+
+<!-- stage:cards -->
+
+### Fibonacci modificada
+
+Números mais redondos no alto, para sessões com ideias grandes e iniciais.
+
+{{deck-modified-fibonacci}}
+
+### Potências de dois
+
+Cada carta é o dobro da anterior.
+
+{{deck-powers-of-two}}
+
+### Tamanhos de camiseta
+
+Nenhum número. Bom para uma primeira passada em um backlog longo.
+
+{{deck-t-shirt}}
+
+<!-- stage:decks -->
+
+Todo baralho também tem um ? para “ainda não sei” e uma xícara de café para uma pausa.
+
+## Pontos, horas, datas
+
+Um story point diz o tamanho de uma história ao lado de outra. Ele abrange [a quantidade de trabalho, a complexidade e o quanto ainda é desconhecido](https://www.mountaingoatsoftware.com/blog/what-are-story-points). Uma colega nova leva mais tempo no cartão salvo do que Mara, e as duas podem dizer que ele é maior que um formulário de login.
+
+Esta tabela é um começo. Troquem cada linha por uma história que o time já terminou.
 
 | Story points | O que costuma significar |
 |-|-|
-| 1 | Mudança já feita muitas vezes, em um só lugar |
-| 2 | Trabalho de rotina com mais alguns pontos a alterar |
-| 3 | Passos claros, mas com trabalho real ou algum cuidado |
-| 5 | Dúvidas em aberto sobre como construir |
-| 8 | Peça grande, com incerteza ou risco de verdade |
-| 13 | Tão grande ou confusa que vale tentar dividir |
-| 21 | Grande demais para planejar: divida antes da sprint |
+| 1 | Você já fez muitas vezes, em um só lugar |
+| 2 | Rotina, com mais alguns pontos para mexer |
+| 3 | Passos claros que pedem algum cuidado |
+| 5 | Ainda falta descobrir como construir uma parte |
+| 8 | Um pedaço grande com risco de verdade |
+| 13 | Tão grande ou confusa que vale tentar quebrar |
+| 21 | Grande demais para uma sprint: quebre antes |
 
-Uma data ainda sai dos pontos, pela velocidade: os pontos que o time conclui em uma sprint. Divida os pontos restantes pela velocidade das sprints recentes. O resultado é o número de sprints que faltam, de preferência como um intervalo. As horas seguem úteis quando há [dinheiro ou data fixa em jogo](https://www.atlassian.com/agile/project-management/estimation), como um contrato ou um lançamento.
+<!-- stage:points -->
 
-Os pontos têm críticos. Ron Jeffries escreve que [talvez tenha inventado os story points e hoje lamenta](https://ronjeffries.com/articles/019-01ff/story-points/Index.html), se foi o caso. Para ele, são fracos para prever quando o trabalho ficará pronto e prejudiciais para comparar times. Seu conselho é abandonar as estimativas que não geram valor para o time.
+Vão pedir uma data. Somem os pontos que faltam e dividam pelo que o time terminou nas últimas sprints. A mais lenta e a mais rápida dão um intervalo.
 
-## O que significa uma dispersão
+Contratos e datas fixas de lançamento [ainda pedem horas](https://www.atlassian.com/agile/project-management/estimation). Um número fixo de horas por ponto não ajuda nisso: [os pontos deixam de ser uma comparação](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
 
-A dispersão é a distância entre a carta mais baixa e a mais alta. Se é pequena, o time vê o mesmo trabalho. Se é grande, não vê, e isso vale mais que qualquer média.
+<!-- stage:dates -->
 
-- **A carta alta** costuma apontar trabalho escondido: migração de dados, testes, revisão de segurança, um caso de borda.
-- **A carta baixa** pode apontar um atalho: um componente que já existe ou um design mais simples.
-- **Um `?`** diz que o item não está pronto. Leve a dúvida ao product owner.
+Responda com o intervalo e atualize depois de cada sprint.
 
-Não apague a diferença com uma média. Entre um 5 e um 13, chamar o item de 8 parece justo e [joga fora a discordância](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker) antes de alguém saber o motivo dela.
+## Quando dá errado
 
-No Free Planning Poker, as cartas viram em seus lugares, e o meio da mesa mostra a média das cartas que valem um número. Leia o cartão Resultado antes dela: ele conta os votos por carta, marca a mais baixa e a mais alta e lista quem jogou o quê. Quando todos concordam, as cartas se juntam em uma pilha.
+Oito frases de reuniões de estimativa e o que fazer quando você ouvir uma.
 
-<!-- figure:spread -->
+| O que você ouve | O que fazer |
+|-|-|
+| “Isso é um cinco, né?” | Primeiro as cartas. Números se falam depois da revelação. |
+| “Vamos só tirar a média.” | Ouçam a carta mais baixa e a mais alta e votem de novo. |
+| “Tá bom, eu também boto o 8.” | Parem de votar. Anotem a pergunta em aberto e deixem a história de lado. |
+| “Não faço ideia do que é isso.” | Deixem de fora hoje. O product owner esclarece antes. |
+| “Não dá pra ser um três?” | O product owner decide o que se constrói. Quem constrói decide o tamanho. |
+| “Então um 5 são quantas horas?” | Cite uma história terminada que foi um 5. |
+| “O outro time faz 40 pontos.” | Cada time tem a própria escala. Compare a sua com as suas últimas sprints. |
+| “Precisamos de um número em cada ticket.” | Estimem o que alguém vai usar para planejar e pulem o resto. |
 
-## Planning poker remoto
+<!-- stage:phrases -->
 
-A sessão remota segue a mesma rodada. A diferença é que você não vê quem está perdido, distraído ou esperando.
+Se você ouve a mesma frase toda semana, leve-a para a retrospectiva.
 
-- **Envie os itens antes,** para ninguém ler um ticket pela primeira vez com os outros esperando.
-- **Mantenha uma chamada de voz.** As cartas mostram que vocês discordam, não por quê.
-- **Use um timebox.** Pare no horário marcado e deixe o resto para depois.
-- **Chame os quietos pelo nome.** A carta oculta protege o voto, não a vez de falar.
+## Sua primeira sessão
 
-Uma sala compartilhada substitui o baralho físico. Abra uma, envie o link, e cada um entra pelo notebook ou celular. Dá para colar uma lista de tópicos ou importar um CSV do Jira, Linear, GitHub ou Azure DevOps e, no fim, copiar os resultados como Markdown ou CSV. O link não define o idioma, então cada um lê a sala no seu.
+Cinco histórias e meia hora bastam para começar. Copie esta folha no convite.
 
-## Planning poker com time grande
+**Antes**
 
-Acima de umas dez pessoas, pergunte se é mesmo um time só. O [Scrum Guide](https://scrumguides.org/scrum-guide.html) descreve um Scrum Team como tendo tipicamente 10 pessoas ou menos e diz que um time grande demais deve se reorganizar em vários, com um objetivo de produto e um backlog. Cada um estima o próprio trabalho.
+- Escolham cinco histórias que podem começar em breve
+- Mandem para o time um dia antes
+- Combinem uma história terminada que foi um 3
+- Abram uma sala e compartilhem o link
 
-Quando o grupo todo precisa estimar junto:
+**Para cada história**
 
-- **Deixe votar quem faz o trabalho.** Os demais podem [entrar na discussão](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating) sem carta.
-- **Pese o conhecimento, não os votos.** O time não adota o número mais popular. Quem escreveu o código em questão [merece mais crédito](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating) do que quem nunca o viu.
-- **Defina quem revela,** para o grupo não ficar esperando a si mesmo.
-- **Ouça só os extremos.** Duas falas e um novo voto. Trinta explicações já são outra reunião.
+- Leiam em voz alta e respondam perguntas
+- Cada um escolhe uma carta sem dizer o número
+- Virem todas as cartas juntas
+- A mais baixa e a mais alta explicam
+- Votem de novo e anotem o número
 
-Uma sala comporta até 30 jogadores, com espectadores ao lado da mesa que nunca travam a revelação.
+**Quando travar**
 
-## Antipadrões do planning poker
+- Três votos e ainda divididos: deixem a história de lado
+- Dois grupos: quebrem a história
+- Um ponto de interrogação: perguntem ao product owner
+- Acabou o tempo: parem, o resto pode esperar
 
-- **Dizer um número antes da revelação.** Isso ancora a sala, e tanto faz jogar com cartas abertas.
-- **Tirar a média de um grupo dividido.** O time anota um número e não aprende nada.
-- **Votar até a sala desistir.** Consenso por cansaço não é consenso. Deixe o item de lado e anote a dúvida em aberto.
-- **Estimar o que não está pronto.** Um número faz um item confuso parecer planejado.
-- **O product owner pressionar para baixo.** Ele decide o que será construído, não o tamanho.
-- **Converter pontos em horas.** Sobram horas com um arredondamento a mais.
-- **Comparar times pela velocidade.** Cada time tem sua escala: um 5 aqui não é um 5 ali.
-- **Estimar tudo.** Se um item só precisa de um tamanho aproximado, use um método mais rápido. Se ninguém decide nada com o número, pule.
+<!-- stage:sheet -->
 
-## Funciona mesmo?
+### Em uma chamada
 
-A melhor evidência é modesta. Em um [estudo de um projeto de software](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058), publicado em 2008, metade das tarefas foi estimada com planning poker. As estimativas acordadas pelo grupo foram menos otimistas e mais precisas que a média das estimativas individuais das mesmas pessoas. Especialistas que estimaram sozinhos outras tarefas do projeto chegaram a uma precisão parecida.
+Deixe um canal de voz aberto: as cartas mostram que vocês discordam, e as pessoas dizem por quê. Pergunte pelo nome a quem fala pouco.
 
-Então não espere uma máquina de previsões. O mesmo estudo viu mais esforço nas tarefas do planning poker.
+### Mais de dez pessoas
 
-## Fontes
+O Scrum Guide descreve um time com [normalmente 10 pessoas ou menos](https://scrumguides.org/scrum-guide.html), então pergunte se dois times poderiam estimar separados. Senão, vota quem faz o trabalho e os outros assistem. Uma sala comporta 30 jogadores.
 
-Lido em 2026-12-09.
+<!-- stage:notes -->
+
+## Contexto
+
+### De onde vem
+
+- **2002:** James Grenning está em uma reunião de planejamento em American Fork, Utah. Duas pessoas experientes debatem, as outras cochilam, e [ele distribui fichas](https://wingman-sw.com/articles/planning-poker). [O artigo dele](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf) descreve o jogo.
+- **2005:** Mike Cohn publica [Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning), com um capítulo sobre story points.
+- **2008:** Pesquisadores testam o planning poker em um projeto de software real.
+- **Desde então:** Ron Jeffries escreve que [talvez tenha inventado os story points, e se arrepende](https://ronjeffries.com/articles/019-01ff/story-points/Index.html).
+
+### Funciona?
+
+No [estudo de 2008](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058), metade das tarefas de um projeto foi estimada com planning poker. Os números acordados pelo time foram mais precisos que a média dos números individuais das mesmas pessoas. Especialistas que estimaram outras tarefas sozinhos se saíram mais ou menos igual.
+
+### Fontes
+
+Lidas em 2026-12-22.
 
 - [James Grenning: Planning Poker, how it started](https://wingman-sw.com/articles/planning-poker)
 - [James Grenning: Planning Poker, the 2002 paper](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)
 - [Mike Cohn: Agile Estimating and Planning](https://www.mountaingoatsoftware.com/books/agile-estimating-and-planning)
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)
-- [Mountain Goat Software: Why the whole team should participate when estimating](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating)
 - [Mountain Goat Software: What are story points?](https://www.mountaingoatsoftware.com/blog/what-are-story-points)
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
 - [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)
-- [Atlassian: Fibonacci story points](https://www.atlassian.com/agile/project-management/fibonacci-story-points)
+- [Tversky and Kahneman: Judgment under Uncertainty (1974)](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf)
+- [Moløkken-Østvold, Haugen and Benestad: Using planning poker for combining expert estimates (2008)](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)
 - [Ron Jeffries: Story points revisited](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)
-- [Moløkken-Østvold, Haugen and Benestad: Using planning poker for combining expert estimates](https://dl.acm.org/doi/10.1016/j.jss.2008.03.058)
-- [Wikipedia: Planning poker](https://en.wikipedia.org/wiki/Planning_poker)

@@ -210,7 +210,7 @@ const factFields = ['source', 'read', 'ahead', 'column', 'difference'] as const
 
 /**
  * Where a translation has drifted from its English entry: empty when it has the same `published` date, the same
- * frontmatter keys (`draft` aside), the same shared fields, every https URL and every figure marker of the English body, and for a
+ * frontmatter keys (`draft` aside), the same shared fields, every https URL, every stage and figure marker and every `{{figure}}` of the English body, and for a
  * comparison the same facts by source, read date, verdict and column. One line per problem.
  */
 export function driftProblems(english: ParsedEntry, translated: ParsedEntry): string[] {
@@ -240,7 +240,7 @@ export function driftProblems(english: ParsedEntry, translated: ParsedEntry): st
   for (const url of urlsOf(english.body ?? ''))
     if (!urlsOf(body).includes(url)) problems.push(`the body lacks ${url}`)
   for (const marker of markersOf(english.body ?? ''))
-    if (!markersOf(body).includes(marker)) problems.push(`the body lacks <!-- ${marker} -->`)
+    if (!markersOf(body).includes(marker)) problems.push(`the body lacks ${marker}`)
   return problems
 }
 
@@ -251,5 +251,5 @@ function factsOf(entry: ParsedEntry): Record<string, unknown>[] {
 const urlsOf = (body: string) =>
   [...body.matchAll(/https:\/\/[^\s)<>"'\]]+/g)].map((match) => match[0].replace(/[.,;:!?]+$/, ''))
 
-const markersOf = (body: string) =>
-  [...body.matchAll(/<!--\s*(figure:[^\s>]+)\s*-->/g)].map((match) => match[1] ?? '')
+const markersOf = (body: string): string[] =>
+  body.match(/<!--\s*(?:figure|stage):[\w-]+\s*-->|\{\{[\w-]+\}\}/g) ?? []

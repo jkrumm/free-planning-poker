@@ -4,7 +4,6 @@ heading: "Planning poker guide"
 description: "How planning poker works, in eight short chapters: try a round, see why the cards stay hidden, choose a deck and take a sheet into your first session."
 published: 2026-11-22
 updated: 2026-12-22
-layout: chapters
 questions:
   - question: What is planning poker?
     answer: "A way for a team to estimate work together. Everyone picks a card in private, all cards turn over at the same moment, and the people with the lowest and the highest card explain before the team votes again."

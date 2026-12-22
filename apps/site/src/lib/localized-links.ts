@@ -4,16 +4,7 @@
  * translated heading in the same place. The language switch names its language (hreflang) and stays.
  */
 import type { LandingLocale } from '../data/landing-languages.ts'
-import { formerGuideAnchors } from './guide-chapters.ts'
 import { localeOfPath, localePath, withoutLocale } from './translations.ts'
-
-/**
- * The headings of an English page as its translations still have them, in order: the guide's chapters came first in English, and
- * the links to it name the earlier headings. Drop the guide once every language has the chapters.
- */
-const EARLIER: Readonly<Record<string, readonly string[]>> = {
-  '/guide': Object.keys(formerGuideAnchors),
-}
 
 /** The HTML of a built file ('de.html', 'de/guide.html'), undefined when the build has none. */
 export type BuiltPage = (file: string) => string | undefined
@@ -29,14 +20,9 @@ const hasId = (html: string, id: string) => html.includes(` id="${id}"`)
  * The anchor on the translated page that says what `anchor` says on the English one. An anchor the translated page has,
  * or that the English page does not take from a heading, stays.
  */
-function translatedAnchor(
-  anchor: string,
-  english: string,
-  translated: string,
-  earlier: readonly string[] = [],
-): string | undefined {
+function translatedAnchor(anchor: string, english: string, translated: string): string | undefined {
   if (hasId(translated, anchor)) return anchor
-  const ids = earlier.includes(anchor) ? earlier : headingIds(english)
+  const ids = headingIds(english)
   const at = ids.indexOf(anchor)
   if (at === -1) return anchor
   const own = headingIds(translated)
@@ -53,8 +39,7 @@ function localized(href: string, locale: LandingLocale, page: BuiltPage): string
   if (translated === undefined) return href
   if (anchor === undefined) return own + query
   const source = page(fileOf(english))
-  const id =
-    source === undefined ? anchor : translatedAnchor(anchor, source, translated, EARLIER[english])
+  const id = source === undefined ? anchor : translatedAnchor(anchor, source, translated)
   if (id === undefined)
     throw new Error(`${own}#${anchor}: ${english} and ${own} have not the same headings`)
   return `${own}${query}#${id}`

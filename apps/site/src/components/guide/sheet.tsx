@@ -3,7 +3,7 @@
  * `<pre>` as it reads, so the lists stand in one and are set as a sheet. Rendered at build time; without JavaScript it is text to select.
  */
 import { SiteCodeBlock } from 'basalt-ui/static'
-import type { GuideWords } from '../../strings.guide.en.ts'
+import type { GuideWords } from '../../strings.guide.ts'
 import s from './sheet.module.css'
 
 export type SheetProps = {

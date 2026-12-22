@@ -4,7 +4,7 @@
  */
 import { playScript, type ScriptFrame, type ScriptStep } from '@fpp/room-core/sim'
 import type { LandingWords } from '../../strings.landing.en.ts'
-import type { GuideWords } from '../../strings.guide.en.ts'
+import type { GuideWords } from '../../strings.guide.ts'
 import type { GameTopic } from '../landing/dealer.ts'
 import { gameTopics } from '../landing/frames.ts'
 import type { Play } from '../landing/scripts.ts'

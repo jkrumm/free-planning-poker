@@ -201,6 +201,29 @@ describe.each(realOutputs)('the chapters of the guide, build %s', (output) => {
   })
 })
 
+// The translations are the same page: the same chapters under the same ids, every figure filled, the same sheet.
+describe.each(['de', 'es', 'fr', 'zh', 'pt-br'])('the guide in %s', (locale) => {
+  const read = () => readText(outputRoot('beta'), `${locale}/guide.html`)
+
+  test('has the chapters and anchors of the English one', async () => {
+    const english = await readText(outputRoot('beta'), 'guide.html')
+    const chaptersOf = (html: string) =>
+      html
+        .split(/data-chapter="/)
+        .slice(1)
+        .map((part) => part.slice(0, part.indexOf('"')))
+    const html = await read()
+    expect(chaptersOf(html)).toEqual(chaptersOf(english))
+    for (const id of Object.keys(formerGuideAnchors)) expect(idsOf(html).has(id), id).toBe(true)
+  })
+
+  test('fills every figure and holds the sheet with its thirteen boxes', async () => {
+    const html = await read()
+    expect(/\{\{[\w-]+\}\}|<!-- stage:/.exec(articleOf(html))).toBeNull()
+    expect((/<pre[^>]*>([\s\S]*?)<\/pre>/.exec(html)?.[1] ?? '').match(/☐/g)?.length).toBe(13)
+  })
+})
+
 describe("the pillar guide's text", () => {
   const body = bodyOf(pillarFile)
   const [text = '', sources = ''] = body.split(/^### Sources$/m)

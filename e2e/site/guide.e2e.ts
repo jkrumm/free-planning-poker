@@ -65,8 +65,9 @@ test('a link to a heading of the earlier guide lands in the chapter that took it
   await expect(page.getByRole('heading', { name: 'How a round runs' })).toBeInViewport()
 })
 
-test('the sheet is copied as one text, a line per item', async ({ page }) => {
-  await page.addInitScript(() => {
+/** Takes what the page writes to the clipboard, which a headless shell has none of. */
+const stubClipboard = (page: Page) =>
+  page.addInitScript(() => {
     const host = window as unknown as { copied: string }
     Object.defineProperty(navigator, 'clipboard', {
       value: {
@@ -77,18 +78,72 @@ test('the sheet is copied as one text, a line per item', async ({ page }) => {
       },
     })
   })
+const copiedLines = async (page: Page) =>
+  (await page.evaluate(() => (window as unknown as { copied: string }).copied))
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '')
+
+test('the sheet is copied as one text, a line per item', async ({ page }) => {
+  await stubClipboard(page)
   await serve(page, away)
   await page.goto(`${origin}/guide`)
   await page.getByRole('button', { name: 'Copy the sheet' }).click()
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
-  const lines = (await page.evaluate(() => (window as unknown as { copied: string }).copied))
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line !== '')
+  const lines = await copiedLines(page)
   expect(lines[0]).toBe('Planning poker, first session')
   expect(lines.filter((line) => line.startsWith('☐'))).toHaveLength(13)
   expect(lines).toHaveLength(17)
 })
+
+// The translations are drafts, so only the beta build holds them.
+for (const [locale, button, copied, title] of [
+  ['de', 'Zettel kopieren', 'Kopiert', 'Planning Poker, erste Sitzung'],
+  ['es', 'Copiar la hoja', 'Copiada', 'Planning poker, primera sesión'],
+  ['fr', 'Copier la fiche', 'Copiée', 'Planning poker, première séance'],
+  ['pt-br', 'Copiar a folha', 'Copiada', 'Planning poker, primeira sessão'],
+  ['zh', '复制清单', '已复制', '计划扑克，第一场'],
+] as const)
+  test(`the sheet of /${locale}/guide is copied in its language`, async ({ page }) => {
+    await serve(page, away, 'beta')
+    await stubClipboard(page)
+    await page.goto(`${origin}/${locale}/guide`)
+    await page.getByRole('button', { name: button, exact: true }).click()
+    await expect(page.getByRole('button', { name: copied, exact: true })).toBeVisible()
+    const lines = await copiedLines(page)
+    expect(lines[0]).toBe(title)
+    expect(lines.filter((line) => line.startsWith('☐'))).toHaveLength(13)
+    expect(lines).toHaveLength(17)
+  })
+
+// Longer words and Chinese lines break inside their boxes: nothing sticks out, and no box cuts its text off.
+for (const locale of ['de', 'es', 'fr', 'pt-br', 'zh'])
+  for (const width of [390, 1440])
+    test(`/${locale}/guide holds its words in a window of ${width} px`, async ({ page }, info) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await serve(page, away, 'beta')
+      await page.goto(`${origin}/${locale}/guide`)
+      await page.waitForLoadState('networkidle')
+      for (const fold of await page.locator('article details > summary').all()) await fold.click()
+      const found = await page.evaluate(() => {
+        const cut = [...document.querySelectorAll<HTMLElement>('article *')]
+          .filter((element) => {
+            const style = getComputedStyle(element)
+            // A box of one pixel holds what only a screen reader reads.
+            if (element.clientWidth <= 1 || element.closest('[data-size]') !== null) return false
+            return (
+              style.overflowX !== 'visible' &&
+              style.overflowX !== 'auto' &&
+              element.scrollWidth > element.clientWidth + 1
+            )
+          })
+          .map((element) => `${element.tagName} ${(element.textContent ?? '').slice(0, 60)}`)
+        return { wide: document.documentElement.scrollWidth, cut }
+      })
+      expect(found).toEqual({ wide: width, cut: [] })
+      await page.screenshot({ path: info.outputPath(`${locale}-${width}.png`), fullPage: true })
+    })
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })

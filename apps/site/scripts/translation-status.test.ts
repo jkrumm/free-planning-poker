@@ -3,13 +3,7 @@ import { existsSync } from 'node:fs'
 import { mkdtemp, mkdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import {
-  englishOnly,
-  excepted,
-  report,
-  textLength,
-  translationStatus,
-} from './translation-status.ts'
+import { englishOnly, report, textLength, translationStatus } from './translation-status.ts'
 import { translatedLocales } from '../src/lib/content-index.ts'
 
 const entry = (published = '2026-11-01', body = 'See https://example.com/source.') =>
@@ -67,10 +61,9 @@ describe('translation-status', () => {
   })
 
   test('names each page that stays in English with its reason, and the page exists', () => {
-    expect(run().lines.slice(5)).toEqual([
-      ...englishOnly.map(({ path, reason }) => `English only: ${path} (${reason})`),
-      ...excepted.map(({ entry, reason }) => `Not checked: ${entry} (${reason})`),
-    ])
+    expect(run().lines.slice(5)).toEqual(
+      englishOnly.map(({ path, reason }) => `English only: ${path} (${reason})`),
+    )
     for (const { path } of englishOnly)
       expect(existsSync(join(import.meta.dir, '..', 'src', 'pages', `${path}.astro`))).toBe(true)
   })
@@ -83,7 +76,6 @@ describe('translation-status', () => {
     const { lines, code } = run('--complete', 'es')
     expect(code).toBe(1)
     expect(lines).toContain('missing: docs/rounds')
-    expect(lines.join('\n')).not.toContain('pillar/guide')
   })
 
   test('a cut translation in Latin script fails --complete with its share of the English text', () => {
