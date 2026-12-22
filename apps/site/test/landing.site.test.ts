@@ -133,8 +133,10 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     // #features and #privacy are v1's anchors.
     for (const id of ['features', 'deck', 'devices', 'tickets', 'privacy'])
       expect(html).toContain(`id="${id}"`)
-    for (const gone of ['FAQPage', 'data-slot="site-facts"', '/api/ws', 'data-slot="spotlight"'])
+    for (const gone of ['FAQPage', 'data-slot="site-facts"', '/api/ws'])
       expect(html).not.toContain(gone)
+    // Hero and close both draw basalt-ui's spotlight: page.astro puts its class on each band's sky.
+    expect(html.match(/class="[^"]*\bspotlight\b/g)).toHaveLength(2)
     expect(textOf(html)).not.toMatch(/no cookies?\b/i)
   })
 
