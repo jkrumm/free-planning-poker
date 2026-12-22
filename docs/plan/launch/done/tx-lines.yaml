@@ -1,8 +1,10 @@
 title: "The weak English lines of the landing page and the room are replaced, in six languages, and a term check keeps one word per thing"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [tx-true]
+after: [ tx-true ]
+issue: 9336
+outcome: done
 facts:
   why: "Twelve lines around the owner's own on the landing page are vague or untrue, fourteen room messages do not say what to do next, and the product uses two words for the same thing (password and code, final value and estimate, spread and gap)."
   what: "docs/v9/evidence/launch-texts.md (sections \"One word for one thing\" and \"English lines\"), apps/site/src/strings.landing.*.ts, apps/site/src/strings.*.ts, packages/i18n/locales, docs/v9/glossary-i18n.md, the message check beside packages/i18n's messages test."
