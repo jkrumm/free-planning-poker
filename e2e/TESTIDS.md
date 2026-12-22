@@ -178,6 +178,7 @@ Words follow `docs/v9/UX.md`: seat, card, reveal, final value, next topic, topic
 | `rename-input`, `rename` | field and button: change your name |
 | `role-toggle` | button: become a spectator or a player |
 | `hand-role` | the same swap in the hand's place: at the end of the reactions' row for a player, where the cards would be for a spectator |
+| `spectators` | the people who only watch, in their card under the result (`packages/table` `voters.tsx`); absent where nobody watches |
 | `leave` | button: leave the room |
 | **Settings** (in the settings sheet) | |
 | `settings-room`, `settings-profile`, `settings-device` | the groups of the room, the profile and this device |
