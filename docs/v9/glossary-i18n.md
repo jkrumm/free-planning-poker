@@ -8,7 +8,7 @@ Address: German `du`, Spanish `tú` (neutral, no `vosotros`), French `vous`, Chi
 |-|-|-|-|-|-|-|
 |planning poker|Planning Poker|planning poker|planning poker|计划扑克|planning poker|es, fr, pt-BR keep the English name; "Free Planning Poker" is a product name and stays|
 |story points|Story Points|puntos de historia|story points|故事点|story points|German, French and Brazilian teams say it in English|
-|story|Story, plural Storys|historia|story|故事|história|what articles call the estimated item|
+|story|Story, plural Storys|||||what articles call the estimated item|
 |T-shirt sizes|T-Shirt-Größen|tallas de camiseta|tailles de T-shirt|T 恤尺码|tamanhos de camiseta|German adds "T-Shirt Sizing" as the method's name in the glossary page's title|
 |room|Raum|sala|salle|房间|sala||
 |table|Tisch|mesa|table|牌桌|mesa|the people seated, and the drawing of them|
