@@ -49,6 +49,21 @@ test('the others receive no card before the reveal, and the same message after i
   expect(loaded(asked, 'simulator.worker'), 'the simulator stays where it is').toBe(false)
 })
 
+test('a double click on the reveal leaves the cards open, and an agreed round is followed by another', async ({
+  page,
+}) => {
+  await open(page)
+  await wake(page, panes(page))
+  // Pål's card.
+  await panes(page).getByRole('button', { name: '5', exact: true }).click()
+  await panes(page).getByRole('button', { name: 'Turn the cards' }).dblclick()
+  await expect(panes(page)).toHaveAttribute('data-receive', 'revealed')
+  await panes(page).getByRole('button', { name: 'New round' }).click()
+  await expect(panes(page)).toHaveAttribute('data-receive', 'voting')
+  await panes(page).getByRole('button', { name: '5', exact: true }).click()
+  await expect(panes(page).getByRole('button', { name: 'Turn the cards' })).toBeEnabled()
+})
+
 test('the simulator loads on a click, plays a session by its number and finds the planted bug', async ({
   page,
 }) => {
@@ -85,13 +100,17 @@ test('a hundred sessions hold, and with the bug many do not; a square opens its 
   const seed = /\d+/.exec((await broken.getAttribute('aria-label')) ?? '')![0]
   await broken.click()
   await expect(simulator(page)).toContainText(`bun run sim --seed ${seed} --fault`)
+  // The switch compares the same hundred, whichever square is open.
+  await simulator(page).getByRole('switch', { name: 'Planted bug' }).click()
+  await expect(simulator(page)).toContainText('100 of 100 kept every rule.', { timeout: 60_000 })
+  await expect(simulator(page).getByRole('button', { name: 'Session 303: held' })).toHaveCount(1)
 })
 
 test('a number that is none is named, and the simulator does not run it', async ({ page }) => {
   await open(page)
   await wake(page, simulator(page))
   await simulator(page).getByLabel('Session number').fill('twelve')
-  await expect(simulator(page).getByText('A whole number up to 4294967295.')).toBeVisible()
+  await expect(simulator(page).getByText('A whole number from 0 to 4294967295.')).toBeVisible()
   await expect(simulator(page).getByRole('button', { name: 'Run', exact: true })).toBeDisabled()
 })
 
