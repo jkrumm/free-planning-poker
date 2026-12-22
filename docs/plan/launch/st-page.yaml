@@ -1,0 +1,25 @@
+title: "/analytics as six answers: used now, growing, who finds it, how teams estimate, who comes back, when they play, each chart in the hue of what it counts"
+kind: feature
+seat: {tier: opus, effort: high, why: "A public page of eight charts whose forms, scales and order carry the verdict of the owner; earlier rounds by a lead were sent back twice."}
+repo: free-planning-poker
+after: [st-metrics, st-traffic, co-counts]
+lane: browser
+facts:
+  why: "The owner asked for experts in data visualisation and for the traffic v1 showed (2026-12-22). Today three red badges are the only hue on the first screen, two heat grids are grey on grey, one wide card holds one number, and the cohort grid puts 193 of 210 cells into two shades."
+  what: "apps/site/src/pages/analytics.astro, apps/site/src/components/stats/ (figures, history, when, cohorts, model, series), apps/site/src/strings.stats.*.ts, docs/site-stats.md, docs/design/analytics.md, docs/design/verdicts.md."
+  change: |-
+    Order and form, top to bottom:
+    1. Four figures: votes, rounds, new voters, rooms in the last seven complete days, change in a neutral tone, "This week so far" and "All time" below. The figure wears its series hue.
+    2. History: as today, with a range (3 months, 12 months by default, all) in the card header, weekly bars under "all", and page views as fifth metric.
+    3. Traffic: visits per day as a line with the counter's change marked, then three ranked bar lists: ten countries, sources, devices.
+    4. How teams estimate: "68 % of rounds end within one card" as the title's figure, four bars for the distance, five bars for agreement by table size with the value on the bar, and votes per card with its share. The consensus card goes.
+    5. Who comes back: returning users and rooms as two stacked panes on one time axis, a true subtitle, and three lines for 2024, 2025 and 2026 over months 1 to 12 in place of the cohort grid.
+    6. When teams play: the grid in the hue of rounds, empty cells blank, the peak named in words.
+    Labels say who is counted: "New voters" and "Opened the app" are different people. Six languages. The page's own HTML budget is set for its content, with the reason.
+  acceptance: |-
+    - `make site-browser` proves each section against a fixture answer, an API that is down and an empty traffic answer.
+    - A shot round with basalt-ui shot in both schemes at 1440 and 390, read by the basalt-design-reviewer, with no P1 open on the page.
+    - Every chart has its values for a screen reader, and contrast holds.
+    - `make site` passes.
+  decided: "Seven complete days as the large figure instead of this week, because Monday against Monday swings by 48 % in a normal week; this week stays below it. This plan's, 2026-12-22, a change to the ruling of 2026-12-15, for his eye."
+  not: "/data (tx-articles). Rooms by number and live votes, which v1 showed and v9 never will."
