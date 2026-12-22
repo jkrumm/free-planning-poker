@@ -4,7 +4,7 @@ import type { Tab } from '../../../test/helpers.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
-const { table, cardOf, phoneBeside } = await import('../../../test/helpers.ts')
+const { anywhere, table, cardOf, phoneBeside } = await import('../../../test/helpers.ts')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -61,6 +61,27 @@ describe('the round says each thing once (docs/v9/UX.md, Flows, A round)', () =>
     expect(first.maybeById('result-card')).toBeNull()
     expect(first.maybeById('final-value')).toBeNull()
     await pair.close()
+  })
+
+  test('after a second vote the result names the round before, on a laptop and in the sheet of a phone, and nothing does while people vote', async () => {
+    const { phone, ben, close } = await phoneBeside(36)
+    const play = async (own: string, other: string) => {
+      await phone.click(cardOf(phone, own))
+      await ben.click(cardOf(ben, other))
+      expect(document.body.textContent).not.toContain('Round before')
+      await phone.click(phone.byId('reveal'))
+    }
+    await play('3', '13')
+    expect(document.body.textContent).not.toContain('Round before')
+    await ben.click(ben.byId('revote'))
+    await play('5', '5')
+    expect(ben.byId('table-result').textContent).toContain('Round before: 3 to 13')
+    await phone.click(phone.byId('phone-outcome'))
+    expect(anywhere('result-summary').textContent).toContain('Round before: 3 to 13')
+    await ben.click(ben.byId('next-topic'))
+    await play('5', '8')
+    expect(document.body.textContent).not.toContain('Round before')
+    await close()
   })
 
   test('a phone has one Reveal while voting too, the one under the thumb: its felt leaves the step to the dock', async () => {

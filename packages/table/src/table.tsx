@@ -289,6 +289,7 @@ function Alone({
   size,
   messages,
   onIntent,
+  before,
   round,
 }: TableProps & { readonly round: RoundView }) {
   const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])
@@ -296,7 +297,7 @@ function Alone({
   const topic = view.topics.find((candidate) => candidate.id === round.topic)
   const result = resultOf({
     round,
-    rounds: view.activity.rounds,
+    before: before ?? null,
     seats: view.seats,
     orderOf,
     voters: roundStatus(view, now).voters,
@@ -334,14 +335,14 @@ function Alone({
  * Expanded, it widens over what stands at its start, to twice the box or 640 px, until the next round.
  */
 function Beside(props: TableProps & { readonly round: RoundView; readonly turning: boolean }) {
-  const { view, now, size, messages, onIntent, preferences, round, turning } = props
+  const { view, now, size, messages, onIntent, preferences, before, round, turning } = props
   const pokes = usePokes(props)
   const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])
   const { ring, orderOf, watchers } = seating(view)
   const topic = view.topics.find((candidate) => candidate.id === round.topic)
   const result = resultOf({
     round,
-    rounds: view.activity.rounds,
+    before: before ?? null,
     seats: view.seats,
     orderOf,
     voters: roundStatus(view, now).voters,
@@ -459,6 +460,7 @@ function Felt(
     onResults,
     keyHints,
     seatSwitch,
+    before,
     round,
     playful,
     consensus,
@@ -503,7 +505,7 @@ function Felt(
   // The result as data: the panel's model, and what the middle of the felt says of it.
   const result = resultOf({
     round,
-    rounds: view.activity.rounds,
+    before: before ?? null,
     seats: view.seats,
     orderOf,
     voters: roundStatus(view, now).voters,
@@ -857,12 +859,20 @@ function Felt(
       </>
     )
   } else {
+    // The card in the middle of the round that ended leaves first, then the middle fills again.
+    const clearing =
+      play && swept !== null && (swept.decided !== null || sweptStacked) && styles.fadeIn
+    const after: Vars = { '--d': clearing === false ? DELAY.none : DELAY.word }
     // The round bar's count: a player who is gone without a card is not waited for.
     const status = roundStatus(view, now)
     const progress = messages.progress({ voted: status.voted, players: status.voters.length })
     potBody = (
       <>
-        <p className={cx(styles.progress, left !== null && styles.counting)} aria-live="polite">
+        <p
+          className={cx(styles.progress, left !== null && styles.counting, clearing)}
+          style={after}
+          aria-live="polite"
+        >
           {hostCounts ? <span className={styles.unseen}>{progress}</span> : progress}
           {/* The ring on the reveal button shows the countdown; its words are for a reader only, so the felt does not
               announce the reveal a second time. */}
@@ -873,7 +883,7 @@ function Felt(
         {/* A docked host's own content in the middle (the invitation) is the next step there: the host's strip still
             reveals, and a phone's felt holds only one of the two. */}
         {hostReveals || (docked && center !== undefined) ? null : (
-          <span className={styles.nextStep}>
+          <span className={cx(styles.nextStep, clearing)} style={after}>
             <span className={styles.potActions}>
               {/* Emphasised once nobody is left to wait for: an earlier reveal is the exception, unless the host says
                   revealing is the next step. */}

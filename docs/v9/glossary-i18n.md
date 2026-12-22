@@ -20,7 +20,7 @@ Address: German `du`, Spanish `tú` (neutral, no `vosotros`), French `vous`, Chi
 |queue|Warteschlange|cola|file|队列|fila|the topics waiting|
 |vote|Stimme, abstimmen|voto, votar|vote, voter|投票|voto, votar||
 |reveal|aufdecken|revelar|révéler, révélation|亮牌|revelar, revelação||
-|re-vote|noch einmal abstimmen|votar de nuevo|revoter|重新投票|votar de novo||
+|re-vote|noch einmal abstimmen; the button: Neu abstimmen (the round bar holds one row)|votar de nuevo|revoter|重新投票|votar de novo||
 |final value|Endwert|valor final|valeur finale|最终值|valor final||
 |settle (set the final value)|festlegen|fijar|fixer|定为, 设定|definir|the table's button says "Decide": entscheiden, decidir, décider, 决定, decidir|
 |spread|Streuung|dispersión|écart|跨度|dispersão|the distance between the lowest and the highest card|

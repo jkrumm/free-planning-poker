@@ -8,7 +8,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { playScript } from '@fpp/room-core/sim'
 import { MESSAGES } from '../test/messages.ts'
-import type { Intent, TableSize } from './contract.ts'
+import type { Intent, TableSize, TableProps } from './contract.ts'
 import { CONTAINERS, SCENARIOS } from './scenarios.ts'
 import { PokerTable } from './table.tsx'
 
@@ -27,11 +27,13 @@ async function mount(
     part,
     round = { view, now },
     pokes,
+    before = null,
     onIntent = () => undefined,
   }: {
     part?: 'result' | 'card'
     round?: { view: typeof view; now: number }
     pokes?: 'ready' | 'resting'
+    before?: TableProps['before']
     onIntent?: (intent: Intent) => void
   } = {},
 ) {
@@ -43,6 +45,7 @@ async function mount(
         <PokerTable
           view={at.view}
           now={at.now}
+          before={before}
           {...(poking === undefined ? {} : { pokes: poking })}
           size={size}
           {...(part === undefined ? {} : { part })}
@@ -231,23 +234,28 @@ describe('a second vote on the topic', () => {
       },
     },
   })
-  const before = /Round before: 3 to 13/
+  const before = { low: '3', high: '13' }
+  const line = 'Round before: 3 to 13'
 
   test('names the ends of the round before in the foot, only once its own cards are up', async () => {
-    const { host, unmount, draw } = await mount(laptop, { part: 'card', round: again })
+    const { host, unmount, draw } = await mount(laptop, { part: 'card', round: again, before })
     expect(host.textContent).not.toContain('Round before')
     await draw(shown(['5', '8']))
-    expect(host.textContent).toMatch(before)
+    expect(host.textContent).toContain(line)
     expect(host.textContent).toContain('Average')
     // A room that found together reads it too: that is the moment it matters.
     await draw(shown(['5']))
-    expect(host.textContent).toMatch(before)
+    expect(host.textContent).toContain(line)
     await unmount()
   })
 
   test('names it in the phone’s summary line, and a first round names none', async () => {
-    const { host, unmount } = await mount(phone, { part: 'result', round: shown(['5', '8']) })
-    expect(host.querySelector('[data-testid="result-summary"]')!.textContent).toMatch(before)
+    const { host, unmount } = await mount(phone, {
+      part: 'result',
+      round: shown(['5', '8']),
+      before,
+    })
+    expect(host.querySelector('[data-testid="result-summary"]')!.textContent).toContain(line)
     await unmount()
     const first = await mount(laptop, { part: 'card' })
     expect(first.host.textContent).not.toContain('Round before')

@@ -36,4 +36,4 @@ Wähle **Karten aufdecken** oder drücke die Eingabetaste. Wenn noch jemand übe
 
 ## 5. Festlegen und weiter
 
-Haben alle dieselbe Karte gespielt, ist das der Endwert. Wenn nicht, sprecht über die höchste und die niedrigste Karte. Wähle dann einen Wert unter **Entscheiden** oder **Noch einmal abstimmen**. **Nächstes Thema** startet die nächste Runde.
+Haben alle dieselbe Karte gespielt, ist das der Endwert. Wenn nicht, sprecht über die höchste und die niedrigste Karte. Wähle dann einen Wert unter **Entscheiden** oder **Neu abstimmen**. **Nächstes Thema** startet die nächste Runde.

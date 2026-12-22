@@ -358,7 +358,7 @@ msgstr "Spieler"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Vote again"
-msgstr "Noch einmal abstimmen"
+msgstr "Neu abstimmen"
 
 #: ../../apps/room/src/shell/room-shell.tsx
 msgid "Part of the room did not load"

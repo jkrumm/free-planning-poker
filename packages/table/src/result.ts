@@ -1,6 +1,6 @@
 /**
  * What a revealed round says, as data: one group per played card, low to high, with who played it, the figures of the
- * spread and the same figures for the room's earlier rounds. Pure: the table and every result panel read this one model.
+ * spread and the ends of the round before. Pure: the table and every result panel read this one model.
  */
 import {
   type RoundFigures,
@@ -103,14 +103,15 @@ export type Result = {
 /** The table's model of a round: groups and names from the votes, the figures from `summarize` once revealed. */
 export function resultOf(input: {
   readonly round: RoundView
-  readonly rounds: readonly RoundView[]
+  /** The ends of the topic's round before this one, as the host kept them (`TableProps.before`). */
+  readonly before: RoundSummary['ends']
   readonly seats: readonly Seat[]
   /** A seat's place in the ring, the viewer first. */
   readonly orderOf: ReadonlyMap<SeatIndex, number>
   /** Who the round counts, from `roundStatus`: no spectator, and a gone player only with a card. */
   readonly voters: RoundStatus['voters']
 }): Result {
-  const { round, rounds, seats, orderOf, voters: counted } = input
+  const { round, before, seats, orderOf, voters: counted } = input
   const revealed = round.state === 'revealed'
   // Before the reveal the result stays empty: only a revealed round is summarized.
   const summary = revealed ? summarize(round) : null
@@ -174,7 +175,7 @@ export function resultOf(input: {
       round.state,
       round.votes.map((vote) => `${vote.seat}:${vote.card?.label ?? ''}`).join(','),
       seats.length,
-      rounds.length,
+      before === null ? '' : `${before.low}:${before.high}`,
       voted.join(','),
       waiting.map(({ name, absent }) => `${name}:${absent ?? ''}`).join(','),
     ].join('|'),
@@ -195,18 +196,8 @@ export function resultOf(input: {
     figures: summary?.figures ?? { no: round.no, voters: 0, agreement: 0, apart: 0 },
     candidates: summary?.candidates ?? [],
     suggested: summary?.suggested ?? null,
-    before: revealed ? endsBefore(round, rounds) : null,
+    before: revealed ? before : null,
   }
-}
-
-/** What the topic's last revealed round before this one ran from and to. Rounds of other topics are none of its business. */
-function endsBefore(round: RoundView, rounds: readonly RoundView[]): RoundSummary['ends'] {
-  const earlier = rounds
-    .filter(
-      ({ topic, state, no }) => topic === round.topic && state === 'revealed' && no < round.no,
-    )
-    .toSorted((a, b) => b.no - a.no)[0]
-  return earlier === undefined ? null : summarize(earlier).ends
 }
 
 /** The outcome with the labels of its ends, which the words of a range read. */

@@ -3,6 +3,12 @@
  * turn (OUTCOME_AT in packages/table/src/motion.ts), counted in the stagger token, which reduced motion makes zero.
  */
 .outcome {
-  animation: basalt-enter-overlay var(--basalt-dur-base) var(--basalt-ease-enter) both;
+  animation: appear var(--basalt-dur-base) var(--basalt-ease-enter) both;
   animation-delay: calc(var(--basalt-stagger) * 23.33);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }

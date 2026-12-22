@@ -7,6 +7,7 @@ import type { Card } from './decks.ts'
 import { activeTopic as activeTopicOf, evolveKernel, openTopics } from './kernel/kernel.evolve.ts'
 import { allActiveVoted, evolveRounds, roundOf } from './poker/poker.evolve.ts'
 import type { Event, Presence, RoundId, RoundView, Seat, Topic, View } from './protocol/types.ts'
+import { type RoundSummary, summarize } from './summarize.ts'
 
 export function evolveView(view: View, event: Event): View {
   const kernel = evolveKernel(view, event)
@@ -53,6 +54,19 @@ export { activeTopicOf, openTopics }
 /** The latest round of a topic: what `poker.settle` and `poker.revote` name. */
 export const latestRound = (view: View, topic: Topic['id']): RoundView | undefined =>
   view.activity.rounds.findLast((round) => round.topic === topic)
+
+/**
+ * What the topic's last revealed round before the current one ran from and to; `null` for a first round. The room holds
+ * one revealed round a topic (docs/v9/protocol.md), so the answer is there only until the current round is revealed: who
+ * wants to say it after that keeps it.
+ */
+export function roundBefore(view: View): RoundSummary['ends'] {
+  const round = currentRound(view)
+  const earlier = view.activity.rounds.findLast(
+    ({ id, topic, state }) => id !== round.id && topic === round.topic && state === 'revealed',
+  )
+  return earlier === undefined ? null : summarize(earlier).ends
+}
 
 /** After this much of a round the bar names who is still thinking, once somebody has voted. */
 export const MISSING_AFTER_MS = 20_000

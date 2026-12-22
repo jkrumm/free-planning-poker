@@ -29,6 +29,7 @@ import {
 import { RAIL_PANEL_IDS } from './rail-icons.ts'
 import { OPEN_STATUSES, SHELL_SCREENS } from './status.tsx'
 import { useRail } from './use-rail.tsx'
+import { useRoundBefore } from './use-round-before.ts'
 import { useRoom } from './use-room.ts'
 import place from './place.module.css'
 
@@ -142,6 +143,7 @@ export function RoomShell(props: {
   // What is not part of the first seat is mounted and fetched once the content is on screen (deferred.tsx).
   const [drawn, setDrawn] = useState(false)
   const [feltSteps, setFeltSteps] = useState(NO_FELT_STEPS)
+  const before = useRoundBefore(view)
   // The head of the stage's round's column, where the docks stand (table-stage.tsx).
   const [roundColumn, setRoundColumn] = useState<HTMLElement | null>(null)
   const [keys, setKeys] = useState(false)
@@ -284,6 +286,7 @@ export function RoomShell(props: {
     state,
     view,
     self: view === null ? undefined : ownSeat(view),
+    roundBefore: before,
     room,
     run,
     leaveFor,
