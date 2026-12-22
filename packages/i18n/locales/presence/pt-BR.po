@@ -15,6 +15,10 @@ msgstr "{others, plural, =0 {{name} foi removido} one {{name} e mais # pessoa fo
 msgid "{others, plural, =0 {{name} left} one {{name} and # other left} other {{name} and # others left}}"
 msgstr "{others, plural, =0 {{name} saiu} one {{name} e mais # pessoa saíram} many {{name} e mais # de pessoas saíram} other {{name} e mais # pessoas saíram}}"
 
+#: ../../apps/room/src/features/presence/storage-notice.tsx
+msgid "This browser keeps nothing for this site. If you reload, you lose your seat."
+msgstr "Este navegador não guarda nada deste site. Se você recarregar a página, vai perder seu lugar."
+
 #: ../../apps/room/src/features/presence/presence-notices.tsx
 msgid "{others, plural, =0 {{name} joined} one {{name} and # other joined} other {{name} and # others joined}}"
 msgstr "{others, plural, =0 {{name} entrou} one {{name} e mais # pessoa entraram} many {{name} e mais # de pessoas entraram} other {{name} e mais # pessoas entraram}}"

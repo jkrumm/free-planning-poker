@@ -255,6 +255,8 @@ export async function openSeat(
       /** The body as text; empty where a test does not read one. */
       text?(): Promise<string>
     }>
+    /** False for a browser that keeps nothing of the page, as with site data blocked. */
+    readonly keepsStorage?: boolean
     /** The system's share sheet; a device without one is the default. */
     readonly share?: AppEnv['share']
     /** The device this app is a tab of: two apps with one device are two tabs, whose Home keeps the seat. The ip by default. */
@@ -336,6 +338,7 @@ export async function openSeat(
   const env: AppEnv = {
     ports,
     store,
+    keepsStorage: options.keepsStorage ?? true,
     createClient: createRoomClient,
     origin: 'http://test.example',
     fetch:

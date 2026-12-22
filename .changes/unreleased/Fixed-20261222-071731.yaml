@@ -1,0 +1,3 @@
+kind: Fixed
+body: The room opens in a browser that blocks site data, instead of staying blank. It says once that nothing is kept, so a reload loses your seat.
+time: 2026-12-22T07:17:31+01:00

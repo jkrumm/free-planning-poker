@@ -15,6 +15,10 @@ msgstr "{others, plural, =0 {{name} 已被移除} other {{name} 和另外 # 人�
 msgid "{others, plural, =0 {{name} left} one {{name} and # other left} other {{name} and # others left}}"
 msgstr "{others, plural, =0 {{name} 离开了} other {{name} 和另外 # 人离开了}}"
 
+#: ../../apps/room/src/features/presence/storage-notice.tsx
+msgid "This browser keeps nothing for this site. If you reload, you lose your seat."
+msgstr "此浏览器不会为本站保存任何数据。刷新页面后会丢失座位。"
+
 #: ../../apps/room/src/features/presence/presence-notices.tsx
 msgid "{others, plural, =0 {{name} joined} one {{name} and # other joined} other {{name} and # others joined}}"
 msgstr "{others, plural, =0 {{name} 加入了} other {{name} 和另外 # 人加入了}}"

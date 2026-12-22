@@ -18,6 +18,8 @@ export type AppEnv = {
   /** The room client's ports: WebSocket, storage, timers, window signals, random, the address lookup. */
   readonly ports: ClientPorts
   readonly store: LocalStore
+  /** False where the browser keeps nothing of this page: a reload loses the seat (device-storage.ts). */
+  readonly keepsStorage: boolean
   /** `createRoomClient` in the page; the interface harness (test/ui) hands in one that holds a fixed state. */
   readonly createClient: (options: RoomClientOptions) => RoomClient
   /** `scheme://host[:port]` of the page: the socket and the API are on it (invariant 1). */
