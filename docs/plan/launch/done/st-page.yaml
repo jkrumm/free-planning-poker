@@ -1,9 +1,11 @@
 title: "/analytics as six answers: used now, growing, who finds it, how teams estimate, who comes back, when they play, each chart in the hue of what it counts"
 kind: feature
-seat: {tier: opus, effort: high, why: "A public page of eight charts whose forms, scales and order carry the verdict of the owner; earlier rounds by a lead were sent back twice."}
+seat: { tier: opus, effort: high, why: "A public page of eight charts whose forms, scales and order carry the verdict of the owner; earlier rounds by a lead were sent back twice." }
 repo: free-planning-poker
-after: [st-metrics, st-traffic, co-counts]
+after: [ st-metrics, st-traffic, co-counts ]
 lane: browser
+issue: 9350
+outcome: done
 facts:
   why: "The owner asked for experts in data visualisation and for the traffic v1 showed (2026-12-22). Today three red badges are the only hue on the first screen, two heat grids are grey on grey, one wide card holds one number, and the cohort grid puts 193 of 210 cells into two shades."
   what: "apps/site/src/pages/analytics.astro, apps/site/src/components/stats/ (figures, history, when, cohorts, model, series), apps/site/src/strings.stats.en.ts and five new files beside it, apps/site/src/pages/[lang]/[page].astro and the header link, so the page exists in six languages, docs/site-stats.md, docs/design/analytics.md, docs/design/verdicts.md."
