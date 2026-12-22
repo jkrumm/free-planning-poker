@@ -34,6 +34,17 @@ describe('localizeLinks', () => {
     expect(run(html)).toBe(html)
   })
 
+  // basalt-ui's SiteHeader cannot put hreflang on a menu row, so the menu is known by its markup.
+  test("keeps the rows of the header's language menu, in the bar and on a phone", () => {
+    const panel =
+      '<li><button popoverTarget="basalt-site-menu-p5">DE</button><div data-slot="site-menu-panel"><div><div><ul><li><a href="/guide">English</a></li></ul></div></div></div></li>'
+    const fold =
+      '<li><details open="" class="group/menu"><summary>DE</summary><ul><li><a href="/">English</a></li></ul></details></li>'
+    expect(run(`${panel}<a href="/guide">a</a>${fold}`)).toBe(
+      `${panel}<a href="/de/guide">a</a>${fold}`,
+    )
+  })
+
   test("gives an English anchor the translated heading's id, by the heading's place", () => {
     expect(run('<a href="/guide#spread">a</a><a href="/de/guide#decks">b</a>')).toBe(
       '<a href="/de/guide#streuung">a</a><a href="/de/guide#karten">b</a>',

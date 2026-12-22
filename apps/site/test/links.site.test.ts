@@ -8,6 +8,7 @@ import {
   outputRoot,
   prefixOf,
   readText,
+  withoutLanguageLinks,
 } from './output.ts'
 
 // The room app and the API are other apps behind the same origin; their links are not the site's to resolve.
@@ -87,7 +88,7 @@ describe.each(allOutputs)('index pages, build %s', (output) => {
 })
 
 describe.each(allOutputs)('links of a translated page, build %s', (output) => {
-  // The language switch is the one link to another language; it says so with hreflang.
+  // The language switches are the links to another language: hreflang, or a row of the header's menu.
   test('link no English page that the build holds in their language', async () => {
     const root = outputRoot(output)
     const files = new Set(await listFiles(root))
@@ -95,7 +96,7 @@ describe.each(allOutputs)('links of a translated page, build %s', (output) => {
     for (const rel of files) {
       const prefix = prefixOf(rel)
       if (prefix === undefined || !rel.endsWith('.html')) continue
-      for (const [tag] of (await readText(root, rel)).matchAll(/<a\s[^>]*>/g)) {
+      for (const [tag] of withoutLanguageLinks(await readText(root, rel)).matchAll(/<a\s[^>]*>/g)) {
         const path = /\shref="(\/[^"#?]*)/.exec(tag)?.[1]
         if (
           path === undefined ||

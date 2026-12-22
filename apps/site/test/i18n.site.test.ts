@@ -185,6 +185,19 @@ describe('a build with German published', () => {
     expect(urls.filter((url) => /\/(?:es|fr|zh|pt-br)$/.test(url.loc))).toEqual([])
   })
 
+  test("the header's menu lists the published versions of a page and marks its own", async () => {
+    const html = await readText(outputRoot('fixture-production'), 'de/guide.html')
+    const header = /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? ''
+    const rows = [...header.matchAll(/<a href="([^"]+)"( aria-current="page")?[^>]*><span/g)]
+    // Once in the bar's panel and once in the phone menu.
+    const listed = rows.map((row) => [row[1], row[2] !== undefined])
+    const expected = [
+      ['/guide', false],
+      ['/de/guide', true],
+    ]
+    expect(listed).toEqual([...expected, ...expected])
+  })
+
   test('both pages list the published languages, and no page links a draft', async () => {
     for (const file of ['index.html', 'de.html']) {
       const html = await readText(outputRoot('fixture-production'), file)

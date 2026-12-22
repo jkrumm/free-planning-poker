@@ -1,7 +1,8 @@
 /**
  * The links of a translated page, set on its built HTML so that the words and Markdown files keep English paths: a link
  * to a page the build holds in the page's language points at that page, and an English anchor becomes the id of the
- * translated heading in the same place. The language switch names its language (hreflang) and stays.
+ * translated heading in the same place. A language switch stays: a link that names its language (hreflang), and the
+ * header's language menu.
  */
 import type { LandingLocale } from '../data/landing-languages.ts'
 import { localeOfPath, localePath, withoutLocale } from './translations.ts'
@@ -45,7 +46,22 @@ function localized(href: string, locale: LandingLocale, page: BuiltPage): string
   return `${own}${query}#${id}`
 }
 
+/**
+ * The header's language menu in the built markup: a panel in the bar, a disclosure in the phone menu. It is the site's
+ * only header menu, and basalt-ui puts no attribute of ours on its rows (issue_9724 upstream).
+ */
+export const languageMenuMarkup =
+  /(<li><button[^>]*popoverTarget="basalt-site-menu-p[\s\S]*?<\/ul><\/div><\/div><\/div><\/li>|<li><details[^>]*class="group\/menu">[\s\S]*?<\/details><\/li>)/
+
 export function localizeLinks(html: string, locale: LandingLocale, page: BuiltPage): string {
+  // The split keeps the menus at the odd places.
+  return html
+    .split(new RegExp(languageMenuMarkup, 'g'))
+    .map((part, at) => (at % 2 === 1 ? part : localizeAnchors(part, locale, page)))
+    .join('')
+}
+
+function localizeAnchors(html: string, locale: LandingLocale, page: BuiltPage): string {
   return html.replace(/<a\s[^>]*>/g, (tag) =>
     tag.includes(' hreflang=')
       ? tag
