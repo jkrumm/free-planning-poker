@@ -12,8 +12,8 @@ const sectionNames = {
 
 export const strings = {
   siteName: 'Free-Planning-Poker.com',
-  homeTitle: 'Free Planning Poker Online | No Sign-Up',
-  titlePrefix: 'Free Planning Poker - ',
+  homeTitle: 'Free Planning Poker Online | Scrum Poker, No Sign-Up',
+  titleSuffix: ' | Free Planning Poker',
   navLabel: 'Main',
   footerLabel: 'Footer',
   draftLine: 'Draft: this page is not published yet.',

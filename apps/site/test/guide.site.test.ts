@@ -94,10 +94,10 @@ describe.each(realOutputs)('the pillar guide, build %s', (output) => {
     expect(html).not.toContain('Completion Time')
   })
 
-  test('names the head term in its title, after the brand', async () => {
+  test('names the head term first in its title, before the brand', async () => {
     const title = titleOf(await readText(outputRoot(output), 'guide.html')) ?? ''
-    expect(title.startsWith(strings.titlePrefix)).toBe(true)
-    expect(title.slice(strings.titlePrefix.length).toLowerCase()).toContain('planning poker')
+    expect(title.endsWith(strings.titleSuffix)).toBe(true)
+    expect(title.toLowerCase().startsWith('planning poker')).toBe(true)
   })
 
   test('links every cluster page this build holds', async () => {

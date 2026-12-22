@@ -22,7 +22,7 @@ import { strings, type ChromeStrings } from '../strings.en.ts'
 import { frameWords } from '../strings.frame.ts'
 
 interface Props {
-  /** The page's own title; the home page passes none and gets the site title. */
+  /** The page's own title, without the site's name; the home page passes none and gets the site title. */
   title?: string
   description: string
   /** Draft on the beta build: a draft line and robots noindex. */
@@ -42,7 +42,9 @@ interface Props {
 const path = canonicalPath(Astro.url.pathname)
 const { title, description, draft = false, noindex = false, landing = false, article = false, locale = localeOfPath(path), chrome = frameWords(locale) } = Astro.props
 const language = landingLanguage(locale)
-const pageTitle = title ? frameWords(locale).titlePrefix + title : chrome.homeTitle
+// The page's subject comes first and the name last, left out where the title holds it already (test/seo.ts).
+const suffix = /free[ -]planning[ -]poker/i.test(title ?? '') ? '' : frameWords(locale).titleSuffix
+const pageTitle = title ? title + suffix : chrome.homeTitle
 // A page's published versions name one another (lib/landing.ts, alternatesOf); a page in one language names none.
 const alternates = Object.fromEntries(
   (noindex || draft ? [] : alternatesOf(path)).map(({ hreflang, href }) => [hreflang, href]),

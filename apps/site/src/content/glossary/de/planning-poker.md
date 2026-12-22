@@ -1,15 +1,16 @@
 ---
-title: Planning Poker online
+title: "Was ist Planning Poker?"
+term: Planning Poker
 description: "Planning Poker online und am Tisch: Alle wählen verdeckt eine Karte, decken gemeinsam auf und besprechen den Abstand. So schätzt ein Team."
 published: 2026-11-22
 figure: split
-updated: 2026-12-16
+updated: 2026-12-22
 draft: false
 guide: decks
 related: [story-points, consensus, spread, anchoring]
 ---
 
-Planning Poker online oder mit echten Karten ist ein Schätzverfahren für Teams: Jedes Mitglied wählt verdeckt eine Karte, und alle Karten werden gleichzeitig aufgedeckt. Unterscheiden sie sich, erklären die Personen mit der niedrigsten und der höchsten Karte ihre Gründe, das Team spricht darüber und stimmt noch einmal ab. James Grenning hat es 2002 erfunden, als ein Planungsmeeting feststeckte: Die beiden erfahrensten Leute tauschten Ideen aus, während die anderen warteten. Mike Cohn hat es später bekannt gemacht.
+Planning Poker ist ein Schätzverfahren für Teams: Jedes Mitglied wählt verdeckt eine Karte, und alle Karten werden gleichzeitig aufgedeckt. Unterscheiden sie sich, erklären die Personen mit der niedrigsten und der höchsten Karte ihre Gründe, das Team spricht darüber und stimmt noch einmal ab. James Grenning hat es 2002 erfunden, als ein Planungsmeeting feststeckte: Die beiden erfahrensten Leute tauschten Ideen aus, während die anderen warteten. Mike Cohn hat es später bekannt gemacht.
 
 Es funktioniert, weil es unabhängiges Denken mit Diskussion verbindet. Alle legen sich auf eine Sicht fest, bevor sie eine andere hören, und über den Abstand zwischen den Sichten spricht das Team. Meist wird mit Storypoints gespielt, aber ideale Tage oder jede andere Einheit gehen auch. Es schätzen die, die die Arbeit erledigen. Der Product Owner erklärt das Thema und beantwortet Fragen, spielt aber keine Karte.
 

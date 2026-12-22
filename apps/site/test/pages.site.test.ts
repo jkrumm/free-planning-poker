@@ -11,44 +11,44 @@ import {
 } from './output.ts'
 
 const origin = 'https://free-planning-poker.com'
-const prefix = 'Free Planning Poker - '
+const suffix = ' | Free Planning Poker'
 
 const pages = [
   {
     path: '/',
     file: 'index.html',
     // Not v1's words: the home title says what a searcher looks for.
-    title: 'Free Planning Poker Online | No Sign-Up',
+    title: 'Free Planning Poker Online | Scrum Poker, No Sign-Up',
     ids: ['features', 'privacy'],
   },
   {
     path: '/guide',
     file: 'guide.html',
-    title: prefix + 'Planning poker: the complete guide',
+    title: 'Planning poker: the complete guide' + suffix,
     ids: ['master-the-art-of-planning-poker'],
   },
-  { path: '/analytics', file: 'analytics.html', title: prefix + 'Analytics', ids: [] },
-  { path: '/roadmap', file: 'roadmap.html', title: prefix + 'Roadmap', ids: [] },
-  { path: '/contact', file: 'contact.html', title: prefix + 'Contact', ids: [] },
+  { path: '/analytics', file: 'analytics.html', title: 'Analytics' + suffix, ids: [] },
+  { path: '/roadmap', file: 'roadmap.html', title: 'Roadmap' + suffix, ids: [] },
+  { path: '/contact', file: 'contact.html', title: 'Contact' + suffix, ids: [] },
   {
     path: '/self-hosting',
     file: 'self-hosting.html',
-    title: prefix + 'Self-hosting',
+    title: 'Self-hosting' + suffix,
     ids: ['start', 'update', 'backup', 'not-included'],
   },
   {
     path: '/privacy',
     file: 'privacy.html',
-    title: prefix + 'Privacy',
+    title: 'Privacy' + suffix,
     ids: ['contact-form', 'deletion'],
   },
   {
     path: '/imprint',
     file: 'imprint.html',
-    title: prefix + 'Imprint',
+    title: 'Imprint' + suffix,
     ids: ['license'],
   },
-  { path: '/404', file: '404.html', title: prefix + '404 - Page Not Found', ids: [] },
+  { path: '/404', file: '404.html', title: '404 - Page Not Found' + suffix, ids: [] },
 ]
 
 describe.each(realOutputs)('every v1 page, build %s', (output) => {

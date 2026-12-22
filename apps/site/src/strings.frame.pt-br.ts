@@ -4,7 +4,7 @@
 import type { ArticleWords } from './strings.frame.ts'
 
 export const article: ArticleWords = {
-  titlePrefix: 'Free Planning Poker - ',
+  titleSuffix: ' | Free Planning Poker',
   questionsHeading: 'Perguntas',
   updatedLabel: 'Atualizado em',
   byline: { author: 'Por {name}', readingTime: '{minutes} min de leitura' },
