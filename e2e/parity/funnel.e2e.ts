@@ -1,7 +1,8 @@
 /**
  * The activation funnel, played once on the probed host (docs/v9/ARCHITECTURE.md, Measurement): landing page, "Start
- * planning", copy the invite, vote, reveal. First what the browser sent to /api/u is held to the steps, then Umami's
- * API is asked what it stored for this session. It creates one room and one Umami session on the host.
+ * planning", copy the invite, a second seat sits down, vote, reveal. First what the browser sent to /api/u is held to the steps, then Umami's
+ * API is asked what it stored for this session. It creates one room and two Umami sessions on the
+ * host; the second one is the joiner's.
  */
 import { expect, test } from '@playwright/test'
 import { countSteps, sessionActivity, STEPS, type Step } from './umami.ts'
@@ -58,13 +59,29 @@ test('the funnel of one session is in Umami', async ({ browser }) => {
   await page.getByTestId('invite').click()
   await arrived('invite_copied')
   await page.keyboard.press('Escape')
+
+  // The joiner: without a user agent of its own Umami would drop it as a headless bot.
+  const second = await browser.newContext({
+    userAgent: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.${between(1000, 9999)}.${between(1, 999)} Safari/537.36`,
+    screen: { width: between(1100, 1290), height: between(700, 840) },
+    viewport: { width: 1280, height: 800 },
+  })
+  const joiner = await second.newPage()
+  await joiner.goto(new URL(page.url()).pathname)
+  await joiner.getByTestId('name-input').fill('Parity two')
+  await joiner.getByTestId('join-room').click()
+  await expect(joiner.getByTestId('status')).toHaveAttribute('data-status', 'live')
+  await arrived('table_filled')
+
   await page.locator('[data-testid=card][data-card="5"]').click()
   await arrived('vote_cast')
+  await joiner.locator('[data-testid=card][data-card="5"]').click()
   await page.getByTestId('reveal').click()
   await expect(page.getByTestId('round')).toHaveAttribute('data-state', 'revealed')
-  await arrived('round_revealed')
+  await arrived('round_finished')
   expect(dropped, 'requests Umami refused or dropped as a bot').toEqual([])
   console.log(`funnel: the browser sent every step (${STEPS.join(', ')})`)
+  await second.close()
   await context.close()
 
   const url = process.env['UMAMI_URL'] ?? ''

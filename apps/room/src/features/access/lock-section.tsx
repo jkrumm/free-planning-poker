@@ -1,5 +1,3 @@
-import { UMAMI_EVENT } from '@fpp/telemetry/umami'
-import { track } from '@fpp/telemetry/browser'
 import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
 import { FormField, useLocalControl } from 'basalt-ui/controls'
@@ -39,8 +37,6 @@ export function LockSection() {
     if (result !== 'saved') return
     setTyped('')
     setSignOut(false)
-    // The room being locked, not a password changed on a locked one.
-    if (next.access === 'locked' && !locked) track(UMAMI_EVENT.roomLocked, { activity: 'poker' })
   }
   const lock = (password?: string) =>
     void change({

@@ -1,5 +1,5 @@
 /**
- * The room's Umami events, sent by the client that caused them (docs/v9/ARCHITECTURE.md, Measurement). Each carries
+ * The room's Umami events, sent by the client that saw them happen (docs/v9/ARCHITECTURE.md, Measurement). Each carries
  * the activity and a bucket or a flag, never a vote value, a name or a slug: `track` takes only what the registry in
  * `@fpp/telemetry/umami` lists, which is the content policy (rule `telemetry.md`).
  */
@@ -16,71 +16,56 @@ export type Funnel = {
 }
 
 /**
- * One per room and page load: `room_joined` and `vote_cast` are sent once whatever the connection does. A reveal or a
- * decision is sent by the seat that issued the command (the reveal for a unanimous one, the settle for a chosen
- * value), when the view shows its result; an automatic reveal has no such seat and sends none.
+ * One per room and page load: `room_joined` and `vote_cast` are sent once whatever the connection does.
+ * `round_finished` is sent by every seat that voted, when its view shows the result, however the round was revealed;
+ * a round that was already over when the page first saw the room is none of this page's. `table_filled` comes from a
+ * seat that found itself alone, once, when a second one sits down.
  */
-export function createFunnel(later: (run: () => void) => void): Funnel {
-  let latest: View | null = null
+export function createFunnel(): Funnel {
   let joined = false
   let voted = false
-  const revealedBy = new Set<RoundId>()
-  const settledBy = new Set<RoundId>()
-  const sent = new Set<string>()
+  let alone = false
+  let finished = 0
+  const over = new Set<RoundId>()
 
-  const once = (key: string, send: () => void) => {
-    if (sent.has(key)) return
-    sent.add(key)
-    send()
-  }
-
-  const settle = () => {
-    const view = latest
-    if (view === null) return
-    for (const round of view.activity.rounds) {
-      if (round.state !== 'revealed') continue
-      if (revealedBy.has(round.id))
-        once(`revealed:${round.id}`, () =>
-          track(UMAMI_EVENT.roundRevealed, {
-            activity: 'poker',
-            votes: bucketOf(round.votes.length),
-            consensus: isConsensus(distribution(round.deck, round.votes)),
-          }),
-        )
-      const topic = view.topics.find((candidate) => candidate.final?.round === round.id)
-      // A decision is sent by the seat that caused it: the reveal that was unanimous, or the settle.
-      const caused =
-        topic?.final?.decidedBy === 'agreed' ? revealedBy.has(round.id) : settledBy.has(round.id)
-      if (topic?.final && caused) {
-        const how = topic.final.decidedBy === 'agreed' ? 'unanimous' : 'settled'
-        // Later than the reveal it follows: sent in the same tick, the two reach Umami in either order.
-        once(`decided:${round.id}:${how}`, () =>
-          later(() => track(UMAMI_EVENT.topicDecided, { activity: 'poker', how })),
-        )
-      }
-    }
+  const castVote = () => {
+    if (voted) return
+    voted = true
+    track(UMAMI_EVENT.voteCast, { activity: 'poker' })
   }
 
   return {
     view: (view) => {
-      latest = view
       if (view === null) return
+      const revealed = view.activity.rounds.filter((round) => round.state === 'revealed')
       if (!joined) {
         joined = true
+        alone = view.seats.length === 1
+        for (const round of revealed) over.add(round.id)
         track(UMAMI_EVENT.roomJoined, { activity: 'poker', seats: bucketOf(view.seats.length) })
+        return
       }
-      settle()
+      if (alone && view.seats.length > 1) {
+        alone = false
+        track(UMAMI_EVENT.tableFilled, { activity: 'poker' })
+      }
+      for (const round of revealed) {
+        if (over.has(round.id) || !round.votes.some((vote) => vote.seat === view.self)) continue
+        over.add(round.id)
+        // The last vote of an automatic reveal shows the result before the room answers the command: the vote goes
+        // first, so Umami reads the two in order.
+        castVote()
+        finished += 1
+        track(UMAMI_EVENT.roundFinished, {
+          activity: 'poker',
+          nth: finished === 1 ? 'first' : finished === 2 ? 'second' : 'later',
+          votes: bucketOf(round.votes.length),
+          consensus: isConsensus(distribution(round.deck, round.votes)),
+        })
+      }
     },
     command: (command, accepted) => {
-      if (!accepted) return
-      if (command.type === 'poker.vote' && !voted) {
-        voted = true
-        track(UMAMI_EVENT.voteCast, { activity: 'poker' })
-      }
-      if (command.type === 'poker.reveal') revealedBy.add(command.payload.round)
-      if (command.type === 'poker.cancelReveal') revealedBy.delete(command.payload.round)
-      if (command.type === 'poker.settle') settledBy.add(command.payload.round)
-      settle()
+      if (accepted && command.type === 'poker.vote') castVote()
     },
   }
 }
