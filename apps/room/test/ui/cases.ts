@@ -530,9 +530,12 @@ export const PR_LANGUAGE_STATES: readonly string[] = [
   'summary--decided',
 ]
 
-/** The connection statuses at 1920 px: 20 shots the nightly compares, so that the pull request's job keeps its time. */
+/**
+ * The connection statuses at 1920 px (20 shots) and the higher-contrast table: the nightly compares them, so that the pull
+ * request's job keeps its time.
+ */
 const nightlyShot = (item: Case): boolean =>
-  item.width === 1920 && item.state.name.startsWith('status-')
+  item.contrast !== undefined || (item.width === 1920 && item.state.name.startsWith('status-'))
 
 /** Every other screenshot case, and `PR_LANGUAGE_STATES` in the translated languages. */
 export function pullRequestCases(all: readonly Case[]): readonly Case[] {
