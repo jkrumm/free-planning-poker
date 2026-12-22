@@ -22,7 +22,7 @@ Con el planning poker, o póker de planificación, un equipo hace estimación á
 
 <!-- figure:split -->
 
-También se llama scrum poker. La [Guía de Scrum](https://scrumguides.org/scrum-guide.html) no nombra ningún método: dimensionan los developers que harán el trabajo.
+También se llama scrum poker. La [Guía de Scrum](https://scrumguides.org/scrum-guide.html) no nombra ningún método: el tamaño lo estiman quienes harán el trabajo.
 
 ## De dónde viene
 
@@ -80,7 +80,7 @@ La dispersión va de la carta más baja a la más alta. Amplia, el equipo no ve 
 - **Carta baja:** quizá un atajo.
 - **`?`:** no está listo.
 
-No hagas la media: poner 8 entre 5 y 13 [tira el desacuerdo](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker). La sala muestra la media junto a las cartas; lee antes la tarjeta de resultado, que marca la más baja y la más alta.
+No promedies: poner 8 entre 5 y 13 [tira el desacuerdo](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker). La sala muestra la media junto a las cartas; lee antes la tarjeta de resultado, que marca la más baja y la más alta.
 
 <!-- figure:spread -->
 
@@ -97,7 +97,7 @@ Abre una sala y envía el enlace; vale un portátil o un móvil. Importa el CSV 
 
 ## Planning poker con un equipo grande
 
-Con más de diez, divide: la [Guía de Scrum](https://scrumguides.org/scrum-guide.html) recomienda varios equipos con un backlog común. Si deben estimar juntos:
+Con más de diez personas, divide el equipo: la [Guía de Scrum](https://scrumguides.org/scrum-guide.html) recomienda varios equipos con un backlog común. Si deben estimar juntos:
 
 - **Votan quienes hacen el trabajo;** el resto [opina](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating).
 - **Pesa más quien conoce el código** [que la mayoría](https://www.mountaingoatsoftware.com/agile/why-the-whole-team-should-participate-when-estimating).
@@ -110,7 +110,7 @@ Una sala admite 30 jugadores, y los espectadores no bloquean.
 
 - **Decir una cifra antes de revelar:** ancla a todos.
 - **Hacer la media de un desacuerdo:** no se aprende nada.
-- **Votar hasta agotarse:** aparca el elemento.
+- **Votar hasta agotarse:** deja el elemento pendiente.
 - **Estimar lo que no está listo:** parece planificado y no lo está.
 - **El product owner empujando a la baja:** decide qué se hace, no su tamaño.
 - **Convertir puntos en horas.**

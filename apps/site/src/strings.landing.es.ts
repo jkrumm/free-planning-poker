@@ -143,7 +143,7 @@ export const landingEs: LandingWords = {
   play: { first: 'Ver la ronda', again: 'Verla otra vez' },
   languages: 'Idioma',
   features: {
-    title: 'Repleto de funciones',
+    title: 'Con todo incluido',
     result: {
       title: 'La tarjeta de resultado',
       text: 'Quién votó qué carta, la media y quién debe explicar primero.',
@@ -171,13 +171,13 @@ export const landingEs: LandingWords = {
     },
     lock: {
       title: 'Salas con contraseña',
-      text: 'Bloquea una sala con contraseña. El enlace de invitación la lleva.',
+      text: 'Bloquea una sala con contraseña. El enlace de invitación ya la incluye.',
       label: 'Contraseña',
       sample: 'orbit-4821',
     },
     spectators: {
       title: 'Espectadores',
-      text: 'Mira sin carta. Vota con un clic.',
+      text: 'Mira sin carta. Súmate a la votación con un clic.',
     },
     timer: {
       title: 'Temporizador y revelado automático',
@@ -197,7 +197,7 @@ export const landingEs: LandingWords = {
   },
   devices: {
     title: 'Funciona en cualquier dispositivo',
-    text: 'Móvil, tableta o portátil: la mesa se ajusta a la pantalla.',
+    text: 'Teléfono, tablet o laptop: la mesa se ajusta a la pantalla.',
     figure: '30',
     figureText: 'personas en una mesa',
   },
@@ -248,7 +248,7 @@ export const landingEs: LandingWords = {
       { icon: 'user', title: 'Sin cuenta', text: 'Abre una sala y comparte el enlace.' },
       {
         icon: 'cookie',
-        title: 'No ponemos cookies',
+        title: 'No instalamos cookies',
         text: 'Nada que aceptar, así que no hay aviso.',
       },
       {
@@ -317,7 +317,7 @@ export const landingEs: LandingWords = {
       account: 'Ninguna',
       rounds: 'Sin límite',
       ads: 'Ninguno',
-      cookies: 'No ponemos ninguna',
+      cookies: 'No instalamos ninguna',
       seats: '30 personas',
     },
     tools: {

@@ -10,12 +10,12 @@ questions:
   - question: "¿Deberíamos hacer la media de los votos?"
     answer: "Mejor no. Mountain Goat Software aconseja otra ronda y después preguntar quién puede respaldar una cifra propuesta. Si un equipo insiste en calcular, recomienda la mediana antes que la media."
   - question: "¿Qué hacemos con un elemento en el que nadie coincide?"
-    answer: "Apárcalo con la pregunta abierta por escrito, divídelo o pide al product owner que decida qué entra. El artículo de James Grenning permite también quedarse con la estimación baja."
+    answer: "Déjalo pendiente con la pregunta abierta por escrito, divídelo o pide al product owner que decida qué entra. El artículo de James Grenning permite también quedarse con la estimación baja."
   - question: "¿Por qué discrepamos en casi todos los elementos?"
     answer: "Normalmente porque el equipo compara con cosas distintas: no hay historias de referencia compartidas, ni definición de terminado compartida, o los elementos llegan sin preparar."
 ---
 
-¿Qué debe hacer un equipo que nunca se pone de acuerdo en una estimación? Primero, comprueba si es un elemento o casi todos. Un elemento atascado tiene una salida corta: otra ronda, un valor que todos puedan respaldar, o aparcarlo. El desacuerdo en la mayoría rara vez es un problema de votación. Normalmente el equipo mide contra cosas distintas, y más rondas no lo arreglan.
+¿Qué debe hacer un equipo que nunca se pone de acuerdo en una estimación? Primero, comprueba si es un elemento o casi todos. Un elemento atascado tiene una salida corta: otra ronda, un valor que todos puedan respaldar, o dejarlo pendiente. El desacuerdo en la mayoría rara vez es un problema de votación. Normalmente el equipo mide contra cosas distintas, y más rondas no lo arreglan.
 
 ## ¿De verdad es desacuerdo?
 
@@ -31,7 +31,7 @@ Si tu retrospectiva dice «nunca nos ponemos de acuerdo», cuenta primero. En la
 
 **Vota una vez más.** Que sea la segunda o tercera votación del elemento, y la última. Si aún difieren, propón un valor y pregunta si todos pueden respaldarlo. Respaldar es menos que coincidir: significa que se escucharon las dudas y que la cifra basta para la decisión. Mountain Goat Software lo prefiere a la media y dice que, si un equipo insiste en una fórmula, la mediana gana a la media ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)).
 
-**O apárcalo.** El artículo original de Grenning es relajado en esto: si no hay consenso, no le des más vueltas, es una historia entre muchas. Aplázala, divídela o quédate con la estimación baja ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Yo descartaría la tercera opción en cualquier cosa con fecha límite. Un elemento aparcado con la pregunta escrita es honesto. Una cifra que nadie cree acaba en un plan.
+**O déjalo pendiente.** El artículo original de Grenning es relajado en esto: si no hay consenso, no le des más vueltas, es una historia entre muchas. Aplázala, divídela o quédate con la estimación baja ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Yo descartaría la tercera opción en cualquier cosa con fecha límite. Un elemento pendiente con la pregunta escrita es honesto. Una cifra que nadie cree acaba en un plan.
 
 Pregunta además si la respuesta importa. Si el product owner ordenaría el backlog igual con un 5 que con un 8, deja de discutir.
 
@@ -67,7 +67,7 @@ Son dos estudios sueltos en contextos concretos. Mi lectura: hablar ayuda más c
 
 ## Comprueba si funcionó
 
-Tras la sesión, anota los elementos aparcados y por qué. Esa lista es tu agenda de refinamiento.
+Tras la sesión, anota los elementos pendientes y por qué. Esa lista es tu agenda de refinamiento.
 
 Free Planning Poker te da el resto:
 
