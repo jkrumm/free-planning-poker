@@ -20,22 +20,24 @@ import { createFormat } from 'basalt-ui'
 import ArticleBars from '../../../components/article-bars.astro'
 import ArticleShot from '../../../components/article-shot.astro'
 import { cellOf, figureOf } from '../../../lib/data-figures.ts'
+import { dataStrings } from '../../../strings.data.en.ts'
 import { duration, durationShares, figuresIn } from '../../../lib/guide-figures.ts'
 
 export const fmt = createFormat({ locale: 'es' })
 export const { guidePeriod } = figuresIn('es', { period: (from, to) => `del ${from} al ${to}` })
 export const rounds = fmt.number(cellOf(figureOf('duration'), 'median').count)
-// The bands and their order are the English chart's (lib/guide-figures.ts); only the words are written here.
-export const bandLabels = [
-  'menos de 30 segundos',
-  'de 30 segundos a 1 minuto',
-  'de 1 a 2 minutos',
-  'de 2 a 5 minutos',
-  'de 5 a 15 minutos',
-  'de 15 minutos a 1 hora',
-]
+// The bands and their order are the English chart's (lib/guide-figures.ts); only the words are written here, by band id.
+export const bandLabels = {
+  'under-30s': 'menos de 30 segundos',
+  '30s-1m': 'de 30 segundos a 1 minuto',
+  '1m-2m': 'de 1 a 2 minutos',
+  '2m-5m': 'de 2 a 5 minutos',
+  '5m-15m': 'de 5 a 15 minutos',
+  '15m-1h': 'de 15 minutos a 1 hora',
+}
+export const bandIds = Object.keys(dataStrings.duration.bands)
 export const bars = durationShares.map((row, at) => ({
-  label: bandLabels[at],
+  label: bandLabels[bandIds[at]],
   value: row.share,
   text: fmt.percent(row.share, { maximumFractionDigits: 0 }),
 }))
