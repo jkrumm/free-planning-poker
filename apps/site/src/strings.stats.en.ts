@@ -96,7 +96,7 @@ export const statsStrings = {
   },
   retention: {
     text: 'Returning users and rooms',
-    sub: 'Active in the last 30 days',
+    sub: 'Each day counts the 30 days before it',
     subAll: 'Added up since the first day',
     info: 'A user or a room returns when it is used on two or more days.',
     reduce: 'Rolling 30-day count',

@@ -95,7 +95,7 @@ export const stats: StatsWords = {
   },
   retention: {
     text: 'Usuarios y salas que vuelven',
-    sub: 'Con uso en los últimos 30 días',
+    sub: 'Cada día cuenta los 30 días anteriores',
     subAll: 'Sumados desde el primer día',
     info: 'Un usuario o una sala vuelve cuando se usa en dos días o más.',
     reduce: 'Recuento móvil de 30 días',

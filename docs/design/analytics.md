@@ -14,3 +14,4 @@ Layout, refresh and the definitions: `../site-stats.md`. No prose above the figu
 - 2026-12-14 stats-3: detect 100 (P0 0, P1 0).
 - 2026-12-22 shots-a5: basalt-design-reviewer, 5 P1. Fixed: the retention switch read as a date filter ("Rolling 30-day count"), "Opened the app" without its period, the years' end labels swapped and the visits' label leader read as a spike (both charts take a legend), y ticks under the lines at 390 (a gutter). Left, P3: two bar labels on leaders at 390, one Retry note per failed visits card.
 - 2026-12-22 shots-a6, six languages at rest, empty, loading and error: detect one P1, the retention dates of pt-BR overlapping at 390; fixed with month ticks.
+- 2026-12-22 shots-a7: detect 100, basalt-design-reviewer P0 0, P1 0. Fixed after it: the retention subtitle says what a day counts, the visits' axis reads whole numbers. Left: the draft notice of a translated page has no inset (P2, `base.astro`, every draft page).

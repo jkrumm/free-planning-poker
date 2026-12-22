@@ -96,7 +96,7 @@ export const stats: StatsWords = {
   },
   retention: {
     text: 'Wiederkehrende Nutzer und Räume',
-    sub: 'Aktiv in den letzten 30 Tagen',
+    sub: 'Jeder Tag zählt die 30 Tage davor',
     subAll: 'Summiert seit dem ersten Tag',
     info: 'Ein Nutzer oder Raum kehrt wieder, wenn er an zwei oder mehr Tagen aktiv ist.',
     reduce: 'Als laufende 30-Tage-Zählung',
