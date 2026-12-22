@@ -64,10 +64,10 @@ test('STATES selects by a part of the name or by a glob', () => {
   expect(selectCases(ALL_CASES, '')).toBe(ALL_CASES)
 })
 
-test("the pull request's set leaves the status shots at 1920 px, the contrast shot and most of a failing line to the nightly: 310 to 350 cases, every other baseline kept", () => {
+test("the pull request's set leaves the status shots at 1920 px, the contrast shot and a failing line to the nightly: 310 to 350 cases, every other baseline kept", () => {
   const names = new Set(pullRequestCases(ALL_CASES).map(nameOf))
   // 327 since the layout matrix (docs/v9/evidence/room-layout.md): a shot per viewport and state of the round; 334 with
-  // the screen of an address no room holds; 349 with the join screen and the rooms as tables; 350 with a lost line.
+  // the screen of an address no room holds; 349 with the join screen and the rooms as tables; 350 is full.
   expect(names.size).toBeGreaterThanOrEqual(310)
   expect(names.size).toBeLessThanOrEqual(350)
   const left = ALL_CASES.filter((item) => item.shot && !names.has(nameOf(item))).map(nameOf)
@@ -77,6 +77,7 @@ test("the pull request's set leaves the status shots at 1920 px, the contrast sh
       'room--late-vote--1280--light',
       'room--late-vote--390--light',
       'room--lost-line--1280--light',
+      'room--lost-line--390--light',
       'room--slow--1280--light',
       'room--slow--390--light',
       ...STATUSES.flatMap((status) =>

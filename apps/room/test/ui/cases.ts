@@ -552,13 +552,13 @@ export const PR_LANGUAGE_STATES: readonly string[] = [
 ]
 
 /**
- * The connection statuses at 1920 px (20 shots), the higher-contrast table and a failing line but for its fullest picture,
- * the lost line on a phone: the nightly compares them, so that the pull request's job keeps its time.
+ * The connection statuses at 1920 px (20 shots), the higher-contrast table and a failing line (the shell's
+ * tests hold what it says): the nightly compares them, so that the pull request's job keeps its time.
  */
 const nightlyShot = (item: Case): boolean =>
   item.contrast !== undefined ||
   (item.width === 1920 && item.state.name.startsWith('status-')) ||
-  (LINE.includes(item.state) && !(item.state.name === 'lost-line' && item.width === 390))
+  LINE.includes(item.state)
 
 /** Every other screenshot case, and `PR_LANGUAGE_STATES` in the translated languages. */
 export function pullRequestCases(all: readonly Case[]): readonly Case[] {
