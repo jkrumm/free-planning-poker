@@ -1,8 +1,10 @@
 title: "The room speaks with one voice and focus follows the round: no vote said twice, new topics announced, and the next control focused after each step"
 kind: bug
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [ax-demo-silent]
+after: [ ax-demo-silent ]
+issue: 9416
+outcome: done
 facts:
   why: "Three speakers talk without order: each vote is said twice, the countdown every second, the average and the spread at the same moment, and a new topic not at all. After joining, reveal, decision and next topic the focus falls to the page body, so a screen-reader user searches for the next button four times a topic."
   what: "apps/room/src/shell/announcer.tsx, apps/room/src/features/round/use-round-voice.ts, the live lines of packages/table/src/table.tsx, a focus hook in the shell, e2e/polish/keyboard.e2e.ts."
