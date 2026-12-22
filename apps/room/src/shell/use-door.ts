@@ -1,3 +1,4 @@
+import { parseSlug } from '@fpp/room-core/types'
 import { useEffect, useState } from 'react'
 import { useAppEnv } from '../app-env.tsx'
 import { type Live, liveOf, lookUp } from '../features/home/lookup.ts'
@@ -25,9 +26,11 @@ export type Door =
  */
 export function useDoor(slug: string | null, asks: boolean): Door {
   const env = useAppEnv()
+  // No room can have such an address, so there is nothing to ask.
+  const impossible = slug !== null && parseSlug(slug) === undefined
   const [answer, setAnswer] = useState<{ readonly slug: string; readonly door: Door } | null>(null)
   useEffect(() => {
-    if (slug === null || !asks) return
+    if (slug === null || impossible || !asks) return
     const { timers, signals } = env.ports
     let stopped = false
     let timer: unknown = null
@@ -50,7 +53,8 @@ export function useDoor(slug: string | null, asks: boolean): Door {
       timers.clearTimeout(unanswered)
       if (timer !== null) timers.clearTimeout(timer)
     }
-  }, [env, slug, asks])
+  }, [env, slug, impossible, asks])
+  if (impossible) return { kind: 'free' }
   return answer !== null && answer.slug === slug ? answer.door : { kind: 'asking' }
 }
 

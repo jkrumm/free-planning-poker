@@ -83,7 +83,7 @@ export function JoinScreen(props: {
   return (
     <div
       data-testid="join-screen"
-      inert={phase !== 'open'}
+      inert={phase === 'leaving'}
       className={cn(
         '@container flex min-h-dvh flex-col bg-background transition-opacity duration-base ease-exit',
         // The room comes up under it: the screen lies over the room until it is there, then goes.
@@ -93,6 +93,8 @@ export function JoinScreen(props: {
     >
       <AppHeader />
       <main
+        // The header stays in use: it is the way out of a room that does not come up.
+        inert={phase !== 'open'}
         data-density="comfortable"
         className="flex flex-1 flex-col items-center gap-10 px-4 pt-10 pb-16 @regular:pt-24"
       >
