@@ -39,7 +39,7 @@ test('a built script is answered in brotli where the browser takes it', async ()
 })
 
 test('gzip answers a browser without brotli, and a HEAD says the same', async () => {
-  const response = await ask(ASSET, 'gzip, br;q=0')
+  const response = await ask(ASSET, 'gzip ;q=1, br ; q=0')
   expect(response.headers.get('content-encoding')).toBe('gzip')
   const body = await bytes(response)
   expect(new TextDecoder().decode(Bun.gunzipSync(body))).toBe(SCRIPT)

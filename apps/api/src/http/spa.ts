@@ -50,8 +50,8 @@ const deflate = promisify(gzip)
 function encodingOf(request: Request): Encoding | undefined {
   const accepted = (request.headers.get('accept-encoding') ?? '')
     .split(',')
-    .map((part) => part.trim().toLowerCase().split(';'))
-    .filter(([, weight]) => !/^\s*q=0(\.0*)?$/.test(weight ?? ''))
+    .map((part) => part.split(';').map((piece) => piece.trim().toLowerCase()))
+    .filter(([, weight]) => !/^q=0(\.0*)?$/.test(weight ?? ''))
     .map(([name]) => name)
   return (['br', 'gzip'] as const).find((encoding) => accepted.includes(encoding))
 }
