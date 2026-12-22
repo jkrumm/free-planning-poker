@@ -79,6 +79,10 @@ msgstr "A short tick when your card lands. Not on iPhone."
 msgid "Silent while calm mode is on."
 msgstr "Silent while calm mode is on."
 
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Fruit"
+msgstr "Fruit"
+
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "No reactions, no confetti, no sound, and no movement."
 msgstr "No reactions, no confetti, no sound, and no movement."
@@ -110,6 +114,10 @@ msgstr "Seats may throw emoji at each other."
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Round timer"
 msgstr "Round timer"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Animals"
+msgstr "Animals"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Fibonacci"

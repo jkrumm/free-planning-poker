@@ -189,10 +189,7 @@ export const landingPtBr: LandingWords = {
     title: 'Crie seu próprio baralho',
     text: 'Digite até 20 cartas. Cada carta é um número, ou um nome de até 8 caracteres com o seu número. O número é o que as estatísticas comparam.',
     field: 'Seu próprio baralho',
-    examples: [
-      { name: 'Frutas', typed: '🫐=1 🍒=2 🍎=3 🥥=5 🍍=8 🍉=13' },
-      { name: 'Animais', typed: '🐭=1 🐰=2 🐶=3 🐴=5 🐘=8 🐋=13' },
-    ],
+    examples: { fruit: 'Frutas', animals: 'Animais' },
   },
   devices: {
     title: 'Funciona em qualquer dispositivo',

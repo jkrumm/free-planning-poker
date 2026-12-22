@@ -101,16 +101,13 @@ export const landing = {
       text: "The room follows each person's browser language.",
     },
   },
-  // A custom deck as the room's settings take it (docs/settings.md): the two examples are typed, not offered decks, and
-  // each is one family of emoji (v54).
+  // A custom deck as the room's settings take it (docs/settings.md). The two examples are room-core's THEMED_DECKS, which
+  // the settings also offer to pick, each one family of emoji (v54).
   deck: {
     title: 'Make your own deck',
     text: 'Type up to 20 cards. Each card is a number, or a name of up to 8 characters with its number. The number is what the statistics compare.',
     field: 'Your own deck',
-    examples: [
-      { name: 'Fruit', typed: '🫐=1 🍒=2 🍎=3 🥥=5 🍍=8 🍉=13' },
-      { name: 'Animals', typed: '🐭=1 🐰=2 🐶=3 🐴=5 🐘=8 🐋=13' },
-    ],
+    examples: { fruit: 'Fruit', animals: 'Animals' },
   },
   devices: {
     title: 'Works on every device',

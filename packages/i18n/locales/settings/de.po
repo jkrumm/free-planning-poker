@@ -79,6 +79,10 @@ msgstr "Ein kurzes Vibrieren, wenn du deine Karte legst. Nicht auf dem iPhone."
 msgid "Silent while calm mode is on."
 msgstr "Stumm, solange der Ruhemodus an ist."
 
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Fruit"
+msgstr "Früchte"
+
 #: ../../apps/room/src/features/settings/device-settings.tsx
 msgid "No reactions, no confetti, no sound, and no movement."
 msgstr "Keine Reaktionen, kein Konfetti, kein Ton und keine Bewegung."
@@ -110,6 +114,10 @@ msgstr "Alle am Tisch können sich Emojis zuwerfen."
 #: ../../apps/room/src/features/settings/room-settings.tsx
 msgid "Round timer"
 msgstr "Rundentimer"
+
+#: ../../apps/room/src/features/settings/deck-field.tsx
+msgid "Animals"
+msgstr "Tiere"
 
 #: ../../apps/room/src/features/settings/deck-field.tsx
 msgid "Fibonacci"

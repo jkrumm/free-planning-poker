@@ -189,10 +189,7 @@ export const landingEs: LandingWords = {
     title: 'Crea tu propia baraja',
     text: 'Escribe hasta 20 cartas. Cada carta es un número, o un nombre de hasta 8 caracteres con su número. El número es el que comparan las estadísticas.',
     field: 'Tu propia baraja',
-    examples: [
-      { name: 'Fruta', typed: '🫐=1 🍒=2 🍎=3 🥥=5 🍍=8 🍉=13' },
-      { name: 'Animales', typed: '🐭=1 🐰=2 🐶=3 🐴=5 🐘=8 🐋=13' },
-    ],
+    examples: { fruit: 'Fruta', animals: 'Animales' },
   },
   devices: {
     title: 'Funciona en cualquier dispositivo',

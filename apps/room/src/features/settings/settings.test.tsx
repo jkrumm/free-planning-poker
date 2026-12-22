@@ -361,8 +361,16 @@ describe('the settings', () => {
 
   test('Fruit and Animals stand beside the built-in decks, and picking one deals its cards to every hand', async () => {
     const world = createWorld()
-    const ann = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.61', profile: 'Ann' })
-    const ben = await openSeat(world, { path: `/room/${ADDRESS}`, ip: '192.0.2.62', profile: 'Ben' })
+    const ann = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '192.0.2.61',
+      profile: 'Ann',
+    })
+    const ben = await openSeat(world, {
+      path: `/room/${ADDRESS}`,
+      ip: '192.0.2.62',
+      profile: 'Ben',
+    })
     await ann.click(ann.byId('open-settings'))
     await ann.choose(shown('setting-deck'), 'animals')
     expect((shown('setting-deck') as HTMLSelectElement).value).toBe('animals')
