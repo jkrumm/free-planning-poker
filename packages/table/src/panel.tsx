@@ -71,6 +71,8 @@ function Distribution({
   return (
     <Bars
       label={label}
+      // No sentence of the chart's own (min, max, last, in basalt-ui's words): the list under it says every vote.
+      summary=""
       height={CHART.plot}
       initialSize={{ width }}
       data={bars}

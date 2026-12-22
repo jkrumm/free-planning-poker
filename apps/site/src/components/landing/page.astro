@@ -24,6 +24,7 @@ import { THEMED_DECK_IDS, THEMED_DECKS } from '@fpp/room-core/themed-decks'
 import { DECKS } from '@fpp/room-core/types'
 import { landingMessages } from './catalogue.ts'
 import { demoFrames, gameTopics } from './frames.ts'
+import { loadBasaltWords } from './basalt-words.tsx'
 import { Game } from './game.tsx'
 import Icon from './icon.astro'
 import { NEAR_PICKS, NEAR_PLAYS } from './plays.ts'
@@ -58,6 +59,7 @@ const frames = demoFrames(words.demo)
 // The bots answer near the visitor's card (plays.ts, NEAR_PLAYS); the demo plays NEAR_PICKS while it runs by itself.
 const topics = gameTopics(words.demo, NEAR_PLAYS, NEAR_PICKS)
 // Before any island renders: the result card's code has loaded, so the server draws it into the HTML (warm.tsx).
+await loadBasaltWords(tag)
 await warmTable(frames.result.at(-1)!, tableMessages(app, tag))
 const { hero, proof, join, back, live, features: f, deck, devices, tickets, open, guide, contact, compare, close } = words
 const shot = { words: app, locale: tag, play: words.play }

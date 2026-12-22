@@ -14,6 +14,7 @@ import { DataTable, col, useDataTable, type DataTableInstance } from 'basalt-ui/
 import { BREAK } from '@fpp/room-core/types'
 import type { ResultMessages, TableMessages } from './contract.ts'
 import {
+  joinLabels,
   joinNames,
   nameLines,
   type Group,
@@ -268,7 +269,7 @@ export function useVoters({
         id: group.label,
         face: group.label,
         count: number.format(group.count),
-        reads: mark === undefined ? tally : list.format([tally, mark]),
+        reads: mark === undefined ? tally : joinLabels([tally, mark]),
         names: list.format(group.names),
         tone: toneOf(group, decided),
       }

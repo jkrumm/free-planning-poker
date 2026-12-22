@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { SitePhoneFrame } from 'basalt-ui/static'
 import type { ScriptFrame } from '@fpp/room-core/sim'
 import type { TablePart } from '@fpp/table/contract'
+import { BasaltWords } from './basalt-words.tsx'
 import type { LandingMessages } from './catalogue.ts'
 import { Stage, type StageSize } from './stage.tsx'
 import { tableMessages } from './table-messages.ts'
@@ -55,7 +56,9 @@ export function Shot({ frames, size, part = 'all', words, locale, play }: ShotPr
   const messages = tableMessages(words, locale)
   const frame = frames[at.index]!
   const stage = (
-    <Stage frame={frame} size={size} messages={messages} part={part} moving={at.moving} />
+    <BasaltWords locale={locale}>
+      <Stage frame={frame} size={size} messages={messages} part={part} moving={at.moving} />
+    </BasaltWords>
   )
   return (
     <div className={styles.shot}>

@@ -23,6 +23,7 @@ import type { View } from '@fpp/room-core/types'
 import { currentRound, summarize } from '@fpp/room-core/view'
 import { Table } from '@fpp/table'
 import type { Intent, Preferences, TableSize } from '@fpp/table/contract'
+import { BasaltWords } from './basalt-words.tsx'
 import type { LandingMessages } from './catalogue.ts'
 import { answer, opened, play, type Deal, type GameTopic, type Move } from './dealer.ts'
 import styles from './game.module.css'
@@ -333,22 +334,24 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
       onFocus={auto === true ? takeOver : undefined}
       onTouchStart={auto === true ? takeOver : undefined}
     >
-      {sizes.map((key) => (
-        <div key={key} className={styles[key]} data-size={key}>
-          <div className={styles.table}>
-            <Table
-              view={deal.view}
-              now={now}
-              size={GAME_SIZES[key]}
-              preferences={preferences}
-              messages={messages}
-              onIntent={onIntent}
-              effects={NO_EFFECTS}
-              emphasizeReveal
-            />
+      <BasaltWords locale={locale}>
+        {sizes.map((key) => (
+          <div key={key} className={styles[key]} data-size={key}>
+            <div className={styles.table}>
+              <Table
+                view={deal.view}
+                now={now}
+                size={GAME_SIZES[key]}
+                preferences={preferences}
+                messages={messages}
+                onIntent={onIntent}
+                effects={NO_EFFECTS}
+                emphasizeReveal
+              />
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </BasaltWords>
       <p className={styles.said} aria-live="polite" data-said>
         {outcome === null ? '' : `${outcome.headline} ${outcome.line}`}
       </p>
