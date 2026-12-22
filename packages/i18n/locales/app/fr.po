@@ -199,7 +199,7 @@ msgstr "Changer de nom"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Decide on {label}"
-msgstr "Opter pour {label}"
+msgstr "Décider {label}"
 
 #: ../../apps/room/src/components/route-error.tsx
 msgid "Page did not load"
