@@ -157,6 +157,8 @@ export function tableMessages(locale: string): TableMessages {
       agreementOn: ({ count, total, label }) => t`${count} of ${total} on ${label}`,
       extremes: ({ lowest, highest }) => t`${lowest} voted lowest, ${highest} highest`,
       decided: t`Decided`,
+      before: ({ low, high }) =>
+        low === high ? t`Round before: ${low}` : t`Round before: ${low} to ${high}`,
       missing: t`Not voted yet`,
       spectators: t`Spectators`,
       expand: t`Expand the result`,

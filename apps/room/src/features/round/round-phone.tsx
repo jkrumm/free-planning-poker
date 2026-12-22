@@ -2,10 +2,11 @@ import type { RoundView, Topic, View } from '@fpp/room-core/types'
 import { activeTopicOf, currentRound, roundStatus, summarize } from '@fpp/room-core/view'
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
+import { cn } from 'basalt-ui/core/cn'
 import { Button, Pressable } from 'basalt-ui/ui/button'
 import { MenuItem } from 'basalt-ui/ui/menu'
 import { ArrowRight, Eye, RotateCcw, Undo2, X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { tableView } from '../../own-view.ts'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { useRoomClock } from '../../shell/use-room-clock.ts'
@@ -14,6 +15,7 @@ import { MissingSeats, TableResult } from './after-the-first-seat.ts'
 import { RevealConfirm } from './reveal-confirm.tsx'
 import { secondsUntil } from './round.rules.ts'
 import { StripClock } from './round-clocks.tsx'
+import styles from './round.module.css'
 import { TopicTitle } from './topic-title.tsx'
 import { usePoked, useRoundVoice } from './use-round-voice.ts'
 
@@ -49,6 +51,9 @@ function Strip(props: { readonly view: View }) {
   useRoundVoice(round, status.voters)
   usePoked()
   const roundNo = round.no
+  // Only a reveal this strip has seen is waited for; who comes later reads the outcome at once.
+  const [watched, setWatched] = useState(voting)
+  if (voting && !watched) setWatched(true)
   const voted = status.voted
   const players = status.voters.length
   return (
@@ -68,7 +73,7 @@ function Strip(props: { readonly view: View }) {
       {/* One width in every phase, so the reveal moves nothing beside it. */}
       <div className="flex w-32 shrink-0 items-center justify-end gap-2">
         {!voting ? (
-          <Outcome round={round} topic={topic} />
+          <Outcome key={round.id} round={round} topic={topic} watched={watched} />
         ) : round.countdown !== null ? (
           <Countdown round={round} now={now} />
         ) : (
@@ -108,28 +113,36 @@ function Countdown(props: { readonly round: RoundView; readonly now: number }) {
 }
 
 /** How the round came out; a tap shows the votes and sets the final value. */
-function Outcome(props: { readonly round: RoundView; readonly topic: Topic | undefined }) {
+function Outcome(props: {
+  readonly round: RoundView
+  readonly topic: Topic | undefined
+  /** The cards turned while the strip was on screen: no result before its card. */
+  readonly watched: boolean
+}) {
   const { i18n } = useLingui()
   const { openPanel } = useRoomContext()
   const { round, topic } = props
   const words = tableMessages(i18n.locale)
   const { outcome, ends } = summarize(round)
   const final = topic?.final?.round === round.id ? topic.final : null
+  // The card in the middle of the felt says which: the strip says that it is decided.
   const said =
     final !== null
-      ? words.decided(final.label)
+      ? (words.result?.decided ?? '')
       : outcome === null || ends === null
         ? (words.result?.title ?? '')
         : words.outcome({ outcome, ...ends })
   return (
-    <Pressable
-      data-testid="phone-outcome"
-      aria-haspopup="dialog"
-      className="min-w-0"
-      onClick={() => openPanel('result')}
-    >
-      <span className="block text-end text-xs font-medium break-words underline">{said}</span>
-    </Pressable>
+    <span className={cn('flex min-w-0', props.watched && styles.outcome)}>
+      <Pressable
+        data-testid="phone-outcome"
+        aria-haspopup="dialog"
+        className="min-w-0"
+        onClick={() => openPanel('result')}
+      >
+        <span className="block text-end text-xs font-medium break-words underline">{said}</span>
+      </Pressable>
+    </span>
   )
 }
 

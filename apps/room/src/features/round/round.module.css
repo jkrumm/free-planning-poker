@@ -1,0 +1,8 @@
+/*
+ * The outcome on a phone's strip waits for the cards: it comes as the felt's own outcome does, 700 ms after they begin to
+ * turn (OUTCOME_AT in packages/table/src/motion.ts), counted in the stagger token, which reduced motion makes zero.
+ */
+.outcome {
+  animation: basalt-enter-overlay var(--basalt-dur-base) var(--basalt-ease-enter) both;
+  animation-delay: calc(var(--basalt-stagger) * 23.33);
+}

@@ -315,6 +315,10 @@ msgstr "Fast einig: {low} bis {high}"
 msgid "Panels"
 msgstr "Seitenleisten"
 
+#: ../../apps/room/src/table-entry.ts
+msgid "Round before: {low} to {high}"
+msgstr "Runde davor: {low} bis {high}"
+
 #: ../../apps/room/src/shell/use-rail.tsx
 msgid "{openTopics, plural, one {# open topic} other {# open topics}}"
 msgstr "{openTopics, plural, one {# offenes Thema} other {# offene Themen}}"
@@ -396,6 +400,10 @@ msgstr "Der Raum und dieses Gerät"
 #: ../../apps/room/src/table-entry.ts
 msgid "Untitled topic"
 msgstr "Thema ohne Titel"
+
+#: ../../apps/room/src/table-entry.ts
+msgid "Round before: {low}"
+msgstr "Runde davor: {low}"
 
 #: ../../apps/room/src/components/route-error.tsx
 #: ../../apps/room/src/shell/join.tsx
