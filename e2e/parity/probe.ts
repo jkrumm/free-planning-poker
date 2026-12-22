@@ -1,12 +1,16 @@
 /**
  * What `make parity` asks a host over HTTP (docs/v9/UX.md, The marketing site): every v1 path answers with its own
  * head, a room address answers with the room app and stays out of the indexes, the crawl files are served, and the beta
- * host keeps everything out of search engines. No redirect is followed: a v1 URL keeps its path, except those of MOVED.
+ * host keeps everything out of search engines. A production origin must let them read the site: every address of the
+ * sitemap answers 200 without noindex, names itself as canonical and closes its hreflang set, and www moves to the bare
+ * domain. No redirect is followed: a v1 URL keeps its path, except those of MOVED.
  */
 export const PRODUCTION_ORIGIN = 'https://free-planning-poker.com'
 export const BETA_HOST = 'next.free-planning-poker.com'
 const PRODUCTION_HOSTS = new Set(['free-planning-poker.com', 'www.free-planning-poker.com'])
-
+const WWW_ORIGIN = 'https://www.free-planning-poker.com'
+/** Sitemap pages asked at once. */
+const BATCH = 8
 /** Addresses v1 served that moved: each answers 301 to the page named. */
 const MOVED = { '/en': '/', '/en/guide': '/guide' } as const
 /** The picture every v1 link preview names. */
@@ -21,10 +25,40 @@ type Answer = { readonly status: number; readonly headers: Headers; readonly bod
 const attribute = (tag: string, name: string) =>
   new RegExp(`\\s${name}="([^"]*)"`, 'i').exec(tag)?.[1]
 
+const tags = (html: string, tag: string) =>
+  [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>`, 'gi'))].map(([found]) => found)
+
 const tagWith = (html: string, tag: string, name: string, value: string) =>
-  [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>`, 'gi'))]
-    .map(([found]) => found)
-    .find((found) => attribute(found, name) === value)
+  tags(html, tag).find((found) => attribute(found, name) === value)
+
+const canonicalOf = (html: string) => {
+  const canonical = tagWith(html, 'link', 'rel', 'canonical')
+  return canonical && attribute(canonical, 'href')
+}
+
+const wrongCanonical = (html: string, expected: string) => {
+  const href = canonicalOf(html)
+  return href === expected ? [] : [`canonical is ${href ?? 'missing'}, not ${expected}`]
+}
+
+/** The hreflang set a page names: language to address. */
+const alternatesOf = (html: string) =>
+  new Map(
+    tags(html, 'link')
+      .filter((link) => attribute(link, 'rel') === 'alternate' && attribute(link, 'hreflang'))
+      .map((link) => [attribute(link, 'hreflang')!, attribute(link, 'href') ?? '']),
+  )
+
+/** The reasons a search engine leaves a production page out: its header and its robots meta tag. */
+function noindexOf({ headers, body }: Answer): string[] {
+  const failures: string[] = []
+  if (/noindex/i.test(headers.get('x-robots-tag') ?? ''))
+    failures.push('X-Robots-Tag: noindex on production')
+  const meta = tagWith(body, 'meta', 'name', 'robots')
+  if (/noindex|\bnone\b/i.test((meta && attribute(meta, 'content')) ?? ''))
+    failures.push('<meta name="robots"> noindex on production')
+  return failures
+}
 
 /** The Disallow lines of the group every unnamed crawler falls to. */
 function disallowedForAll(robots: string): string[] {
@@ -42,7 +76,14 @@ export async function probe(
 ): Promise<Check[]> {
   const origin = new URL(base).origin
   const host = new URL(base).hostname
+  const production = PRODUCTION_HOSTS.has(host)
   const checks: Check[] = []
+  /** One line per address: a second look at it adds only what the first did not say. */
+  const report = (path: string, failures: readonly string[]) => {
+    const at = checks.findIndex((check) => check.path === path)
+    if (at === -1) checks.push({ path, failures })
+    else checks[at] = { path, failures: [...new Set([...checks[at]!.failures, ...failures])] }
+  }
 
   /** One address of the host: its answer, and the failures every address can have. */
   const ask = async (path: string): Promise<[Answer, string[]]> => {
@@ -73,41 +114,34 @@ export async function probe(
       if (!/<title>\s*[^<\s][^<]*<\/title>/i.test(body)) failures.push('no title')
       const description = tagWith(body, 'meta', 'name', 'description')
       if (!(description && attribute(description, 'content'))) failures.push('no meta description')
-      const canonical = tagWith(body, 'link', 'rel', 'canonical')
-      const href = canonical && attribute(canonical, 'href')
-      if (href !== `${PRODUCTION_ORIGIN}${path}`)
-        failures.push(`canonical is ${href ?? 'missing'}, not ${PRODUCTION_ORIGIN}${path}`)
-      if (PRODUCTION_HOSTS.has(host) && /noindex/i.test(headers.get('x-robots-tag') ?? ''))
-        failures.push('X-Robots-Tag: noindex on production')
+      failures.push(...wrongCanonical(body, `${PRODUCTION_ORIGIN}${path}`))
+      if (production) failures.push(...noindexOf({ status, headers, body }))
     }
-    checks.push({ path, failures })
+    report(path, failures)
   }
 
   for (const [path, to] of Object.entries(MOVED)) {
     const [{ status, headers }] = await ask(path)
     const location = headers.get('location')
-    const moved =
+    const isMoved =
       status === 301 && location !== null && new URL(location, origin).href === `${origin}${to}`
-    const failures = moved
-      ? []
-      : [`answered ${status}${location ? ` to ${location}` : ''}, not 301 to ${to}`]
-    checks.push({ path, failures })
+    report(path, isMoved ? [] : [`answered ${status}${location ? ` to ${location}` : ''}, not 301 to ${to}`])
   }
 
   const [picture, pictureFailures] = await ask(PICTURE)
   const type = picture.headers.get('content-type')
   if (picture.status === 200 && type !== 'image/jpeg')
     pictureFailures.push(`served as ${type}, not image/jpeg`)
-  checks.push({ path: PICTURE, failures: pictureFailures })
+  report(PICTURE, pictureFailures)
 
   const [shell, shellFailures] = await ask(room)
   if (shell.status === 200 && !(shell.body.includes('id="root"') && shell.body.includes('/_room/')))
     shellFailures.push('not the room app (no #root with assets under /_room/)')
   // Crawlers read the room (robots.txt allows it) and keep it out of the index by this header; the beta host's is checked in ask.
   const roomNoindex = /noindex/i.test(shell.headers.get('x-robots-tag') ?? '')
-  if (shell.status === 200 && PRODUCTION_HOSTS.has(host) && !roomNoindex)
+  if (shell.status === 200 && production && !roomNoindex)
     shellFailures.push('no X-Robots-Tag: noindex on production')
-  checks.push({ path: room, failures: shellFailures })
+  report(room, shellFailures)
 
   const [robots, robotsFailures] = await ask('/robots.txt')
   if (robots.status === 200) {
@@ -116,27 +150,100 @@ export async function probe(
     if (!robots.body.includes(`Sitemap: ${PRODUCTION_ORIGIN}/sitemap-index.xml`))
       robotsFailures.push('does not name /sitemap-index.xml')
   }
-  checks.push({ path: '/robots.txt', failures: robotsFailures })
+  report('/robots.txt', robotsFailures)
 
   const [index, indexFailures] = await ask('/sitemap-index.xml')
   const sitemaps = index.status === 200 ? locations(index.body) : []
   if (index.status === 200 && sitemaps.length === 0) indexFailures.push('lists no sitemap')
-  checks.push({ path: '/sitemap-index.xml', failures: indexFailures })
+  report('/sitemap-index.xml', indexFailures)
 
+  const pages = new Set<string>()
   for (const sitemap of sitemaps) {
     // The index names production addresses in every build: the same path is read from the probed host.
     const path = new URL(sitemap).pathname
     const [answer, failures] = await ask(path)
-    const listed = locations(answer.body).map((loc) => new URL(loc).pathname)
+    const locs = locations(answer.body)
+    for (const loc of locs) pages.add(loc)
+    const listed = locs.map((loc) => new URL(loc).pathname)
     if (answer.status === 200 && listed.length === 0) failures.push('lists no page')
     const rooms = listed.filter((entry) => /^\/room(?:\/|$)/.test(entry))
     if (rooms.length > 0) failures.push(`lists room addresses: ${rooms.join(', ')}`)
-    checks.push({ path, failures })
+    report(path, failures)
   }
 
   const [llms, llmsFailures] = await ask('/llms.txt')
   if (llms.status === 200 && !llms.body.startsWith('# ')) llmsFailures.push('is not an llms.txt')
-  checks.push({ path: '/llms.txt', failures: llmsFailures })
+  report('/llms.txt', llmsFailures)
+
+  if (production) {
+    await readPages([...pages])
+    report(`${WWW_ORIGIN}/guide`, await moved(`${WWW_ORIGIN}/guide`, `${PRODUCTION_ORIGIN}/guide`))
+  }
 
   return checks
+
+  /** Every page of the sitemap, as a search engine finds it: readable, itself, and named back by its other languages. */
+  async function readPages(listed: readonly string[]) {
+    const asked = new Map<string, Promise<[Answer, string[]]>>()
+    const page = (path: string) => {
+      const found = asked.get(path) ?? ask(path)
+      asked.set(path, found)
+      return found
+    }
+    const check = async (loc: string) => {
+      const path = new URL(loc).pathname
+      const [answer, asking] = await page(path)
+      const failures = [...asking]
+      if (new URL(loc).origin !== PRODUCTION_ORIGIN) failures.push(`listed as ${loc}`)
+      if (answer.status === 200) {
+        failures.push(...noindexOf(answer), ...wrongCanonical(answer.body, loc))
+        failures.push(...(await unclosed(loc, alternatesOf(answer.body), page)))
+      }
+      report(path, failures)
+    }
+    for (let at = 0; at < listed.length; at += BATCH)
+      await Promise.all(listed.slice(at, at + BATCH).map(check))
+  }
+
+  /** What keeps the hreflang set of the page at `loc` open. A page in one language names none. */
+  async function unclosed(
+    loc: string,
+    alternates: ReadonlyMap<string, string>,
+    page: (path: string) => Promise<[Answer, string[]]>,
+  ): Promise<string[]> {
+    if (alternates.size === 0) return []
+    const failures: string[] = []
+    if (!alternates.has('x-default')) failures.push('hreflang has no x-default')
+    const named = new Set(alternates.values())
+    if (!named.has(loc)) failures.push('hreflang does not name the page itself')
+    named.delete(loc)
+    for (const sibling of named) {
+      if (!sibling.startsWith(`${PRODUCTION_ORIGIN}/`)) {
+        failures.push(`hreflang names ${sibling}, not on ${PRODUCTION_ORIGIN}`)
+        continue
+      }
+      const [answer] = await page(new URL(sibling).pathname)
+      if (answer.status !== 200)
+        failures.push(`hreflang names ${sibling}, which answered ${answer.status}`)
+      else if (![...alternatesOf(answer.body).values()].includes(loc))
+        failures.push(`hreflang names ${sibling}, which does not name it back`)
+    }
+    return failures
+  }
+
+  /** `from` answers 301 to `to`. */
+  async function moved(from: string, to: string): Promise<string[]> {
+    try {
+      const response = await fetcher(from, {
+        redirect: 'manual',
+        signal: AbortSignal.timeout(20_000),
+      })
+      const location = response.headers.get('location')
+      return response.status === 301 && location === to
+        ? []
+        : [`answered ${response.status} to ${location ?? 'nowhere'}, not 301 to ${to}`]
+    } catch (error) {
+      return [`no answer: ${error instanceof Error ? error.message : String(error)}`]
+    }
+  }
 }
