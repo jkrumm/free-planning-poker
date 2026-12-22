@@ -36,6 +36,7 @@ export const article: ArticleWords = {
     vsHeading: 'Free Planning Poker em comparação',
     action: 'Abra uma sala, envie o link, vote.',
     readNext: 'Leia em seguida',
+    breadcrumb: 'Trilha de navegação',
     figures: {
       split: 'Uma rodada dividida: 3, 5, 8 e 13 revelados.',
       agreement: 'Consenso: todos os 24 jogadores jogaram 8.',

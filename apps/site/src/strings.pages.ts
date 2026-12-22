@@ -98,6 +98,7 @@ const english = {
       text: 'Back up with a dump of the database, not a copy of the volume: a copy taken while PostgreSQL runs may not be readable. The dump is one compressed file.',
       restore: 'To restore it, stop the app, load the dump and start the app again.',
     },
+    more: 'Every feature of the room is described in the [documentation](/docs). The code is in the [repository on GitHub](https://github.com/jkrumm/free-planning-poker).',
     notIncluded: {
       heading: 'What is not included',
       items: [

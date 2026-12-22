@@ -35,6 +35,7 @@ export const article: ArticleWords = {
     vsHeading: 'Free Planning Poker im Vergleich',
     action: 'Raum öffnen, Link verschicken, abstimmen.',
     readNext: 'Als Nächstes lesen',
+    breadcrumb: 'Navigationspfad',
     figures: {
       split: 'Eine uneinige Runde: 3, 5, 8 und 13 aufgedeckt.',
       agreement: 'Einigkeit: Alle 24 Spieler haben die 8 gespielt.',

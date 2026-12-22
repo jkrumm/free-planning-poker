@@ -95,6 +95,7 @@ export const page: PageWords = {
       restore:
         'Zum Wiederherstellen stoppst du die App, lädst den Dump und startest die App wieder.',
     },
+    more: 'Jede Funktion des Raums ist in der [Dokumentation](/docs) beschrieben. Der Code liegt im [Repository auf GitHub](https://github.com/jkrumm/free-planning-poker).',
     notIncluded: {
       heading: 'Was nicht dabei ist',
       items: [

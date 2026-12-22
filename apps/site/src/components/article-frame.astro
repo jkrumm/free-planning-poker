@@ -1,6 +1,6 @@
 ---
 import type { MarkdownHeading } from 'astro'
-import { SiteArticle, type SitePost } from 'basalt-ui/static'
+import { SiteArticle, type SiteLink, type SitePost } from 'basalt-ui/static'
 import type { FigureId } from '../lib/figures.ts'
 import type { Section } from '../lib/sections.ts'
 import { localeOfPath } from '../lib/translations.ts'
@@ -24,15 +24,20 @@ interface Props {
   section?: Section | undefined
   /** The article's own anchor. */
   id?: string
-  /** The next step the article offers after its first section and again at its end: a link into the room. */
-  action?: boolean
+  /** The next step the article offers, a link into the room: after its first section and again at its end, or at its end only. */
+  action?: boolean | 'end'
+  /** The author, the dates and the reading time under the title. */
+  byline?: boolean
+  /** The way up, above the title; the last entry is this page. */
+  breadcrumb?: readonly SiteLink[] | undefined
   /** A picture of the real room before the text, the first figure of the page. */
   figure?: FigureId | undefined
   /** Further reading under the text, as a list. */
   related?: readonly SitePost[] | undefined
 }
 
-const { title, lead, published, updated, body, headings, section, id, action = false, figure, related } = Astro.props
+const { title, lead, published, updated, body, headings, section, id, action = false, byline = true, breadcrumb, figure, related } =
+  Astro.props
 // "On this page" lists the h2 of the text, and only on a page with four or more: a short page needs no list. It sits in a
 // rail beside the text on a wide screen and in a disclosure above it on a narrow one; no script, the browser's own jump
 // to an anchor moves the reader.
@@ -51,6 +56,8 @@ const pageType = section === undefined || section === 'guides' ? 'guide' : secti
   <SiteArticle
     title={title}
     description={lead}
+    breadcrumb={breadcrumb}
+    breadcrumbLabel={breadcrumb === undefined ? undefined : strings.article.breadcrumb}
     toc={listed ? toc : undefined}
     tocLabel={listed ? strings.onThisPage : undefined}
     tocDepth={2}
@@ -58,16 +65,20 @@ const pageType = section === undefined || section === 'guides' ? 'guide' : secti
     related={related}
     relatedLabel={related === undefined ? undefined : strings.article.readNext}
   >
-    <Byline slot="meta" published={published} updated={updated} body={body} /><LanguageLinks slot="meta" />
+    {byline && <Byline slot="meta" published={published} updated={updated} body={body} />}<LanguageLinks slot="meta" />
     {section && <SectionNav slot="nav" section={section} current={current} />}
     {/* Two slot names again: a page without an action passes none, so SiteArticle draws none. */}
-    {action ? <ArticleAction slot="action" /> : <Fragment slot="none" />}
+    {action === true ? <ArticleAction slot="action" /> : <Fragment slot="none" />}
     <slot name="before" />
     {figure && <ArticleShot id={figure} />}
     <slot />
     {/* Two slot names, so that a page without a footer passes none: one name would hand SiteArticle an empty footer, which it draws with its rule. */}
     {
-      Astro.slots.has('footer') ? (
+      action === 'end' ? (
+        <div slot="footer" data-slot="article-action" data-pagefind-ignore>
+          <ArticleAction />
+        </div>
+      ) : Astro.slots.has('footer') ? (
         <div slot="footer" class="flex flex-col gap-8">
           <slot name="footer" />
         </div>

@@ -94,6 +94,7 @@ export const page: PageWords = {
       text: 'Haz copia con un volcado de la base de datos, no con una copia del volumen: una copia hecha mientras PostgreSQL se ejecuta puede no ser legible. El volcado es un único archivo comprimido.',
       restore: 'Para restaurarlo, detén la aplicación, carga el volcado y arráncala de nuevo.',
     },
+    more: 'Cada función de la sala está descrita en la [documentación](/docs). El código está en el [repositorio de GitHub](https://github.com/jkrumm/free-planning-poker).',
     notIncluded: {
       heading: 'Qué no está incluido',
       items: [

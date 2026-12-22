@@ -34,6 +34,7 @@ export const article: ArticleWords = {
     vsHeading: 'Free Planning Poker 产品对比',
     action: '开房间、发链接、投票。',
     readNext: '接下来阅读',
+    breadcrumb: '面包屑导航',
     figures: {
       split: '一轮分歧：亮出 3、5、8 和 13。',
       agreement: '达成共识：24 名玩家全部出了 8。',

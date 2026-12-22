@@ -94,6 +94,7 @@ export const page: PageWords = {
       text: 'Faça o backup com um dump do banco de dados, não com uma cópia do volume: uma cópia feita enquanto o PostgreSQL está rodando pode não ser legível. O dump é um único arquivo compactado.',
       restore: 'Para restaurar, pare o app, carregue o dump e inicie o app de novo.',
     },
+    more: 'Cada recurso da sala está descrito na [documentação](/docs). O código está no [repositório no GitHub](https://github.com/jkrumm/free-planning-poker).',
     notIncluded: {
       heading: 'O que não está incluído',
       items: [

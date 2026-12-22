@@ -45,6 +45,7 @@ export const strings = {
     // What every article offers after its answer and again at its end (components/article-action.astro): the button is `start`.
     action: 'Open a room, send the link, vote.',
     readNext: 'Read next',
+    breadcrumb: 'Breadcrumb',
     // The pictures of the real room that open the articles (lib/figures.ts names the files).
     figures: {
       split: 'A split round: 3, 5, 8 and 13 revealed.',
