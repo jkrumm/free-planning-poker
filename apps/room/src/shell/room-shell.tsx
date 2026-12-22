@@ -380,7 +380,7 @@ export function RoomShell(props: {
   }
 
   const phone = layout === 'narrow' && open
-  // What the room says in passing: a poke lies over the table's top margin and over the phone's strip, where it moves
+  // What the room says in passing: a poke lies over the table's top margin, on a phone over the felt under the strip, where it moves
   // nothing. The tint of an alert is see-through, so each paints the page behind it.
   const passingNotice =
     passing === null ? null : (
