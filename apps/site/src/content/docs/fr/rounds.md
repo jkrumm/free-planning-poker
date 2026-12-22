@@ -63,4 +63,4 @@ La salle peut lancer un minuteur de 30, 60 ou 120 secondes. Il s’applique à p
 | `W` | Passer de joueur à spectateur et inversement |
 | `?` | Afficher la liste des touches |
 
-Sur votre appareil, vous pouvez désactiver les touches seules : **Réglages**, **Cet appareil**, **Raccourcis clavier**. `Cmd K`, Entrée et Échap restent.
+Sur votre appareil, vous pouvez désactiver les touches seules : **Réglages**, **Cet appareil**, **Couleurs, langue et plus**, **Raccourcis clavier**. `Cmd K`, Entrée et Échap restent.

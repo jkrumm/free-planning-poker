@@ -128,7 +128,9 @@ describe('the key badges of the hand', () => {
           new KeyboardEvent(type, { key: 'k', code: 'KeyK', ctrlKey: true, bubbles: true }),
         )
     })
-    await world.advance(500)
+    // The palette's view is a chunk of its own: run alone, this file has not loaded it yet.
+    for (let turn = 0; turn < 200 && document.querySelector('[role="option"]') === null; turn += 1)
+      await world.advance(50)
     const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!
     const entry = (label: string) =>
       [...dialog.querySelectorAll('[role="option"]')].find((row) =>
@@ -214,6 +216,10 @@ describe('the single keys, switched off (WCAG 2.1.4)', () => {
     for (const key of ['r', '8', 'q', 'c', 'x', 'e']) await press(world, key, 1_000)
     expect(pressed(ann)).toEqual(['5'])
     expect(badges(ann)).toEqual([])
+    // basalt-ui's own key for the list of keys is off too.
+    await press(world, '?')
+    await world.advance(500)
+    expect(document.querySelector('[data-slot="shortcut-overlay"]')).toBeNull()
     await press(world, 'Enter')
     expect(stateOf(ann)).toBe('revealed')
     await press(world, 'n')

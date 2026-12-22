@@ -43,4 +43,5 @@ Dein **Name** wird auf diesem Gerät gespeichert und an deinem Platz angezeigt.
 - **Ruhemodus:** keine Reaktionen, kein Konfetti, kein Ton und keine Bewegung.
 - **Vibration:** ein kurzes Vibrieren, wenn du deine Karte legst. Nicht auf dem iPhone.
 - **Hinweise bei Kommen und Gehen:** standardmäßig an; eine [Meldung, wenn jemand beitritt, geht oder entfernt wird](/docs/join-and-leave).
-- **Auf Standard zurücksetzen:** setzt Töne, Ruhemodus, Vibration und Hinweise nach einer Rückfrage auf den Stand eines neuen Geräts. Die Einstellungen des Raums bleiben, wie sie sind.
+- **Tastenkürzel:** standardmäßig an; aus tun einzelne Tasten wie `R` und `N` nichts. `Cmd K`, Eingabe und Esc bleiben.
+- **Auf Standard zurücksetzen:** setzt Töne, Ruhemodus, Vibration, Hinweise und Tastenkürzel nach einer Rückfrage auf den Stand eines neuen Geräts. Die Einstellungen des Raums bleiben, wie sie sind.
