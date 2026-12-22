@@ -343,6 +343,7 @@ describe('losing the connection', () => {
     t.clock.advance(60_000)
     expect(slow()).toBe(true)
     expect(t.sockets.sockets.length).toBeGreaterThan(2)
+    t.signal.goOnline()
     t.join()
     expect(t.client.state.getSnapshot()).toMatchObject({ status: 'live', slow: false })
   })
