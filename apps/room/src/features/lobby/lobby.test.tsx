@@ -1,6 +1,7 @@
 /** The way in before the seat (docs/v9/UX.md, Before the seat): the join screen's states, and `/room/new` as the same screen. */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { act as flush } from 'react'
+import { httpLookup } from '@fpp/room-client'
 import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
@@ -93,6 +94,33 @@ describe('the join screen', () => {
     // A room this person did not make keeps their clipboard as it was.
     expect(ann.copied).toEqual([])
     await ann.unmount()
+  })
+
+  test('a lookup refused with 429, failed or never answered still lets the person take a seat', async () => {
+    const answers = {
+      refused: async () => reply(429, { error: 'rate_limited' }),
+      failed: () => Promise.reject(new Error('offline')),
+      unanswered: () => Promise.withResolvers<ReturnType<typeof reply>>().promise,
+    }
+    for (const [index, fetch] of Object.values(answers).entries()) {
+      const world = createWorld()
+      const ann = await openSeat(world, {
+        path,
+        ip: `192.0.2.${60 + index}`,
+        fetch,
+        // The room asks the same address again before it connects, as in the browser.
+        lookup: httpLookup({ origin: 'http://test.example', fetch }),
+      })
+      await world.advance(3_000)
+      expect(ann.byId('door').dataset['state']).toBe('silent')
+      expect(ann.byId('join-screen').textContent).toContain('Take a seat anyway')
+      await ann.type(ann.byId('name-input'), 'Ann')
+      await ann.submit(ann.byId('name-input'))
+      await world.advance(5_000)
+      expect(ann.byId('status').dataset['status']).toBe('live')
+      expect(ann.maybeById('join-screen')).toBeNull()
+      await ann.unmount()
+    }
   })
 
   test('a locked room says that it is locked and nothing else, and takes the password beside the name', async () => {
