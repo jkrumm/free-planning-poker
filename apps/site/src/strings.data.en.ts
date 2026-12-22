@@ -18,8 +18,6 @@ export const dataStrings = {
     before: 'In',
     after: 'of the rounds with at least two votes, everyone played the same card.',
     measured: 'Rounds measured:',
-    of: 'of',
-    revealed: 'revealed.',
     voters: 'Votes in the round',
     rounds: 'Rounds',
     agreed: 'Agreed',
