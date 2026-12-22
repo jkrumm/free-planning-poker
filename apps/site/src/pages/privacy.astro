@@ -145,11 +145,11 @@ const owner = standIn
       works the same without it.
     </p>
     <p>
-      <strong>Error reports.</strong> The room app reports uncaught errors and changes of the room connection (such as reconnecting) to our own
-      server, and these pages report their script errors there too. Each report names the kind of page (a room page
-      or the guide, never its address), your browser's family and major version, the build of the app your tab runs,
-      and a random session id kept in memory for {f.errorSession.words}. A report carries no vote, display name,
-      room name, topic title, tracker key or password. There is no screen recording. Reports are deleted after {f.errorReportRetention.words}.
+      <strong>Error reports.</strong> The room app and these pages report script errors, and the room also its
+      connection changes, to our own server. A report names the kind of page (never its address), your browser and
+      its major version, the app build, and a random session id kept for {f.errorSession.words}. It carries no vote,
+      display name, room name, topic title, tracker key or password. There is no screen recording. Reports are
+      deleted after {f.errorReportRetention.words}.
     </p>
   </section>
 
