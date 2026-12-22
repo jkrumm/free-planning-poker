@@ -1,7 +1,9 @@
 title: "Every limit counts a client the same way: one function, an IPv6 network as one client, and a proxy without a header never as one"
 kind: bug
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
+issue: 9412
+outcome: done
 facts:
   why: "clientIp in apps/api/src/ws/edge.ts takes the address as it comes, so limits per client count single IPv6 addresses, although one line usually has a whole network of them. A self-hosted install behind a proxy that sets no header counts as one client."
   what: "apps/api/src/ws/edge.ts (clientIp), its callers in apps/api/src/app and src/http, docs/v9/ARCHITECTURE.md section HTTP API."
