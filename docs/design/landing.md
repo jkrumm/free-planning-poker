@@ -87,4 +87,4 @@ Never claimed: "the only", "GDPR compliant", "no personal data", "anonymous", "n
 
 - basalt-ui issue_9063 (fixed in 3.41.0): `count-up` dropped the thousands separator while it counted; each total is one `count-up`, and a language whose separator is not a comma redefines `basalt-count-separator` in the page.
 - basalt-ui issue_9065 (fixed in 3.41.0 as `cta-shine`, not used): the page uses `border-beam-hover` and the arrow.
-- basalt-ui issue_9066 (3.41.0 ships `spotlight`, not v1's recipe, see issue_9228): `mesh-field` cannot be aimed; the beams are `mesh-field` stretched so its first light sits on a cone's apex, cut by `clip-path` and blurred.
+- basalt-ui issue_9066 and issue_9228 (both settled by 3.42.0): its `spotlight` class draws v1's beams, and the page uses it.
