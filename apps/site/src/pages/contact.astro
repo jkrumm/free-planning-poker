@@ -1,4 +1,5 @@
 ---
+import { SiteField, SiteForm, SiteSubmit } from 'basalt-ui/static'
 import Base from '../layouts/base.astro'
 import { contactEndpoint, contactLimits as limit } from '../lib/contact.ts'
 import { inlineMarkup } from '../lib/inline-markup.ts'
@@ -20,63 +21,58 @@ const words = pageWords(locale).contact
       {words.issue}
     </a>
   </p>
-  <form method="post" action={contactEndpoint} data-contact>
-    <p>
-      <label for="contact-name">{words.name.label}</label>
-      <input
-        id="contact-name"
+  <div data-contact>
+    <SiteForm action={contactEndpoint}>
+      <SiteField
+        label={words.name.label}
         name="name"
-        type="text"
+        autoComplete="name"
         placeholder={words.name.placeholder}
-        autocomplete="name"
-        maxlength={limit.name.max}
+        maxLength={limit.name.max}
       />
-    </p>
-    <p>
-      <label for="contact-email">{words.email.label}</label>
-      <input
-        id="contact-email"
+      <SiteField
+        label={words.email.label}
         name="email"
         type="email"
+        autoComplete="email"
         placeholder={words.email.placeholder}
-        autocomplete="email"
         required
-        maxlength={limit.email.max}
+        maxLength={limit.email.max}
       />
-    </p>
-    <p>
-      <label for="contact-subject">{words.subject.label}</label>
-      <input
-        id="contact-subject"
+      <SiteField
+        label={words.subject.label}
         name="subject"
-        type="text"
+        autoComplete="off"
         placeholder={words.subject.placeholder}
         required
-        minlength={limit.subject.min}
-        maxlength={limit.subject.max}
+        minLength={limit.subject.min}
+        maxLength={limit.subject.max}
       />
-    </p>
-    <p>
-      <label for="contact-message">{words.message.label}</label>
-      <textarea
-        id="contact-message"
+      <SiteField
+        label={words.message.label}
         name="message"
-        rows="6"
+        type="textarea"
+        rows={6}
+        autoComplete="off"
         placeholder={words.message.placeholder}
-        maxlength={limit.message.max}></textarea>
-    </p>
-    <p><button type="submit">{words.send}</button></p>
-    <p
-      role="status"
-      data-contact-status
-      data-sending={words.status.sending}
-      data-sent={words.status.sent}
-      data-invalid={words.status.invalid}
-      data-busy={words.status.busy}
-      data-unavailable={words.status.unavailable}
-    >
-    </p>
-  </form>
+        maxLength={limit.message.max}
+      />
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <SiteSubmit className="self-center disabled:opacity-50">{words.send}</SiteSubmit>
+        <p
+          role="status"
+          class="m-0 min-w-0 flex-1 basis-60 text-sm text-muted-foreground data-[state=failed]:text-bad data-[state=sent]:text-good"
+          data-contact-status
+          data-sending={words.status.sending}
+          data-sent={words.status.sent}
+          data-invalid={words.status.invalid}
+          data-busy={words.status.busy}
+          data-unavailable={words.status.unavailable}
+        >
+        </p>
+      </div>
+    </SiteForm>
+  </div>
   <p set:html={inlineMarkup(words.privacy, locale, target)} />
   <script src="../scripts/contact-form.ts"></script>
 </Base>

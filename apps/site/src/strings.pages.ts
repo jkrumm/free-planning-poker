@@ -45,7 +45,7 @@ const english = {
     heading: 'Contact',
     intro: 'Do you have any questions, suggestions, or feedback? I would love to hear from you!',
     contribute:
-      'Free Planning Poker is an open-source project, and I would be happy to receive contributions from the community. If you want to help, feel free reach out to me or to create a issue on GitHub.',
+      'Free Planning Poker is an open-source project, and I would be happy to receive contributions from the community. If you want to help, feel free to reach out to me or to create an issue on GitHub.',
     issue: 'Create GitHub Issue',
     name: { label: 'Name', placeholder: 'Your name' },
     email: { label: 'Email', placeholder: 'Your email' },

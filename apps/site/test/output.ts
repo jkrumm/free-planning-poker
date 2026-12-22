@@ -154,7 +154,8 @@ export function fieldOf(html: string, name: string): Record<string, string> | un
   const tag = new RegExp(`<(?:input|textarea)\\b[^>]*\\sname="${name}"[^>]*>`).exec(html)?.[0]
   if (tag === undefined) return undefined
   const attrs: Record<string, string> = {}
-  for (const match of tag.matchAll(/\s([a-z][\w-]*)(?:="([^"]*)")?/g))
-    attrs[match[1] ?? ''] = match[2] ?? ''
+  for (const match of tag.matchAll(/\s([a-z][\w-]*)(?:="([^"]*)")?/gi))
+    // React writes `maxLength`; HTML reads attribute names without case.
+    attrs[(match[1] ?? '').toLowerCase()] = match[2] ?? ''
   return attrs
 }
