@@ -21,6 +21,15 @@ Read on reach from `apps/site/AGENTS.md`: the rules for the site's comparisons, 
 
 Cluster pages are drafts, `src/content/guides/<slug>.md` at `/guides/<slug>`; the slugs are `guideClusters`, and renaming one loses links. Pages link each other through `visibleEntry`, never in a Markdown body; `guide.astro` lists the glossary terms under the text. A cluster page follows `docs/v9/UX.md` and dates its sources.
 
+## How it is built (`/how-it-is-built`)
+
+`src/pages/how-it-is-built.astro` with `src/components/story`; what it is for and where its claims come from is `docs/design/how-it-is-built.md`. English only (`englishOnly` in `scripts/translation-status.ts`).
+
+- **A figure is never typed into a sentence.** It is an entry of `src/data/story.ts` with the file it was measured in and that file's own words, and the sentence of `src/strings.story.en.ts` holds `{name}` (`{name:word}` for a count as a word). `story.test.ts` finds each quote in its file: when it fails, read the evidence again and change the page, never the quote alone.
+- **The two islands run the room's own code:** `room.ts` the rules (`@fpp/room-core/rules`), `play-session.ts` the simulator. `simulator.tsx` imports only types of the simulator, because the whole of it (49 kB gzip) belongs in the worker, which the first click starts.
+- **The opening session** (`OPENING_SESSION`) is played at build time. A change to the bots, the network or the checker in room-core changes every session: `session.test.ts` says when the number no longer shows a server swap, all three faults of the network and a failure under the planted bug, and another number is needed.
+- The frame of the page (opening, bar, numbered chapters, text beside its stage) is `components/chapter-frame.module.css`, shared with the guide: a change there shows on both.
+
 ## Documentation (`src/content/docs`)
 
 The user documentation at `/docs`, published without a draft step in English. A language shows its own pages at `/<lang>/docs` and `/<lang>/docs/<slug>` (`src/pages/[lang]/docs`, `docsPaths` in `src/lib/section-paths.ts`) once a translation sits in `src/content/docs/<lang>/`: a draft on the beta host until the language is published, with its index words in `src/strings.docs-index.<lang>.ts` and no search. The contributor's documents stay in this folder of the repository.
