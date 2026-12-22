@@ -1,0 +1,12 @@
+title: "The visitor's language goes along from the site to the room: a click from /de opens a German room, when no language was chosen before"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+facts:
+  why: "A browser set to en-US on /de that clicks Start planning gets an English room, and nothing is stored: the site never passes its language on. The room follows the stored choice, else the browser (packages/i18n/src/languages.ts)."
+  what: "apps/site/src/components/landing/ways.client.ts, apps/site/src/scripts/article-cta.ts, the storage key fpp:v9:prefs as apps/room reads it, apps/room language tests, apps/site/src/lib/privacy-facts.ts if the stored key needs a line."
+  change: "A click on a link into the room on a translated page stores that page's language in the room's preferences, only when none is stored yet. The room's address stays without a language (invariant 18)."
+  acceptance: |-
+    - An end-to-end or browser test: a browser with en-US on /de clicks Start planning and the room is German; with a stored English choice it stays English.
+    - `make check-fast` and `make site` pass.
+  not: "Redirecting a visitor by language, which Google advises against."

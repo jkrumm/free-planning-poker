@@ -1,0 +1,18 @@
+title: "The five languages go live with the release: an independent reading replaces the beta mark, the draft flags fall, and every page offers its languages in the header"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [la-lines, la-articles, se-titles]
+facts:
+  why: "All 267 translated pages are noindex drafts and production would build English only; the landing and index pages show no language switch; the room marks four languages as beta until a native speaker reads them, which nobody is assigned to do."
+  what: "apps/site/src/data/landing-languages.ts, apps/room/src/features/language/beta.ts, content/docs/languages.md in six languages, the site header, docs/v9/UX.md section Languages, docs/v9/evidence/languages-reading.md (new)."
+  change: |-
+    1. Per language a reader in a fresh context, of another model family if one is on the subscription, reads the room, the landing page and ten articles without the English, then with it, and logs each error with its weight. Major errors are fixed; the log is the evidence file.
+    2. A language without a major error loses its beta mark and both draft flags. The settings keep "Translated with AI. Suggest a correction." with its link.
+    3. Every site page lists its languages in the header, by name in the language itself, one tap away; on a phone inside the menu.
+  acceptance: |-
+    - The evidence file has a count of major and minor errors per language, and none open that is major.
+    - The production build holds the translated pages with closed hreflang sets (the gate of se-switch-gate), and the beta still answers noindex.
+    - A browser test switches from /guide to /de/guide by the header at 1440 and at 390.
+    - `make site` and `make check-fast` pass.
+  decided: "An independent reading lifts the mark, not a paid native reader: the owner wants every language fully enabled (2026-12-22). One flag per language takes it back."

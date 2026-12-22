@@ -1,0 +1,14 @@
+title: "The contact form looks like a form: fields with borders and a visible button, from basalt-ui's SiteForm parts"
+kind: bug
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+facts:
+  why: "On /contact every field and the button have no border, padding or background in either scheme (computed styles on the beta host, 2026-12-22): apps/site/src/pages/contact.astro writes bare elements, and the page reads as loose text. 60 people sent v1's form."
+  what: "apps/site/src/pages/contact.astro, its script, the five translated pages if they are separate, apps/site/src/strings.pages.ts for two errors (\"feel free reach out\", \"create a issue\")."
+  change: "Use SiteForm, SiteField and SiteSubmit of basalt-ui. The script finds the form through a wrapper, since SiteForm passes no data attribute. Sending, sent and failed each show their own state beside the button."
+  acceptance: |-
+    - A browser test: every field has a visible border and the button a background, in both schemes; an empty message shows its error; a sent one shows its thanks.
+    - The limits test of the form stays green.
+    - Shots at 1440 and 390 in both schemes, read by the lead.
+    - `make site` passes.
+  not: "The API behind the form, which works."

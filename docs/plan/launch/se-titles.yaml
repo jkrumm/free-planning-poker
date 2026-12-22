@@ -1,0 +1,16 @@
+title: "Page titles start with the page's subject: the name moves to the end, the glossary entry is a definition, and the landing title names scrum poker"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+facts:
+  why: "Every inner title starts with \"Free Planning Poker - \"; the seven comparisons say the name twice, and 77 of 330 titles pass 60 characters. In de, es, fr and pt-BR the glossary entry is titled \"Planning Poker online\" and its first sentence then says James Grenning invented that in 2002, which is false. The landing page never says \"scrum poker\", the second name of the method."
+  what: "apps/site/src/layouts/base.astro, titlePrefix in apps/site/src/strings.*.ts, the social-images integration, apps/site/test/seo.ts, apps/site/src/content/glossary/{de,es,fr,pt-br}/planning-poker.md."
+  change: |-
+    1. titlePrefix becomes the suffix " | Free Planning Poker", left out where the title already holds the name and on the landing page.
+    2. The landing page's <title> is "Free Planning Poker Online | Scrum Poker, No Sign-Up" and its counterpart in each language; the meta description names scrum poker once. No visible word of the landing page changes.
+    3. The glossary entry's title is the question ("Was ist Planning Poker?" and its counterparts), and its first sentence defines planning poker without "online" and without "from their own browser".
+  acceptance: |-
+    - A rule in apps/site/test/seo.ts: the product's name stands at most once in a title, and first only on the landing pages. It fails on today's build and passes after.
+    - rg finds no "online" or "en ligne" in the title or first sentence of the four glossary entries.
+    - `make site` and `make check-fast` pass.
+  not: "Titles of articles, which the text rows own. The visible words of the landing page."

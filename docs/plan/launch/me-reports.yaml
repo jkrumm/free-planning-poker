@@ -1,0 +1,20 @@
+title: "Umami's funnels, goals and board as code: make umami-reports creates or updates them by name through its API"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [me-events, me-campaign]
+facts:
+  why: "Umami holds no report, segment, board or note, so nobody reads what it collects."
+  what: "scripts/umami-reports.ts (new) and its test, Makefile, docs/development.md or docs/shipping.md for the command."
+  change: |-
+    1. Funnel "Start a table": / then room_created, table_filled, vote_cast, round_finished first, round_finished second, within 60 minutes.
+    2. Funnel "Accept an invite": /room/:slug, room_joined, vote_cast, round_finished.
+    3. Funnel "Read, then try": article_cta, room_created, round_finished.
+    4. Goals on room_created and round_finished, one board that shows the three funnels, sources and countries.
+    The key comes from the environment. Without it the command prints what it would create and exits 0, so the row ships before the key exists.
+  acceptance: |-
+    - Tests against a fake Umami server: a first run creates everything, a second run changes nothing, a renamed step updates one report.
+    - Without a key the dry run lists 3 funnels, 2 goals and 1 board.
+    - `make check-fast` passes.
+  decided: "The key is the owner's to create (Umami, a view-and-report account); an Errand asks for it once."
+  not: "Revenue, replays, heatmaps, links and the public share address: no question needs them."

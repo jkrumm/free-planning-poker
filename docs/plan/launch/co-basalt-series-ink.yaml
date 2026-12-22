@@ -1,0 +1,19 @@
+title: "A figure may wear the colour of its series: every series entry emits a text-safe ink, and StatCard, StatCell and SiteFacts take series"
+kind: feature
+seat: {tier: opus, effort: high, why: "It adds a token role to the design system that every app and chart builds on, and changes a doctrine line."}
+repo: basalt-ui
+after: [co-basalt-fonts-ink]
+facts:
+  why: "The owner: \"I think we could work with more shades in colors somehow ... So maybe Basalt UI and we should allow for shaded colors a bit more\" (2026-12-22). Chart colours are fills and refused as text, a StatCell takes no colour, and DESIGN-CORE calls one stat tile neutral. So an app cannot show the same thing in the same hue as chart and as figure."
+  what: "packages/basalt-ui/src/tokens (the series generator and the solver of status-text.ts), the StatCard, StatCell and SiteFacts parts with their contracts and type guards, stylelint and lint rules on chart colours as text, docs/DESIGN-CORE.md, the rule basalt-tokens.md, the basalt-charts and basalt-design skills where they state the old line."
+  change: |-
+    1. Each series entry also emits --basalt-<group>-<key>-ink, walked to 4.5:1 on all text surfaces of its scheme.
+    2. StatCard, StatCell and SiteFacts take an optional series that colours the figure only; label, unit and delta stay as they are.
+    3. The lint accepts the -ink role as text and keeps refusing the fill role.
+    4. DESIGN-CORE: a figure may wear the hue of its series; prose, headings and surfaces stay neutral; one page shows at most three hues of figures.
+  acceptance: |-
+    - A contrast test over all shipped hues and both schemes, at least 4.5:1.
+    - The type guard and lint tests cover the new prop and role; the fill role as text still fails.
+    - A playground example shows three figures beside their chart, shot in both schemes.
+    - `make check` passes, with a changie fragment.
+  not: "Gradient text, tinted tiles and light effects, which the owner refused (free-planning-poker docs/design/verdicts.md v40, v48, v56)."

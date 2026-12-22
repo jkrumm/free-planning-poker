@@ -1,0 +1,13 @@
+title: "stat_daily counts rooms_activated, the yardstick for v9 against v1: rooms of a day that finish a round with two or more voters within seven days"
+kind: feature
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+facts:
+  why: "Umami cannot compare v1 and v9: v1 sends it no events. Both write rounds to a database. New rooms that reach a round with two voters is the one figure both can answer; v1 stood at 67 of 133 (50 %) from 24 November to 21 December 2026."
+  what: "apps/api/src/core or src/jobs where the rollup and stat-metrics.ts live, apps/api/src/db/rollups.ts, apps/api/src/jobs/import-v1, docs/v9/evidence/stats-rollups.md."
+  change: "A metric rooms_activated per day the room was created; the rollup re-rolls the last seven days, because a room may activate later; the importer computes v1's days from the dump. /api/stats serves the last eight weeks of rooms created and activated."
+  acceptance: |-
+    - A server test: a room with a one-voter round does not count, one whose two-voter round comes on day six does, on day eight not.
+    - After a refresh of the beta's import the four weeks above read 67 of 133, or the difference is explained; quote the read.
+    - `make check` passes.
+  not: "Drawing it on /analytics (the analytics rows)."

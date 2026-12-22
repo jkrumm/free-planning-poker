@@ -1,0 +1,22 @@
+title: "The guides and posts say it once, in fewer words and with our own figures: points and hours become one page, round length and disagreement quote what we measured"
+kind: docs
+seat: {role: lead, moveUp: true}
+repo: free-planning-poker
+after: [tx-true]
+facts:
+  why: "Two pages answer the query \"story points vs hours\" and compete. Six texts repeat \"one to three rounds\", 16 name Mountain Goat Software, none quotes our own record: 15,565 rounds, 75 s median from start to reveal, and 47 % agreement with two voters against 3 % with ten or more. Ten opinions stand in the first person of an owner who never said them."
+  what: "apps/site/src/content/guides/*.md, apps/site/src/content/blog/*.md, apps/site/src/content/report/data.md, apps/site/src/data/figures.json (read, never typed), the redirects."
+  change: |-
+    1. Fold the post story-points-vs-hours into guides/story-points-vs-hours.md, titled "Story points vs hours", about 800 words; the post's address redirects.
+    2. how-long-should-a-planning-poker-round-take is rewritten on our timed rounds (about 700 words), team-never-agrees-on-an-estimate quotes agreement by number of voters. Every figure is read from figures.json at build and shows its period.
+    3. Target lengths: decks 400, large rooms 450, remote 650, when a spread means split 450, Jira tickets 550, a story you do not understand 600, why still estimate 600, is agile dead 600. Each post ends on its own point.
+    4. First-person opinions become neutral advice. No invented experience.
+    5. /data is published with its findings first; the hour table that hides four rows goes.
+    6. The posts lose draft: true.
+  acceptance: |-
+    - A test: a page with a figure from figures.json prints its period, and no figure of ours is typed in Markdown.
+    - Word counts of the ten texts in the pull request, each within 15 % of its target.
+    - `agw prose-gate` passes on each changed English text.
+    - `make site` passes.
+  decided: "Neutral advice instead of an invented \"I\": this plan's, 2026-12-22. The owner reads the posts before the release; draft can return by one line."
+  not: "Translations (la-articles). The guide."

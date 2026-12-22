@@ -1,0 +1,12 @@
+title: "docs/v9/evidence/launch-baseline.md freezes v1's figures before the switch, with the queries that made them"
+kind: docs
+seat: {role: lead}
+repo: free-planning-poker
+facts:
+  why: "v1's database is archived after the cutover, and without its baseline nobody can say whether v9 does better."
+  what: "docs/v9/evidence/launch-baseline.md."
+  change: "Tables for the four weeks to 21 December 2026, from read-only aggregate queries on v1's database (apps/fpp/AGENTS.md in the vps repo says how it is read): new devices that opened the landing page, reached a room, voted; new rooms, with any round, with a round of two or more voters; estimators and rounds per weekday with median and lowest; sources of first views; the weeks around the turn of the year 2025/26. Each with its query. Then the sample sizes: to prove a fall from 30 % to 15 % takes about 120 new devices a side, a rise to 40 % about 360. Then the alarm line: a normal working day below 19 estimators or 21 rounds is worse than any weekday of the baseline."
+  acceptance: |-
+    - Every figure has its query beside it, and the query was run in this row.
+    - No name, room or device id in the file.
+    - `make check-fast` passes.
