@@ -85,8 +85,8 @@ export type ClientPorts = {
   /** A float in [0, 1): backoff jitter, and the ids of this device and its commands. Nothing secret comes from it. */
   readonly random: () => number
   /**
-   * The lookup before `hello`. Without it the client connects at once; a lookup that fails is skipped, so a slow
-   * route never keeps anyone out of a room.
+   * The lookup before `hello`. Without it the client connects at once; a lookup that fails or takes over 5 s is
+   * skipped, so a slow route never keeps anyone out of a room.
    */
   readonly lookup?: (slug: string) => Promise<RoomLookup>
   /** Keeps two tabs on a first visit from taking two seats. Without it the client connects unguarded. */
