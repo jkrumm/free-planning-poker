@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { DECKS } from '@fpp/room-core/types'
 import { guideClusters } from '../src/lib/entry-schema.ts'
 import { formerGuideAnchors } from '../src/lib/guide-chapters.ts'
 import {
@@ -167,6 +168,29 @@ describe.each(realOutputs)('the chapters of the guide, build %s', (output) => {
     expect(/\{\{[\w-]+\}\}|<!-- stage:/.exec(articleOf(html))).toBeNull()
     const source = readFileSync(pillarFile, 'utf8')
     for (const { text } of agreementByVoters) expect(source).not.toContain(text)
+  })
+
+  // A drawn card is hidden from a screen reader, so each stands beside its value as text.
+  test('say every card they draw in chapter 5, and the Markdown twin names the decks', async () => {
+    const html = await read()
+    const itemsOf = (list: RegExp) =>
+      [...(list.exec(html)?.[1] ?? '').matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((item) =>
+        textOf(
+          (item[1] ?? '').replace(/<(\w+)[^>]*aria-hidden="true"[^>]*>[^<]*<\/\1>/g, ''),
+        ).trim(),
+      )
+    expect(
+      itemsOf(
+        /<ol[^>]*aria-label="How often each Fibonacci card was picked"[^>]*>([\s\S]*?)<\/ol>/,
+      ),
+    ).toEqual(fibonacciShares.map(({ label, text }) => `${label}: ${text}`))
+    const twin = await readText(outputRoot(output), 'guide.md')
+    for (const id of ['modified-fibonacci', 'powers-of-two', 't-shirt'] as const) {
+      const labels = DECKS[id].cards.map((card) => card.label)
+      expect(itemsOf(new RegExp(`<ul data-deck="${id}"[^>]*>([\\s\\S]*?)</ul>`))).toEqual(labels)
+      expect(twin).toContain(labels.join(', '))
+    }
+    expect(twin).toContain(DECKS.fibonacci.cards.map((card) => card.label).join(', '))
   })
 
   test('hold the sheet as one text to copy', async () => {
