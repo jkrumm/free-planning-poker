@@ -1,5 +1,6 @@
 import { getCollection, getEntry } from 'astro:content'
 import type { LandingLocale } from '../data/landing-languages.ts'
+import type { Visible } from './chrome.ts'
 import { visibleEntries } from './drafts.ts'
 import type { DocsData, EntryData, GlossaryData, PillarData, VsData } from './entry-schema.ts'
 import type { Section } from './sections.ts'
@@ -44,7 +45,7 @@ export async function sectionEntries<S extends Section>(
   )
 }
 
-type Shown = { blog: boolean; docs: boolean; vs: boolean }
+type Shown = Visible
 
 const shown = new Map<LandingLocale, Promise<Shown>>()
 
