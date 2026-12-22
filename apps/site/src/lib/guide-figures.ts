@@ -8,8 +8,8 @@ import { BUILT_IN_DECK_IDS, DECKS, type BuiltInDeckId } from '@fpp/room-core/typ
 import { dataStrings } from '../strings.data.en.ts'
 import { cellOf, durationText, figureOf, figures, type PublishedCell } from './data-figures.ts'
 
-const format = createFormat({ locale: 'en', timeZone: 'UTC' })
-const percent = (share: number) => format.percent(share, { maximumFractionDigits: 0 })
+type Span = (from: string, to: string) => string
+const toSpan: Span = (from, to) => `${from} to ${to}`
 
 const published = (id: string, cell: string, series = ''): PublishedCell => {
   const found = cellOf(figureOf(id), cell, series)
@@ -23,25 +23,83 @@ const valueOf = (cell: PublishedCell): number => {
 
 export type Share = { readonly label: string; readonly share: number; readonly text: string }
 
-/** Rounds in which everybody picked the same card, by how many voted. */
-export const agreementByVoters: readonly Share[] = ['2', '3-4', '5-6', '7-9', '10+'].map((size) => {
-  const cell = published('consensus-by-voters', size)
-  const share = valueOf(cell) / cell.count
-  return { label: size.replace('-', ' to '), share, text: percent(share) }
-})
-
-/** The share of the votes each card of the Fibonacci deck got, in the deck's order. */
-export const fibonacciShares: readonly Share[] = DECKS.fibonacci.cards.map(({ label }) => {
-  const cell = published('cards', label, 'fibonacci')
-  const share = cell.count / cell.total
-  return { label, share, text: percent(share) }
-})
-
 const all = published('consensus', 'all')
 
-/** How many votes the shares of the Fibonacci deck count. */
-export const fibonacciVotes = format.number(published('cards', '3', 'fibonacci').total)
-export const countedRounds = format.number(all.count)
+/** The cards of a deck as the text lists them. */
+export const deckLine = (id: BuiltInDeckId): string =>
+  DECKS[id].cards.map((card) => card.label).join(', ')
+
+/**
+ * Our figures as the guide prints them in one language: rounds in which everybody picked the same card, by how many
+ * voted, each Fibonacci card's share of the votes, the counts, the period and the Markdown's tokens. `voters` and
+ * `period` join the two ends of a span in that language.
+ */
+export function figuresIn(locale: string, { voters = toSpan, period = toSpan } = {}) {
+  const format = createFormat({ locale, timeZone: 'UTC' })
+  const percent = (share: number) => format.percent(share, { maximumFractionDigits: 0 })
+  const agreementByVoters: readonly Share[] = ['2', '3-4', '5-6', '7-9', '10+'].map((size) => {
+    const cell = published('consensus-by-voters', size)
+    const share = valueOf(cell) / cell.count
+    const [from = '', to] = size.split('-')
+    return { label: to === undefined ? from : voters(from, to), share, text: percent(share) }
+  })
+  /** The share of the votes each card of the Fibonacci deck got, in the deck's order. */
+  const fibonacciShares: readonly Share[] = DECKS.fibonacci.cards.map(({ label }) => {
+    const cell = published('cards', label, 'fibonacci')
+    const share = cell.count / cell.total
+    return { label, share, text: percent(share) }
+  })
+  /** How many votes the shares of the Fibonacci deck count. */
+  const fibonacciVotes = format.number(published('cards', '3', 'fibonacci').total)
+  const countedRounds = format.number(all.count)
+  /** The days the figures cover, as the page prints them beside each. */
+  const [first = '', last = ''] = [figures.period.from, figures.period.to].map((day) =>
+    format.date(day as `${number}-${number}-${number}`),
+  )
+  const guidePeriod = {
+    from: figures.period.from,
+    to: figures.period.to,
+    text: period(first, last),
+  }
+  const tokens: Readonly<Record<string, string>> = {
+    ...Object.fromEntries(BUILT_IN_DECK_IDS.map((id) => [`deck-${id}`, deckLine(id)])),
+    median: format.number(valueOf(published('duration', 'median'))),
+    rounds: countedRounds,
+    'agree-7': percent(
+      valueOf(published('consensus-by-voters', '7-9')) /
+        published('consensus-by-voters', '7-9').count,
+    ),
+  }
+  /** The text with every `{{name}}` replaced by its figure; a name this module does not know fails the build. */
+  const withGuideFigures = (text: string): string =>
+    text.replace(/\{\{([\w-]+)\}\}/g, (_, name: string) => {
+      const figure = tokens[name]
+      if (figure === undefined) throw new Error(`the guide names an unknown figure {{${name}}}`)
+      return figure
+    })
+  return {
+    percent,
+    agreementByVoters,
+    fibonacciShares,
+    fibonacciVotes,
+    countedRounds,
+    guidePeriod,
+    withGuideFigures,
+  }
+}
+
+export const {
+  agreementByVoters,
+  fibonacciShares,
+  fibonacciVotes,
+  countedRounds,
+  guidePeriod,
+  withGuideFigures,
+} = figuresIn('en')
+
+/** The English page's formats, for the figures only it prints. */
+const format = createFormat({ locale: 'en', timeZone: 'UTC' })
+const percent = (share: number) => format.percent(share, { maximumFractionDigits: 0 })
 
 const secondsAt = (cell: string) => durationText(valueOf(published('duration', cell)))
 
@@ -62,34 +120,3 @@ export const durationShares: readonly Share[] = Object.entries(dataStrings.durat
     return { label, share, text: percent(share) }
   },
 )
-
-/** The days the figures cover, as the page prints them beside each. */
-export const guidePeriod = {
-  from: figures.period.from,
-  to: figures.period.to,
-  text: [figures.period.from, figures.period.to]
-    .map((day) => format.date(day as `${number}-${number}-${number}`))
-    .join(' to '),
-}
-
-/** The cards of a deck as the text lists them. */
-export const deckLine = (id: BuiltInDeckId): string =>
-  DECKS[id].cards.map((card) => card.label).join(', ')
-
-const tokens: Readonly<Record<string, string>> = {
-  ...Object.fromEntries(BUILT_IN_DECK_IDS.map((id) => [`deck-${id}`, deckLine(id)])),
-  median: format.number(valueOf(published('duration', 'median'))),
-  rounds: countedRounds,
-  'agree-7': percent(
-    valueOf(published('consensus-by-voters', '7-9')) /
-      published('consensus-by-voters', '7-9').count,
-  ),
-}
-
-/** The text with every `{{name}}` replaced by its figure; a name this module does not know fails the build. */
-export const withGuideFigures = (text: string): string =>
-  text.replace(/\{\{([\w-]+)\}\}/g, (_, name: string) => {
-    const figure = tokens[name]
-    if (figure === undefined) throw new Error(`the guide names an unknown figure {{${name}}}`)
-    return figure
-  })

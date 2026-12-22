@@ -1,6 +1,8 @@
-// The words the guide's stages show beside its text (components/guide). The text itself, with every heading, table and
-// list, is src/content/pillar/guide.md; a language takes the chapters once its guide.md does and a module like this one stands
-// beside it (components/guide/chapters.astro reads this one).
+// The words the guide's stages show beside its text (components/guide), in English. The text itself, with every heading,
+// table and list, is src/content/pillar/guide.md. Every language has its guide.md and a strings.guide.<locale>.ts like this
+// one; chapters.astro reads them through strings.guide.ts.
+import type { Words } from './strings.words.ts'
+
 export const guide = {
   topic: 'Checkout: pay with a saved card',
   // The team of the story, in seat order from the middle of the near side. Friederike-Charlotte is Friederike on every plate:
@@ -40,12 +42,16 @@ export const guide = {
   },
   agreement: {
     label: 'Rounds in which everybody picked the same card, by number of voters',
+    // A span of voters on the chart, as "3 to 4".
+    voters: '{from} to {to}',
   },
   cards: {
     label: 'How often each Fibonacci card was picked',
     note: 'How often each card was picked, in {votes} votes',
   },
   period: 'Our own rooms, {period}.',
+  // The first and the last day of that period.
+  periodSpan: '{from} to {to}',
   dates: {
     label: 'Points left after each sprint, at the slowest and the fastest recent speed',
     left: '{points} points left',
@@ -72,4 +78,4 @@ export const guide = {
   questions: 'Questions',
 } as const
 
-export type GuideWords = typeof guide
+export type GuideWords = Words<typeof guide>

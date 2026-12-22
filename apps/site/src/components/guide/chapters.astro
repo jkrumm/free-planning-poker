@@ -19,19 +19,15 @@ import {
   guideLists,
   guideRows,
   guideSteps,
+  withHeadingIds,
+  type GuideHeading,
   type GuideStep,
 } from '../../lib/guide-chapters.ts'
-import {
-  agreementByVoters,
-  deckLine,
-  fibonacciShares,
-  fibonacciVotes,
-  guidePeriod,
-  withGuideFigures,
-} from '../../lib/guide-figures.ts'
-import { guide as words } from '../../strings.guide.en.ts'
-import { landing } from '../../strings.landing.en.ts'
-import { strings } from '../../strings.en.ts'
+import { deckLine, figuresIn } from '../../lib/guide-figures.ts'
+import { LANDING_LANGUAGES, type LandingLocale } from '../../data/landing-languages.ts'
+import { frameWords } from '../../strings.frame.ts'
+import { guideStrings } from '../../strings.guide.ts'
+import { landingStrings } from '../../strings.landing.ts'
 import Byline from '../byline.astro'
 import ChipNav from '../chip-nav.astro'
 import LanguageLinks from '../language-links.astro'
@@ -47,6 +43,9 @@ import f from '../chapter-frame.module.css'
 import s from './chapters.module.css'
 
 interface Props {
+  locale: LandingLocale
+  /** The English guide's h2 and h3, in order: every language's chapters and parts carry these ids. */
+  headings: readonly GuideHeading[]
   data: PillarData
   /** The Markdown, for the reading time. */
   body: string
@@ -56,8 +55,19 @@ interface Props {
   related: readonly { href: string; title: string }[]
 }
 
-const { data, body, pages, related } = Astro.props
-const chapters = guideChapters(withGuideFigures(await Astro.slots.render('default')))
+const { locale, headings, data, body, pages, related } = Astro.props
+const words = guideStrings[locale]
+const landing = landingStrings[locale].landing
+const strings = frameWords(locale)
+const language = LANDING_LANGUAGES.find((one) => one.locale === locale)!
+const { percent, agreementByVoters, fibonacciShares, fibonacciVotes, guidePeriod, withGuideFigures } = figuresIn(
+  language.tag,
+  {
+    voters: (from, to) => fill(words.agreement.voters, { from, to }),
+    period: (from, to) => fill(words.periodSpan, { from, to }),
+  },
+)
+const chapters = guideChapters(withHeadingIds(withGuideFigures(await Astro.slots.render('default')), headings))
 const numbered = chapters.filter((chapter) => chapter.id !== 'background')
 const chapterOf = (id: string) => {
   const found = chapters.find((chapter) => chapter.id === id)
@@ -70,11 +80,12 @@ const part = (id: string, stage: string) => {
   if (found === undefined) throw new Error(`the guide's chapter ${id} has no <!-- stage:${stage} -->`)
   return found.html
 }
-const fill = (text: string, values: Record<string, string | number>) =>
-  text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name]))
+function fill(text: string, values: Record<string, string | number>): string {
+  return text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name]))
+}
 
-const app = landingMessages('en').app
-const messages = tableMessages(app, 'en')
+const app = landingMessages(language.catalogue).app
+const messages = tableMessages(app, language.tag)
 
 const story = guideSteps(part('how-a-round-runs', 'round'))
 /** The votes from the lowest to the highest, each with who picked it. */
@@ -180,7 +191,7 @@ const more = (slug: string) => pages.get(slug)
           <>
             <Prose className={f.text}><Fragment set:html={part(id, 'try')} /></Prose>
             <div class={s.game}>
-              <Game client:interaction topics={tryTopics(landing.demo, words)} table={app} words={landing.game} locale="en" />
+              <Game client:interaction topics={tryTopics(landing.demo, words)} table={app} words={landing.game} locale={language.tag} />
             </div>
           </>
         )}
@@ -227,7 +238,7 @@ const more = (slug: string) => pages.get(slug)
                   {words.wheel.groups.map((group) => (
                     <li>
                       <span>{words.wheel.stopped}</span><b style={`--long:${group.number}`}><i aria-hidden="true" />{group.number}</b>
-                      <span>{words.wheel.answer}</span><b style={`--long:${group.answer}`}><i class="bg-brand-fill" aria-hidden="true" />{group.answer}%</b>
+                      <span>{words.wheel.answer}</span><b style={`--long:${group.answer}`}><i class="bg-brand-fill" aria-hidden="true" />{percent(group.answer / 100)}</b>
                     </li>
                   ))}
                 </ul>

@@ -30,6 +30,33 @@ function cut(html: string, level: 2 | 3): { before: string; sections: GuideStep[
   }
 }
 
+/** A heading of the English guide as Astro names it. */
+export type GuideHeading = { readonly depth: number; readonly slug: string }
+
+/**
+ * The page's h2 and h3 with the ids of the English ones, in their order: a translation has its own words and the same
+ * parts, so an anchor, a former heading and the page's own lookups name the same place in every language. A guide whose
+ * headings are not the English ones in number and level fails the build.
+ */
+export function withHeadingIds(html: string, english: readonly GuideHeading[]): string {
+  const headings = english.filter(({ depth }) => depth === 2 || depth === 3)
+  let nth = 0
+  const named = html.replace(
+    /<h([23])\b([^>]*?)\sid="[^"]*"/g,
+    (_, level: string, attrs: string) => {
+      const heading = headings[nth++]
+      if (heading?.depth !== Number(level))
+        throw new Error(
+          `the guide's heading ${nth} is an h${level}, the English guide has none there`,
+        )
+      return `<h${level}${attrs} id="${heading.slug}"`
+    },
+  )
+  if (nth !== headings.length)
+    throw new Error(`the guide has ${nth} headings, the English one ${headings.length}`)
+  return named
+}
+
 const marker = /<!--\s*stage:([\w-]+)\s*-->/g
 
 export function guideChapters(html: string): GuideChapter[] {
@@ -71,8 +98,7 @@ export const guideLists = (html: string): { title: string; items: string[] }[] =
 
 /**
  * The h2 of the guide before it had chapters, in their order, to the chapter or part that holds their subject now. Version 1,
- * the landing page and other sites link to them, so each stays an anchor of the page; a translation that still has the earlier
- * text has its own headings in this same order (lib/localized-links.ts).
+ * the landing page and other sites link to them, so each stays an anchor of the page, in every language.
  */
 export const formerGuideAnchors: Readonly<Record<string, string>> = {
   'where-planning-poker-comes-from': 'where-it-comes-from',

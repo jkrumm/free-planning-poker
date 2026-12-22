@@ -42,26 +42,6 @@ const leading = (existsSync(beta) ? readdirSync(beta, { recursive: true, encodin
 test.describe('at 1440 by 900', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test('the two pictures of a spread stand in one row and load once scrolled to, in a translated guide', async ({
-    page,
-  }) => {
-    await serve(page, (route) => route.fulfill({ status: 503, body: '' }), 'beta')
-    await page.goto(`${origin}/de/guide`)
-    // The split comes first; the result card and the agreement share a parent of their own.
-    const pictures = page.locator(
-      ':has(> [data-slot=site-picture] + [data-slot=site-picture]) > [data-slot=site-picture]',
-    )
-    await expect(pictures).toHaveCount(2)
-    const [result, agreement] = [pictures.nth(0), pictures.nth(1)]
-    expect((await result.boundingBox())!.y).toBeCloseTo((await agreement.boundingBox())!.y, 0)
-    for (const picture of [result, agreement]) {
-      const image = picture.locator('img:visible')
-      await image.scrollIntoViewIfNeeded()
-      await expect(image).toHaveJSProperty('complete', true)
-      await expect(image).not.toHaveJSProperty('naturalWidth', 0)
-    }
-  })
-
   for (const path of leading)
     test(`${path} shows a figure or a table within two screens and offers the room in its text`, async ({
       page,
