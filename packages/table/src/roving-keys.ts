@@ -1,6 +1,6 @@
 /**
- * A row of like controls by keyboard (docs/v9/UX.md, Accessibility): the hand's cards and the reactions are one tab stop
- * each. The arrows move the focus along the row and round, Home and End go to its first and last; nothing happens until
+ * A row of like controls by keyboard (docs/v9/UX.md, Accessibility): the hand's cards, the reactions and the other
+ * seats' plates are one tab stop each. The arrows move the focus along the row and round, Home and End go to its first and last; nothing happens until
  * one is pressed. The stop is the one with the focus, without one the chosen one, without that the first.
  */
 import { useState, type KeyboardEvent } from 'react'
@@ -40,6 +40,8 @@ export function useRovingKeys(keys: readonly string[], chosen: string | null) {
       const next = placeOf(event.key, items.indexOf(item), items.length, rtl)
       if (next === undefined) return
       event.preventDefault()
+      // A plate is a menu's trigger too, which would open on the arrow up or down.
+      ;(event as { preventBaseUIHandler?: () => void }).preventBaseUIHandler?.()
       items[next]?.focus()
     },
   })

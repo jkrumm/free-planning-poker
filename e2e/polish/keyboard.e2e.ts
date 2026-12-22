@@ -195,8 +195,11 @@ test('a whole round with the keyboard alone', async ({ page, context }) => {
       .toHaveLength(1)
 
     // Another person's plate opens their menu; removing them stands last in it, and asks first.
+    // The plates are one stop, on the first; the arrows move between them.
+    await tabTo(page, stage.getByRole('button', { name: 'Ben', exact: true }), 'the plates')
+    await page.keyboard.press('ArrowRight')
     const plate = stage.getByRole('button', { name: 'Cleo', exact: true })
-    await tabTo(page, plate, "Cleo's plate")
+    await expect(plate).toBeFocused()
     await expectFocusSeen(page, "Cleo's plate")
     await page.keyboard.press('Enter')
     // The menu takes the focus a frame after it shows.
