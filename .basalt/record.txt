@@ -10,10 +10,14 @@ seam cell packages/table/src/voters.tsx
 seam cell packages/table/src/voters.tsx
 seam frame-body apps/room/src/features/insights/cards.tsx
 seam frame-body apps/room/src/features/insights/cards.tsx
-seam frame-body apps/site/src/components/stats/cards.tsx
+seam frame-body apps/site/src/components/stats/agreement.tsx
+seam frame-body apps/site/src/components/stats/agreement.tsx
+seam frame-body apps/site/src/components/stats/agreement.tsx
 seam frame-body apps/site/src/components/stats/cohorts.tsx
 seam frame-body apps/site/src/components/stats/history.tsx
 seam frame-body apps/site/src/components/stats/retention.tsx
+seam frame-body apps/site/src/components/stats/retention.tsx
+seam frame-body apps/site/src/components/stats/traffic.tsx
 seam frame-body apps/site/src/components/stats/when.tsx
 seam frame-body arena/entries/table-fable-chart/panel.tsx
 seam frame-body arena/entries/table-fable-chart/panel.tsx
@@ -24,7 +28,6 @@ seam frame-body packages/table/src/panel.tsx
 seam frame-region apps/room/src/features/insights/cards.tsx
 seam frame-region apps/room/src/features/insights/cards.tsx
 seam frame-region apps/room/src/features/insights/cards.tsx
-seam frame-region apps/site/src/components/stats/figures.tsx
 seam frame-region arena/entries/table-fable-dash/panel.tsx
 seam frame-region arena/entries/table-fable-dash/panel.tsx
 seam frame-region arena/entries/table-fable-dash/panel.tsx

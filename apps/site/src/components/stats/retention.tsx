@@ -1,79 +1,86 @@
 import { useControl, type BoxSlot } from 'basalt-ui'
-import { CartesianChart, ChartCard } from 'basalt-ui/charts'
+import { CartesianChart, ChartCard, type SeriesColor } from 'basalt-ui/charts'
 import { filterSlot, spec, useLocalControl } from 'basalt-ui/controls'
-import { statsStrings as words } from '../../strings.stats.en.ts'
-import { useHistory, type HistoryState } from './live.ts'
-import { format, retentionRows, type RetentionRow } from './model.ts'
+import type { StatsWords } from '../../strings.stats.en.ts'
+import { Island, type IslandProps } from './island.tsx'
+import { phaseOf, useHistory } from './live.ts'
+import { byMonth, fill, formatFor, retentionRows, type RetentionRow } from './model.ts'
 import { roomsColor, usersColor } from './series.ts'
 import './stats.css'
 
-const count = (value: number) => format.number(value)
+type Words = StatsWords['retention']
 
-/** The card's phase for the state of the history read. */
-const phaseOf = (state: HistoryState, retry: () => void, failed: string) =>
-  state.status === 'ready'
-    ? ('ready' as const)
-    : state.status === 'loading'
-      ? ('loading' as const)
-      : { tag: 'error' as const, retry, message: failed }
+type Pane = { key: 'users' | 'rooms'; label: string; color: SeriesColor }
 
-/** The chart slots are made outside the island so no component is declared while it renders. */
-const retentionChart =
-  (rows: RetentionRow[]): BoxSlot =>
-  (box) => (
-    <CartesianChart
-      height={box.height}
-      label={`${words.retention.text}: ${words.retention.sub}`}
-      data={rows}
-      x={{ value: (row: RetentionRow) => row.date, format: (date: Date) => format.date(date) }}
-      y={{ title: words.retention.users }}
-      y2={{ title: words.retention.rooms }}
-      series={[
-        {
-          mark: 'line',
-          key: 'users',
-          label: words.retention.users,
-          color: usersColor,
-          weight: 'strong',
-          y: (row: RetentionRow) => row.users,
-          format: count,
-        },
-        {
-          mark: 'line',
-          key: 'rooms',
-          label: words.retention.rooms,
-          color: roomsColor,
-          weight: 'strong',
-          axis: 'right',
-          y: (row: RetentionRow) => row.rooms,
-          format: count,
-        },
-      ]}
-    />
-  )
+/** One pane: users and rooms are of different size, so each has its own scale over the one time axis. */
+const retentionPane =
+  (rows: RetentionRow[], { key, label, color }: Pane, words: Words, locale: string): BoxSlot =>
+  (box) => {
+    const f = formatFor(locale)
+    const levels = rows.map((row) => ({ date: row.date, value: row[key] }))
+    return (
+      <CartesianChart
+        height={box.height}
+        label={label}
+        // The axis title names the one line of the pane.
+        naming="legend"
+        summary={`${fill(words.atMonthEnd, { metric: label })}: ${byMonth(levels, 'last', f)}`}
+        data={rows}
+        x={{
+          value: (row: RetentionRow) => row.date,
+          format: (date: Date) => f.date(date),
+          // Three years on a phone: the day would run one tick into the next.
+          tickFormat: (date: Date) => f.date(date, 'month', { month: 'short' }),
+        }}
+        y={{ title: label, domain: { floor: 0 } }}
+        series={[
+          {
+            mark: 'line',
+            key,
+            label,
+            color,
+            weight: 'strong',
+            y: (row: RetentionRow) => row[key],
+            format: (value: number) => f.number(value),
+          },
+        ]}
+      />
+    )
+  }
 
 /**
- * Whether people keep coming back, as v1 drew it: returning users on the left axis and returning rooms on the right, with
- * the switch on by default.
+ * Whether people keep coming back: returning users over returning rooms on one time axis. The switch keeps those of the
+ * last 30 days, as v1 did; off, they are added up from the first day.
  */
-export function Retention() {
+function RetentionCard({ words, locale }: IslandProps<Words>) {
   const { state, retry } = useHistory()
   const control = useLocalControl(true, { key: 'reduce', kind: 'boolean' })
   const [reduced] = useControl(control)
   const ready = state.status === 'ready'
-  const rows = ready ? retentionRows(state.history.days, reduced) : []
+  const rows = ready ? retentionRows(state.data.days, reduced) : []
+  const pane = (one: Pane) => ({ chart: retentionPane(rows, one, words, locale) })
   return (
-    <div className="w-full" data-stats="retention">
-      <ChartCard
-        headingLevel={2}
-        title={words.retention.text}
-        subtitle={words.retention.sub}
-        height="tall"
-        controls={filterSlot([spec(control, words.retention.reduce)])}
-        phase={phaseOf(state, retry, words.retention.failed)}
-        empty={ready && rows.length === 0 ? { cause: words.retention.empty } : null}
-        chart={retentionChart(rows)}
-      />
-    </div>
+    <ChartCard
+      headingLevel={2}
+      title={words.text}
+      subtitle={reduced ? words.sub : words.subAll}
+      info={words.info}
+      height="tall"
+      controls={filterSlot([spec(control, words.reduce)])}
+      phase={phaseOf(state, retry, words.failed)}
+      empty={ready && rows.length === 0 ? { cause: words.empty } : null}
+      panes={[
+        pane({ key: 'users', label: words.users, color: usersColor }),
+        pane({ key: 'rooms', label: words.rooms, color: roomsColor }),
+      ]}
+    />
+  )
+}
+
+export function Retention({ words, locale }: IslandProps<Words>) {
+  return (
+    <Island locale={locale} name="retention">
+      <RetentionCard words={words} locale={locale} />
+    </Island>
   )
 }

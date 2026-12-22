@@ -4,7 +4,12 @@
  * misses one, or is of another version, is no answer. A field added since version 1 began may be missing, as a snapshot
  * or an API from before it has none.
  */
-import type { StatsBody, StatsHistoryBody, StatsSpan as Span } from '@fpp/room-core/http'
+import type {
+  StatsBody,
+  StatsHistoryBody,
+  StatsSpan as Span,
+  TrafficBody,
+} from '@fpp/room-core/http'
 
 export type StatsSpan = Omit<Span, 'from' | 'to' | 'estimatorsNew'> & {
   /** Added after version 1 began: absent from an answer, or a snapshot, that predates it. */
@@ -13,11 +18,17 @@ export type StatsSpan = Omit<Span, 'from' | 'to' | 'estimatorsNew'> & {
 
 type WeekOverWeek = StatsBody['weekOverWeek']
 
-/** `agreement`, `last7` and `activationByDay` are on the API for readers other than this page. */
+/** Seven complete days: the figures of a week and the days it runs from and to. */
+export type StatsWeek = StatsSpan & Pick<Span, 'from' | 'to'>
+
+/** `activationByDay` is on the API for readers other than this page. */
 export type Stats = Omit<
   StatsBody,
   'totals' | 'weekOverWeek' | 'agreement' | 'last7' | 'activationByDay'
 > & {
+  /** Both were added after version 1 began: absent from an answer, or a snapshot, that predates them. */
+  agreement?: StatsBody['agreement']
+  last7?: { current: StatsWeek; previous: StatsWeek }
   /** `estimates` was added after version 1 began. */
   totals: Omit<StatsBody['totals'], 'estimates'> & { estimates?: number }
   weekOverWeek: {
@@ -80,6 +91,15 @@ const span = object<StatsSpan>({
   estimatorsNew: added(count),
 })
 
+const week = object<StatsWeek>({
+  from: day,
+  to: day,
+  rounds: count,
+  votes: count,
+  roomsCreated: count,
+  estimatorsNew: added(count),
+})
+
 const stats = object<Stats>({
   version: (value) => (value === 1 ? value : invalid()),
   computedAt: instant,
@@ -92,6 +112,21 @@ const stats = object<Stats>({
     users: added(count),
   }),
   consensusRate: nullable,
+  agreement: added(
+    object<StatsBody['agreement']>({
+      byVoters: list(
+        object<StatsBody['agreement']['byVoters'][number]>({
+          voters: text,
+          rounds: count,
+          agreed: count,
+        }),
+      ),
+      bySpread: list(
+        object<StatsBody['agreement']['bySpread'][number]>({ apart: text, rounds: count }),
+      ),
+    }),
+  ),
+  last7: added(object<NonNullable<Stats['last7']>>({ current: week, previous: week })),
   weeks: list(object<Stats['weeks'][number]>({ week: day, rounds: count, consensus: count })),
   cards: list(object<Stats['cards'][number]>({ deck: text, label: text, votes: count })),
   heatmap: list(object<Stats['heatmap'][number]>({ weekday: count, hour: count, rounds: count })),
@@ -142,6 +177,35 @@ const history = object<StatsHistory>({
     ),
   }),
 })
+
+/** Who visits: `GET /api/stats/traffic`, version 1. */
+export type Traffic = TrafficBody
+
+const entries = list(object<Traffic['countries'][number]>({ name: text, value: count }))
+
+const traffic = object<Traffic>({
+  version: (value) => (value === 1 ? value : invalid()),
+  computedAt: instant,
+  days: object<Traffic['days']>({
+    from: (value) => (value === null ? null : day(value)),
+    pageViews: series,
+    visits: series,
+  }),
+  switchedOn: (value) => (value === null ? null : day(value)),
+  countries: entries,
+  devices: entries,
+  sources: entries,
+  pages: entries,
+})
+
+/** The traffic as `Traffic`, or undefined when it is not one. */
+export function parseTraffic(value: unknown): Traffic | undefined {
+  try {
+    return traffic(value)
+  } catch {
+    return undefined
+  }
+}
 
 /** The history as `StatsHistory`, or undefined when it is not one. */
 export function parseStatsHistory(value: unknown): StatsHistory | undefined {

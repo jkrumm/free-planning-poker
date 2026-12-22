@@ -1,11 +1,18 @@
-import { statsStrings as words } from '../../strings.stats.en.ts'
-import { readAt } from './model.ts'
+import { formatFor, readAt } from './model.ts'
 
-/** The time of the figures: the snapshot's until a live answer arrives. */
-export function ReadAt({ computedAt }: { computedAt: string }) {
+/** When the figures on the page were read: on every page state, so a figure is never without its date. */
+export function ReadAt({
+  computedAt,
+  locale,
+  label,
+}: {
+  computedAt: string
+  locale: string
+  label: string
+}) {
   return (
     <span>
-      {words.asOf} <time dateTime={computedAt}>{readAt(computedAt)}</time>
+      {label} <time dateTime={computedAt}>{readAt(computedAt, formatFor(locale))}</time>
     </span>
   )
 }

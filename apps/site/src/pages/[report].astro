@@ -52,7 +52,7 @@ const decks = (Object.keys(DECKS) as BuiltInDeckId[]).flatMap((deck) => {
     .toSorted((a, b) => order.indexOf(a) - order.indexOf(b))
   return labels.length === 0
     ? []
-    : [{ deck, labels, total: totalOf(cards, deck), text: statsStrings.decks[deck] ?? deck }]
+    : [{ deck, labels, total: totalOf(cards, deck), text: statsStrings.agreement.decks[deck] }]
 })
 
 // The h2 of the page in their order, for "On this page": four figures, the entry's own, the download.

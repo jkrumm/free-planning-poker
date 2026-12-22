@@ -1,66 +1,64 @@
-import type { BoxSlot } from 'basalt-ui'
-import { Sparkline } from 'basalt-ui/charts'
 import { StatCard } from 'basalt-ui/cards'
-import { statsStrings as words } from '../../strings.stats.en.ts'
+import { Facts } from 'basalt-ui/page'
+import type { StatsWords } from '../../strings.stats.en.ts'
 import type { Stats } from './contract.ts'
+import { Island, type IslandProps } from './island.tsx'
 import { useStats } from './live.ts'
-import { format, peaksByDay, percent, tablesPeaks, topFigures, weekChange } from './model.ts'
+import {
+  calendarDay,
+  fill,
+  formatFor,
+  highestPeak,
+  topFigures,
+  weekChange,
+  type TopFigure,
+} from './model.ts'
 import { ReadAt } from './read-at.tsx'
+import { figureSeries } from './series.ts'
 import './stats.css'
 
 export type FiguresSnapshot = Pick<
   Stats,
-  'computedAt' | 'totals' | 'consensusRate' | 'tablesOpen' | 'tablesOpenByDay' | 'weekOverWeek'
+  'computedAt' | 'totals' | 'last7' | 'tablesOpen' | 'tablesOpenByDay' | 'weekOverWeek'
 >
 
-const tablesSpark =
-  (days: Stats['tablesOpenByDay']): BoxSlot =>
-  (box) => (
-    <Sparkline
-      points={peaksByDay(days)}
-      height={box.height}
-      sentence={words.tablesOpen.spark}
-      format={(value) => format.number(value)}
-    />
-  )
-
-type Fact = { label: string; value: string }
-
-/** The footer of a card: at most two facts, the ones the answer has. */
-function footerOf(facts: (Fact | undefined)[]): [Fact] | [Fact, Fact] | undefined {
-  const [first, second] = facts.filter((fact) => fact !== undefined)
-  if (first === undefined) return undefined
-  return second === undefined ? [first] : [first, second]
-}
-
-const count = (value: number | undefined): string | undefined =>
-  value === undefined ? undefined : format.number(value)
+/** The hue of what a figure counts, as its chart draws it: votes and rounds are both estimates. */
+const seriesOf = {
+  votes: figureSeries.estimates,
+  rounds: figureSeries.estimates,
+  estimatorsNew: figureSeries.users,
+  roomsCreated: figureSeries.rooms,
+} satisfies Record<TopFigure, (typeof figureSeries)['users']>
 
 /**
- * The top of the dashboard: the time of the figures beside the page's heading, then this week's votes, new users and
- * rounds and the most tables at once, each against last week's same working days, and the consensus rate.
+ * The top of the page: the time of the figures beside the heading, then votes, rounds, new voters and rooms of the last
+ * seven complete days against the seven before, with this week so far and all time under each. The answer counts new
+ * voters by week only, so under them stands who opened the app, which is more people, by its own name.
  */
 export function Figures({
   snapshot,
+  locale,
+  words,
+  asOf,
   reportLink,
-}: {
+}: IslandProps<StatsWords['figures']> & {
   snapshot: FiguresSnapshot
+  asOf: string
   /** The words of the link to `/data`, only where the build shows that page. */
   reportLink?: string | undefined
 }) {
   const stats = useStats(snapshot)
-  const { totals, weekOverWeek } = stats
-  const days = stats.tablesOpenByDay
-  // One point draws no line.
-  const drawn = days.length > 1
-  const peaks = tablesPeaks(days, stats.computedAt, weekOverWeek.workingDays, stats.tablesOpen)
+  const f = formatFor(locale)
+  const { totals, last7, weekOverWeek } = stats
+  const peak = highestPeak(stats)
+  const count = (value: number | undefined) => (value === undefined ? null : f.number(value))
   return (
     <>
       <div
         className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground"
         data-stats="read-at"
       >
-        <ReadAt computedAt={stats.computedAt} />
+        <ReadAt computedAt={stats.computedAt} locale={locale} label={asOf} />
         {reportLink !== undefined && (
           <a
             href="/data"
@@ -70,79 +68,49 @@ export function Figures({
           </a>
         )}
       </div>
-      <div className="@container flex w-full flex-col gap-4" data-stats="figures">
+      <Island locale={locale} name="figures">
         <div className="grid grid-cols-1 gap-4" data-stats-grid="kpis">
           {topFigures.map((key) => {
-            if (key === 'tablesOpen') {
-              const delta = weekChange(peaks.current, peaks.previous)
-              return (
-                <StatCard
-                  key={key}
-                  headingLevel={2}
-                  title={words.tablesOpen.text}
-                  value={format.number(peaks.current)}
-                  {...(delta !== undefined && {
-                    delta: { value: delta, polarity: 'up-good', label: words.comparison.change },
-                  })}
-                  {...(drawn && {
-                    chart: tablesSpark(days),
-                    // Low, so the cards beside it are not stretched over empty space.
-                    height: 32,
-                  })}
-                  footer={[
-                    { label: words.tablesOpen.footer, value: format.number(stats.tablesOpen) },
-                  ]}
-                />
-              )
-            }
-            // A snapshot from before new users has neither figure, and the card reads as a dash until the live
-            // figures arrive; new users have no all-time total in the answer, so their footer is last week's alone.
-            const current = weekOverWeek.current[key]
-            const previous = weekOverWeek.previous[key]
-            const delta = weekChange(current, previous)
-            const sameDays = count(previous)
-            const footer = footerOf([
-              sameDays === undefined ? undefined : { label: words.sameDays, value: sameDays },
-              // The all-time estimates have their own card; an older answer has the votes only.
-              key === 'estimatorsNew' || (key === 'votes' && totals.estimates !== undefined)
-                ? undefined
-                : { label: words.allTime, value: format.number(totals[key]) },
-            ])
+            const change = weekChange(last7?.current[key], last7?.previous[key], f)
+            const allTime = key === 'estimatorsNew' ? totals.users : totals[key]
             return (
               <StatCard
                 key={key}
                 headingLevel={2}
-                title={words[key].text}
-                value={current === undefined ? null : format.number(current)}
-                {...(delta !== undefined && {
-                  delta: { value: delta, polarity: 'up-good', label: words.comparison.change },
-                })}
-                {...(footer !== undefined && { footer })}
+                title={words.titles[key]}
+                subtitle={
+                  last7 && fill(words.period, { day: f.date(calendarDay(last7.current.to), 'day') })
+                }
+                value={count(last7?.current[key])}
+                series={seriesOf[key]}
+                delta={
+                  change === undefined
+                    ? undefined
+                    : { value: change, polarity: 'neutral', label: words.change }
+                }
+                footer={[
+                  { label: words.weekSoFar, value: count(weekOverWeek.current[key]) ?? '—' },
+                  {
+                    label: key === 'estimatorsNew' ? words.openedApp : words.allTime,
+                    value: count(allTime) ?? '—',
+                  },
+                ]}
               />
             )
           })}
         </div>
-        {totals.estimates !== undefined && (
-          <StatCard
-            headingLevel={2}
-            title={words.estimates.text}
-            subtitle={words.allTime}
-            value={format.number(totals.estimates)}
-            sub={words.estimates.counted}
-            subLines={2}
-          />
-        )}
-        <StatCard
-          headingLevel={2}
-          title={words.consensusRate.text}
-          subtitle={words.allTime}
-          value={stats.consensusRate === null ? null : percent(stats.consensusRate)}
-          sub={words.consensusRate.sub}
-          footer={[
-            { label: words.consensusRate.footer, value: format.number(totals.consensusRounds) },
+        <Facts
+          layout="inline"
+          rows={[
+            // An older answer has the votes only, which stand in their card.
+            ...(totals.estimates === undefined
+              ? []
+              : [{ label: words.estimates, value: f.number(totals.estimates) }]),
+            { label: words.tablesOpen, value: f.number(stats.tablesOpen) },
+            ...(peak === undefined ? [] : [{ label: words.tablesPeak, value: f.number(peak) }]),
           ]}
         />
-      </div>
+      </Island>
     </>
   )
 }
