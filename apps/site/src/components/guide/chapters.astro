@@ -43,6 +43,7 @@ import { FIRST_VOTE, roundFrames, tryTopics } from './frames.ts'
 import { PlayingCard } from './playing-card.tsx'
 import { Round } from './round.tsx'
 import { Sheet } from './sheet.tsx'
+import f from '../chapter-frame.module.css'
 import s from './chapters.module.css'
 
 interface Props {
@@ -154,8 +155,8 @@ const foldOf = (id: string): GuideStep => {
 const more = (slug: string) => pages.get(slug)
 ---
 
-<article id="master-the-art-of-planning-poker" class={s.guide} data-page-type="guide" data-pagefind-body>
-  <header class={s.opening}>
+<article id="master-the-art-of-planning-poker" class={f.guide} data-page-type="guide" data-pagefind-body>
+  <header class={f.opening}>
     <h1>{data.heading}</h1>
     <p>{data.description}</p>
     <Byline published={data.published} updated={data.updated} body={withGuideFigures(body)} />
@@ -163,7 +164,7 @@ const more = (slug: string) => pages.get(slug)
     <ul class={s.fan} aria-hidden="true">{cast.map((label) => (<li><PlayingCard label={label} /></li>))}</ul>
   </header>
 
-  <nav class={s.bar} aria-label={strings.onThisPage} data-pagefind-ignore>
+  <nav class={f.bar} aria-label={strings.onThisPage} data-pagefind-ignore>
     <ol>
       {chapters.map((chapter) => (<li><a href={`#${chapter.id}`} class="focus-ring">{chapter.title}</a></li>))}
     </ol>
@@ -171,13 +172,13 @@ const more = (slug: string) => pages.get(slug)
 
   {
     numbered.map(({ id, title, end }) => (
-      <section class={s.chapter} aria-labelledby={id} data-chapter={id}>
+      <section class={f.chapter} aria-labelledby={id} data-chapter={id}>
         {formerAnchorsOf(id).map((former) => (<span id={former} class={s.anchor} />))}
-        <h2 id={id} class={s.title}>{title}</h2>
+        <h2 id={id} class={f.title}>{title}</h2>
 
         {id === 'try-a-round' && (
           <>
-            <Prose className={s.text}><Fragment set:html={part(id, 'try')} /></Prose>
+            <Prose className={f.text}><Fragment set:html={part(id, 'try')} /></Prose>
             <div class={s.game}>
               <Game client:interaction topics={tryTopics(landing.demo, words)} table={app} words={landing.game} locale="en" />
             </div>
@@ -186,17 +187,17 @@ const more = (slug: string) => pages.get(slug)
 
         {id === 'how-a-round-runs' && (
           <>
-            <Prose className={s.text}><Fragment set:html={story.before} /></Prose>
+            <Prose className={f.text}><Fragment set:html={story.before} /></Prose>
             <Round steps={story.steps} frames={roundFrames(words)} messages={messages} words={words.round} topic={words.topic} rows={rows} />
           </>
         )}
 
         {id === 'why-cards-stay-hidden' && (
           <>
-            <div class={s.pair}>
-              <Prose className={s.text}><Fragment set:html={part(id, 'hidden')} /></Prose>
+            <div class={f.pair}>
+              <Prose className={f.text}><Fragment set:html={part(id, 'hidden')} /></Prose>
               <fieldset class={s.hidden}>
-                <legend class={s.unseen}>{words.hidden.legend}</legend>
+                <legend class={f.unseen}>{words.hidden.legend}</legend>
                 <div class={s.switch}>
                   <label><input type="radio" name="round" value="hidden" checked />{words.hidden.hidden}</label>
                   <label><input type="radio" name="round" value="said" />{words.hidden.said}</label>
@@ -213,15 +214,15 @@ const more = (slug: string) => pages.get(slug)
                   </ul>
                   <ol class={s.axis}>{COLUMNS.map((label) => (<li>{label}</li>))}</ol>
                 </div>
-                <p class={s.caption} aria-live="polite">
+                <p class={f.caption} aria-live="polite">
                   <b data-when="hidden">{words.hidden.hiddenResult}</b><b data-when="said">{words.hidden.saidResult}</b>
                   <span>{words.hidden.note}</span>
                 </p>
               </fieldset>
             </div>
-            <div class={s.pair}>
-              <Prose className={s.text}><Fragment set:html={part(id, 'wheel')} /></Prose>
-              <figure class={s.chart}>
+            <div class={f.pair}>
+              <Prose className={f.text}><Fragment set:html={part(id, 'wheel')} /></Prose>
+              <figure class={f.chart}>
                 <ul class={s.wheel} aria-label={words.wheel.label}>
                   {words.wheel.groups.map((group) => (
                     <li>
@@ -230,7 +231,7 @@ const more = (slug: string) => pages.get(slug)
                     </li>
                   ))}
                 </ul>
-                <figcaption class={s.caption}><b>{words.wheel.note}</b><span>{words.wheel.source}</span></figcaption>
+                <figcaption class={f.caption}><b>{words.wheel.note}</b><span>{words.wheel.source}</span></figcaption>
               </figure>
             </div>
           </>
@@ -238,7 +239,7 @@ const more = (slug: string) => pages.get(slug)
 
         {id === 'what-a-spread-tells-you' && (
           <>
-            <Prose className={s.text}><Fragment set:html={shapes.before} /></Prose>
+            <Prose className={f.text}><Fragment set:html={shapes.before} /></Prose>
             <div class={s.shapes} data-basalt-follow>
               {shapes.steps.map((shape, nth) => (
                 <section class="border-light" aria-labelledby={shape.id}>
@@ -258,12 +259,12 @@ const more = (slug: string) => pages.get(slug)
                 </section>
               ))}
             </div>
-            <div class={s.pair}>
-              <Prose className={s.text}>
+            <div class={f.pair}>
+              <Prose className={f.text}>
                 <Fragment set:html={part(id, 'agreement')} />
                 {more('when-a-spread-means-split') && <p><a href={more('when-a-spread-means-split')!.href}>{more('when-a-spread-means-split')!.title}</a></p>}
               </Prose>
-              <figure class={s.chart}>
+              <figure class={f.chart}>
                 <ol class={s.columns} aria-label={words.agreement.label}>
                   {agreementByVoters.map((group) => (
                     <li style={`--share:${thousandths(group.share / top)}`} data-ours={group.label.startsWith(String(words.team.length)) ? '' : undefined}>
@@ -271,7 +272,7 @@ const more = (slug: string) => pages.get(slug)
                     </li>
                   ))}
                 </ol>
-                <figcaption class={s.caption}><b>{words.agreement.label}</b><span>{fill(words.period, { period: guidePeriod.text })}</span></figcaption>
+                <figcaption class={f.caption}><b>{words.agreement.label}</b><span>{fill(words.period, { period: guidePeriod.text })}</span></figcaption>
               </figure>
             </div>
           </>
@@ -279,12 +280,12 @@ const more = (slug: string) => pages.get(slug)
 
         {id === 'which-cards-to-use' && (
           <>
-            <Prose className={s.text}><Fragment set:html={part(id, 'cards')} /></Prose>
-            <figure class={s.chart}>
+            <Prose className={f.text}><Fragment set:html={part(id, 'cards')} /></Prose>
+            <figure class={f.chart}>
               <ol class={s.scale} aria-label={words.cards.label}>
                 {fibonacciShares.map((card) => (
                   <li style={`--at:${(Number(card.label) - 1) * 5}%;--share:${thousandths(card.share / most)}`}>
-                    <span class={s.unseen}>{card.label}: </span><b>{card.text}</b><i class="bg-brand-fill" aria-hidden="true" /><PlayingCard label={card.label} />
+                    <span class={f.unseen}>{card.label}: </span><b>{card.text}</b><i class="bg-brand-fill" aria-hidden="true" /><PlayingCard label={card.label} />
                   </li>
                 ))}
               </ol>
@@ -294,7 +295,7 @@ const more = (slug: string) => pages.get(slug)
                   <li style={`--at:${(Number(card.label) - 1) * 5}%`} data-end={at === 0 || at === all.length - 1 ? card.label : undefined} />
                 ))}
               </ol>
-              <figcaption class={s.caption}><b>{fill(words.cards.note, { votes: fibonacciVotes })}</b><span>{fill(words.period, { period: guidePeriod.text })}</span></figcaption>
+              <figcaption class={f.caption}><b>{fill(words.cards.note, { votes: fibonacciVotes })}</b><span>{fill(words.period, { period: guidePeriod.text })}</span></figcaption>
             </figure>
             <div class={s.decks} data-basalt-follow>
               {decks.steps.map((deck, nth) => (
@@ -302,7 +303,7 @@ const more = (slug: string) => pages.get(slug)
                   <h3 id={deck.id}>{deck.title}</h3>
                   <Fragment set:html={deckText(deck.html, DECK_OF[nth]!)} />
                   <div>
-                    <ul data-deck={DECK_OF[nth]}>{deckCards(DECK_OF[nth]!).map((card) => (<li><PlayingCard label={card.label} /><span class={s.unseen}>{card.label}</span></li>))}</ul>
+                    <ul data-deck={DECK_OF[nth]}>{deckCards(DECK_OF[nth]!).map((card) => (<li><PlayingCard label={card.label} /><span class={f.unseen}>{card.label}</span></li>))}</ul>
                     {DECK_OF[nth] !== 't-shirt' && (
                       <ol class={s.ruler} aria-hidden="true">
                         {deckCards(DECK_OF[nth]!).map((card, at, all) => (
@@ -319,22 +320,22 @@ const more = (slug: string) => pages.get(slug)
 
         {id === 'points-hours-dates' && (
           <>
-            <div class={s.pair}>
-              <Prose className={s.text}>
+            <div class={f.pair}>
+              <Prose className={f.text}>
                 <Fragment set:html={part(id, 'points').replace(/(?:<div[^>]*>\s*)?<table[\s\S]*<\/table>(?:\s*<\/div>)?/, '')} />
               </Prose>
               <table class={s.points}>
                 <thead><tr>{guideRows(part(id, 'points'))[0]!.map((cell) => (<th scope="col" set:html={cell} />))}</tr></thead>
                 <tbody>
                   {guideRows(part(id, 'points')).slice(1).map(([point, meaning]) => (
-                    <tr><th scope="row"><PlayingCard label={point!} /><span class={s.unseen}>{point}</span></th><td set:html={meaning} /></tr>
+                    <tr><th scope="row"><PlayingCard label={point!} /><span class={f.unseen}>{point}</span></th><td set:html={meaning} /></tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div class={s.pair}>
-              <Prose className={s.text}><Fragment set:html={part(id, 'dates')} /></Prose>
-              <figure class={s.chart} style={`--fast:${Math.round(100 - across(points / fastest) * 0.52)}%;--slow:${Math.round(across(points / slowest) * 0.5)}%`}>
+            <div class={f.pair}>
+              <Prose className={f.text}><Fragment set:html={part(id, 'dates')} /></Prose>
+              <figure class={f.chart} style={`--fast:${Math.round(100 - across(points / fastest) * 0.52)}%;--slow:${Math.round(across(points / slowest) * 0.5)}%`}>
                 <div class={s.dates} role="img" aria-label={`${words.dates.label}: ${fill(words.dates.range, { from: first, to: last })}`}>
                   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                     <path class="fill-brand" d={`M0 0L${across(points / fastest)} 100H${across(points / slowest)}Z`} />
@@ -345,7 +346,7 @@ const more = (slug: string) => pages.get(slug)
                   <span data-line="slow">{fill(words.dates.slow, { points: slowest })}</span>
                   <ol>{Array.from({ length: last }, (_, nth) => (<li data-end={nth + 1 >= first ? '' : undefined}>{fill(words.dates.sprint, { number: nth + 1 })}</li>))}</ol>
                 </div>
-                <figcaption class={s.caption}><b>{fill(words.dates.range, { from: first, to: last })}</b><span>{words.dates.note}</span></figcaption>
+                <figcaption class={f.caption}><b>{fill(words.dates.range, { from: first, to: last })}</b><span>{words.dates.note}</span></figcaption>
               </figure>
             </div>
           </>
@@ -353,7 +354,7 @@ const more = (slug: string) => pages.get(slug)
 
         {id === 'when-it-goes-wrong' && (
           <>
-            <Prose className={s.text}><Fragment set:html={phrasesLead} /></Prose>
+            <Prose className={f.text}><Fragment set:html={phrasesLead} /></Prose>
             <table class={s.phrases}>
               <thead><tr>{phraseHead!.map((cell) => (<th scope="col" set:html={cell} />))}</tr></thead>
               <tbody>
@@ -365,7 +366,7 @@ const more = (slug: string) => pages.get(slug)
 
         {id === 'your-first-session' && (
           <>
-            <Prose className={s.text}><Fragment set:html={sheetPart.slice(0, sheetPart.indexOf('<p><strong>'))} /></Prose>
+            <Prose className={f.text}><Fragment set:html={sheetPart.slice(0, sheetPart.indexOf('<p><strong>'))} /></Prose>
             <Sheet words={words.sheet} lists={lists} />
             <div class={s.start} data-slot="article-action">
               <p><b>{words.start.title}</b>{words.start.text}</p>
@@ -376,7 +377,7 @@ const more = (slug: string) => pages.get(slug)
                 <section aria-labelledby={note.id}>
                   {formerAnchorsOf(note.id).map((former) => (<span id={former} class={s.anchor} />))}
                   <h3 id={note.id}>{note.title}</h3>
-                  <Prose className={s.text}>
+                  <Prose className={f.text}>
                     <Fragment set:html={note.html} />
                     {more(NOTE_PAGE[nth]!) && <p><a href={more(NOTE_PAGE[nth]!)!.href}>{more(NOTE_PAGE[nth]!)!.title}</a></p>}
                   </Prose>
@@ -386,20 +387,20 @@ const more = (slug: string) => pages.get(slug)
           </>
         )}
 
-        {end && <div class={s.end} set:html={end} />}
+        {end && <div class={f.end} set:html={end} />}
         {id === 'which-cards-to-use' && more('decks') && <p class={s.more}><a href={more('decks')!.href}>{more('decks')!.title}</a></p>}
         {id === 'points-hours-dates' && more('story-points-vs-hours') && <p class={s.more}><a href={more('story-points-vs-hours')!.href}>{more('story-points-vs-hours')!.title}</a></p>}
       </section>
     ))
   }
 
-  <section class={`${s.chapter} ${s.background}`} aria-labelledby="background" data-chapter="background">
-    <h2 id="background" class={s.title}>{chapterOf('background').title}</h2>
+  <section class={`${f.chapter} ${s.background}`} aria-labelledby="background" data-chapter="background">
+    <h2 id="background" class={f.title}>{chapterOf('background').title}</h2>
     <div class={s.folds}>
       {['where-it-comes-from', 'does-it-work'].map((id) => (
         <details id={id}>
           <summary>{formerAnchorsOf(id).map((former) => (<span id={former} class={s.anchor} />))}<h3>{foldOf(id).title}</h3></summary>
-          <Prose className={s.text}><Fragment set:html={foldOf(id).html} /></Prose>
+          <Prose className={f.text}><Fragment set:html={foldOf(id).html} /></Prose>
         </details>
       ))}
       <details>
@@ -408,12 +409,12 @@ const more = (slug: string) => pages.get(slug)
       </details>
       <details id="sources">
         <summary><h3>{foldOf('sources').title}</h3></summary>
-        <Prose className={s.text}><Fragment set:html={foldOf('sources').html} /></Prose>
+        <Prose className={f.text}><Fragment set:html={foldOf('sources').html} /></Prose>
       </details>
     </div>
   </section>
 
-  <footer class={s.chapter} data-pagefind-ignore>
+  <footer class={f.chapter} data-pagefind-ignore>
     <ChipNav label={strings.relatedTerms} links={related} chips />
   </footer>
 </article>
