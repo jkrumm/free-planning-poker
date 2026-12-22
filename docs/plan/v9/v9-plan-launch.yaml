@@ -3,9 +3,7 @@ kind: docs
 seat:
   role: lead
 needs:
-  - ln-prod-target
   - ln-vps-apex
-  - ln-verify-v9
   - ln-v1-freeze
   - se-switch-gate
   - dc-notes-9
