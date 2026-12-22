@@ -16,7 +16,7 @@ The names every telemetry signal carries, and the facades that send them. Rule `
 ## Rules that are easy to miss
 
 - **A new name goes into the registry first**, then is emitted. `test/names.test.ts` fails on a registered name or any `fpp.` literal in another package, and on an OpenTelemetry import there; oxlint refuses the import too.
-- **An Umami event is named by `UMAMI_EVENT`**, never a literal: `track(UMAMI_EVENT.voteCast, { activity: 'poker' })`. A room's page title is its name and a room path holds its slug, so `beforeSend` rewrites both; the hook changes with its test (`test/umami-script.test.ts`), which also runs the shipped text.
+- **An Umami event is named by `UMAMI_EVENT`**, never a literal: `track(UMAMI_EVENT.voteCast, { activity: 'poker' })`. A room's page title is its name and a room path holds its slug, so `beforeSend` rewrites both and keeps only the campaign fields of a query; the hook changes with its test (`test/umami-script.test.ts`), which also runs the shipped text.
 - **No SDK without an endpoint.** `main.ts` calls `startTelemetry` only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, and the facade's `exporting` is false otherwise: calls run, nothing is recorded or sent. Never default an endpoint to localhost.
 - **An error is exported by its type and its stack frames, never its message**: a database error's message holds the row. Add context as `component` and `action`, not as text.
 - **A metric label comes from `METRIC_LABELS`**: the SDK view that `startTelemetry` builds from `metricLabels` (`apps/api/src/telemetry.ts`) drops any other attribute before export; the content test checks the label keys of the metrics its scenario records. A room is its numeric id and a seat its index, on spans only, never on a metric.

@@ -126,8 +126,13 @@ const href = (path: string) => localizedHref('de', path, target)
         Seitenaufrufen, ohne automatische Löschung.
       </li>
       <li>
-        <strong>Raumadressen werden umgeschrieben</strong> zu <code>/room/:slug</code>, und Query-Strings und Fragmente
-        werden entfernt, sodass weder ein Raumname noch ein Passwort dorthin gelangt.
+        <strong>Raumadressen werden umgeschrieben</strong> zu <code>/room/:slug</code>, und Fragmente werden entfernt,
+        sodass weder ein Raumname noch ein Passwort dorthin gelangt. Von dem Teil nach dem <code>?</code> behält es nur
+        die Kampagnenfelder <code>utm_source</code> (oder <code>source</code>), <code>utm_medium</code> und
+        <code>utm_campaign</code>, bei einer Raumadresse nichts davon.
+      </li>
+      <li>
+        <strong>Ladezeiten:</strong> Es misst, wie schnell Seiten in deinem Browser geladen wurden und reagiert haben.
       </li>
       <li>
         <strong>Aktionen, die es zählt:</strong> der Button der Startseite, eine gespielte Runde des
@@ -154,8 +159,7 @@ const href = (path: string) => localizedHref('de', path, target)
       <strong>Fehlerberichte.</strong> Die Raum-App meldet unbehandelte Fehler und Änderungen der Raumverbindung (etwa
       ein erneutes Verbinden) an unseren eigenen Server, mit einer zufälligen Sitzungs-ID, die für {f.errorSession.de} im
       Arbeitsspeicher liegt. Sie enthalten keine Stimme, keinen Anzeigenamen, keinen Raumnamen, keinen Themen-Titel,
-      keinen Tracker-Schlüssel und kein Passwort. Es gibt keine Bildschirmaufzeichnung und keine Messung, wie
-      schnell die Seite für dich war. Sie werden nach {f.errorReportRetention.de} gelöscht.
+      keinen Tracker-Schlüssel und kein Passwort. Es gibt keine Bildschirmaufzeichnung. Sie werden nach {f.errorReportRetention.de} gelöscht.
     </p>
   </section>
 

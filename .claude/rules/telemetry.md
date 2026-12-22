@@ -16,7 +16,7 @@ Telemetry is how a red production is understood without a person watching, and i
 - **Capture once**, at a boundary: the runtime's command boundary, Elysia's `onError`, the browser's global handlers, through `recordError(error, { component, action }, severity)`. Code below a boundary never catches to log. No untyped `extra` bag.
 - Domain events are emitted by the adapter from the reducer's output, never inside the reducer; events are log records with `event.name`; gauges are callbacks that sample state.
 - **Umami events** are named in `@fpp/telemetry` too (`room_created`, `vote_cast`, ...), sent with `umami.track` by the client that caused them; an event from inside a room names its activity; event data holds buckets and enums, never a value, a name or a slug. The device id is never handed to Umami.
-- Browser telemetry is errors and connection state only, as OTLP logs to `/api/otel`, with a session id that lives in memory for one page load. No replay, no field web vitals, no cookie (invariant 10).
+- Browser telemetry is errors and connection state only, as OTLP logs to `/api/otel`, with a session id that lives in memory for one page load. No replay, no cookie (invariant 10). Field web vitals are Umami's (`data-performance`), never an OTLP signal.
 - Service names are `fpp-api`, `fpp-room`, `fpp-site`; the row that first emits one registers it in the vps repo's `observability/services.yaml` in the same change.
 
 ## Why

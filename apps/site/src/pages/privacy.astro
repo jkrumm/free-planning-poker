@@ -115,8 +115,13 @@ const owner = standIn
         deletion.
       </li>
       <li>
-        <strong>Room addresses are rewritten</strong> to <code>/room/:slug</code>, and query strings and fragments are
-        dropped, so neither a room name nor a password reaches it.
+        <strong>Room addresses are rewritten</strong> to <code>/room/:slug</code>, and fragments are dropped, so neither a
+        room name nor a password reaches it. Of the part after the <code>?</code> it keeps only the campaign fields
+        <code>utm_source</code> (or <code>source</code>), <code>utm_medium</code> and <code>utm_campaign</code>, none of
+        it on a room address.
+      </li>
+      <li>
+        <strong>Loading speed:</strong> it measures how fast pages loaded and reacted in your browser.
       </li>
       <li>
         <strong>Actions it counts:</strong> the landing page button, a round of its demo table played, a link
@@ -142,8 +147,7 @@ const owner = standIn
     <p>
       <strong>Error reports.</strong> The room app reports uncaught errors and changes of the room connection (such
       as reconnecting) to our own server, with a random session id kept in memory for {f.errorSession.words}. They
-      carry no vote, display name, room name, topic title, tracker key or password. There is no screen recording
-      and no measurement of how fast the page was for you. They are deleted after {f.errorReportRetention.words}.
+      carry no vote, display name, room name, topic title, tracker key or password. There is no screen recording. They are deleted after {f.errorReportRetention.words}.
     </p>
   </section>
 

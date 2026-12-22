@@ -20,8 +20,10 @@ export type SendPayload = {
 
 /**
  * What the tracker may send: a room's path is `/room/:slug` (a slug is a room's name, a number the owner may book as
- * a name), no address carries a query or a fragment (an access code rides in the fragment), and the page title of a
- * room, which is the room's name, becomes "Room" (as on v1). `/room` and `/room/new` are routes, not rooms, and stay.
+ * a name), no address carries a fragment (an access code rides in it), and the page title of a room, which is the
+ * room's name, becomes "Room" (as on v1). `/room` and `/room/new` are routes, not rooms, and stay. Of a query only the
+ * campaign fields `utm_source`, `utm_medium` and `utm_campaign` stay, on the page's own address outside `/room`, and
+ * only as short lower-case words; a referrer keeps none.
  *
  * A page view with the same cleaned address and referrer as the last one is cancelled: `/room/new` replaces itself
  * with the room's address, the tracker sends one page view per history change, and by send time both read the room's
@@ -43,7 +45,20 @@ export function beforeSend(type: string, payload: SendPayload): SendPayload | fa
       '$1/room/:slug',
     )
   }
-  const url = clean(payload.url)
+  let url = clean(payload.url)
+  // Any `/room` segment, wherever it stands: dropping one query too many costs nothing.
+  if (typeof url === 'string' && !/\/room(\/|$)/i.test(url)) {
+    const given = new URLSearchParams(String(payload.url).replace(/^[^?#]*|#.*/g, ''))
+    let join = '?'
+    for (const key of ['source', 'medium', 'campaign']) {
+      // v1 marked a paid click with `?source=`, which links already out there still carry.
+      const found = given.get('utm_' + key) ?? (key === 'source' && given.get(key))
+      // A value that passes needs no encoding.
+      if (!/^[a-z0-9_-]{1,40}$/.test(found || '')) continue
+      url += `${join}utm_${key}=${found}`
+      join = '&'
+    }
+  }
   payload.url = url
   payload.referrer = clean(payload.referrer)
   if (typeof url === 'string' && url.endsWith('/room/:slug')) payload.title = 'Room'
@@ -58,7 +73,8 @@ export function beforeSend(type: string, payload: SendPayload): SendPayload | fa
 
 /** The inline script that defines the hook as a global. */
 export function beforeSendScript(): string {
-  return `window.${BEFORE_SEND_GLOBAL}=${beforeSend.toString()}`
+  // The indentation is dropped: the script is inline on every page and counts against its budget.
+  return `window.${BEFORE_SEND_GLOBAL}=${beforeSend.toString().replaceAll(/\n +/g, '\n')}`
 }
 
 /** The build's two settings for the script: both public. An unset website id means no tag, as in a self-hosted build. */
@@ -86,8 +102,9 @@ export function umamiScriptTags(config: UmamiScriptConfig): string {
     // v1 and v9 share the website id and, at the cutover, the hostname: the tag keeps their numbers apart.
     'data-tag="v9"',
     ...(domains === '' ? [] : [`data-domains="${domains}"`]),
-    'data-exclude-search="true"',
     'data-exclude-hash="true"',
+    // Loading speed of real visitors (Core Web Vitals), sent through the hook as a `performance` payload.
+    'data-performance="true"',
     `data-before-send="${BEFORE_SEND_GLOBAL}"`,
   ]
   return `<script>${beforeSendScript()}</script><script ${attributes.join(' ')}></script>`
