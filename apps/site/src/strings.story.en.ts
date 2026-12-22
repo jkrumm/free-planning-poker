@@ -92,7 +92,7 @@ export const story = {
     ],
     caption: 'One session in one room: a row is a player, a gap in its line a lost connection.',
     number: 'Session number',
-    invalid: 'A whole number up to 4294967295.',
+    invalid: 'A whole number from 0 to 4294967295.',
     run: 'Run',
     next: 'Next session',
     bug: 'Planted bug',

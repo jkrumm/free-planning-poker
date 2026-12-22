@@ -69,7 +69,9 @@ export function Panes({ words }: PanesProps) {
     setCard(label)
   }
 
-  function turn() {
+  /** The button is the reveal and then the next round: the second click of a double click must not take the reveal away. */
+  function turn(clicks: number) {
+    if (revealed && clicks > 1) return
     if (revealed) setCard(null)
     setRoom(revealed ? again(room, words.otherCard) : reveal(room))
   }
@@ -99,7 +101,7 @@ export function Panes({ words }: PanesProps) {
             </button>
           ))}
         </fieldset>
-        <Button variant="primary" disabled={card === null} onClick={turn}>
+        <Button variant="primary" disabled={card === null} onClick={(event) => turn(event.detail)}>
           {revealed ? words.again : words.turn}
         </Button>
       </div>
