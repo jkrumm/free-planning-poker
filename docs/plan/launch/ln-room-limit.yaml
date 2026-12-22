@@ -5,13 +5,14 @@ repo: free-planning-poker
 # Until the branches design/entry and design/round have landed: they edit the same files.
 gates:
   - date: '2026-12-23'
+after: [sc-client-key]
 facts:
   why: "apps/api/src/http/rooms.ts creates a room for every request; contact, feedback and browser logs have createRateLimit, rooms have none. One machine could claim the pool of 900,000 numbers, and each stays held for three months."
   what: "apps/api/src/http/rooms.ts, apps/api/src/app (where RoomsApi is composed), apps/api/src/app/rate-limit.ts (reuse, no second one), packages/room-core http bodies, apps/room/src/features/home/create-room.ts, the catalogue in packages/i18n, docs/v9/ARCHITECTURE.md section HTTP API."
-  change: "Use createRateLimit with 20 per client and 600 overall in ten minutes. A refused request answers 429 with retry-after and { error: \"rate_limited\" }; the room home and the join screen, where /room/new lives since the branch design/entry, show one sentence that says to wait a few minutes, in all six languages."
+  change: "PUT /api/rooms/:slug/name takes from the same allowance. Use createRateLimit with 20 per client and 600 overall in ten minutes. A refused request answers 429 with retry-after and { error: \"rate_limited\" }; the room home and the join screen, where /room/new lives since the branch design/entry, show one sentence that says to wait a few minutes, in all six languages."
   acceptance: |-
     - A test proves that the 21st creation of one client in ten minutes is refused with 429 and retry-after, and another client still gets a room.
     - A room test proves the message.
     - The load test and the end-to-end suite still pass; `make check` passes.
   decided: "20 per client, because an office shares one address. This plan's, 2026-12-22."
-  not: "Limits on the WebSocket or on lookups, which exist or are not needed."
+  not: "Limits on lookups and sockets (sc-door)."

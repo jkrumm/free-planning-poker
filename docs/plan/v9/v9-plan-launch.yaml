@@ -3,7 +3,6 @@ kind: docs
 seat:
   role: lead
 needs:
-  - v9-room-verdict-4
   - ln-prod-target
   - ln-vps-apex
   - ln-verify-v9
@@ -11,7 +10,8 @@ needs:
   - se-switch-gate
   - dc-notes-9
   - ln-v1-links
-  - ln-room-limit
+  - sc-door
+  - sc-bounds
   - ln-uptime
   - sp-cache
   - se-robots-room
