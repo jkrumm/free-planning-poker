@@ -92,4 +92,4 @@ The size gates take under a second each. Job `site` grew from 67 to 81 s to 183 
 
 ## What it replaced
 
-`apps/room/scripts/budget.ts` as a script of its own, `apps/site/test/script-budget.ts` with its two tests (which did not count a script file the page names), and `apps/site/scripts/lighthouse.ts` (`make site-lighthouse`, landing page only). The test of a page's HTML stays (13 kB gzip today, `/guide` 15 kB since the header's search, `/roadmap` 20 kB): it is a different budget.
+`apps/room/scripts/budget.ts` as a script of its own, `apps/site/test/script-budget.ts` with its two tests (which did not count a script file the page names), and `apps/site/scripts/lighthouse.ts` (`make site-lighthouse`, landing page only). The test of a page's HTML stays (20 kB gzip for every page): it is a different budget.
