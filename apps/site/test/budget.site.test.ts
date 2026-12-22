@@ -15,32 +15,12 @@ export function withoutLanguageLinks(html: string): string {
     .replace(/<nav\b[^>]*\sdata-languages\b[\s\S]*?<\/nav>/g, '')
 }
 
-// A site page's HTML is at most 13 kB gzip, without what its islands render (a slot's content counts) (12 kB until basalt-ui 3.25.0, whose header, footer and head
-// scripts weigh about 160 B more on every page, 12.5 kB until the guide took a short answer, three pictures and two
-// actions), and without the head's hreflang links and the language list, about 200 B on a page with five versions,
-// which every added language enlarges (withoutLanguageLinks); its JavaScript has a budget of its own, 12 kB (make size-site).
-const pageBudgetBytes = 13 * 1024
-// /guide was full at 13 kB before the header's search: its island adds Astro's two inline scripts (the idle directive
-// and the island element, 2 kB gzip) to every page, which only the guide has no room for.
-// /de/privacy: the English page's words and ids in German, which runs about a tenth longer; at the shared budget it
-// fits only until the owner's address and e-mail are printed in it (the fixture builds already print them).
-// /guide (English) shows what it says: eight chapters with a table drawn in five states, rows of cards, three charts and
-// a sheet, all of it HTML so that it reads without JavaScript. The five drawn tables alone are about 4 kB of it. The
-// translations are still the one article, on the article's 15 kB, until they are translated anew.
-const ownBudgetBytes: Record<string, number> = {
-  'guide.html': 20 * 1024,
-  // The earlier guide in German.
-  'de/guide.html': 15 * 1024,
-  // The same page in Brazilian Portuguese.
-  'pt-br/guide.html': 15 * 1024,
-  // The same page in French.
-  'fr/guide.html': 15 * 1024,
-  // The guide translated whole: the same budget as the guide it translates.
-  'zh/guide.html': 15 * 1024,
-  'de/privacy.html': 14 * 1024,
-  // The Chinese landing page, the heaviest one, with both totals (Users and Estimates): 13,347 B on 2026-12-21.
-  'zh.html': 14 * 1024,
-}
+// A page's HTML is at most 20 kB gzip, without what its islands render (a slot's content counts) and without the head's
+// hreflang links and the language list, which every added language enlarges (withoutLanguageLinks); its JavaScript has a
+// budget of its own, 12 kB (make size-site). One number for every page and language: the earlier 13 kB, with exceptions
+// page by page, was met by cutting sentences from translations. 20 kB holds the longest page, the guide, and is under a
+// tenth of a second on a slow phone connection; speed is measured in make lab-site.
+const pageBudgetBytes = 20 * 1024
 
 test('the language links of a page are left out of its size, nothing else', () => {
   const html = [
@@ -54,14 +34,14 @@ test('the language links of a page are left out of its size, nothing else', () =
 })
 
 describe.each(allOutputs)('page budget, build %s', (output) => {
-  test('every page is at most 13 kB gzip, a translated guide 15 kB, the guide 20 kB', async () => {
+  test('every page is at most 20 kB gzip', async () => {
     const root = outputRoot(output)
     const over: string[] = []
     for (const rel of await listFiles(root)) {
       if (!rel.endsWith('.html')) continue
       // An island's own markup is outside the budget, its slot content is not (scripts/page-scripts.ts).
       const size = gzipSync(withoutLanguageLinks(outsideIslands(await readText(root, rel)))).length
-      if (size > (ownBudgetBytes[rel] ?? pageBudgetBytes)) over.push(`${rel}: ${size} bytes`)
+      if (size > pageBudgetBytes) over.push(`${rel}: ${size} bytes`)
     }
     expect(over).toEqual([])
   })

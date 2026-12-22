@@ -1,93 +1,93 @@
 ---
-title: "¿Estimar en puntos de historia o en horas?"
-description: "Puntos de historia para el backlog y horas para fechas fijas y trabajo facturable, sin convertir unos en otras con una tasa fija. Por qué y qué hacer."
+title: "Puntos de historia o horas"
+description: "Estima el backlog en puntos de historia, da en horas las fechas fijas y el trabajo facturable, y nunca conviertas unos en otras con una tasa fija. Por qué, y qué hacer."
 published: 2026-12-09
 figure: result
 updated: 2026-12-22
+draft: false
 questions:
   - question: "¿Se pueden convertir los puntos de historia en horas?"
-    answer: "No con una tasa fija. Mountain Goat Software considera mala idea equiparar un punto a un número de horas, porque entonces la estimación depende de quién haga el trabajo. Para obtener una fecha, divide los puntos pendientes entre los puntos que el equipo termina por sprint."
+    answer: "No con una tasa fija, porque entonces la estimación depende de quién hace el trabajo. Para tener una fecha, divide los puntos que quedan entre los puntos que el equipo termina por sprint."
   - question: "¿Scrum exige puntos de historia?"
-    answer: "No. La Guía de Scrum de 2020 no los menciona. Dice que los developers que harán el trabajo son responsables de dimensionarlo y deja la unidad al equipo."
+    answer: "No. La Guía de Scrum de 2020 no los menciona. Dice que los desarrolladores que harán el trabajo son responsables del dimensionamiento, y deja la unidad al equipo."
   - question: "¿Pueden dos equipos comparar su velocidad?"
-    answer: "No. Cada equipo calibra su propia escala, así que el 5 de un equipo no es el 5 de otro. La velocidad de un equipo solo dice algo de ese equipo."
-  - question: "¿Puede la sala estimar en horas?"
-    answer: "Sí. Define una baraja personalizada con los valores en horas de tu equipo. Cada carta es un número o un nombre corto con su número, como 1d=8."
+    answer: "No. Cada equipo calibra su propia escala, así que un 5 en un equipo no es un 5 en otro. La velocidad de un equipo solo dice algo sobre ese equipo."
+  - question: "¿Se puede estimar en horas en la sala?"
+    answer: "Sí. Crea una baraja propia con los valores en horas que usa tu equipo. Cada carta es un número, o un nombre corto con su número, como 1d=8."
 ---
 
-¿Debe tu equipo estimar en [puntos de historia](/glossary/story-points) o en horas? Dimensiona el backlog y planifica los sprints en puntos de historia. Usa horas cuando de la respuesta dependan dinero o una fecha: un ticket facturable, un presupuesto cerrado, un lanzamiento. No conviertas unos en otras con una tasa fija.
+¿[Puntos de historia](/glossary/story-points) u horas? Dimensiona el backlog en puntos de historia. Usa horas para una tarea que una persona terminará esta semana, y siempre que haya dinero o una fecha fija en juego. Nunca conviertas unos en otras con una tasa fija.
 
 ## La diferencia
 
 | | Puntos de historia | Horas |
 |-|-|-|
-| La pregunta | ¿Qué tamaño tiene frente a aquello? | ¿Cuánto tardará? |
+| La pregunta | ¿Qué tan grande es esto al lado de aquello? | ¿Cuánto tardará esto? |
 | Depende de | La escala compartida del equipo | La persona que hace el trabajo |
-| Reuniones e interrupciones | La [velocidad](/glossary/velocity) las absorbe con el tiempo | A menudo se olvidan |
-| Encaja en | [Planificación del sprint](/glossary/sprint-planning) y orden del backlog | Plazos fijos, presupuestos, trabajo facturable |
+| Interrupciones | Con el tiempo quedan absorbidas en la [velocidad](/glossary/velocity) | A menudo se olvidan |
+| Sirven para | La [planificación del sprint](/glossary/sprint-planning) y el orden del backlog | Fechas límite, presupuestos, trabajo facturable |
 
-La tabla sigue [la comparación de Atlassian](https://www.atlassian.com/agile/project-management/estimation).
+La tabla sigue la [comparación de Atlassian](https://www.atlassian.com/agile/project-management/estimation).
 
-## Un punto de historia es esfuerzo, no un reloj
+## Los puntos son un tamaño que el equipo comparte
 
-Mountain Goat Software define los puntos de historia como una unidad del esfuerzo total necesario para implementar por completo un elemento del backlog. En ese esfuerzo entran tres cosas: la cantidad de trabajo, su complejidad y el riesgo o la incertidumbre ([Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/what-are-story-points)).
+Un punto de historia representa el esfuerzo de terminar un elemento del backlog: la cantidad de trabajo, su complejidad y el riesgo que tiene ([Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/what-are-story-points)). El esfuerzo sigue llevando tiempo. Lo que un punto no es, es un número fijo de horas. Solo importan las proporciones: un 2 es el doble de esfuerzo que un 1, lo tome quien lo tome.
 
-Los puntos no están desligados del tiempo. La misma página dice que el esfuerzo es cuestión de tiempo, de cuánto tardará algo en terminarse. Lo que un punto no es, es un número *fijo* de horas. Solo importan las proporciones: una historia de 2 es el doble de esfuerzo que una de 1, la haga quien la haga.
+Piensa en dos desarrolladores inventados que dimensionan tres historias. El más nuevo necesita más horas para cada una.
 
-Una persona con experiencia y otra recién llegada pueden discutir eternamente cuántas horas lleva una tarea, porque a cada una le lleva un tiempo distinto. Aun así pueden coincidir en que es más o menos el doble que el formulario de inicio de sesión.
+| Historia | Ana, horas | Ben, horas | Equipo, puntos |
+|-|-|-|-|
+| Formulario de inicio de sesión | 4 | 10 | 1 |
+| Restablecer contraseña | 8 | 20 | 2 |
+| Inicio de sesión único | 20 | 50 | 5 |
+
+Sus horas nunca coinciden. Su orden sí: restablecer es el doble que el formulario de inicio de sesión, y el inicio de sesión único, cinco veces. Ese orden es lo que un equipo puede votar.
+
+Los puntos no son más precisos. En un experimento de 2022, 102 desarrolladores profesionales fueron asignados al azar a estimar las mismas tareas en puntos o en horas de trabajo. Los puntos fueron menos precisos y tardaron más en obtenerse ([Jørgensen y Escott](https://dl.acm.org/doi/abs/10.1016/j.infsof.2021.106782)). Su utilidad está en que el equipo puede declarar un tamaño en común.
+
+## Las horas van dentro de una historia
+
+Una vez dimensionada la historia, quien la toma puede dividirla en tareas y planificarlas en horas para la semana. Ese plan comprueba que la historia cabe en el sprint. Nadie lo suma en un total de la historia ni lo divide en puntos. Si las tareas suman dos semanas, la historia es demasiado grande.
 
 ## Por qué una tasa de conversión lo rompe
 
-«Un punto son ocho horas» suena a comodidad inofensiva. Mountain Goat Software lo llama un error: para un developer rápido un punto pueden ser 2 horas, para alguien junior 8 y para el equipo en conjunto 3,2 ([Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)). Cuando un punto equivale a un número de horas, la estimación vuelve a depender de quién haga el trabajo, y los puntos no son más que horas con un redondeo extra.
+«Un punto son ocho horas» suena inofensivo. Para un desarrollador rápido un punto pueden ser 2 horas, para un júnior, 8 ([Don't equate story points to hours](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)). Una tasa fija vuelve a hacer depender la estimación de quién hace el trabajo, y un jefe la multiplicará hasta sacar una fecha.
 
-## Scrum no pide ninguna de las dos
+## Las fechas salen de vuestro historial
 
-La [Guía de Scrum](https://scrumguides.org/scrum-guide.html) no menciona los puntos de historia. Dice que los developers que harán el trabajo son responsables de dimensionarlo. También describe dividir los elementos seleccionados en tareas de un día o menos durante la planificación del sprint. Eso es una forma de planificar el trabajo, no una norma sobre la unidad con la que se estima el backlog.
+Los puntos se convierten en fecha a través de la velocidad, los puntos que un equipo termina en un sprint. Divide lo que queda entre tu sprint reciente más rápido y el más lento y di las dos cifras. En un ejemplo inventado quedan 120 puntos y los sprints hicieron entre 17 y 23, así que la respuesta es de seis a ocho sprints. Las reuniones y las interrupciones ya están dentro de ese número.
 
-## Cuándo las horas son mejor unidad
+El pronóstico se apoya en vuestro historial, no en la unidad. Un estudio de 55 proyectos halló que contar historias pronosticaba casi tan bien como sumar puntos, con mucha incertidumbre en ambos casos ([Little y Verhoef](https://toddlittleweb.com/Papers/Estimates%20or%20NoEstimates%20HICSS%202016-06-15.pdf)). Si cambia la gente o las historias de referencia, mide de nuevo.
 
-- **Alguien paga por hora.** Un cliente al que se factura el tiempo quiere tiempo.
-- **La fecha es fija.** Atlassian cita presupuestos, contratos con clientes y lanzamientos con fecha como casos que suelen pedir estimaciones por tiempo, en un nivel distinto del dimensionado sprint a sprint ([Atlassian](https://www.atlassian.com/agile/project-management/estimation)).
-- **El trabajo lo hace una sola persona.** Una estimación en puntos existe para salvar ritmos distintos. Con un solo developer no hay nada que salvar.
+## Cuándo usar horas
 
-Si casi todo lleva menos de un día, sáltate la estimación y cuenta los elementos que terminas por semana.
+- **Alguien paga por hora.** Un cliente que paga por tiempo quiere tiempo.
+- **La fecha es fija.** Los presupuestos, los contratos con clientes y los lanzamientos con fecha suelen pedir estimaciones en tiempo, a otro nivel que el dimensionamiento del sprint ([Atlassian](https://www.atlassian.com/agile/project-management/estimation)).
+- **Una sola persona hace el trabajo.** Los puntos existen para salvar distintas velocidades, y aquí no hay nada que salvar.
 
-## Sacar una fecha de los puntos
+Si casi todas las historias llevan menos de un día, salta la estimación y cuenta lo que termináis por semana. Scrum tampoco pide puntos: la [Guía de Scrum](https://scrumguides.org/scrum-guide.html) deja la unidad a los desarrolladores que hacen el trabajo.
 
-Las horas tientan porque parecen una fecha. Los puntos te dan una a través de la velocidad, los puntos que un equipo termina en un sprint.
+## Pasar de horas a puntos
 
-Supón que quedan 120 puntos y que los tres últimos sprints terminaron 28, 34 y 31. La media es 31, lo que da unos cuatro sprints. La respuesta honesta es un rango: 3,5 sprints al mejor ritmo y 4,3 al peor, es decir, «de cuatro a cinco». Las reuniones ya están en esa cifra, porque la velocidad es lo que se terminó a pesar de ellas.
+1. Elegid dos o tres historias terminadas que todos recuerden. A la pequeña llamadla 2 y a la grande, 8.
+2. Estimad las historias nuevas contra esas, no contra un reloj.
+3. No publiquéis una tabla de conversión. La gente la usará.
+4. Medid la velocidad durante algunos sprints antes de prometer nada con ella.
 
-Solo funciona con una escala estable: si cambian las personas o las historias de referencia, vuelve a medir la velocidad antes de dar una fecha.
+Ron Jeffries, que quizá inventó los puntos de historia, aconseja abandonar las estimaciones que no aportan valor al equipo ([Story points revisited](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)). Usa eso como prueba: nombra una decisión que haya cambiado por el valor de unos puntos. Si no puedes, la unidad no es tu problema.
 
-## La objeción que merece oírse
+## En la sala
 
-Ron Jeffries escribe que quizá inventó los puntos de historia y que, si fue así, ahora lo lamenta. En XP, los equipos primero estimaban las historias en tiempo, luego en «días ideales» que llevaban unos tres días reales cada uno, y después llamaron puntos a esos días. Deplora su mal uso: predecir con ellos «cuándo terminaremos» es en el mejor caso poco fiable, y comparar equipos por velocidad es dañino. Su consejo es abandonar las estimaciones que no aportan valor al equipo ([Ron Jeffries](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)).
-
-Tómalo como prueba. Si tu equipo puede nombrar una decisión que cambió por un valor en puntos, conserva los puntos. Si no, el problema no es la unidad.
-
-## Pasar un equipo de horas a puntos
-
-1. Elige dos o tres historias terminadas que todos recuerden. Llama 2 a la pequeña y 8 a la grande.
-2. Estima las historias nuevas frente a esas, no frente al reloj. La pregunta es «¿más grande que el formulario de inicio de sesión?».
-3. No publiques una tabla de conversión. La gente la usará.
-4. Mide la velocidad durante varios sprints antes de prometer nada con ella.
-5. Deja las horas donde tocan: contratos, facturación, un plan de lanzamiento.
-
-## En Free Planning Poker
-
-La baraja predeterminada de la sala es Fibonacci, junto a Fibonacci modificada, tallas de camiseta y potencias de dos. Si tu equipo estima en horas, define una baraja personalizada como `1 2 4 8 16 24 40`. Una baraja personalizada admite hasta 20 cartas, cada una un número o un nombre corto con su número.
-
-La sala mide la distancia entre dos votos en posiciones de la baraja, no en números. El consenso y el casi consenso funcionan igual si las cartas dicen horas, puntos o tallas.
-
-La sala no calcula la velocidad ni convierte unidades. Al final, el resumen enumera cada tema con su valor final, para copiarlo como Markdown o exportarlo como CSV y llevarlo a tu gestor de tareas.
+Fibonacci es la baraja predeterminada. Un equipo que estima en horas puede crear una propia, como `1 2 4 8 16 24 40`, de hasta 20 cartas. La sala no calcula velocidad ni convierte unidades. Su resumen lista cada tema con su valor final, para copiarlo como Markdown o exportarlo como CSV.
 
 ## Fuentes
 
-Consultadas el 2026-12-09.
+Leídas el 2026-12-22.
 
 - [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)
 - [Mountain Goat Software: What are story points?](https://www.mountaingoatsoftware.com/blog/what-are-story-points)
 - [Mountain Goat Software: Don't equate story points to hours](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)
+- [Jørgensen and Escott: Relative estimates of software development effort (2022)](https://dl.acm.org/doi/abs/10.1016/j.infsof.2021.106782)
+- [Little and Verhoef: To estimate or #NoEstimates (HICSS 2016)](https://toddlittleweb.com/Papers/Estimates%20or%20NoEstimates%20HICSS%202016-06-15.pdf)
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
 - [Ron Jeffries: Story points revisited](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)

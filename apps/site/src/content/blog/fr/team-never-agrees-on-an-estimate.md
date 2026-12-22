@@ -27,11 +27,11 @@ Si votre rétrospective dit « on n’est jamais d’accord », comptez d’ab
 
 **Laissez parler les extrêmes.** Les votes le plus bas et le plus haut s’expriment d’abord. La carte haute cache souvent un risque, la basse un raccourci. N’argumentez pas pour imposer un nombre : demandez ce que ces personnes ont vu.
 
-**Nommez l’hypothèse.** Deux questions fonctionnent bien : qu’est-ce qui devrait être vrai pour que ce soit un 3, et pour que ce soit un 13 ? Mountain Goat Software propose exactement cela ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/getting-better-story-point-estimates)).
+**Nommez l’hypothèse.** Deux questions fonctionnent bien : qu’est-ce qui devrait être vrai pour que ce soit un 3, et pour que ce soit un 13 ? Mountain Goat Software propose exactement cela ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/getting-better-story-point-estimates)). Les réponses sont en général des faits que quelqu’un peut vérifier.
 
 **Votez encore une fois.** Deuxième ou troisième vote, mais le dernier. Si les cartes diffèrent toujours, proposez une valeur et demandez si chacun peut la soutenir. Soutenir est plus faible qu’approuver : cela signifie que les inquiétudes ont été entendues et que le nombre suffit pour la décision. Mountain Goat Software préfère cela à la moyenne, et indique que lorsqu’une équipe tient à une formule, la médiane vaut mieux que la moyenne ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/dont-average-during-planning-poker)).
 
-**Ou mettez-le de côté.** L’article original de Grenning est détendu là-dessus : sans consensus, pas d’inquiétude, c’est une story parmi d’autres. Reportez-la, découpez-la ou prenez l’estimation basse ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). Un élément mis de côté avec une question écrite est honnête. Un nombre auquel personne ne croit finit dans un plan.
+**Ou mettez-le de côté.** L’article original de Grenning est détendu là-dessus : sans consensus, pas d’inquiétude, c’est une story parmi d’autres. Reportez-la, découpez-la ou prenez l’estimation basse ([Grenning](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)). J’écarterais cette troisième option pour tout ce qui a une échéance. Un élément mis de côté avec une question écrite est honnête. Un nombre auquel personne ne croit finit dans un plan.
 
 ## Un désaccord sur la plupart des éléments
 

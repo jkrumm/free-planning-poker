@@ -1,0 +1,119 @@
+---
+title: "Jira-Tickets mit Planning Poker schätzen"
+description: "Ticketzeilen einfügen oder die CSV in einen Raum ziehen, im Team schätzen und die Werte zurückkopieren: Eine Integration spart nur das Kopieren."
+published: 2026-12-16
+updated: 2026-12-22
+figure: voting
+questions:
+  - question: "Schreibt es die Schätzung in Jira zurück?"
+    answer: "Nein. Kopiere die Zusammenfassung als Markdown oder exportiere sie als CSV und trag die Werte selbst in den Tracker ein."
+  - question: "Welche Exporte kann ich hineinziehen?"
+    answer: "Den CSV-Export von Jira, Linear und Azure DevOps und die tabulatorgetrennten View-Daten von GitHub Projects, als CSV- oder TSV-Datei von höchstens 5 MB."
+  - question: "Wie viele Tickets passen in einen Raum?"
+    answer: "Die Warteschlange fasst 200 Themen, die warten oder gerade geschätzt werden."
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import post from '../../../data/posts/estimate-jira-tickets-with-planning-poker.json'
+
+export const fmt = createFormat({ locale: 'de' })
+export const { limits, linearCap } = post
+export const [jira, linear, github, azure] = post.trackers
+export const connects = [
+  "Jira, GitHub, Azure DevOps, Linear; schreibt zurück",
+  "Linear nativ, Jira über ein Plugin",
+  "Jira und Linear; schreibt zurück",
+]
+
+<Lead>
+  Du brauchst keine Integration, um Jira-Tickets mit Planning Poker zu schätzen. Füge die Ticketzeilen ein oder zieh den CSV-Export in einen Raum, schätzt im Team und kopiert die Werte aus der Zusammenfassung zurück. Eine Integration spart das Zurückschreiben, und bei einem wöchentlichen Refinement ist das einmal Kopieren und Einfügen.
+</Lead>
+
+## Die Tickets hereinholen
+
+Es gibt zwei Wege hinein, und keiner verbindet sich mit deinem Tracker. Füge ein Ticket pro Zeile ein. Eine Zeile, die mit einem Schlüssel wie `SHOP-123` beginnt, behält ihn als Referenz des Themas. Ein Link aus Jira, Linear, GitHub, GitLab oder Azure DevOps füllt auch Anbieter und Site. Der Raum liest den Text und stellt keine Anfrage.
+
+Oder zieh den Export des Trackers hinein. Der Raum findet jede Spalte an ihrer Überschrift und zeigt, was die Datei enthält, bevor er etwas hinzufügt. Die Datei endet auf <code>{limits.extensions[0]}</code> oder <code>{limits.extensions[1]}</code> und ist höchstens {limits.megabytes} MB groß. Eine eingefügte Liste passt für eine Handvoll Tickets, der Export für eine ganze Backlog-Ansicht.
+
+<SiteDataTable
+  label="Tracker-Exporte, die der Raum liest"
+  locale="de"
+  columns={[
+    { key: 'tracker', label: "Tracker", rowHeader: true },
+    { key: 'menu', label: "Export-Eintrag" },
+    { key: 'columns', label: "Spalten, die der Raum liest", wrap: true },
+  ]}
+  rows={post.trackers.map((row) => ({
+    tracker: row.tracker,
+    menu: { value: row.menu, href: row.help },
+    columns: row.columns,
+  }))}
+/>
+
+<Figure caption="Drei eingefügte Zeilen: zwei Schlüssel und ein Jira-Link.">
+  <pre>
+    <code>{post.paste.lines.join('\n')}</code>
+  </pre>
+</Figure>
+
+Linear begrenzt seinen Export auf {fmt.number(linearCap.members)} Issues für Mitglieder und {fmt.number(linearCap.admins)} für Admins. Die Warteschlange fasst {limits.topics} Themen, filtere den Export also zuerst auf das Refinement.
+
+## Gemeinsam schätzen
+
+Führe die Runde wie immer: Raum öffnen, Link teilen, alle wählen eine Karte, dann aufdecken. Jedes Ticket ist ein Thema in der Warteschlange, und **Nächstes Thema** holt das nächste wartende. Gehen die Karten auseinander, erklären die niedrigste und die höchste Stimme, bevor sich jemand bewegt. Der [Leitfaden zum Schätzen aus der Ferne](/guides/remote-estimation) behandelt die Sitzung per Call.
+
+Der Tracker behält das Ticket, der Raum das Gespräch darüber. Eine 3 neben einer 13 heißt meist, dass sich zwei Leute verschiedene Arbeit vorstellen, und das herauszufinden ist der Sinn der Runde. Legt den Endwert am Thema fest, sobald das Team sich einig ist, und macht mit dem nächsten Ticket weiter.
+
+<SiteCallout tone="neutral">
+  Ticketschlüssel und Link bleiben die ganze Runde am Thema, niemand stimmt also über einen nackten Titel ab. Alle sehen, zu welchem Ticket die Zahl gehört.
+</SiteCallout>
+
+<Figure caption="Die Warteschlange.">
+  <img
+    src="/docs/img/topics.webp"
+    alt="Fünf Themen: eines mit 5 erledigt, eines übersprungen, eines wird geschätzt, zwei warten"
+    width="384"
+    height="372"
+    loading="lazy"
+  />
+</Figure>
+
+## Die Werte zurückkopieren
+
+Die [Zusammenfassung](/docs/summary) listet jedes Thema mit Endwert, Streuung, Runden und Zeit. **Als Markdown kopieren** legt eine Tabelle in die Zwischenablage. **Als CSV exportieren** speichert eine Datei, benannt nach Raum und Tag. **Zusammenfassung aktualisieren** liest sie nach einer späten Änderung neu.
+
+<Figure caption="Das Markdown, das die Zusammenfassung kopiert, für drei Themen.">
+  <pre>
+    <code>{post.summary.lines.join('\n')}</code>
+  </pre>
+</Figure>
+
+Füge die Tabelle als Kommentar ins Sprint-Ticket ein oder öffne die CSV und kopiere `final_value` neben deine Tickets. Der Export listet den Titel jedes Themas und bei einem eingefügten Link auch den Link. Den Schlüssel lässt er weg, behalte also Titel, nach denen du in Jira suchen kannst. Ein Thema ohne Endwert steht als offen.
+
+Die CSV öffnet sich in einer Tabellenkalkulation, wo sich eine Spalte mit Endwerten in einem Zug einfügen lässt. Schreib neben jede Zahl im Kommentar den Grund, etwa „8: der Export-Job ist neu“. Das nächste Refinement beginnt bei eurem Zweifel.
+
+## Wann du Zurückschreiben brauchst
+
+Zurückschreiben ist das eine, was diesem Weg fehlt. Ein Team, das hunderte Tickets pro Sprint schätzt oder ein Feld ohne Handarbeit synchron halten muss, ist mit einem Tool besser dran, das zurückschreibt. Zieh die Grenze beim Kopieren selbst: Solange das Einfügen der Werte eines Refinements weniger Zeit kostet als die Runde, ist die Integration nur ein weiteres Ding zum Pflegen. Vierhundert Werte pro Sprint, per Skript geprüft, sind ein Job für Software. Die Seiten unten nennen, womit sich jedes Tool verbindet.
+
+<SiteCallout tone="warn" title="Was v9 fehlt">
+  v9, die Version, die dieser Beitrag beschreibt, hat keine Verbindung zu einem Tracker und schreibt nichts zurück. Der Raum liest, was du einfügst oder hineinziehst, und schreibt nichts zurück.
+</SiteCallout>
+
+<SiteDataTable
+  label="Tools mit Tracker-Anbindung"
+  locale="de"
+  columns={[
+    { key: 'tool', label: "Tool", rowHeader: true },
+    { key: 'connects', label: "Tracker-Anbindung", wrap: true },
+    { key: 'page', label: "Vergleich" },
+  ]}
+  rows={post.tools.map((row, at) => ({
+    tool: row.tool,
+    connects: connects[at],
+    page: { value: 'vs ' + row.tool, href: row.page },
+  }))}
+/>
+
+Jede Seite sagt, wo das Tool vorn liegt. Für den anderen Weg [öffne einen Raum](/room/new) und füge die Tickets deines nächsten Refinements ein.

@@ -1,22 +1,22 @@
 ---
-title: "Story Points schätzen oder in Stunden? Aufwandsschätzung"
-description: "Backlog in Story Points schätzen, Termine und Abrechnung in Stunden, nie mit festem Faktor umrechnen. Warum, und was du stattdessen tust."
+title: "Story Points oder Stunden?"
+description: "Backlog in Story Points schätzen, Festtermine und Abrechenbares in Stunden, und nie mit festem Faktor umrechnen. Warum, und was du stattdessen tust."
 published: 2026-12-09
 figure: result
 updated: 2026-12-22
 draft: false
 questions:
-  - question: Lassen sich Story Points in Stunden umrechnen?
-    answer: "Nicht mit festem Faktor. Mountain Goat Software rät davon ab, weil die Schätzung dann an der Person hängt. Für einen Termin teilst du die offenen Punkte durch die Punkte pro Sprint."
-  - question: Verlangt Scrum Story Points?
-    answer: "Nein. Der Scrum Guide von 2020 erwähnt sie nicht. Es schätzen die Entwickler, die die Arbeit machen, die Einheit wählt das Team."
-  - question: Können zwei Teams ihre Velocity vergleichen?
-    answer: "Nein. Jedes Team eicht seine Skala selbst, eine 5 hier ist keine 5 dort. Velocity sagt nur etwas über das eigene Team."
-  - question: Kann man im Raum in Stunden schätzen?
-    answer: "Ja. Lege einen eigenen Kartensatz mit euren Stundenwerten an. Jede Karte ist eine Zahl oder ein Kurzname mit Zahl, etwa 1d=8."
+  - question: "Lassen sich Story Points in Stunden umrechnen?"
+    answer: "Nicht mit festem Faktor, denn dann hängt die Schätzung wieder an der Person, die die Arbeit macht. Für einen Termin teilst du die offenen Punkte durch die Punkte, die das Team pro Sprint schafft."
+  - question: "Verlangt Scrum Story Points?"
+    answer: "Nein. Der Scrum Guide von 2020 erwähnt sie nicht. Er sagt, dass die Entwickler, die die Arbeit machen werden, für die Größenschätzung verantwortlich sind, und überlässt die Einheit dem Team."
+  - question: "Können zwei Teams ihre Velocity vergleichen?"
+    answer: "Nein. Jedes Team eicht seine Skala selbst, eine 5 in einem Team ist also keine 5 in einem anderen. Die Velocity eines Teams sagt nur etwas über dieses Team."
+  - question: "Kann man im Raum in Stunden schätzen?"
+    answer: "Ja. Lege einen eigenen Kartensatz mit den Stundenwerten deines Teams an. Jede Karte ist eine Zahl oder ein Kurzname mit Zahl, etwa 1d=8."
 ---
 
-[Story Points](/glossary/story-points) oder Stunden? Schätze Backlog und Sprints in Story Points. Nimm Stunden, wo Geld oder ein Termin dranhängt: eine abrechenbare Aufgabe, ein Festpreisangebot, ein Launch. Rechne nie mit festem Faktor um.
+[Story Points](/glossary/story-points) oder Stunden? Schätze das Backlog in Story Points. Nimm Stunden für eine Aufgabe, die eine Person diese Woche erledigt, und überall dort, wo Geld oder ein fester Termin dranhängt. Rechne nie mit festem Faktor um.
 
 ## Der Unterschied
 
@@ -24,73 +24,70 @@ questions:
 |-|-|-|
 | Die Frage | Wie groß ist das im Vergleich zu dem? | Wie lange dauert das? |
 | Hängt ab von | Der gemeinsamen Skala des Teams | Der Person, die die Arbeit macht |
-| Meetings und Unterbrechungen | Gehen mit der Zeit in die [Velocity](/glossary/velocity) ein | Fehlen oft |
-| Passt zu | [Sprint Planning](/glossary/sprint-planning) und Backlog-Reihenfolge | Festen Terminen, Budgets, abrechenbarer Arbeit |
+| Unterbrechungen | Gehen mit der Zeit in die [Velocity](/glossary/velocity) ein | Fehlen oft |
+| Passt zu | [Sprint Planning](/glossary/sprint-planning) und Backlog-Reihenfolge | Terminen, Budgets, abrechenbarer Arbeit |
 
-Nach dem [Vergleich von Atlassian](https://www.atlassian.com/agile/project-management/estimation).
+Die Tabelle folgt dem [Vergleich von Atlassian](https://www.atlassian.com/agile/project-management/estimation).
 
-## Ein Story Point ist Aufwand, keine Uhr
+## Punkte sind eine gemeinsame Größe
 
-Mountain Goat Software definiert Story Points als Einheit für den Gesamtaufwand eines Backlog-Eintrags: Menge, Komplexität und Risiko oder Unsicherheit ([Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/what-are-story-points)).
+Ein Story Point steht für den Aufwand, einen Backlog-Eintrag fertigzustellen: die Menge an Arbeit, ihre Komplexität und das Risiko darin ([Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/what-are-story-points)). Aufwand braucht trotzdem Zeit. Nur ist ein Punkt keine feste Stundenzahl. Allein die Verhältnisse zählen: Eine 2 ist doppelt so viel Aufwand wie eine 1, egal wer sie übernimmt.
 
-Punkte sind nicht von Zeit losgelöst. Laut derselben Seite ist Aufwand eine Frage der Zeit: wie lange etwas dauert. Ein Punkt ist nur keine *feste* Stundenzahl. Nur die Verhältnisse zählen: Eine 2 ist doppelt so viel Aufwand wie eine 1, egal wer sie übernimmt.
+Nimm zwei erfundene Entwickler, die drei Storys schätzen. Der neuere braucht für jede mehr Stunden.
 
-Das macht das Gespräch möglich. Eine erfahrene Entwicklerin und ein Neuling streiten ewig über Stunden, weil sie unterschiedlich lange brauchen. Dass eine Aufgabe etwa doppelt so groß ist wie das bekannte Login-Formular, darauf einigen sie sich trotzdem.
+| Story | Ana, Stunden | Ben, Stunden | Team, Punkte |
+|-|-|-|-|
+| Login-Formular | 4 | 10 | 1 |
+| Passwort zurücksetzen | 8 | 20 | 2 |
+| Single Sign-on | 20 | 50 | 5 |
 
-## Warum ein Umrechnungsfaktor es kaputtmacht
+Ihre Stunden stimmen nie überein. Ihre Rangfolge schon: Das Zurücksetzen ist doppelt so groß wie das Login-Formular, Single Sign-on fünfmal so groß. Über diese Rangfolge kann ein Team abstimmen.
 
-„Ein Punkt sind acht Stunden“ klingt harmlos und bequem. Mountain Goat Software nennt es einen Fehler: Bei schnellen Entwicklern kann ein Punkt 2 Stunden sein, bei Junioren 8 und im ganzen Team 3,2 ([Mountain Goat Software](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)). Sobald ein Punkt eine Stundenzahl ist, hängt die Schätzung wieder an der Person, und Punkte sind nur Stunden mit zusätzlichem Runden.
+Genauer sind Punkte nicht. In einem Experiment von 2022 wurden 102 professionelle Entwickler zufällig eingeteilt, dieselben Aufgaben in Punkten oder in Arbeitsstunden zu schätzen. Die Punkte waren ungenauer und dauerten länger ([Jørgensen und Escott](https://dl.acm.org/doi/abs/10.1016/j.infsof.2021.106782)). Ihr Nutzen: Das Team kann sich gemeinsam auf eine Größe festlegen.
 
-Zudem verleitet es zu Rechnungen, die die Zahlen nicht tragen. Eine Führungskraft addiert Punkte, multipliziert mit dem Faktor und schreibt ein Datum in einen Plan. Zwischen Punkten und Stunden liegt eine Streuung von Werten, kein einzelner Faktor.
+## Stunden gehören in die Story
 
-## Scrum verlangt keines von beiden
+Ist eine Story bemessen, kann die Person, die sie übernimmt, sie in Aufgaben teilen und diese für die Woche in Stunden planen. Der Plan prüft, ob die Story in den Sprint passt. Niemand summiert ihn zu einer Story-Summe oder teilt ihn in Punkte. Ergeben die Aufgaben zwei Wochen, ist die Story zu groß.
 
-Der [Scrum Guide](https://scrumguides.org/scrum-guide.html) erwähnt Story Points nicht. Die Größen schätzen laut ihm die Entwickler, die die Arbeit erledigen. Im Sprint Planning werden laut ihm auch Einträge in Arbeit von höchstens einem Tag zerlegt. Das plant die Arbeit, legt aber keine Einheit fürs Backlog fest.
+## Warum ein Umrechnungsfaktor nicht trägt
 
-## Wann Stunden die bessere Einheit sind
+„Ein Punkt sind acht Stunden“ klingt harmlos. Für schnelle Entwickler kann ein Punkt 2 Stunden sein, für Junioren 8 ([Don't equate story points to hours](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)). Ein fester Faktor macht die Schätzung wieder von der Person abhängig, und eine Führungskraft rechnet daraus ein Datum.
+
+## Termine kommen aus eurer Historie
+
+Aus Punkten wird ein Datum durch die Velocity, die Punkte, die ein Team pro Sprint schafft. Teile den Rest durch deinen schnellsten und deinen langsamsten Sprint der letzten Zeit und nenne beide Werte. In einem erfundenen Beispiel sind 120 Punkte offen und die Sprints schafften 17 bis 23, die Antwort ist also sechs bis acht Sprints. Meetings und Unterbrechungen stecken schon in dieser Zahl.
+
+Die Prognose ruht auf eurer Historie, nicht auf der Einheit. Eine Studie über 55 Projekte fand, dass gezählte Storys etwa so gut vorhersagen wie summierte Punkte, beides mit großer Unsicherheit ([Little und Verhoef](https://toddlittleweb.com/Papers/Estimates%20or%20NoEstimates%20HICSS%202016-06-15.pdf)). Ändern sich die Leute oder die Referenz-Storys, miss neu.
+
+## Wann du Stunden nimmst
 
 - **Jemand bezahlt pro Stunde.** Wer nach Zeit abgerechnet wird, will Zeit.
-- **Der Termin steht fest.** Atlassian nennt Budgets, Kundenverträge und Launches mit festem Datum als Fälle für Zeitschätzungen, auf anderer Ebene als die Sprints ([Atlassian](https://www.atlassian.com/agile/project-management/estimation)).
-- **Eine Person macht die Arbeit.** Punkte überbrücken unterschiedliches Tempo. Bei nur einem Entwickler gibt es nichts zu überbrücken.
+- **Der Termin steht fest.** Budgets, Kundenverträge und feste Launches verlangen meist Zeitschätzungen, auf einer anderen Ebene als die Sprint-Schätzung ([Atlassian](https://www.atlassian.com/agile/project-management/estimation)).
+- **Eine Person macht die Arbeit.** Punkte überbrücken unterschiedliches Tempo, und hier gibt es nichts zu überbrücken.
 
-Dauert fast jeder Eintrag unter einem Tag, lass die Schätzung weg und zähle die fertigen Einträge pro Woche.
+Dauert fast jede Story unter einem Tag, lass die Schätzung weg und zähle, was ihr pro Woche fertigstellt. Scrum verlangt auch keine Punkte: Der [Scrum Guide](https://scrumguides.org/scrum-guide.html) überlässt die Einheit den Entwicklern, die die Arbeit machen.
 
-## Von Punkten zu einem Termin
+## Von Stunden auf Punkte umsteigen
 
-Stunden locken, weil sie wie ein Datum aussehen. Punkte liefern eins über die Velocity: die Punkte, die ein Team pro Sprint schafft.
-
-Beispiel: 120 Punkte sind offen, die letzten drei Sprints schafften 28, 34 und 31. Im Schnitt 31, also etwa vier Sprints. Ehrlich ist eine Spanne: 3,5 Sprints beim besten und 4,3 beim schlechtesten Tempo, also „vier bis fünf“. Meetings und Unterbrechungen stecken schon in der Velocity.
-
-Das geht nur bei stabiler Skala. Ändern sich Leute oder Referenz-Storys, miss neu, ehe du einen Termin nennst.
-
-## Der Einwand, den man hören sollte
-
-Ron Jeffries schreibt, er habe die Story Points vielleicht erfunden, und falls ja, tue es ihm heute leid. In XP schätzten Teams Storys erst in Zeit, dann in „idealen Tagen“, etwa drei echte Tage je Stück, und nannten diese dann Punkte. Er beklagt ihren Missbrauch: Mit ihnen vorherzusagen, „wann wir fertig sind“, ist bestenfalls schwach, und Teams nach Velocity zu vergleichen schädlich. Sein Rat: Lasst Schätzungen weg, die dem Team nichts nützen ([Ron Jeffries](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)).
-
-Der Test: Hat ein Punktwert je eine Entscheidung geändert, behaltet die Punkte. Wenn nicht, ist die Einheit nicht euer Problem.
-
-## Ein Team von Stunden auf Punkte umstellen
-
-1. Wählt zwei oder drei fertige Storys, die alle kennen. Die kleine ist eine 2, die große eine 8.
-2. Schätzt neue Storys gegen diese, nicht gegen die Uhr. Die Frage ist: „Größer als das Login-Formular?“
+1. Wählt zwei oder drei fertige Storys, an die sich alle erinnern. Die kleine ist eine 2, die große eine 8.
+2. Schätzt neue Storys gegen diese, nicht gegen die Uhr.
 3. Veröffentlicht keine Umrechnungstabelle. Sie wird benutzt.
 4. Messt die Velocity über ein paar Sprints, bevor ihr damit etwas versprecht.
-5. Lasst Stunden, wo sie hingehören: Verträge, Abrechnung, Launch-Plan.
 
-## In Free Planning Poker
+Ron Jeffries, der die Story Points vielleicht erfunden hat, rät, Schätzungen wegzulassen, die einem Team nichts bringen ([Story points revisited](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)). Nimm das als Test: Nenne eine Entscheidung, die sich wegen eines Punktwerts geändert hat. Gelingt dir das nicht, ist die Einheit nicht dein Problem.
 
-Standard ist Fibonacci, daneben gibt es modifizierte Fibonacci, T-Shirt-Größen und Zweierpotenzen. Schätzt dein Team in Stunden, lege einen eigenen Kartensatz an, etwa `1 2 4 8 16 24 40`. Er fasst bis zu 20 Karten, jede eine Zahl oder ein Kurzname mit Zahl.
+## Im Raum
 
-Jede Karte hat eine Zahl, doch den Abstand zweier Stimmen misst der Raum in Positionen des Kartensatzes. Einigkeit und fast Einigkeit funktionieren mit Stunden, Punkten oder Größen gleich.
-
-Der Raum berechnet keine Velocity und rechnet keine Einheiten um. Am Ende listet die Zusammenfassung jedes Thema mit Endwert, zum Kopieren als Markdown oder Exportieren als CSV in deinen Tracker.
+Fibonacci ist der Standard-Kartensatz. Ein Team, das in Stunden schätzt, kann einen eigenen anlegen, etwa `1 2 4 8 16 24 40`, mit bis zu 20 Karten. Der Raum berechnet keine Velocity und rechnet keine Einheiten um. Seine Zusammenfassung listet jedes Thema mit Endwert, zum Kopieren als Markdown oder Exportieren als CSV.
 
 ## Quellen
 
-Gelesen am 2026-12-09.
+Gelesen am 2026-12-22.
 
 - [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)
 - [Mountain Goat Software: What are story points?](https://www.mountaingoatsoftware.com/blog/what-are-story-points)
 - [Mountain Goat Software: Don't equate story points to hours](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)
+- [Jørgensen and Escott: Relative estimates of software development effort (2022)](https://dl.acm.org/doi/abs/10.1016/j.infsof.2021.106782)
+- [Little and Verhoef: To estimate or #NoEstimates (HICSS 2016)](https://toddlittleweb.com/Papers/Estimates%20or%20NoEstimates%20HICSS%202016-06-15.pdf)
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
 - [Ron Jeffries: Story points revisited](https://ronjeffries.com/articles/019-01ff/story-points/Index.html)

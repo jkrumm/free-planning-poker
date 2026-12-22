@@ -1,0 +1,136 @@
+---
+title: "Comment estimer une story incomprise"
+description: "Pas encore : un nombre fait paraître prête une story floue. Nommez l’inconnu, découpez-la ou faites un spike, puis votez sur ce que vous avez appris."
+published: 2026-12-19
+updated: 2026-12-22
+figure: split
+questions:
+  - question: "La carte ? n’est-elle pas un moyen d’esquiver l’estimation ?"
+    answer: "Seulement si rien ne la suit. La carte ouvre une question à laquelle quelqu’un répond, et le vote revient une fois la réponse donnée."
+  - question: "Peut-on mettre un spike dans le sprint ?"
+    answer: "Oui, comme un budget d’heures avec une question et un livrable. Il ne porte pas de story points et se termine par une décision, pas par du code livré."
+  - question: "Et si le product owner veut un nombre aujourd’hui ?"
+    answer: "Donnez une taille approximative et dites sa marge. Ne la laissez pas tenir lieu de clarté quand la story arrive au prochain sprint."
+  - question: "Faut-il un spike pour chaque story floue ?"
+    answer: "Non. Mountain Goat Software cite l’abus comme une erreur courante : un spike retarde la valeur, gardez-le pour une incertitude excessive."
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import ArticleShot from '../../../components/article-shot.astro'
+import post from '../../../data/posts/how-to-estimate-a-story-you-do-not-understand.json'
+
+export const fmt = createFormat({ locale: 'fr' })
+export const { low, high } = post.rough.cone
+export const cardNames = ["Une carte ?","Une très grosse carte","Des cartes très écartées"]
+export const cardSays = ["Je ne comprends pas assez pour estimer.","Trop grosse pour être estimée utilement pour l’instant.","L’équipe vote peut-être sur des stories différentes."]
+export const cardNext = ["Demandez ce qui manque. Si cela reste ouvert, notez la question et laissez la story sans estimation.","Découpez-la, faites un spike ou attendez que le product owner ait précisé le périmètre.","Renvoyez-la et découpez par cause ou par périmètre."]
+export const unknowns = ["L’objectif, le périmètre ou les hypothèses","Ce que « terminé » veut dire","Le périmètre : il cache plusieurs résultats","La cause ou la taille : personne n’a fait cela"]
+export const unknownFix = ["Demandez au product owner de trancher, ou affinez la story.","Demandez ce qui doit être vrai pour que la story compte comme finie, et écrivez-le.","Découpez-la en tranches verticales.","Faites un spike limité dans le temps, puis estimez la vraie story."]
+export const spikeLabels = ["Une question","Une horloge","Un livrable"]
+export const spikeTexts = ["La seule chose que l’équipe ignore. Sans question, c’est une story non estimée avec des étapes en plus.","Un nombre d’heures fixe. Quand il est écoulé, quelqu’un décide, et la décision peut être d’ajouter des heures.","Du savoir : une note, un prototype, une recommandation ou une mesure. Pas la fonctionnalité livrée."]
+export const roughWhen = ["Ordonner une feuille de route ou un backlog","Travail du prochain sprint","Incertitude ordinaire du quotidien"]
+export const roughFine = ["Un grand nombre approximatif suffit.","Clarifiez d’abord la story ; un nombre approximatif ne le remplace pas.","Votez et continuez. Le spike est réservé à l’incertitude extrême."]
+
+<Lead>
+  Ne l’estimez pas encore. Un nombre fait paraître prête une story floue, et le plan la traite comme prête. Nommez d’abord ce qu’on ignore, puis demandez, découpez ou faites un spike. Votez quand l’équipe imagine le même travail. Un tour de planning poker aide pour la première étape : la carte ? est aussi un vote.
+</Lead>
+
+## Pourquoi un nombre nuit ici
+
+Mountain Goat Software le dit en une ligne : un nombre peut faire paraître une story floue plus prête qu’elle ne l’est. Un 5 au tableau est additionné dans le sprint, et le doute qui accompagnait la supposition ne voyage pas avec lui. Deux semaines plus tard, personne ne se souvient que le 5 voulait dire « probablement, si l’API se tient bien ».
+
+La réponse honnête à une story que vous ne comprenez pas est une carte qui le dit. Un tour vous donne trois signaux, et chacun nomme l’étape suivante.
+
+<SiteDataTable
+  label="Ce que dit une carte inhabituelle dans un tour"
+  locale="fr"
+  columns={[
+    { key: 'card', label: "Carte", rowHeader: true },
+    { key: 'says', label: "Elle dit", wrap: true },
+    { key: 'next', label: "Étape suivante", wrap: true },
+  ]}
+  rows={post.cards.map((row, at) => ({
+    card: { value: cardNames[at], href: row.url },
+    says: cardSays[at],
+    next: cardNext[at],
+  }))}
+/>
+
+## Nommez l’inconnu
+
+Toutes les lacunes n’appellent pas le même remède : demandez à voix haute laquelle vous avez, avant le second vote. La réponse décide qui agit ensuite : le product owner, l’équipe ou un développeur avec une horloge. Posez-le simplement : la lacune porte-t-elle sur ce que nous voulons, sur la façon de le construire ou sur sa taille ?
+
+Plus de détails y remédient rarement. Le verdict de TeamRetro est net : vous obtenez un ticket plus long, pas une estimation plus précise. C’est le découpage qui fait le travail. Si personne ne sait comment faire, isolez un spike. Si le périmètre est trop large, taillez des tranches verticales. Une story qui cache plusieurs résultats en est plusieurs, et vous pouvez en dimensionner une aujourd’hui.
+
+<SiteDataTable
+  label="Ce qu’on ignore et quoi faire"
+  locale="fr"
+  columns={[
+    { key: 'unknown', label: "Ce qu’on ignore", rowHeader: true, wrap: true },
+    { key: 'fix', label: "Quoi faire", wrap: true },
+  ]}
+  rows={post.unknowns.map((row, at) => ({
+    unknown: { value: unknowns[at], href: row.url },
+    fix: unknownFix[at],
+  }))}
+/>
+
+## Donnez une horloge au spike
+
+Un spike est une recherche à budget fixe. L’équipe choisit une question et un nombre d’heures. Le but est d’estimer honnêtement la vraie story ensuite. Un spike est une plage de temps, pas une story : son nombre est un budget, pas une prévision.
+
+TeamRetro cite les deux signes d’un faux spike : aucune question précise, ou un livrable du type « la fonctionnalité est construite ». Mike Cohn ajoute la limite : les spikes servent à l’incertitude excessive, jamais à l’ordinaire, et jamais à supprimer toute incertitude. Quand l’horloge s’arrête, notez ce que vous avez appris et ce qui reste ouvert. La story revient alors au tour suivant, avec de quoi voter.
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.spike.rows.map((row, at) => (
+      <li key={row.label}>
+        <a href={row.url}>{spikeLabels[at]}</a> : {spikeTexts[at]}
+      </li>
+    ))}
+  </ul>
+</SiteCallout>
+
+## Puis votez sur ce que vous savez
+
+Une fois la question répondue, votez sur la vraie story. Si les cartes restent très écartées, deux personnes imaginent peut-être un travail différent. Laissez les votes le plus bas et le plus haut dire ce qu’ils voient, puis revotez. Cette conversation vaut plus que n’importe quelle formule, et plus qu’un nombre auquel l’équipe ne croit pas. N’attendez pas de retrouver l’ancien nombre. Un 13 qui tombe à 5 peut vouloir dire que l’inconnu était le coût. Notez-le.
+
+Menez-le comme n’importe quel tour : cartes face cachée, révélation ensemble. [Ouvrez une salle](/room/new) avec la prochaine story que personne ne sait dimensionner d’un coup d’œil. Une story toujours floue reste de côté, avec sa question écrite à côté.
+
+<Figure caption="Un tour divisé, tel que la salle l’affiche.">
+  <ArticleShot id="split" />
+</Figure>
+
+## Quand un nombre approximatif suffit
+
+Voici l’argument contre l’attente. Un product owner qui ordonne une feuille de route a besoin de tailles avant que quoi que ce soit soit clair, et Mountain Goat Software admet pour cela de grands nombres approximatifs. Il demande seulement qu’un nombre approximatif ne tienne pas lieu de clarté pour le travail proche.
+
+Surveillez aussi la marge. McConnell écrit qu’une première estimation peut se tromper d’un facteur {fmt.number(high)} dans les deux sens : de {fmt.number(low)}x à {fmt.number(high)}x. Il y voit le meilleur cas pour des estimateurs aguerris. Le cône ne se resserre que lorsque des décisions éliminent de la variabilité, pas avec les jours qui passent. Donnez donc une fourchette et dites sa largeur.
+
+<SiteDataTable
+  label="Quand un nombre approximatif suffit"
+  locale="fr"
+  columns={[
+    { key: 'when', label: "Quand", rowHeader: true, wrap: true },
+    { key: 'fine', label: "Quoi faire", wrap: true },
+  ]}
+  rows={post.rough.rows.map((row, at) => ({
+    when: { value: roughWhen[at], href: row.url },
+    fine: roughFine[at],
+  }))}
+/>
+
+## Sources
+
+Lues le {post.read}. Le cône de McConnell décrit des projets entiers, pas des stories isolées : prenez-le comme un avertissement sur la marge, pas comme un facteur de conversion.
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.sources.map((row) => (
+      <li key={row.url}>
+        <a href={row.url}>{row.label}</a>
+      </li>
+    ))}
+  </ul>
+</SiteCallout>

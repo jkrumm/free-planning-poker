@@ -1,0 +1,119 @@
+---
+title: "Cómo estimar tickets de Jira con planning poker"
+description: "Pega los tickets o suelta el CSV en una sala, estimad en equipo y copiad los valores de vuelta: una integración solo ahorra la escritura de vuelta."
+published: 2026-12-16
+updated: 2026-12-22
+figure: voting
+questions:
+  - question: "¿Escribe la estimación de vuelta en Jira?"
+    answer: "No. Copia el resumen como Markdown o expórtalo como CSV y pon tú los valores en el gestor de tickets."
+  - question: "¿Qué exportaciones puedo soltar?"
+    answer: "La exportación CSV de Jira, Linear y Azure DevOps, y los datos de vista separados por tabuladores de GitHub Projects, como archivo CSV o TSV de 5 MB como máximo."
+  - question: "¿Cuántos tickets caben en una sala?"
+    answer: "La cola admite 200 temas en espera o en estimación."
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import post from '../../../data/posts/estimate-jira-tickets-with-planning-poker.json'
+
+export const fmt = createFormat({ locale: 'es' })
+export const { limits, linearCap } = post
+export const [jira, linear, github, azure] = post.trackers
+export const connects = [
+  "Jira, GitHub, Azure DevOps, Linear; sincroniza de vuelta",
+  "Linear de forma nativa, Jira mediante un plugin",
+  "Jira y Linear; envía de vuelta",
+]
+
+<Lead>
+  No necesitas una integración para estimar tickets de Jira con planning poker. Pega las líneas de los tickets o suelta la exportación CSV en una sala, estimad en equipo y copiad los valores desde el resumen. Lo que añade una integración es escribir de vuelta, y para un refinamiento semanal eso es copiar una vez y pegar una vez.
+</Lead>
+
+## Trae los tickets
+
+Hay dos formas de entrar, y ninguna se conecta a tu gestor. Pega un ticket por línea. Una línea que empieza con una clave como `SHOP-123` la guarda como referencia del tema. Un enlace de Jira, Linear, GitHub, GitLab o Azure DevOps rellena además el proveedor y el sitio. La sala lee el texto y no hace ninguna petición.
+
+O suelta la exportación del gestor. La sala encuentra cada columna por su cabecera y muestra lo que contiene el archivo antes de añadir nada. El archivo termina en <code>{limits.extensions[0]}</code> o <code>{limits.extensions[1]}</code> y ocupa como máximo {limits.megabytes} MB. Una lista pegada va bien para unos pocos tickets; la exportación, para una vista entera del backlog.
+
+<SiteDataTable
+  label="Exportaciones de gestores que lee la sala"
+  locale="es"
+  columns={[
+    { key: 'tracker', label: "Gestor", rowHeader: true },
+    { key: 'menu', label: "Opción de exportar" },
+    { key: 'columns', label: "Columnas que lee la sala", wrap: true },
+  ]}
+  rows={post.trackers.map((row) => ({
+    tracker: row.tracker,
+    menu: { value: row.menu, href: row.help },
+    columns: row.columns,
+  }))}
+/>
+
+<Figure caption="Tres líneas pegadas: dos claves y un enlace de Jira.">
+  <pre>
+    <code>{post.paste.lines.join('\n')}</code>
+  </pre>
+</Figure>
+
+Linear limita su exportación a {fmt.number(linearCap.members)} incidencias para miembros y {fmt.number(linearCap.admins)} para administradores. La cola admite {limits.topics} temas, así que filtra antes la exportación al refinamiento.
+
+## Estimadlos juntos
+
+Haz la ronda como siempre: abre la sala, comparte el enlace, todos eligen carta y después se revela. Cada ticket es un tema de la cola, y **Siguiente tema** toma el siguiente en espera. Cuando las cartas se separan, el voto más bajo y el más alto explican antes de que nadie cambie. La [guía de estimación en remoto](/guides/remote-estimation) trata cómo llevar la sesión en una llamada.
+
+El gestor guarda el ticket y la sala guarda la conversación sobre él. Un 3 junto a un 13 suele significar que dos personas imaginan un trabajo distinto, y descubrirlo es el objetivo de la ronda. Fija el valor final del tema cuando el equipo esté de acuerdo y pasa al siguiente ticket.
+
+<SiteCallout tone="neutral">
+  La clave y el enlace del ticket permanecen en el tema durante la ronda, así que nadie vota sobre un título suelto. Todos ven a qué ticket pertenece el número.
+</SiteCallout>
+
+<Figure caption="La cola.">
+  <img
+    src="/docs/img/topics.webp"
+    alt="Cinco temas: uno cerrado en 5, uno omitido, uno en estimación y dos en espera"
+    width="384"
+    height="372"
+    loading="lazy"
+  />
+</Figure>
+
+## Copia los valores de vuelta
+
+El [resumen](/docs/summary) lista cada tema con su valor final, la dispersión, las rondas y el tiempo. **Copiar como Markdown** deja una tabla en el portapapeles. **Exportar CSV** guarda un archivo con el nombre de la sala y el día. **Actualizar resumen** vuelve a leerlo tras un cambio tardío.
+
+<Figure caption="El Markdown que copia el resumen, para tres temas.">
+  <pre>
+    <code>{post.summary.lines.join('\n')}</code>
+  </pre>
+</Figure>
+
+Pega la tabla como comentario en el ticket del sprint, o abre el CSV y copia `final_value` junto a tus tickets. La exportación lista el título de cada tema y, si se pegó un enlace, el enlace. Deja fuera la clave, así que usa títulos que puedas buscar en Jira. Un tema sin valor final aparece como abierto.
+
+El CSV se abre en una hoja de cálculo, donde una columna de valores finales se pega de una vez. Añade en tu comentario el motivo junto a cada número, por ejemplo «8: el trabajo de exportación es nuevo». El próximo refinamiento empieza por vuestra duda.
+
+## Cuándo necesitas escritura de vuelta
+
+La escritura de vuelta es lo único que le falta a este camino. Un equipo que estima cientos de tickets por sprint, o que debe mantener un campo sincronizado sin pasos humanos, está mejor con una herramienta que escriba de vuelta. Traza la línea en la propia copia: mientras pegar los valores de un refinamiento lleve menos tiempo que la ronda, la integración es una cosa más que mantener. Cuatrocientos valores por sprint, comprobados por un script, son trabajo para software. Las páginas de abajo dicen a qué se conecta cada una.
+
+<SiteCallout tone="warn" title="Lo que le falta a v9">
+  v9, la versión que describe este artículo, no tiene conexión con ningún gestor ni escritura de vuelta. La sala lee lo que pegas o sueltas y no escribe nada de vuelta.
+</SiteCallout>
+
+<SiteDataTable
+  label="Herramientas que se conectan a un gestor"
+  locale="es"
+  columns={[
+    { key: 'tool', label: "Herramienta", rowHeader: true },
+    { key: 'connects', label: "Conexión con el gestor", wrap: true },
+    { key: 'page', label: "Comparativa" },
+  ]}
+  rows={post.tools.map((row, at) => ({
+    tool: row.tool,
+    connects: connects[at],
+    page: { value: 'vs ' + row.tool, href: row.page },
+  }))}
+/>
+
+Cada página dice en qué va por delante esa herramienta. Para probar el otro camino, [abre una sala](/room/new) y pega los tickets de tu próximo refinamiento.

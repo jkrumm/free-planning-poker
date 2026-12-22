@@ -1,0 +1,123 @@
+---
+title: "Pourquoi estimer encore ?"
+description: "Une estimation vaut la conversation qu’elle impose, pas son nombre : un vote à l’aveugle par story, puis cinq minutes sur le plus grand écart."
+published: 2026-12-19
+updated: 2026-12-22
+figure: voting
+questions:
+  - question: "Une estimation ne devient-elle pas simplement une échéance ?"
+    answer: "Cela peut arriver, et c’est le tort que dénonce #NoEstimates. Gardez le nombre dans l’équipe, ne l’additionnez jamais pour en tirer une date et traitez le désaccord comme le résultat."
+  - question: "Pourquoi ne pas plutôt compter les tickets ?"
+    answer: "Pour une date, comptez-les : les études ci-dessus ont trouvé peu de différence. Un décompte ne montre pas que deux personnes imaginent un travail différent, et c’est à cela que sert un tour."
+  - question: "Et si le vote de la personne la plus expérimentée influence la salle ?"
+    answer: "C’est pour cela que les cartes restent face cachée. Chacun s’engage avant de voir un nombre, la première voix ne peut donc pas poser l’ancre."
+  - question: "Chaque story a-t-elle besoin d’un tour ?"
+    answer: "Non. Un travail faisable en un ou deux jours n’en a pas besoin. Consacrez les cinq minutes à une story que personne ne sait dimensionner d’un coup d’œil."
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import ArticleBars from '../../../components/article-bars.astro'
+import ArticleShot from '../../../components/article-shot.astro'
+import post from '../../../data/posts/why-still-estimate.json'
+
+export const fmt = createFormat({ locale: 'fr' })
+export const hours = (value) => `${fmt.number(value)} h`
+export const { countVersusPoints, correlation } = post.forecast
+export const [lowAnchor, noAnchor, highAnchor] = post.anchors.rows.map((row) => row.hours)
+export const barLabels = [
+  "Le client attend 50 heures, leur dit-on",
+  "On ne leur dit rien",
+  "Le client attend 1 000 heures, leur dit-on",
+]
+
+<Lead>
+  Une estimation vaut la conversation qu’elle impose, pas le nombre qu’elle produit. #NoEstimates a raison : un nombre transformé en promesse fait du tort. Il a tort de dire qu’une équipe doit cesser de demander qui voit quoi. Gardez la version la moins coûteuse : un vote à l’aveugle par story, puis cinq minutes sur le plus grand écart.
+</Lead>
+
+## Un nombre devient une promesse
+
+Ron Jeffries nomme le vrai risque. Dès qu’une équipe a des estimations, il est « almost impossible to resist turning these estimates into commitments », et cela nuit à la collaboration de l’équipe. Le nombre était une supposition faite au calme. Une échéance le traite comme un fait. Jeffries préférerait éviter complètement les estimations, parce qu’elles sont « implicated in the application of undue pressure ».
+
+Le Guide Scrum ne demande pas non plus de points. Il dit seulement que les développeurs qui font le travail sont responsables du dimensionnement, et l’engagement d’un sprint est son objectif, pas un total de story points. Le nombre est donc facultatif. Ce que vous perdez en supprimant le dimensionnement avec lui est une autre question, et c’est l’objet de la suite de cet article.
+
+<SiteDataTable
+  label="Ce que les critiques et le Guide Scrum disent des estimations"
+  locale="fr"
+  columns={[
+    { key: 'who', label: "Qui", rowHeader: true },
+    { key: 'said', label: "Ce qui est dit", wrap: true },
+  ]}
+  rows={post.quotes.map((row) => ({
+    who: { value: row.who, href: row.url },
+    said: row.said,
+  }))}
+/>
+
+## Compter les stories prévoit aussi
+
+Voici le meilleur argument contre les tours. Little et Verhoef ont comparé deux prévisions sur {countVersusPoints.projects} projets agiles : l’une à partir des stories terminées par itération, l’autre à partir des story points. La fourchette de prévision par décompte valait {fmt.number(countVersusPoints.ratio)} fois celle par points : compter était un peu meilleur, avec deux fourchettes larges. Tawosi et ses collègues ont trouvé que les points ne suivent que de loin le temps passé en cours : une corrélation moyenne de {fmt.number(correlation.spearman)} sur {correlation.projects} projets open source. Si vous voulez une date, comptez les stories terminées et passez le dimensionnement.
+
+Lisez les deux avec prudence. La première regardait en arrière, avec les totaux finaux de chaque projet : elle n’a pas testé une prévision faite avant la fin. La seconde mesure le temps écoulé, attentes comprises, pas l’effort. Aucune ne demande ce qu’un tour change à l’image que l’équipe a du travail. Une date demande un décompte. Une image commune demande une conversation.
+
+<SiteDataTable
+  label="Deux études derrière #NoEstimates"
+  locale="fr"
+  columns={[
+    { key: 'study', label: "Étude", rowHeader: true },
+    { key: 'found', label: "Résultat", wrap: true },
+    { key: 'limit', label: "Limite", wrap: true },
+  ]}
+  rows={[
+    {
+      study: { value: 'Little et Verhoef', href: countVersusPoints.url },
+      found: `Décomptes et points prévoient pareil sur ${countVersusPoints.projects} projets (rapport ${fmt.number(countVersusPoints.ratio)})`,
+      limit: "Rétrospective, à partir des totaux finaux",
+    },
+    {
+      study: { value: "Tawosi et autres", href: correlation.url },
+      found: `Points et temps sont corrélés à ${fmt.number(correlation.spearman)} sur ${fmt.number(correlation.issues)} tickets`,
+      limit: "Temps écoulé, projets open source",
+    },
+  ]}
+/>
+
+## Pourquoi les votes restent cachés
+
+Un nombre dit à voix haute attire les autres. Dans une expérience de Jørgensen et Sjøberg, {post.anchors.professionals} professionnels ont estimé la même spécification dans trois conditions. Ceux à qui l’on disait que le client attendait 50 heures ont donné une médiane de {fmt.number(lowAnchor)} heures. Sans indication, {fmt.number(noAnchor)}. Avec 1 000 heures, {fmt.number(highAnchor)}. On leur avait demandé d’ignorer l’indication. Dans un tour de planning poker, chaque carte reste face cachée jusqu’à ce que toutes soient posées : le 3 d’une personne expérimentée n’est pas sur la table pour attirer vers lui le 13 d’une nouvelle recrue. Cacher les cartes ne prend pas de temps en plus.
+
+Parler ne supprime pas le biais à lui seul. Les {post.anchors.teams.count} équipes d’étudiants de Mahnič et Hovelja sont devenues plus optimistes après discussion. Moløkken-Østvold et Haugen ont trouvé l’inverse dans un projet réel : les estimations par consensus étaient moins optimistes et plus justes qu’une combinaison mécanique des nombres des mêmes personnes. Traitez la discussion comme le produit et la moyenne comme un sous-produit.
+
+<Figure caption="Estimation médiane en heures d’une même spécification, selon l’indication que les professionnels avaient reçue et devaient ignorer.">
+  <ArticleBars
+    rows={post.anchors.rows.map((row, at) => ({
+      label: barLabels[at],
+      value: row.hours,
+      text: hours(row.hours),
+    }))}
+  />
+</Figure>
+
+## Cinq minutes sur le plus grand écart
+
+Faites un vote à l’aveugle par story et révélez ensemble. Si les cartes divergent, le vote le plus bas et le plus haut disent ce qu’ils imaginent, puis on revote. Notez sur quoi portait le désaccord : cette note est votre liste d’affinage. Un écart qui survit à deux tours désigne une story à découper, pas un nombre à débattre. Un 3 à côté d’un 13 sur une même story signifie souvent que deux personnes imaginent un travail différent. Apprenez-le maintenant, pas au quatrième jour du sprint.
+
+Passez le tour pour un travail faisable en un ou deux jours. Un décompte suffit là. Gardez le nombre dans l’équipe et ne l’additionnez jamais pour en faire une promesse. [Ouvrez une salle](/room/new) avec la prochaine story que personne ne sait dimensionner d’un coup d’œil.
+
+<Figure caption="Un tour divisé : écoutez d’abord la carte la plus basse et la plus haute.">
+  <ArticleShot id="split" />
+</Figure>
+
+## Sources
+
+Lues le {post.read}.
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.sources.map((row) => (
+      <li key={row.url}>
+        <a href={row.url}>{row.label}</a>
+      </li>
+    ))}
+  </ul>
+</SiteCallout>

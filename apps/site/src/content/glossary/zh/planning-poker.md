@@ -1,5 +1,6 @@
 ---
 title: "计划扑克"
+term: "计划扑克"
 description: "计划扑克是团队估算方法：每人私下选牌、同时亮牌，再讨论其中的差距。"
 published: 2026-11-22
 figure: split

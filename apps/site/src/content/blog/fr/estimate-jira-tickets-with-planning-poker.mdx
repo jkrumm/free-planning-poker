@@ -1,0 +1,119 @@
+---
+title: "Estimer des tickets Jira au planning poker"
+description: "Collez les tickets ou déposez le CSV dans une salle, estimez en équipe et recopiez les valeurs : une intégration n’ajoute que la réécriture."
+published: 2026-12-16
+updated: 2026-12-22
+figure: voting
+questions:
+  - question: "L’estimation est-elle réécrite dans Jira ?"
+    answer: "Non. Copiez le récapitulatif en Markdown ou exportez-le en CSV et reportez vous-même les valeurs dans l’outil de suivi."
+  - question: "Quels exports puis-je déposer ?"
+    answer: "L’export CSV de Jira, Linear et Azure DevOps, et les données de vue séparées par des tabulations de GitHub Projects, en fichier CSV ou TSV de 5 Mo au plus."
+  - question: "Combien de tickets tiennent dans une salle ?"
+    answer: "La file contient 200 sujets en attente ou en cours d’estimation."
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import post from '../../../data/posts/estimate-jira-tickets-with-planning-poker.json'
+
+export const fmt = createFormat({ locale: 'fr' })
+export const { limits, linearCap } = post
+export const [jira, linear, github, azure] = post.trackers
+export const connects = [
+  "Jira, GitHub, Azure DevOps, Linear ; réécrit",
+  "Linear en natif, Jira via un plugin",
+  "Jira et Linear ; renvoie les valeurs",
+]
+
+<Lead>
+  Pas besoin d’intégration pour estimer des tickets Jira au planning poker. Collez les lignes de tickets ou déposez l’export CSV dans une salle, estimez en équipe et recopiez les valeurs depuis le récapitulatif. Une intégration ajoute la réécriture, et pour un affinage hebdomadaire, cela fait un copier et un coller.
+</Lead>
+
+## Faire entrer les tickets
+
+Il y a deux entrées, et aucune ne se connecte à votre outil de suivi. Collez un ticket par ligne. Une ligne commençant par une clé comme `SHOP-123` la garde comme référence du sujet. Un lien Jira, Linear, GitHub, GitLab ou Azure DevOps renseigne aussi le fournisseur et le site. La salle lit le texte et ne fait aucune requête.
+
+Ou déposez l’export de l’outil. La salle trouve chaque colonne par son en-tête et montre le contenu du fichier avant d’ajouter quoi que ce soit. Le fichier se termine par <code>{limits.extensions[0]}</code> ou <code>{limits.extensions[1]}</code> et pèse au plus {limits.megabytes} Mo. Une liste collée convient pour quelques tickets ; l’export, pour toute une vue du backlog.
+
+<SiteDataTable
+  label="Les exports que la salle sait lire"
+  locale="fr"
+  columns={[
+    { key: 'tracker', label: "Outil", rowHeader: true },
+    { key: 'menu', label: "Entrée d’export" },
+    { key: 'columns', label: "Colonnes lues par la salle", wrap: true },
+  ]}
+  rows={post.trackers.map((row) => ({
+    tracker: row.tracker,
+    menu: { value: row.menu, href: row.help },
+    columns: row.columns,
+  }))}
+/>
+
+<Figure caption="Trois lignes collées : deux clés et un lien Jira.">
+  <pre>
+    <code>{post.paste.lines.join('\n')}</code>
+  </pre>
+</Figure>
+
+Linear limite son export à {fmt.number(linearCap.members)} tickets pour les membres et {fmt.number(linearCap.admins)} pour les admins. La file contient {limits.topics} sujets : filtrez d’abord l’export sur l’affinage.
+
+## Estimer ensemble
+
+Menez le tour comme d’habitude : ouvrez la salle, partagez le lien, chacun choisit une carte, puis on révèle. Chaque ticket est un sujet de la file, et **Sujet suivant** prend le suivant en attente. Quand les cartes divergent, les votes le plus bas et le plus haut s’expliquent avant que quiconque bouge. Le [guide de l’estimation à distance](/guides/remote-estimation) traite la séance en appel.
+
+L’outil de suivi garde le ticket et la salle garde la conversation à son sujet. Un 3 à côté d’un 13 signifie généralement que deux personnes imaginent un travail différent, et le découvrir est le but du tour. Fixez la valeur finale du sujet quand l’équipe est d’accord, puis passez au ticket suivant.
+
+<SiteCallout tone="neutral">
+  La clé et le lien du ticket restent sur le sujet pendant tout le tour : personne ne vote sur un titre nu. Chacun voit à quel ticket appartient le nombre.
+</SiteCallout>
+
+<Figure caption="La file.">
+  <img
+    src="/docs/img/topics.webp"
+    alt="Cinq sujets : un terminé à 5, un passé, un en cours d’estimation, deux en attente"
+    width="384"
+    height="372"
+    loading="lazy"
+  />
+</Figure>
+
+## Recopier les valeurs
+
+Le [récapitulatif](/docs/summary) liste chaque sujet avec sa valeur finale, l’écart, les tours et le temps. **Copier en Markdown** met un tableau dans le presse-papiers. **Exporter en CSV** enregistre un fichier nommé d’après la salle et le jour. **Actualiser le récapitulatif** le relit après une modification tardive.
+
+<Figure caption="Le Markdown que copie le récapitulatif, pour trois sujets.">
+  <pre>
+    <code>{post.summary.lines.join('\n')}</code>
+  </pre>
+</Figure>
+
+Collez le tableau en commentaire dans le ticket du sprint, ou ouvrez le CSV et recopiez `final_value` à côté de vos tickets. L’export liste le titre de chaque sujet et, pour un lien collé, le lien. Il laisse la clé de côté : gardez des titres que vous pouvez chercher dans Jira. Un sujet sans valeur finale apparaît comme ouvert.
+
+Le CSV s’ouvre dans un tableur, où une colonne de valeurs finales se colle d’un geste. Ajoutez la raison à côté de chaque nombre dans votre commentaire, par exemple « 8 : la tâche d’export est nouvelle ». Le prochain affinage part de votre doute.
+
+## Quand la réécriture est nécessaire
+
+La réécriture est la seule chose qui manque à cette voie. Une équipe qui estime des centaines de tickets par sprint, ou qui doit tenir un champ à jour sans intervention humaine, sera mieux servie par un outil qui réécrit. Tracez la limite à la copie elle-même : tant que coller les valeurs d’un affinage prend moins de temps que le tour, l’intégration est une chose de plus à maintenir. Quatre cents valeurs par sprint, vérifiées par un script, c’est un travail pour un logiciel. Les pages ci-dessous précisent à quoi chacun se connecte.
+
+<SiteCallout tone="warn" title="Ce qui manque à v9">
+  v9, la version décrite dans cet article, n’a aucune connexion à un outil de suivi et ne réécrit rien. La salle lit ce que vous collez ou déposez et ne renvoie rien.
+</SiteCallout>
+
+<SiteDataTable
+  label="Les outils connectés à un outil de suivi"
+  locale="fr"
+  columns={[
+    { key: 'tool', label: "Outil", rowHeader: true },
+    { key: 'connects', label: "Connexion", wrap: true },
+    { key: 'page', label: "Comparatif" },
+  ]}
+  rows={post.tools.map((row, at) => ({
+    tool: row.tool,
+    connects: connects[at],
+    page: { value: 'vs ' + row.tool, href: row.page },
+  }))}
+/>
+
+Chaque page dit où l’outil est devant. Pour essayer l’autre voie, [ouvrez une salle](/room/new) et collez les tickets de votre prochain affinage.

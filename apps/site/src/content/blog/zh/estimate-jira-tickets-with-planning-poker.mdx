@@ -1,0 +1,119 @@
+---
+title: "用计划扑克估算 Jira 工单"
+description: "把工单行粘进房间或拖入 CSV，团队估算后把数值复制回去：集成只多了自动回写这一步。"
+published: 2026-12-16
+updated: 2026-12-22
+figure: voting
+questions:
+  - question: "它会把估算写回 Jira 吗？"
+    answer: "不会。把总结复制为 Markdown 或导出 CSV，然后自己把数值填进项目工具。"
+  - question: "能拖入哪些导出文件？"
+    answer: "Jira、Linear、Azure DevOps 的 CSV 导出，以及 GitHub Projects 的制表符分隔视图数据，CSV 或 TSV 文件，最大 5 MB。"
+  - question: "一个房间能放多少工单？"
+    answer: "队列最多容纳 200 个等待中或估算中的议题。"
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import post from '../../../data/posts/estimate-jira-tickets-with-planning-poker.json'
+
+export const fmt = createFormat({ locale: 'zh-CN' })
+export const { limits, linearCap } = post
+export const [jira, linear, github, azure] = post.trackers
+export const connects = [
+  "Jira、GitHub、Azure DevOps、Linear；可回写",
+  "原生支持 Linear，Jira 需插件",
+  "Jira 和 Linear；可回写",
+]
+
+<Lead>
+  用计划扑克估算 Jira 工单并不需要集成。把工单行粘进房间，或拖入 CSV 导出文件，团队一起估算，再从总结里把数值复制回去。集成多出的只是回写，而对每周一次的梳理来说，那不过是复制一次、粘贴一次。
+</Lead>
+
+## 把工单带进来
+
+进来有两条路，都不连接你的项目工具。每行粘一个工单。以 `SHOP-123` 这类编号开头的行，会把它保留为议题的引用。来自 Jira、Linear、GitHub、GitLab 或 Azure DevOps 的链接还会填好来源和站点。房间只读这段文字，不发任何请求。
+
+或者拖入项目工具的导出文件。房间按表头找到每一列，在添加任何内容之前先展示文件里有什么。文件扩展名为 <code>{limits.extensions[0]}</code> 或 <code>{limits.extensions[1]}</code>，最大 {limits.megabytes} MB。粘贴列表适合少量工单，导出文件适合整个待办列表视图。
+
+<SiteDataTable
+  label="房间能读取的项目工具导出"
+  locale="zh-CN"
+  columns={[
+    { key: 'tracker', label: "工具", rowHeader: true },
+    { key: 'menu', label: "导出菜单项" },
+    { key: 'columns', label: "房间读取的列", wrap: true },
+  ]}
+  rows={post.trackers.map((row) => ({
+    tracker: row.tracker,
+    menu: { value: row.menu, href: row.help },
+    columns: row.columns,
+  }))}
+/>
+
+<Figure caption="粘贴的三行：两个编号和一个 Jira 链接。">
+  <pre>
+    <code>{post.paste.lines.join('\n')}</code>
+  </pre>
+</Figure>
+
+Linear 把导出上限定为成员 {fmt.number(linearCap.members)} 条、管理员 {fmt.number(linearCap.admins)} 条。队列容纳 {limits.topics} 个议题，所以先把导出筛到本次梳理的范围。
+
+## 一起估算
+
+像平常一样开一轮：打开房间、分享链接、每人选一张牌，然后亮牌。每张工单是队列里的一个议题，**下一个议题**取下一个等待中的。牌面分开时，先让出最低和最高牌的人解释，别人再改。[远程估算指南](/guides/remote-estimation)讲了如何在通话中开这场会。
+
+项目工具保存工单，房间保存关于它的对话。3 挨着 13 通常说明两个人设想的工作不同，弄清这一点正是这一轮的意义。团队一致后在议题上定下最终值，再进入下一张工单。
+
+<SiteCallout tone="neutral">
+  工单编号和链接在整轮中都附在议题上，没人会对着一个光秃秃的标题投票。大家都看得到数字属于哪张工单。
+</SiteCallout>
+
+<Figure caption="队列。">
+  <img
+    src="/docs/img/topics.webp"
+    alt="五个议题：一个定为 5 已完成，一个跳过，一个正在估算，两个等待中"
+    width="384"
+    height="372"
+    loading="lazy"
+  />
+</Figure>
+
+## 把数值复制回去
+
+[总结](/docs/summary)列出每个议题的最终值、跨度、轮数和用时。**复制为 Markdown** 把表格放进剪贴板。**导出 CSV** 保存一个以房间和日期命名的文件。后来有改动时，用**刷新总结**重新读取。
+
+<Figure caption="总结为三个议题复制出的 Markdown。">
+  <pre>
+    <code>{post.summary.lines.join('\n')}</code>
+  </pre>
+</Figure>
+
+把表格作为评论贴到冲刺工单里，或打开 CSV，把 `final_value` 复制到你的工单旁边。导出列出每个议题的标题，粘贴过链接的还会带上链接。它不带编号，所以标题要能在 Jira 里搜到。没有最终值的议题显示为未定。
+
+CSV 在电子表格里打开，一列最终值一次就能粘过去。在评论里给每个数字补上理由，比如“8：导出任务是新的”。下次梳理就从你们的疑问开始。
+
+## 什么时候需要回写
+
+回写是这条路唯一缺的东西。每个冲刺估几百张工单，或必须让某个字段无人工地保持同步的团队，用能回写的工具更合适。界线就划在复制本身：只要粘贴一次梳理的数值比投一轮还省时间，集成就只是又一个要维护的东西。每个冲刺四百个数值、还要用脚本核对，那就是软件的活。下面的页面写明了各工具能连接什么。
+
+<SiteCallout tone="warn" title="v9 缺什么">
+  本文描述的 v9 版本没有项目工具连接，也不回写。房间读取你粘贴或拖入的内容，什么都不写回去。
+</SiteCallout>
+
+<SiteDataTable
+  label="能连接项目工具的产品"
+  locale="zh-CN"
+  columns={[
+    { key: 'tool', label: "工具", rowHeader: true },
+    { key: 'connects', label: "项目工具连接", wrap: true },
+    { key: 'page', label: "对比" },
+  ]}
+  rows={post.tools.map((row, at) => ({
+    tool: row.tool,
+    connects: connects[at],
+    page: { value: 'vs ' + row.tool, href: row.page },
+  }))}
+/>
+
+每个页面都写明该工具领先在哪。想走另一条路，[开一个房间](/room/new)，把下次梳理的工单粘进去。

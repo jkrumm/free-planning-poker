@@ -3,7 +3,7 @@ title: "Free Planning Poker vs Scrum Poker Online (scrumpokerplay.com)"
 description: "O Scrum Poker Online é grátis, sem cadastro, para 50 pessoas e tem chat. O Free Planning Poker é código aberto e não define cookies. Fatos com data e link."
 published: 2026-12-11
 updated: 2026-12-22
-checked: 2026-12-21
+checked: 2026-12-22
 verdict: "Com o Free Planning Poker você pode ler o código, hospedar a ferramenta por conta própria e manter cada rodada junto com a sala; fique com o Scrum Poker Online (scrumpokerplay.com) se a sua sala passa de 30 pessoas ou se você quer conversar por chat dentro dela."
 tool:
   name: "Scrum Poker Online (scrumpokerplay.com)"
@@ -15,35 +15,35 @@ facts:
   - topic: "Cadastro"
     claim: "\"No — there are no accounts at all. Pick a name, create or join a room and start.\""
     source: "https://scrumpokerplay.com/pricing"
-    read: 2026-12-11
+    read: 2026-12-22
     ahead: even
     column: account
     ours: "Não existe conta."
   - topic: "Rodadas"
     claim: "\"Every feature is free\". \"No paid plans, no trials, no paywalls.\" Não há menção a limite de rodadas ou salas."
     source: "https://scrumpokerplay.com/pricing"
-    read: 2026-12-11
+    read: 2026-12-22
     ahead: even
     column: rounds
     ours: "Sem limite de salas ou de rodadas."
   - topic: "Anúncios"
     claim: "Uma sala grátis aberta em 2026-12-21 carregou apenas os próprios hosts e não mostrou anúncios. A página de preços diz “100% Free” e “Do you sell my data? No.”"
     source: "https://scrumpokerplay.com/pricing"
-    read: 2026-12-21
+    read: 2026-12-22
     ahead: even
     column: ads
     ours: "Sem anúncios."
   - topic: "Cookies e rastreamento"
     claim: "\"we set one kind of cookie ourselves — a signed room cookie for each room you join.\" As estatísticas de visitas, do Cloudflare Web Analytics, não definem nenhum."
     source: "https://scrumpokerplay.com/privacy"
-    read: 2026-12-11
+    read: 2026-12-22
     ahead: us
     column: cookies
     ours: "Não gravamos cookies, e nenhum rastreador de terceiros é executado."
   - topic: "Pessoas por sala"
     claim: "\"Share a link or QR code with up to 50 people.\""
     source: "https://scrumpokerplay.com/"
-    read: 2026-12-11
+    read: 2026-12-22
     ahead: them
     difference: true
     column: seats
@@ -51,21 +51,21 @@ facts:
   - topic: "Chat do time"
     claim: "\"Team chat & nudge\": \"Discuss in the built-in chat, react with emoji and nudge a teammate who has not voted yet.\""
     source: "https://scrumpokerplay.com/"
-    read: 2026-12-11
+    read: 2026-12-22
     ahead: them
     column: ahead
     ours: "Reações e cutucadas. Sem chat."
   - topic: "Cronômetro e importação de histórias"
     claim: "\"Story import (CSV or Jira export), CSV & Markdown export\", \"Shared timer, counting up or down\"."
     source: "https://scrumpokerplay.com/pricing"
-    read: 2026-12-11
+    read: 2026-12-22
     ahead: even
     ours: "Uma lista colada ou uma exportação CSV preenche a fila, o resumo é exportado como CSV ou Markdown, e a contagem regressiva é opcional."
 questions:
   - question: "O Scrum Poker Online (scrumpokerplay.com) é grátis?"
-    answer: "Sim. A página de preços lida em 2026-12-11 diz que todos os recursos são grátis, sem plano pago, período de teste ou paywall."
+    answer: "Sim. A página de preços lida em 2026-12-22 diz que todos os recursos são grátis, sem plano pago, período de teste ou paywall."
   - question: "Quantas pessoas podem entrar em uma sala do Scrum Poker Online (scrumpokerplay.com)?"
-    answer: "Até 50, segundo a página inicial em 2026-12-11. Uma sala do Free Planning Poker tem lugar para 30 jogadores."
+    answer: "Até 50, segundo a página inicial em 2026-12-22. Uma sala do Free Planning Poker tem lugar para 30 jogadores."
 ---
 
 ## Onde o Scrum Poker Online (scrumpokerplay.com) é melhor

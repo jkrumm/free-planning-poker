@@ -1,0 +1,146 @@
+---
+title: "Agile est-il mort ?"
+description: "L’étiquette est usée et ses rituels s’effacent, pas les petits lots, le feedback rapide ni l’estimation à plusieurs : gardez la conversation."
+published: 2026-12-19
+updated: 2026-12-22
+figure: split
+questions:
+  - question: "Le planning poker n’est-il pas qu’un rituel Scrum ?"
+    answer: "Non. James Grenning l’a décrit en 2002 pour la planification de versions. Il lui faut une story et quelques cartes, ni sprints ni rôles."
+  - question: "Si toutes les stories sont petites, pourquoi estimer ?"
+    answer: "Peut-être inutile. Un tour vaut son temps sur les stories qui ne sont pas encore petites, ou que personne ne sait dimensionner d’un coup d’œil."
+  - question: "Une petite expérience suffit-elle ?"
+    answer: "Non. Elle montre un mécanisme, le travail oublié qui remonte en groupe, pas son ampleur. Essayez un tour et voyez ce que votre équipe trouve."
+---
+
+import { SiteDataTable } from 'basalt-ui/static'
+import { createFormat } from 'basalt-ui'
+import ArticleBars from '../../../components/article-bars.astro'
+import ArticleShot from '../../../components/article-shot.astro'
+import post from '../../../data/posts/is-agile-dead.json'
+
+export const fmt = createFormat({ locale: 'fr' })
+export const percent = (value) => `${value} %`
+export const hours = (value) => `${fmt.number(value)} h`
+export const [scrumThen, scrumNow, hybrid] = post.adoption.rows.map((row) => row.value)
+export const [alone, together] = post.estimates.rows.map((row) => row.hours)
+export const groupSize = post.estimates.participants / post.estimates.groups
+export const claims = [
+  "Garde les valeurs, abandonne le mot.",
+  "A gagné comme étiquette, échoué en pratique.",
+  "Le processus est passé avant les personnes ; reprenez le mot.",
+  "L’IA change les outils, pas le besoin de s’adapter.",
+  "Les idées survivent sous d’autres noms.",
+]
+export const adoption = [
+  "Équipes utilisant Scrum, State of Agile 2022",
+  "Équipes utilisant Scrum, State of Agile 2024",
+  "Modèles hybrides, mélangés ou maison, 18e rapport",
+]
+export const groups = [
+  "Équipes d’élite",
+  "Équipes peu performantes",
+]
+export const reported = [
+  "Moins d’un jour",
+  "Un à six mois",
+]
+export const estimates = [
+  "Moyenne de 20 estimations individuelles",
+  "Moyenne de 5 estimations de groupe",
+]
+
+<Lead>
+  Agile, comme étiquette, est usé, et les cérémonies bâties autour sont en train de mourir. Agile comme idée, non. Les petits lots, le feedback rapide et une équipe qui dimensionne le travail ensemble tiennent toujours. Supprimez les rituels que personne n’utilise. Gardez la seule conversation qui fait surgir le travail caché, et c’est exactement ce qu’est un tour de planning poker.
+</Lead>
+
+## L’étiquette est usée
+
+« Agile est mort » s’écrit depuis au moins 2014. Dave Thomas, signataire du Manifeste, l’a écrit à l’époque : gardez les valeurs, laissez tomber le mot, « take a small step towards your goal ». Lisez les cinq billets ci-dessous et le schéma se répète : la marque appartient aux cabinets et aux certifications, la pratique aux équipes. Aucun ne soutient que travailler par petites étapes ne marche plus. Ils se disputent la propriété d’un mot, et une équipe peut quitter cette querelle sans perdre une seule pratique. Stefan Wolpers dit même où les idées sont parties : la découverte produit et la livraison continue.
+
+<SiteDataTable
+  label="Cinq billets qui annoncent la mort d’Agile"
+  locale="fr"
+  columns={[
+    { key: 'author', label: "Auteur", rowHeader: true },
+    { key: 'published', label: "Publié" },
+    { key: 'claim', label: "Thèse", wrap: true },
+  ]}
+  rows={post.debate.map((row, at) => ({
+    author: { value: row.author, href: row.url },
+    published: row.published,
+    claim: claims[at],
+  }))}
+/>
+
+## Les enquêtes contre Scrum
+
+Voici l’argument le plus fort contre cette thèse. Entre les rapports State of Agile de 2022 et 2024, l’usage de Scrum est passé de {scrumThen} % à {scrumNow} %. Dans le 18e rapport, {hybrid} % disent suivre un modèle hybride, mélangé ou maison. Certaines équipes taillent Scrum à leur mesure. Supprimez d’abord la cérémonie gardée uniquement parce que le cadre la liste.
+
+Lisez ces chiffres avec prudence. Les {scrumThen} % et {scrumNow} % viennent du commentaire de Maarten Dalmijn sur les rapports, pas d’une comparaison à périmètre égal. La 18e enquête compte près de {post.adoption.respondents} réponses, surtout de coachs et de consultants dans de grandes entreprises, et Digital.ai n’a pas interrogé sur les cadres au niveau de l’équipe : elle ne peut donc pas compter les équipes qui ont arrêté. Ces enquêtes enregistrent le nom que les équipes donnent à leur méthode, pas si elles travaillent encore par petites étapes et demandent des retours.
+
+<Figure caption="Part des personnes interrogées. Trois questions différentes : lisez chaque barre séparément.">
+  <ArticleBars
+    rows={post.adoption.rows.map((row, at) => ({
+      label: adoption[at],
+      value: row.value,
+      text: percent(row.value),
+    }))}
+    max={100}
+  />
+</Figure>
+
+## Les idées tiennent
+
+Les pratiques sous-jacentes sont mieux étayées que l’étiquette. Le rapport DORA 2019 a constaté que les équipes d’élite font passer un changement du commit à la production en moins d’un jour, et les équipes peu performantes en un à six mois. Avec les valeurs médianes du rapport lui-même, c’est {post.leadTime.ratio} fois plus rapide. Il compare des catégories d’enquête et démarre le chronomètre au commit : il montre une association, pas une cause.
+
+DORA conseille toujours de terminer le travail en quelques heures à quelques jours. Selon lui, les petits lots, avec un travail visible et le retour des clients, prédisent la performance de livraison et de l’organisation. Un petit lot limite aussi le dégât d’une mauvaise estimation : deux jours perdus, pas deux mois.
+
+<SiteDataTable
+  label="Délai de livraison des changements, DORA 2019"
+  locale="fr"
+  columns={[
+    { key: 'group', label: "Groupe", rowHeader: true },
+    { key: 'leadTime', label: "Délai, heures retenues pour le rapport", wrap: true },
+  ]}
+  rows={post.leadTime.rows.map((row, at) => ({
+    group: groups[at],
+    leadTime: `${reported[at]} (${hours(row.hours)})`,
+  }))}
+/>
+
+## Estimer ensemble révèle le travail caché
+
+Encore un chiffre. Dans une expérience de 2003, {post.estimates.participants} professionnels ont estimé un projet seuls, pour une moyenne de {fmt.number(alone)} heures. Puis {post.estimates.groups} groupes de {groupSize} l’ont estimé ensemble, pour une moyenne de {fmt.number(together)}. {post.estimates.forgotten} participants ont écrit que les activités oubliées expliquaient surtout leurs chiffres plus bas. Les groupes parlaient librement, ce n’était donc pas du planning poker, et {post.estimates.participants} personnes forment un petit échantillon. Ce qui se transpose, c’est le mécanisme. Dans un tour, les cartes restent face cachée jusqu’à ce que chacun en ait posé une, si bien qu’un 3 à côté d’un 13 apparaît avant que quelqu’un puisse ancrer la salle. Quelqu’un a peut-être vu un travail que les autres n’ont pas vu, et la discussion qui suit est la partie utile. Le travail qui surgit après le plan est celui qui casse le plan.
+
+<Figure caption="Un projet, estimé seul puis en groupes de quatre, en heures.">
+  <ArticleBars
+    rows={post.estimates.rows.map((row, at) => ({
+      label: estimates[at],
+      value: row.hours,
+      text: hours(row.hours),
+    }))}
+  />
+</Figure>
+
+## Faites un tour cette semaine
+
+Prenez le prochain ticket que personne ne sait dimensionner d’un coup d’œil, ouvrez une salle, partagez le lien et votez en même temps. Si les cartes divergent, laissez les votes le plus bas et le plus haut s’expliquer avant que quiconque bouge. Une division veut souvent dire que deux personnes imaginent un travail différent, et vous l’apprenez avant le début du sprint. Une story faisable en un ou deux jours n’a pas besoin de tour. [Ouvrez une salle](/room/new) avec le prochain ticket flou.
+
+<Figure caption="Le résultat d’un tour : la carte la plus basse et la plus haute ressortent.">
+  <ArticleShot id="result" />
+</Figure>
+
+## Sources
+
+Lues le {post.read}. Les cinq billets ci-dessus sont liés directement.
+
+<SiteCallout tone="neutral">
+  <ul>
+    {post.sources.map((row) => (
+      <li key={row.url}>
+        <a href={row.url}>{row.label}</a>
+      </li>
+    ))}
+  </ul>
+</SiteCallout>
