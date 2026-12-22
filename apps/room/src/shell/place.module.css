@@ -9,6 +9,11 @@
   animation-delay: calc(var(--basalt-dur-fast) * 2);
 }
 
+/* After a switch the last table has stood for those beats already. */
+[data-held='over'] .late {
+  animation-delay: 0s;
+}
+
 @keyframes arrive {
   from {
     opacity: 0;

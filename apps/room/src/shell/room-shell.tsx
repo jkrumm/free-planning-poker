@@ -1,4 +1,4 @@
-import type { ClientStatus, RoomClientState } from '@fpp/room-client'
+import { INITIAL, type ClientStatus, type RoomClientState } from '@fpp/room-client'
 import { ownSeat } from '@fpp/room-core/view'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
@@ -43,14 +43,17 @@ const NOTICE_MS = 6_000
 /** How long the way out waits for the room to answer a leave before it goes on: a dead connection never holds the page. */
 const LEAVE_MS = 1_000
 
-/** How long the last table stands while the next room connects; after it the room says that it is connecting. */
-const HOLD_MS = 3_000
+/** How long a switch keeps the last table, its leave included; after it the room says that it is connecting. */
+const HOLD_MS = 300
 
-/** The table a person is leaving for another room, as it was: it stays on screen until the next one is there. */
+/** The table a person is leaving for another room, as it was: it stands until the next one is there, or the hold is over. */
 type Held = {
   readonly session: number
   readonly slug: string
   readonly state: RoomClientState
+  /** The room the person goes to. */
+  readonly to: string
+  readonly over: boolean
 }
 
 /** What the live region says when the connection changes. */
@@ -89,12 +92,19 @@ export function RoomShell(props: {
   const navigate = useNavigate()
   const current = useRoom(props.slug, props.code)
   const [held, setHeld] = useState<Held | null>(null)
-  // Until the next room has said something, everything below draws the last one, still and out of reach.
-  const holding =
-    held !== null && (current.session === held.session || current.state.status === 'connecting')
-  if (held !== null && !holding) setHeld(null)
-  const room = holding ? { ...current, session: held.session, state: held.state } : current
-  const slug = holding ? held.slug : props.slug
+  // The page has not moved on yet: the room it still reads is the one being left, and nothing goes to it any more.
+  const departing = held !== null && current.session === held.session
+  const switching = departing || (held !== null && current.state.status === 'connecting')
+  if (held !== null && !switching) setHeld(null)
+  // Until the next room has said something, everything below draws the last one, still and out of reach, and once the
+  // hold is over a room that connects.
+  const holding = switching && !held.over
+  const room = holding
+    ? { ...current, session: held.session, state: held.state }
+    : departing
+      ? { ...current, state: INITIAL }
+      : current
+  const slug = holding ? held.slug : departing ? held.to : props.slug
   const { state } = room
   const { view } = state
   const { status } = current.state
@@ -170,8 +180,11 @@ export function RoomShell(props: {
   }, [answered])
 
   useEffect(() => {
-    if (held === null) return
-    const handle = timers.setTimeout(() => setHeld(null), HOLD_MS)
+    if (held === null || held.over) return
+    const handle = timers.setTimeout(
+      () => setHeld((last) => (last === null ? null : { ...last, over: true })),
+      HOLD_MS,
+    )
     return () => timers.clearTimeout(handle)
   }, [held, timers])
 
@@ -206,7 +219,7 @@ export function RoomShell(props: {
     )
   }
   const run: RoomContextValue['run'] = async (command) => {
-    if (holding) return
+    if (holding || departing) return
     for (const gate of gates.current) if (gate(command, () => send(command))) return
     await send(command)
   }
@@ -217,18 +230,19 @@ export function RoomShell(props: {
       ? navigate({ to: '/room', replace })
       : navigate({ to: '/room/$slug', params: { slug: to }, replace }))
   const leaveFor =
-    status === 'live' && view !== null && !holding
+    status === 'live' && view !== null && held === null
       ? async (to: string | null) => {
           let gaveUp = false
           const bound = Promise.withResolvers<void>()
-          const handle = timers.setTimeout(bound.resolve, LEAVE_MS)
+          const handle = timers.setTimeout(bound.resolve, to === null ? LEAVE_MS : HOLD_MS)
           const leave = async () => {
             if (await env.tabs.elsewhere(props.slug)) return
             setLeaving(true)
             const result = await room.send({ type: 'seat.leave', payload: {} })
             gaveUp = result.ok || result.reason === 'lost'
           }
-          if (to !== null) setHeld({ session: room.session, slug: props.slug, state })
+          if (to !== null)
+            setHeld({ session: room.session, slug: props.slug, state, to, over: false })
           await Promise.race([leave(), bound.promise])
           timers.clearTimeout(handle)
           go(to, gaveUp)
@@ -366,8 +380,8 @@ export function RoomShell(props: {
         data-testid="room"
         data-layout={layout}
         data-keys={keys ? 'ready' : undefined}
-        data-held={holding ? '' : undefined}
-        inert={holding}
+        data-held={switching ? (holding ? 'table' : 'over') : undefined}
+        inert={holding || departing}
         // The phone frame clips: a part still measured for the screen before a turn would widen a mobile browser's
         // viewport, which the layout reads.
         className={cn('flex flex-col bg-background', phone ? 'h-dvh overflow-hidden' : 'min-h-dvh')}
