@@ -3,10 +3,11 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
 import { headersFile } from '../lib/headers.ts'
+import { redirectsFile } from '../lib/redirects.ts'
 import type { Target } from '../lib/target.ts'
 
 /**
- * Writes the build's `_headers` at the root of the output, where Workers static assets read it. The beta one sets noindex on
+ * Writes the build's `_headers` and `_redirects` at the root of the output, where Workers static assets read them. The beta one sets noindex on
  * every path, production on the Markdown twins and llms.txt only.
  */
 export function edgeHeaders(target: Target): AstroIntegration {
@@ -16,6 +17,7 @@ export function edgeHeaders(target: Target): AstroIntegration {
       'astro:build:done': async ({ dir }) => {
         const out = fileURLToPath(dir)
         await writeFile(join(out, '_headers'), headersFile(target))
+        await writeFile(join(out, '_redirects'), redirectsFile())
       },
     },
   }

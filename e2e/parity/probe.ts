@@ -1,11 +1,16 @@
 /**
  * What `make parity` asks a host over HTTP (docs/v9/UX.md, The marketing site): every v1 path answers with its own
  * head, a room address answers with the room app and stays out of the indexes, the crawl files are served, and the beta
- * host keeps everything out of search engines. No redirect is followed: a v1 URL keeps its path.
+ * host keeps everything out of search engines. No redirect is followed: a v1 URL keeps its path, except those of MOVED.
  */
 export const PRODUCTION_ORIGIN = 'https://free-planning-poker.com'
 export const BETA_HOST = 'next.free-planning-poker.com'
 const PRODUCTION_HOSTS = new Set(['free-planning-poker.com', 'www.free-planning-poker.com'])
+
+/** Addresses v1 served that moved: each answers 301 to the page named. */
+const MOVED = { '/en': '/', '/en/guide': '/guide' } as const
+/** The picture every v1 link preview names. */
+const PICTURE = '/free-planning-poker.jpg'
 
 export type Check = { readonly path: string; readonly failures: readonly string[] }
 
@@ -77,6 +82,23 @@ export async function probe(
     }
     checks.push({ path, failures })
   }
+
+  for (const [path, to] of Object.entries(MOVED)) {
+    const [{ status, headers }] = await ask(path)
+    const location = headers.get('location')
+    const moved =
+      status === 301 && location !== null && new URL(location, origin).href === `${origin}${to}`
+    const failures = moved
+      ? []
+      : [`answered ${status}${location ? ` to ${location}` : ''}, not 301 to ${to}`]
+    checks.push({ path, failures })
+  }
+
+  const [picture, pictureFailures] = await ask(PICTURE)
+  const type = picture.headers.get('content-type')
+  if (picture.status === 200 && type !== 'image/jpeg')
+    pictureFailures.push(`served as ${type}, not image/jpeg`)
+  checks.push({ path: PICTURE, failures: pictureFailures })
 
   const [shell, shellFailures] = await ask(room)
   if (shell.status === 200 && !(shell.body.includes('id="root"') && shell.body.includes('/_room/')))
