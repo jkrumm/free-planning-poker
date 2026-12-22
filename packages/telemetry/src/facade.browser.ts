@@ -3,7 +3,7 @@
  * otherwise, so the room and the site run the same code with and without it (no cookie, no banner: invariant 10).
  * Errors are facade.reporter.ts's, a file of its own so that a page that only counts loads none of it.
  */
-import type { UmamiData, UmamiEvent } from './umami.ts'
+import type { UmamiData, UmamiEvent } from './funnel-registry.ts'
 
 type UmamiScript = { readonly track: (event: string, data?: Record<string, unknown>) => unknown }
 

@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { track } from '../src/facade.browser.ts'
-import { bucketOf, COUNT_BUCKETS, UMAMI, UMAMI_EVENT, type UmamiEvent } from '../src/umami.ts'
+import {
+  bucketOf,
+  COUNT_BUCKETS,
+  UMAMI,
+  UMAMI_EVENT,
+  type UmamiEvent,
+} from '../src/funnel-registry.ts'
 
 /** A property named like what Umami must never hold: a vote, a display name, a room name or slug, a code, a key. */
 const FORBIDDEN =

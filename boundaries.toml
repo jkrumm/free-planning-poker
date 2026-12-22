@@ -93,7 +93,7 @@ pure = [
   "packages/telemetry/src/otlp.ts",
   "packages/telemetry/src/scrub.ts",
   "packages/telemetry/src/page.ts",
-  "packages/telemetry/src/umami.ts",
+  "packages/telemetry/src/funnel-registry.ts",
   "packages/telemetry/src/umami-script.ts",
   "packages/table/src/contract.ts",
   "packages/table/src/layout.ts",
