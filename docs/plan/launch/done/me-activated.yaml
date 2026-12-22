@@ -1,8 +1,10 @@
 title: "stat_daily counts rooms_activated, the yardstick for v9 against v1: rooms of a day that finish a round with two or more voters within seven days"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [st-metrics]
+after: [ st-metrics ]
+issue: 9321
+outcome: done
 facts:
   why: "Umami cannot compare v1 and v9: v1 sends it no events. Both write rounds to a database. New rooms that reach a round with two voters is the one figure both can answer; v1 stood at 67 of 133 (50 %) from 24 November to 21 December 2026."
   what: "apps/api/src/core or src/jobs where the rollup and stat-metrics.ts live, apps/api/src/db/rollups.ts, apps/api/src/jobs/import-v1, docs/v9/evidence/stats-rollups.md."
