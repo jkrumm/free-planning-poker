@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { countSteps, sessionActivity, STEPS } from './umami.ts'
+import { countSteps, originOf, sessionActivity, STEPS } from './umami.ts'
 
 const umami = { url: 'https://umami.example.com/', apiKey: 'k', websiteId: 'w' }
 
@@ -32,6 +32,11 @@ test('reads the activity of the session with that screen', async () => {
   })
   expect(activity).toEqual([{ eventName: 'vote_cast' }])
   expect(asked).toEqual(['/api/websites/w/sessions', '/api/websites/w/sessions/s1/activity'])
+})
+
+test('a bare host becomes an https origin', () => {
+  expect(originOf('umami.example.com')).toBe('https://umami.example.com')
+  expect(originOf('http://127.0.0.1:3000/')).toBe('http://127.0.0.1:3000')
 })
 
 test('a refusal names the status only', async () => {
