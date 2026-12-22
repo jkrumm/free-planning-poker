@@ -140,7 +140,9 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
 
   test("the contact form's fields carry v1's limits as HTML attributes", async () => {
     const html = await readText(root, 'contact.html')
-    expect(/<form\b[^>]*>/.exec(html)?.[0]).toMatch(/method="post"[^>]*action="\/api\/contact"/)
+    const form = /<form\b[^>]*>/.exec(html)?.[0]
+    expect(form).toContain('method="post"')
+    expect(form).toContain('action="/api/contact"')
     expect(fieldOf(html, 'name')).toMatchObject({ type: 'text', maxlength: '50' })
     expect(fieldOf(html, 'name')).not.toHaveProperty('required')
     expect(fieldOf(html, 'email')).toMatchObject({ type: 'email', maxlength: '70' })
