@@ -262,6 +262,9 @@ describe('the import', () => {
       { metric: 'rounds', dimension: '', value: 2 },
       { metric: 'rounds_by_hour', dimension: '14', value: 1 },
       { metric: 'rounds_by_hour', dimension: '15', value: 1 },
+      // The one reveal two or more voted in: 2 and 5, two positions apart. The other had one voter.
+      { metric: 'rounds_by_spread', dimension: '2', value: 1 },
+      { metric: 'rounds_by_voters', dimension: '2/split', value: 1 },
       { metric: 'rounds_consensus', dimension: '', value: 1 },
       { metric: 'votes', dimension: '', value: 3 },
     ])
@@ -276,12 +279,18 @@ describe('the import', () => {
     const stored = await query<{ metric: string; dimension: string; value: number }>(
       db,
       sql`SELECT metric, dimension, value FROM fpp.stat_daily WHERE day = '2024-03-04'
-          AND metric IN ('rounds', 'votes', 'rounds_consensus', 'rooms_active', 'rounds_by_hour') ORDER BY metric, dimension`,
+          AND metric IN ('rounds', 'votes', 'rounds_consensus', 'rooms_active', 'rounds_by_hour', 'rounds_by_voters', 'rounds_by_spread') ORDER BY metric, dimension`,
     )
     const rolled = (await db.run(computeDay('2024-03-04'))).filter((row) =>
-      ['rounds', 'votes', 'rounds_consensus', 'rooms_active', 'rounds_by_hour'].includes(
-        row.metric,
-      ),
+      [
+        'rounds',
+        'votes',
+        'rounds_consensus',
+        'rooms_active',
+        'rounds_by_hour',
+        'rounds_by_voters',
+        'rounds_by_spread',
+      ].includes(row.metric),
     )
     expect(rolled).toEqual(stored)
   })
@@ -451,7 +460,7 @@ describe('the API over the imported database', () => {
         rounds: 12,
         votes: 17,
         roomsCreated: 13 + 1,
-        consensusRounds: 9,
+        consensusRounds: 2,
         // v1's four users; the v9 vote above is on v1's last day, which v1's count already covers.
         users: USERS.length,
       })

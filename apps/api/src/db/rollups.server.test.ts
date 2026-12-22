@@ -79,6 +79,8 @@ function figuresOf(rows: readonly StatRow[], day: string): DayFigures {
     active: of(METRIC.roomsActive),
     estimators: of(METRIC.estimators),
     estimatorsNew: of(METRIC.estimatorsNew),
+    voters: dims(METRIC.roundsByVoters),
+    spread: dims(METRIC.roundsBySpread),
     hours: dims(METRIC.roundsByHour),
     cards: dims(METRIC.cardVotes),
   }
@@ -94,7 +96,9 @@ describe('the daily rollup', () => {
     expect(await statRows()).toEqual(first)
     // Seven scalars a day, the sparse hours and the cards (the retention metrics have their own fixture below).
     const sparse = Object.values(EXPECTED).reduce(
-      (n, d) => n + Object.keys(d.hours).length + Object.keys(d.cards).length,
+      (n, d) =>
+        n +
+        [d.hours, d.cards, d.voters, d.spread].reduce((m, rows) => m + Object.keys(rows).length, 0),
       0,
     )
     expect(first.filter((row) => !RETENTION_METRICS.has(row.metric))).toHaveLength(
@@ -242,11 +246,27 @@ describe('the public figures', () => {
   test('totals, weeks, cards, heatmap and week over week from the rolled days', async () => {
     for (const day of FIXTURE_DAYS) await client.run(rollupDay({ day }))
     const stats = await client.run(readStats({ today: '2026-06-10' }))
-    expect(stats.totals).toEqual({ rounds: 10, votes: 23, roomsCreated: 2, consensusRounds: 5 })
-    expect(stats.consensusRate).toBe(0.5)
+    // Of the ten rounds, one had a single voter and one a custom deck: 3 of the other 8 agreed.
+    expect(stats.totals).toEqual({ rounds: 10, votes: 23, roomsCreated: 2, consensusRounds: 3 })
+    expect(stats.consensusRate).toBe(3 / 8)
+    expect(stats.agreement).toEqual({
+      byVoters: [
+        { voters: '2', rounds: 4, agreed: 2 },
+        { voters: '3-4', rounds: 4, agreed: 1 },
+        { voters: '5-6', rounds: 0, agreed: 0 },
+        { voters: '7-9', rounds: 0, agreed: 0 },
+        { voters: '10+', rounds: 0, agreed: 0 },
+      ],
+      bySpread: [
+        { apart: '0', rounds: 4 },
+        { apart: '1', rounds: 3 },
+        { apart: '2', rounds: 1 },
+        { apart: 'more', rounds: 0 },
+      ],
+    })
     expect(stats.weeks).toHaveLength(52)
-    expect(stats.weeks.at(-1)).toEqual({ week: '2026-06-08', rounds: 3, consensus: 2 })
-    expect(stats.weeks.at(-2)).toEqual({ week: '2026-06-01', rounds: 7, consensus: 3 })
+    expect(stats.weeks.at(-1)).toEqual({ week: '2026-06-08', rounds: 3, consensus: 1 })
+    expect(stats.weeks.at(-2)).toEqual({ week: '2026-06-01', rounds: 7, consensus: 2 })
     expect(stats.heatmap).toHaveLength(168)
     // 2026-06-01 is a Monday: 09:00 holds two rounds; Saturday 12:00 one; Monday 08:00 (the 8th and the 10th, a Wednesday).
     const cell = (weekday: number, hour: number) =>

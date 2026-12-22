@@ -2,6 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
 import { startDb, type TestDb } from '../../test/db.ts'
 import { addDays } from '../core/stat-calendar.ts'
+import { postgresStats } from '../app/stats.ts'
 import { readHistory } from './rollups.ts'
 
 /** Today, and a series of 1,060 days ending on it: 2023-07-17 (a Monday) to 2026-06-10 (a Wednesday). */
@@ -119,15 +120,47 @@ test('weeks hold the latest day of each week, months the sum of new estimators a
   expect(active('2026-06')?.at(-1)).toBe(10)
 })
 
-test('with no rounds row the series is today alone', async () => {
+test('before the first rolled day every series is empty', async () => {
   await client.db.execute(sql`DELETE FROM fpp.stat_daily`)
   const series = await client.run(readHistory({ today: LAST }))
   expect(series.days.from).toBe(LAST)
-  expect(series.days.rounds).toEqual([0])
+  expect(series.days.rounds).toEqual([])
   expect(series.weeks).toEqual({
     from: '2026-06-08',
-    estimatorsWtd: [0],
-    estimatorsWtdReturning: [0],
+    estimatorsWtd: [],
+    estimatorsWtdReturning: [],
   })
-  expect(series.months).toEqual({ from: '2026-06', size: [0], cohorts: [] })
+  expect(series.months).toEqual({ from: '2026-06', size: [], cohorts: [] })
+})
+
+test('just after midnight on a Tuesday the series end on Monday, and Tuesday is in neither span of last7', async () => {
+  await seed()
+  // The job's last tick was on Monday: Tuesday has no row yet.
+  await client.db.execute(sql`DELETE FROM fpp.stat_daily WHERE day > '2026-06-08'::date`)
+  const stats = postgresStats({
+    run: client.run,
+    now: () => new Date('2026-06-09T00:01:00Z'),
+    tablesOpen: () => 0,
+    failed: (error) => {
+      throw error
+    },
+  })
+
+  const history = await stats.history()
+  const figures = await stats.read()
+  if (!history.ok || !figures.ok) throw new Error('unavailable')
+
+  const { days, weeks } = history.body
+  const length = DAYS - 2
+  expect(addDays(days.from, days.rounds.length - 1)).toBe('2026-06-08')
+  for (const series of Object.values(days).filter((value) => Array.isArray(value)))
+    expect(series).toHaveLength(length)
+  expect(days.estimatorsReturning30d.at(-1)).toBe(40)
+  expect(addDays(weeks.from, 7 * (weeks.estimatorsWtd.length - 1))).toBe('2026-06-08')
+
+  const { current, previous, change } = figures.body.last7
+  expect([current.from, current.to]).toEqual(['2026-06-02', '2026-06-08'])
+  expect([previous.from, previous.to]).toEqual(['2026-05-26', '2026-06-01'])
+  // One new estimator a day.
+  expect([current.estimatorsNew, previous.estimatorsNew, change.estimatorsNew]).toEqual([7, 7, 0])
 })
