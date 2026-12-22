@@ -1,6 +1,7 @@
 ---
-title: "重新投票"
-description: "重新投票是团队讨论第一次亮牌之后，对同一个条目进行的第二轮投票。"
+title: '计划扑克何时重新投票？'
+term: '重新投票'
+description: '讨论第一次亮牌后，对同一条目再投一轮；通常一到三轮就够。'
 published: 2026-11-22
 figure: split
 updated: 2026-12-16
@@ -14,7 +15,7 @@ related: [spread, consensus, planning-poker]
 
 ## 示例
 
-一个报表导出的第一轮亮出 2、3、3 和 13。出 13 的开发者解释说，这个报表要跑两年的数据，如今就会超时。其他人都不知道。第二轮亮出 8、8、8 和 13，团队定为 8，并备注先尝试分页。
+一个报表导出的第一轮亮出 2、3、3 和 13。出 13 的开发者解释说，这个报表要跑两年的数据，现在就已经会超时。其他人都不知道。第二轮亮出 8、8、8 和 13，团队定为 8，并备注先尝试分页。
 
 ## 在房间里
 
@@ -22,7 +23,7 @@ related: [spread, consensus, planning-poker]
 
 ## 来源
 
-读取日期：2026-12-09。
+访问日期：2026-12-09。
 
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/planning-poker)
 - [Wikipedia: Planning poker](https://en.wikipedia.org/wiki/Planning_poker)

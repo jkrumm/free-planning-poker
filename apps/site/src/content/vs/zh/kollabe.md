@@ -1,10 +1,10 @@
 ---
-title: "Free Planning Poker 与 Kollabe 对比"
-description: "Kollabe 免费版无需注册，每个房间 10 人、每月 4 次计划扑克会议。Free Planning Poker 这两项都不限。每条事实附日期和链接。"
+title: 'Kollabe 替代工具对比'
+description: 'Kollabe 的限制与价格，对照 Free Planning Poker 的做法，每条事实附日期和链接。'
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-11
-verdict: "如果团队最多 30 人、每周都估点、还要保留历史记录，又不想付费，选 Free Planning Poker；如果估点必须回写到 Jira、GitHub、Azure DevOps 或 Linear，并且能接受付费套餐，选 Kollabe。"
+verdict: "如果团队最多 30 人、每周都做估算、还要保留历史记录，又不想付费，选 Free Planning Poker；如果估算结果必须回写到 Jira、GitHub、Azure DevOps 或 Linear，并且能接受付费套餐，选 Kollabe。"
 tool:
   name: "Kollabe"
   url: "https://kollabe.com/"
@@ -64,7 +64,7 @@ facts:
     ahead: them
     column: ahead
     ours: "上线时没有任何工具集成。"
-  - topic: "估点回写"
+  - topic: "估算结果回写"
     claim: "“Import your issues from Jira, GitHub, Azure DevOps, or Linear, and have the estimates automatically synced back.”"
     source: "https://kollabe.com/planning-poker"
     read: 2026-12-09
@@ -99,8 +99,8 @@ questions:
 
 ## Kollabe 更强的地方
 
-它接进了你的项目工具。付费套餐能从 Jira、GitHub、Azure DevOps 和 Linear 导入议题并把估点同步回去，Premium 还有公开 API 和 MCP server。这些我们上线时一样也没有。Kollabe 还说单个房间最多可容纳 500 名用户，我们最多 30 人。它的付费套餐列出参与者和团队成员不限，而 500 人那句话没有指明套餐，所以在按大房间规划之前最好先问清楚。
+它能接入你的项目工具。付费套餐能从 Jira、GitHub、Azure DevOps 和 Linear 导入议题并把估算结果同步回去，Premium 还有公开 API 和 MCP server。这些我们上线时一样也没有。Kollabe 还说单个房间最多可容纳 500 名用户，我们最多 30 人。它的付费套餐列出参与者和团队成员不限，而 500 人那句话没有指明套餐，所以在按大房间规划之前最好先问清楚。
 
 ## Free Planning Poker 更强的地方
 
-免费版的空间更大。Kollabe 免费版最多 10 名玩家、每月 4 次计划扑克会议、历史保留 7 天。在这里，一个房间坐 30 人，场次不限，历史记录一直保留。
+免费能用的额度更大。Kollabe 免费版最多 10 名玩家、每月 4 次计划扑克会议、历史保留 7 天。在这里，一个房间坐 30 人，场次不限，历史记录一直保留。

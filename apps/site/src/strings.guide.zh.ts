@@ -19,7 +19,7 @@ export const guideZh: GuideWords = {
     note: '示例，投票是虚构的。',
   },
   wheel: {
-    label: '转盘停在两个数字后的回答中位数',
+    label: '转盘停在两个不同数字时的回答中位数',
     stopped: '转盘',
     answer: '中位数',
     note: '两组人，转盘上两个数字',

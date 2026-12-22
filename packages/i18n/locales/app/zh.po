@@ -68,7 +68,7 @@ msgstr "成员"
 
 #: ../../apps/room/src/shell/status-screens.tsx
 msgid "This is taking longer than usual. Some company networks block live connections."
-msgstr "花费的时间比平时长。有些公司网络会阻止实时连接。"
+msgstr "连接耗时比平时长。有些公司网络会阻止实时连接。"
 
 #: ../../apps/room/src/shell/phone-frame.tsx
 msgid "More"
@@ -97,7 +97,7 @@ msgstr "谁投了什么"
 
 #: ../../apps/room/src/table-entry.ts
 msgid "Consensus"
-msgstr "意见一致"
+msgstr "达成共识"
 
 #: ../../apps/room/src/shell/people-rail.tsx
 msgid "(you)"
@@ -163,7 +163,7 @@ msgstr "无房间"
 
 #: ../../apps/room/src/shell/join.tsx
 msgid "Quiet for a while, and still open"
-msgstr "安静了一阵子，仍然开放"
+msgstr "有一阵没动静了，房间仍开着"
 
 #: ../../apps/room/src/shell/status.tsx
 msgid "Connecting"

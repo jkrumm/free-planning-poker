@@ -1,6 +1,7 @@
 ---
-title: "斐波那契数列"
-description: "斐波那契数列是计划扑克常用的牌面刻度：1、2、3、5、8、13、21，间隔随不确定性变大。"
+title: '故事点为什么用斐波那契数列'
+term: '斐波那契数列'
+description: '1、2、3、5、8、13、21 的间隔随不确定性变大，团队不必争 6 还是 7。'
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
@@ -18,11 +19,11 @@ related: [story-points, t-shirt-sizing, planning-poker]
 
 ## 在房间里
 
-斐波那契是默认牌组，从 1 到 21。含 0、½ 并一直到 100 的改良斐波那契只需改一个设置，T 恤尺码、2 的幂和自定义牌组也一样。每个牌组还提供表示“我估不了”的 ? 牌和一张休息牌。输入牌上的数字即可出牌：快速输入 1 再输入 3，出的就是 13。
+斐波那契是默认牌组，从 1 到 21。含 0、½ 并一直到 100 的修正斐波那契只需改一个设置，T 恤尺码、2 的幂和自定义牌组也一样。每个牌组还提供表示“我估不了”的 ? 牌和一张休息牌。输入牌上的数字即可出牌：快速输入 1 再输入 3，出的就是 13。
 
 ## 来源
 
-读取日期：2026-12-09。
+访问日期：2026-12-09。
 
 - [Atlassian: Fibonacci story points](https://www.atlassian.com/agile/project-management/fibonacci-story-points)
 - [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)

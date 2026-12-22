@@ -66,6 +66,23 @@ The words Spanish-speaking teams type (`docs/v9/evidence/search-words/es.md`), f
 |Fibonacci sequence|secuencia de Fibonacci|sucesión de Fibonacci|
 |phone, tablet, laptop|móvil, tableta, portátil|laptop, ordenador|
 
+## Simplified Chinese: the words searched with
+
+From `evidence/search-words/zh.md`. The room keeps the words of the table; titles, headings and descriptions of the site add these.
+
+|for|zh-Hans|
+|-|-|
+|the tool, in titles|敏捷估算扑克, 在线计划扑克; the method and the game stay 计划扑克|
+|scrum poker|Scrum Poker (kept in English)|
+|estimation|估算, 敏捷估算; never 估价 or 估点|
+|story points|故事点, with "Story Point" once on its page|
+|spread, in titles|估算分歧; 跨度 stays the word in the room and on the spread page|
+|backlog refinement|需求梳理会; 待办列表梳理 in running text|
+|sprint planning|迭代计划会议（Sprint Planning）; 冲刺规划 in running text|
+|T-shirt sizes|T 恤尺码, T 恤尺码估算法|
+|velocity|速率（Velocity）; never bare 速率 in a title|
+|facilitator|主持人|
+
 ## Words ruled out
 
 The message check (`packages/i18n/scripts/messages.ts`, `RULED_OUT`) refuses these whole words in the catalogues and in the site's `strings*.ts`: English "access code"; German Storypoint; French Réessaie (the address is `vous`); Brazilian Portuguese aparelho (say dispositivo) and equipe (say time); Chinese 揭示 (say 亮牌) and 卡牌 (say 牌).

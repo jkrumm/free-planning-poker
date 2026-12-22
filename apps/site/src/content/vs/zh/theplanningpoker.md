@@ -1,10 +1,10 @@
 ---
-title: "Free Planning Poker 对比 The Planning Poker"
-description: "The Planning Poker 免费、无账号、30 人，场次结束颁发称号。Free Planning Poker 开源且不设置 Cookie。事实附日期。"
+title: 'The Planning Poker 替代工具对比'
+description: 'The Planning Poker 的限制与价格，对照 Free Planning Poker 的做法，每条事实附日期和链接。'
 published: 2026-12-11
 updated: 2026-12-22
 checked: 2026-12-22
-verdict: "想保留估点历史、还能自己部署工具，选 Free Planning Poker；如果团队在乎它场次结束后颁发的称号，选 The Planning Poker。"
+verdict: "想保留估算历史、还能自己部署工具，选 Free Planning Poker；如果团队在乎它场次结束后颁发的称号，选 The Planning Poker。"
 tool:
   name: "The Planning Poker"
   url: "https://theplanningpoker.com/en"
@@ -69,7 +69,7 @@ questions:
 
 ## The Planning Poker 更强的地方
 
-它让一场估点在笑声中结束：每个人按投票方式得到一个称号，全屏展示。我们没有这类奖项。
+它让一场估算在笑声中结束：每个人按投票方式得到一个称号，全屏展示。我们没有这类奖项。
 
 ## Free Planning Poker 更强的地方
 

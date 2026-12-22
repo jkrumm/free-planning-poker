@@ -5,7 +5,7 @@ import type { ChromeStrings } from './strings.en.ts'
 import type { LandingWords } from './strings.landing.en.ts'
 
 export const chromeZh: ChromeStrings = {
-  homeTitle: 'Free Planning Poker 在线 | Scrum Poker，无需注册',
+  homeTitle: '敏捷估算扑克 | Free Planning Poker',
   navLabel: '主导航',
   footerLabel: '页脚',
   draftLine: '草稿：本页面尚未发布。',
@@ -94,7 +94,7 @@ export const chromeZh: ChromeStrings = {
     href: '/imprint#license',
   },
   credit: '由 Johannes Krumm 创建',
-  builtWith: '构建于 {basalt} 与 {rollhook}',
+  builtWith: '基于 {basalt} 和 {rollhook} 构建',
   backToTop: '返回顶部',
   vs: {
     indexTitle: '产品对比',
@@ -104,17 +104,17 @@ export const chromeZh: ChromeStrings = {
 
 export const landingZh: LandingWords = {
   description:
-    'Free-Planning-Poker.com：用 scrum poker 估算你的故事点。分享链接即可规划，无需注册，轮数不限，开源。',
+    '免费开源的在线计划扑克（Scrum Poker）。开房间、发链接，团队暗中投票、一起亮牌，无需注册。',
   motion: { pause: '暂停动效', play: '恢复动效' },
   hero: {
     mark: 'Free-Planning-Poker.com',
-    line: '估算你的故事点',
-    text: '分享链接即可规划。无需注册，轮数不限。',
+    line: '估算故事点',
+    text: '分享链接即可开始估算。无需注册，轮数不限。',
   },
   proof: {
     users: '用户',
     estimates: '估算次数',
-    caption: '深受全球敏捷团队喜爱',
+    caption: '敏捷团队都在用',
   },
   start: chromeZh.start,
   join: {
@@ -132,8 +132,8 @@ export const landingZh: LandingWords = {
     tag: '实时演示',
   },
   game: {
-    agreed: '这就是完整的一轮。',
-    agreedNext: '你的团队在任何浏览器里都能进入这同一张牌桌。',
+    agreed: '一轮就这么简单。',
+    agreedNext: '团队不管用什么浏览器，都能坐上这张牌桌。',
     near: '几乎达成一致。',
     nearNext: '选定一张牌，或者重新投票。',
     split: '还没有达成一致。',
@@ -144,7 +144,7 @@ export const landingZh: LandingWords = {
   play: { first: '重放这一轮', again: '再重放一次' },
   languages: '语言',
   features: {
-    title: '功能齐全',
+    title: '该有的功能都有',
     result: {
       title: '结果卡片',
       text: '谁出了哪张牌、平均值，以及谁先说明。',
@@ -158,11 +158,11 @@ export const landingZh: LandingWords = {
     },
     decks: {
       title: '适合每个团队的牌组',
-      text: 'Fibonacci、修正斐波那契、T 恤尺码、2 的幂，或自定义数值。每套牌都有 ? 和休息牌。',
-      names: ['Fibonacci', '修正斐波那契', 'T 恤尺码', '2 的幂'],
+      text: '斐波那契、修正斐波那契、T 恤尺码、2 的幂，或自定义数值。每套牌都有 ? 和休息牌。',
+      names: ['斐波那契', '修正斐波那契', 'T 恤尺码', '2 的幂'],
     },
     topics: {
-      title: '议题可选',
+      title: '议题可填可不填',
       text: '一轮无需议题。输入一个，或粘贴一份列表。',
       items: ['结账重试', '发票 PDF', '未命名议题'],
     },
@@ -229,13 +229,13 @@ export const landingZh: LandingWords = {
   },
   open: {
     title: '开源与隐私',
-    text: '代码公开，进房间只需要一个名字。',
+    text: '代码公开，进房间只需填个名字。',
     items: [
       { icon: 'code', title: '开源', text: '代码在 GitHub 上以 AGPL-3.0 许可证公开。' },
       { icon: 'map', title: '自行运行', text: '在自己的服务器上托管一份副本。' },
       { icon: 'user', title: '无需账号', text: '开一个房间，分享链接即可。' },
       { icon: 'cookie', title: '我们不设置 Cookie', text: '无需接受，所以没有弹窗。' },
-      { icon: 'eye', title: '投票保密', text: '亮牌前牌不离开服务器。' },
+      { icon: 'eye', title: '投票保密', text: '亮牌前，别人的浏览器收不到任何牌面。' },
       { icon: 'ban', title: '没有广告', text: '网站上没有，房间里也没有。' },
     ],
     links: [
@@ -275,7 +275,7 @@ export const landingZh: LandingWords = {
       {
         icon: 'map',
         text: '查看路线图',
-        note: '接下来做什么，有什么新内容',
+        note: '后续计划和最新动态',
         href: '/roadmap',
       },
     ],
@@ -306,7 +306,7 @@ export const landingZh: LandingWords = {
         seats: '10',
       },
       parabol: {
-        account: '开始需注册',
+        account: '发起会议需注册',
         rounds: '每月 10 次会议',
         ads: '会议外未见广告',
         cookies: '有，第三方跟踪',
@@ -328,8 +328,8 @@ export const landingZh: LandingWords = {
       },
       'planningpoker-live': {
         account: '不需要',
-        rounds: '每个房间 1 积分',
-        ads: '初始积分带广告',
+        rounds: '每开一个房间耗 1 积分',
+        ads: '使用赠送积分时有广告',
         cookies: '有，Google Analytics',
         seats: '不限',
       },
@@ -361,7 +361,7 @@ export const landingZh: LandingWords = {
     },
   },
   close: {
-    title: '分享链接，开始规划',
+    title: '分享链接，开始估算',
     text: '无需注册，轮数不限，开源。',
   },
 }

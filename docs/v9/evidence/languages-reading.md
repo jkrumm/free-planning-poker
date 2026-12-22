@@ -30,3 +30,23 @@ Minors left open are mostly titles and descriptions that follow the keyword map 
 |Guide, checklist|Abrid una sala y compartid el enlace|Abre una sala y comparte el enlace|
 |Start page, totals|Equipos ágiles de todo el mundo lo adoran|Lo usan equipos ágiles de todo el mundo|
 |Documentation, getting started|Cualquier asiento puede revelar, decidir, cambiar los ajustes, sacar un asiento y bloquear la sala.|Cualquiera con asiento puede revelar, decidir, cambiar los ajustes, quitar a alguien y bloquear la sala.|
+
+## Simplified Chinese (2026-12-22)
+
+Major: wrong meaning, fact, figure or core term, or a sentence a native reader cannot follow or would call machine translation. Minor: stiff or awkward.
+
+|reading|scope|major|minor|then|
+|-|-|-|-|-|
+|1 (two readers, split)|room catalogue, start page, guide, every article|55|98|fixed; six stale pages translated again from the English|
+|2|ten pages|13|51|fixed|
+|3|ten pages|0|24|fixed|
+
+Reading 2 found major errors, most in the pages translated again after reading 1, so a third fresh reader took ten pages. Its own fixes were not read again.
+
+What reading 1 found beyond wording: four guides (decks, large rooms, remote estimation, spread) and two posts (round length, never agreeing) still carried claims, figures and source dates the English had since dropped. `translation-status.ts` compares links, dates of publication and frontmatter keys, not prose, so it had not seen it.
+
+|before|after|
+|-|-|
+|远程优先团队没有同地小群体|远程优先的团队则不会有一部分人单独聚在同一个地方 (the sentence left with the page's new translation)|
+|它去团队工作的地方找团队。|团队在哪里办公，它就能用到哪里。|
+|别让它顶替清晰。|但别拿它代替把故事弄清楚。|

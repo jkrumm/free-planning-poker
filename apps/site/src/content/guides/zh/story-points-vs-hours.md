@@ -1,6 +1,6 @@
 ---
-title: "故事点还是小时？"
-description: "用故事点估算待办列表，固定日期和按时计费的工作用小时，绝不按固定比率互换。为什么，以及该怎么做。"
+title: '故事点和工时的区别：该用哪个？'
+description: '待办列表用故事点估大小，固定日期和计费工作用小时，两者不要按固定比例换算。'
 published: 2026-12-09
 figure: result
 updated: 2026-12-22
@@ -51,7 +51,7 @@ questions:
 
 ## 固定换算率为什么会坏事
 
-“一个点就是八小时”听起来无害。对手快的开发者，一个点可能是 2 小时，对新人可能是 8 小时（[Don't equate story points to hours](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)）。固定比率让估算重新取决于谁来做，管理者还会把它乘成一个日期。
+“一个点就是八小时”听起来无害。对手脚快的开发者来说，一个点可能是 2 小时，对新人可能是 8 小时（[Don't equate story points to hours](https://www.mountaingoatsoftware.com/blog/dont-equate-story-points-to-hours)）。固定比率让估算重新取决于谁来做，管理者还会把它乘成一个日期。
 
 ## 日期来自你们的历史记录
 
@@ -62,7 +62,7 @@ questions:
 ## 什么时候用小时
 
 - **有人按小时付钱。** 按时间计费的客户要的是时间。
-- **日期是固定的。** 预算、客户合同和固定的发布日期通常需要按时间估算，层级与冲刺里的大小估算不同（[Atlassian](https://www.atlassian.com/agile/project-management/estimation)）。
+- **日期是固定的。** 预算、客户合同和固定的发布日期通常需要按时间估算，这和冲刺里估故事大小是两个层面的事（[Atlassian](https://www.atlassian.com/agile/project-management/estimation)）。
 - **只有一个人做。** 点数是为了弥合不同的速度，这里没有什么可弥合的。
 
 如果几乎每个故事都不到一天，就跳过估算，数一数每周完成了多少。Scrum 也不要求用点数：[Scrum 指南](https://scrumguides.org/scrum-guide.html)把单位交给做这项工作的开发者决定。
@@ -82,7 +82,7 @@ Ron Jeffries 可能是故事点的发明者，他建议放弃对团队没有价�
 
 ## 来源
 
-读取日期：2026-12-22。
+访问日期：2026-12-22。
 
 - [Atlassian: Estimation and story points](https://www.atlassian.com/agile/project-management/estimation)
 - [Mountain Goat Software: What are story points?](https://www.mountaingoatsoftware.com/blog/what-are-story-points)

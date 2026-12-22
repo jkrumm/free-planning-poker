@@ -242,6 +242,13 @@ describe('localizedHref', () => {
 })
 
 describe('driftProblems', () => {
+  test('a translation may name a term where the English title is the term', () => {
+    const english = { data: { published: p, title: 'Spread' } }
+    const chinese = { data: { published: p, title: '什么是跨度？', term: '跨度' } }
+    expect(driftProblems(english, chinese)).toEqual([])
+    expect(driftProblems(chinese, english).join()).toContain('the frontmatter keys')
+  })
+
   const english = {
     data: {
       title: 'Decks',
