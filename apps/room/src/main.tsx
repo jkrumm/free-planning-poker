@@ -31,6 +31,7 @@ const SIDE_HEIGHT = 430
 // First, so that what fails while the page starts is reported too.
 const telemetry = createBrowserTelemetry({
   endpoint: `${origin}/api/otel`,
+  automated: navigator.webdriver,
   service: SERVICE.room,
   // The commit the image was built from (apps/api/Dockerfile); none in a local build.
   build: import.meta.env.VITE_FPP_BUILD,
