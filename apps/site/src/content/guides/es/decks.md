@@ -31,6 +31,8 @@ questions:
 
 Todas las barajas tienen una carta `?` y una carta de descanso. Cada carta lleva además un número, y las tallas de camiseta se corresponden con los números de Fibonacci, así que el historial se compara entre barajas. La revelación mide la distancia entre dos cartas en posiciones de la baraja, así que el consenso funciona igual con tallas que con números.
 
+¿Tu equipo juega en una misma mesa? [Imprime las cartas](/guides/printable-cards).
+
 ## Qué baraja para qué trabajo
 
 **Fibonacci.** Los huecos crecen como crece la incertidumbre: el 1 y el 2 están cerca; el 13 y el 21, lejos. Sin un 6 ni un 7, nadie discute esa diferencia ([Atlassian](https://www.atlassian.com/agile/project-management/fibonacci-story-points)). Duplicar sin más aparentaría demasiada precisión ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)).

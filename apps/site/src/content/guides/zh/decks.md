@@ -32,6 +32,8 @@ questions:
 
 每个牌组都有一张 `?` 牌和一张休息牌。每张牌还带一个数值，T 恤尺码对应到斐波那契数字，因此历史记录可以跨牌组比较。亮牌时，两张牌的距离按它们在牌组中的位置计算，所以尺码和数字用同一套共识规则。
 
+大家围坐一桌？[打印扑克牌](/guides/printable-cards)。
+
 ## 哪种牌组适合哪类工作
 
 **斐波那契。** 不确定性越大，间隔越大：1 和 2 很接近，13 和 21 相差很远。没有 6 和 7，就没人为这点差别争论（[Atlassian](https://www.atlassian.com/agile/project-management/fibonacci-story-points)）。单纯翻倍则会暗示过高的精度（[Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)）。
