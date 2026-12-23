@@ -31,6 +31,8 @@ Com qual baralho o time deve estimar? Use [Fibonacci](/glossary/fibonacci-sequen
 
 Todo baralho tem uma carta `?` e uma carta de pausa. Toda carta também carrega um número, e os tamanhos de camiseta correspondem aos números de Fibonacci, então o histórico se compara entre baralhos. A revelação mede a distância entre duas cartas em posições do baralho, então o consenso funciona do mesmo jeito para tamanhos e números.
 
+Vão jogar em volta de uma mesa? [Imprima as cartas](/guides/printable-cards).
+
 ## Qual baralho para qual trabalho
 
 **Fibonacci.** Os intervalos crescem junto com a incerteza: 1 e 2 estão próximos, 13 e 21 estão muito distantes. Sem um 6 ou um 7, ninguém discute essa diferença ([Atlassian](https://www.atlassian.com/agile/project-management/fibonacci-story-points)). Simplesmente dobrar os valores sugeriria precisão demais ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)).

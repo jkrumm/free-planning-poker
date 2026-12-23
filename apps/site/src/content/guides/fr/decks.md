@@ -32,6 +32,8 @@ Avec quel jeu de cartes votre équipe doit-elle estimer ? Prenez [Fibonacci](/g
 
 Chaque jeu a une carte `?` et une carte pause. Chaque carte porte aussi un nombre, et les tailles de T-shirt correspondent aux nombres de Fibonacci : l’historique se compare ainsi d’un jeu à l’autre. À la révélation, la distance entre deux cartes se compte en positions dans le jeu : le consensus fonctionne donc de la même façon pour les tailles et les nombres.
 
+Vous jouez autour d’une table ? [Imprimez les cartes](/guides/printable-cards).
+
 ## Quel jeu pour quel travail
 
 **Fibonacci.** Les écarts grandissent comme l’incertitude : 1 et 2 sont proches, 13 et 21 sont très éloignés. Sans 6 ni 7, personne ne se dispute sur cette différence ([Atlassian](https://www.atlassian.com/agile/project-management/fibonacci-story-points)). Un simple doublement donnerait une fausse impression de précision ([Wikipédia](https://en.wikipedia.org/wiki/Planning_poker)).

@@ -85,6 +85,7 @@ export type VsFact = z.infer<typeof vsFactSchema>
  */
 export const guideClusters = [
   'decks',
+  'printable-cards',
   'when-a-spread-means-split',
   'large-rooms',
   'story-points-vs-hours',

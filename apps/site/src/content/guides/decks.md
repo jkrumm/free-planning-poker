@@ -32,6 +32,8 @@ Which deck should your team estimate with? Use [Fibonacci](/glossary/fibonacci-s
 
 Every deck has a `?` card and a break card. Every card also carries a number, and T-shirt sizes map onto the Fibonacci numbers, so history compares across decks. The reveal measures the distance between two cards in deck positions, so consensus works the same for sizes and numbers.
 
+Playing around a table? [Print the cards](/guides/printable-cards).
+
 ## Which deck for which work
 
 **Fibonacci.** The gaps grow as the uncertainty does: 1 and 2 are close, 13 and 21 are far apart. Without a 6 or a 7, nobody argues about that difference ([Atlassian](https://www.atlassian.com/agile/project-management/fibonacci-story-points)). Plain doubling would claim too much precision ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)).

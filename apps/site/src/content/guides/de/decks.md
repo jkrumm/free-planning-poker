@@ -33,6 +33,8 @@ Mit welchem Kartenset sollte dein Team schätzen? Nimm [Fibonacci](/glossary/fib
 
 Jedes Kartenset hat eine `?`-Karte und eine Pausenkarte. Jede Karte trägt außerdem eine Zahl, und T-Shirt-Größen werden auf die Fibonacci-Zahlen abgebildet, sodass sich der Verlauf über Kartensets hinweg vergleichen lässt. Beim Aufdecken wird der Abstand zwischen zwei Karten in Positionen des Kartensets gemessen, Einigkeit funktioniert also bei Größen und Zahlen gleich.
 
+Ihr sitzt an einem Tisch? [Druckt die Karten aus](/guides/printable-cards).
+
 ## Welches Kartenset für welche Arbeit
 
 **Fibonacci.** Die Lücken wachsen wie die Unsicherheit: 1 und 2 liegen nah beieinander, 13 und 21 weit auseinander. Ohne 6 und 7 streitet niemand über diesen Unterschied ([Atlassian](https://www.atlassian.com/agile/project-management/fibonacci-story-points)). Reines Verdoppeln würde zu viel Genauigkeit vorgeben ([Wikipedia](https://en.wikipedia.org/wiki/Planning_poker)).

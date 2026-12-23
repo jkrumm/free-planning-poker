@@ -397,7 +397,7 @@ const more = (slug: string) => pages.get(slug)
         )}
 
         {end && <div class={f.end} set:html={end} />}
-        {id === 'which-cards-to-use' && more('decks') && <p class={s.more}><a href={more('decks')!.href}>{more('decks')!.title}</a></p>}
+        {id === 'which-cards-to-use' && ['decks', 'printable-cards'].map((slug) => more(slug) && <p class={s.more}><a href={more(slug)!.href}>{more(slug)!.title}</a></p>)}
         {id === 'points-hours-dates' && more('story-points-vs-hours') && <p class={s.more}><a href={more('story-points-vs-hours')!.href}>{more('story-points-vs-hours')!.title}</a></p>}
       </section>
     ))
