@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check-fast-static check-fast-steps check fmt fmt-check lint types boundaries test test-server spec build site site-run site-beta site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score arena-score-run e2e e2e-polish e2e-beta parity umami-visits umami-reports beta-refresh site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next verify-v9 logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
+.PHONY: help load check-fast check-fast-static check-fast-steps check fmt fmt-check lint types boundaries test test-server spec build site site-run site-beta site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score arena-score-run e2e e2e-polish e2e-beta parity umami-visits umami-reports beta-refresh v1-addresses site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next verify-v9 logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -363,6 +363,10 @@ umami-reports: ## Create or update Umami's funnels, goals and board by name (scr
 # FPP_BETA is gone: the importer refuses.
 beta-refresh: ## Replace the beta host's data by a fresh import of v1 (vps repo, make fpp-beta-refresh)
 	@ssh vps 'cd ~/vps && make fpp-beta-refresh ENV=prod'
+
+# The cutover's proof that old room links keep working (docs/v9/CUTOVER.md); names stay on the VPS, counts are printed.
+v1-addresses: ## Ask ORIGIN for every room address in v1's MariaDB, on the VPS through Traefik (scripts/v1-addresses.sh)
+	@ORIGIN=$(ORIGIN) ./scripts/v1-addresses.sh
 
 # The plan and the project file must parse; skipped where the factory CLI is not installed (CI).
 factory-files:
