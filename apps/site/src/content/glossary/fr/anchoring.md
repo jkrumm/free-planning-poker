@@ -1,5 +1,6 @@
 ---
 title: "Effet d’ancrage : définition et exemple"
+term: "Ancrage"
 heading: "L’effet d’ancrage dans les estimations"
 description: "L’ancrage est le biais par lequel le premier nombre entendu oriente les estimations suivantes. Le planning poker cache les cartes pour l’éviter."
 published: 2026-11-22

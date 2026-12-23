@@ -1,5 +1,6 @@
 ---
 title: "Estimation en taille T-shirt (t-shirt sizing)"
+term: "Tailles de T-shirt"
 heading: "Le t-shirt sizing : estimer en tailles de T-shirt"
 description: "L’estimation en tailles de T-shirt, de XS à XL, est rapide pour un premier tri grossier, mais trop imprécise pour engager un sprint."
 published: 2026-11-22

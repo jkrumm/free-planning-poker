@@ -14,7 +14,7 @@ questions:
     answer: "Une place dont l’onglet du navigateur est masqué depuis 30 secondes est grisée et ne bloque pas la révélation automatique. La place d’un absent qui a déjà voté garde sa carte face cachée."
   - question: "Que devient la table quand la salle se remplit ?"
     answer: "Les places rétrécissent et, sur un téléphone, la table défile quand elles ne tiennent plus. Elle reste une seule table ovale, sans seconde vue à choisir."
-  - question: "Qui appuie sur « Révéler » ?"
+  - question: "Qui appuie sur « Révéler » ?"
     answer: "N’importe qui. Une salle n’a pas de propriétaire, et chaque joueur peut révéler, décider et passer à la suite. Convenez avant la séance de qui le fait, en général la personne qui l’anime."
 ---
 

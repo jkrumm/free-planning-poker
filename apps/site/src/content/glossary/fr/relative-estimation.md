@@ -1,5 +1,6 @@
 ---
 title: "Estimation relative : définition"
+term: "Estimation relative"
 heading: "L’estimation relative en agile"
 description: "L’estimation relative mesure un travail en le comparant à un travail que l’équipe connaît déjà, au lieu de prédire des heures."
 published: 2026-11-22

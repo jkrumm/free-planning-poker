@@ -1,5 +1,6 @@
 ---
 title: "Revoter au planning poker : quand et comment"
+term: "Revote"
 heading: "Le revote au planning poker"
 description: "Un revote est un second tour sur le même élément, après que l’équipe a discuté de la première révélation."
 published: 2026-11-22
