@@ -125,11 +125,13 @@ Rules the reducer enforces:
 | What it is | six digits, `482913` | chosen by the team, `team-alpha` |
 | Who gets one | every new room, drawn at random | a room whose team books one, at creation or later |
 | Good for | reading aloud in any language, typing on a phone | a room a team comes back to |
-| Held | three months after the room's last visit | six months after the room's last visit |
+| Held | three months after the room's last visit | six months after the room's last visit; a name from v1 at least twelve months from the import |
 | When a name is booked | the number stays valid for 30 days, then is released | |
 | When a name is changed | | the old name stays valid for 30 days, then is released |
 
 Digits and not words for the default, because a number reads the same to a team in Madrid, Shenzhen and Munich (owner ruling of 2026-11-20). Six digits give 900,000 numbers. With a three-month hold the pool runs out only if 900,000 rooms are opened within three months. Should more than half ever be held, new rooms draw eight digits; the six-digit numbers stay valid.
+
+v1 also kept numbers of other lengths and names of digits only. Such an address is looked up like any number (`parseSlug` takes 1 to 15 digits), but the generator never draws one and nobody can book one.
 
 A hold is renewed by every visit, so a team that meets every sprint keeps its number for as long as it wants it. A team that meets less often books a name, and the room says so when a hold is about to end.
 
@@ -299,14 +301,14 @@ There is no user table, no page-view table and no event table: visits are measur
 
 **What comes over from v1.** The importer (stage 3) carries:
 
-- every room with its six-digit number and, where it has one, its custom name as a booked name, so each existing link keeps working (`origin = 'v1'`)
-- `release_at`, computed from v1's `last_used_at`. Most v1 rooms were opened once, so their numbers arrive released: still open for anyone who comes back, and back in the pool
+- every room with its number, of whatever length, and, where it has one, its custom name as a booked name (a name of digits only as a second number address), so each existing link keeps working (`origin = 'v1'`)
+- `release_at`, computed from v1's `last_used_at`. Most v1 rooms were opened once, so their numbers arrive released: still open for anyone who comes back, and back in the pool. A booked name is held for twelve months from the import where its own hold ends earlier (`V1_NAME_HOLD`, the plan of 2026-12-23): a v1 visitor's browser holds no v9 record of the room, so a stranger who booked it would seat them without a notice
 - one untitled `topic` and one `round` per v1 `votes` row, with what v1 recorded of it
 - the days on which each v1 user id voted, as `visitor_day` rows under the same hash a returning browser will produce
 - daily aggregates of v1's traffic and event tables in `stat_daily`, and its visits per day (a device's page views with no 30 minutes between two) by country, device class and source group, counted from `fpp_users` and `fpp_page_views` and stored as counts only
 - the number of v1's users (the rows of `fpp_users`, one per device that opened the app), one `stat_daily` row; only the count
 
-v1's per-visitor rows with location and device are not imported: of them only those counts are kept. The final MariaDB dump is archived together with its Parquet export. The importer reads v1's schema from the branch `v1`, and reads the dump file itself. A v1 name outside the name rule is mapped by `parseV1Address` (`@fpp/room-core/types`), the one function the room shell is to apply to a v1 link that `parseSlug` refuses; v1 numbers that are not six digits have no v9 address. What could not be carried, and the run on a production dump: `docs/v9/evidence/import-rehearsal.md`.
+v1's per-visitor rows with location and device are not imported: of them only those counts are kept. The final MariaDB dump is archived together with its Parquet export. The importer reads v1's schema from the branch `v1`, and reads the dump file itself. A v1 name outside the name rule is mapped by `parseV1Address` (`@fpp/room-core/types`), the one function the room shell is to apply to a v1 link that `parseSlug` refuses. The importer's report counts the v1 addresses without a v9 room and lists each by v1 id and reason. What could not be carried, and the run on a production dump: `docs/v9/evidence/import-rehearsal.md`.
 
 ## HTTP API
 

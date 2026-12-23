@@ -143,11 +143,11 @@ function planAddresses(rooms: readonly V1Room[], skips: Skip[]) {
         table: 'fpp_rooms',
         id: room.id,
         part: 'number',
-        reason: 'its number is not six digits, the only numbers a v9 address has',
+        reason: 'its number is negative, which no v9 address is',
       })
     if (room.name === String(room.number)) continue
     if (ONLY_DIGITS.test(room.name.trim())) {
-      // A name of six or eight digits is what v9 reads as a number: it stays an address of the room unless it is another
+      // A name of digits only is what v9 reads as a number: it stays an address of the room unless it is another
       // room's number, which v1 resolved first as well.
       const asNumber = parseSlug(room.name)
       if (asNumber !== undefined && !ownNumbers.has(asNumber)) digitNames.set(room.id, asNumber)
@@ -156,10 +156,7 @@ function planAddresses(rooms: readonly V1Room[], skips: Skip[]) {
           table: 'fpp_rooms',
           id: room.id,
           part: 'name',
-          reason:
-            asNumber === undefined
-              ? 'its name is digits only but not six or eight of them, which no v9 address is'
-              : "its name is digits only and another room's number",
+          reason: "its name is digits only and another room's number",
         })
       continue
     }

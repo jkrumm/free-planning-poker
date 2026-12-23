@@ -7,7 +7,7 @@
 import { sql, type SQL } from 'drizzle-orm'
 import * as Effect from 'effect/Effect'
 import { Db } from '../../db/client.ts'
-import { NAME_HOLD, NUMBER_HOLD, VISITOR_DAY_RETENTION } from '../../core/holds.ts'
+import { NAME_HOLD, NUMBER_HOLD, V1_NAME_HOLD, VISITOR_DAY_RETENTION } from '../../core/holds.ts'
 import { room, statDaily, topic } from '../../db/schema.ts'
 import { at, interval, jsonb, rowsOf } from '../../db/sql.ts'
 import { recordEstimatingDays } from '../../db/visitors.ts'
@@ -137,17 +137,22 @@ export const insertRooms = (rooms: readonly PlannedRoom[]) =>
     return rows.length
   }).pipe(Effect.orDie)
 
-/** Writes addresses, each released at the room's last use plus its hold (`holds.ts`); returns how many were new. */
-export const insertAddresses = (slugs: readonly PlannedSlug[]) =>
+/**
+ * Writes addresses, each released at the room's last use plus its hold (`holds.ts`), a name no earlier than
+ * `V1_NAME_HOLD` after the import; returns how many were new.
+ */
+export const insertAddresses = (slugs: readonly PlannedSlug[], importedAt: Date) =>
   Effect.gen(function* () {
     if (slugs.length === 0) return 0
     const db = yield* Db
     const values = sql.join(
       slugs.map(
         (s) =>
-          sql`(${s.slug}, ${s.roomId}, ${s.kind}, ${s.primary}, ${at(s.lastUsedAt)} + ${interval(
-            s.kind === 'number' ? NUMBER_HOLD : NAME_HOLD,
-          )})`,
+          sql`(${s.slug}, ${s.roomId}, ${s.kind}, ${s.primary}, ${
+            s.kind === 'number'
+              ? sql`${at(s.lastUsedAt)} + ${interval(NUMBER_HOLD)}`
+              : sql`GREATEST(${at(s.lastUsedAt)} + ${interval(NAME_HOLD)}, ${at(importedAt)} + ${interval(V1_NAME_HOLD)})`
+          })`,
       ),
       sql`, `,
     )
