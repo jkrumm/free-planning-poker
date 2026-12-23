@@ -50,6 +50,20 @@ test('axe finds a planted contrast violation as color-contrast', async ({ page }
   expect((await accessibilityFindings(page)).join('\n')).toContain('serious color-contrast')
 })
 
+/** The stage is a route chunk (src/shell/room-parts.ts): the room's frame and round bar stand before it. */
+test('mount waits for the table, whose chunk runs late', async ({ page }) => {
+  // Run late, not fetched late: `networkidle` waits for a request, and not for a browser busy running what it got.
+  await page.route(/\/assets\/table-stage-[^/]*\.js$/, async (route) => {
+    const response = await route.fetch()
+    const body = `await new Promise((done) => setTimeout(done, 3000));\n${await response.text()}`
+    await route.fulfill({ response, body })
+  })
+  const state = STATES.find((one) => one.feature === 'round' && one.name === 'voting-30')!
+  await mount(page, { state, width: 360, theme: 'light', locale: 'en' })
+  expect(await page.getByTestId('table').locator(':scope > *').count()).toBeGreaterThan(0)
+  expect(await page.getByTestId('phone-dock').getByTestId('card').count()).toBeGreaterThan(0)
+})
+
 /** The fonts of the pinned image that hold Han glyphs; basalt-ui's own stack names the platforms' ones. */
 const HAN_FONTS = /Noto Sans (CJK|SC)|Source Han|WenQuanYi|PingFang|Microsoft YaHei/
 
