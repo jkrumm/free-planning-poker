@@ -1,6 +1,6 @@
 # Cutover: production from v1 to v9
 
-The runbook of plan row `v9-cutover`, written for a lead in the `vps` repository who knows nothing else. Rehearsed on the beta host on 2026-12-23 (`evidence/cutover-rehearsal.md`); the owner's verdict on Issue 5734 is the start signal and names the Saturday (`evidence/cutover-go.md`). Contract: `ARCHITECTURE.md`, Cutover.
+The runbook of plan row `v9-cutover`, written for a lead in the `vps` repository who knows nothing else. Rehearsed on the beta host on 2026-12-23 (`evidence/cutover-rehearsal.md`). The owner coordinates the switch himself and no date is planned (his verdict of 2026-12-23 on `evidence/cutover-go.md`): `v9-cutover` is a gate, and only his verdict on its Spec starts the window. Contract: `ARCHITECTURE.md`, Cutover.
 
 What it does: v1's writes stop, v1's data is imported a last time into the schema `fpp` that served the beta host, that service (`fpp-api`, one instance) becomes production, and `free-planning-poker.com` and `www` move from Vercel to Cloudflare and the tunnel. The beta hostname keeps answering from the same service with `noindex`.
 
@@ -32,7 +32,7 @@ Everything that can be staged was staged and checked on 2026-12-23. Repeat each 
 
 ## The window
 
-On a Saturday (UTC): no round was revealed on a Saturday in the 52 weeks to 2026-12-23 (v1's `fpp_votes`), and `STRATEGY.md` rules a weekend. Start only inside the window the owner's verdict names. No maintenance notice is shown in v1: it would need a push to the branch `v1`, which restarts the frozen server and which agents are denied; a v1 tab open during the window shows v1's own lost-connection state. Expected length: about 35 minutes, v1 frozen from W2 on (`evidence/cutover-go.md`).
+When the owner gives the go on `v9-cutover`'s gate, on the day he picks. A Saturday (UTC) is the quiet day: no round was revealed on a Saturday in the 52 weeks to 2026-12-23 (v1's `fpp_votes`), and `STRATEGY.md` rules a weekend. No maintenance notice is shown in v1: it would need a push to the branch `v1`, which restarts the frozen server and which agents are denied; a v1 tab open during the window shows v1's own lost-connection state. Expected length: about 35 minutes, v1 frozen from W2 on (`evidence/cutover-go.md`).
 
 ### W0. Start
 

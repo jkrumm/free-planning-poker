@@ -1,5 +1,7 @@
 # Cutover go: switch production to v9 on a Saturday
 
+**Verdict, owner, 2026-12-23: no longer applies.** "I will coordinate that and we do not plan a scheduled switch already." No date is set; plan row `v9-cutover` became a gate, so its own Spec asks him for the go when he starts the window. The page below is the Spec as submitted.
+
 ## Build
 
 This page asks for one thing: your go for the weekend switch. **Your verdict is the start signal.** Give it at the start of the Saturday window you choose; the factory then files `v9-cutover` with its next planning pass, usually within minutes, and its lead runs `docs/v9/CUTOVER.md` step by step, rolling back at the first failed check. A verdict with notes is not the start signal: I fold the notes in and ask again. I wait for your verdict and change nothing in production before it.
@@ -52,7 +54,7 @@ Defaults apply if you say nothing.
 | Break | Minutes |
 |-|-|
 | API stopped | 14 (Kuma, then the door's 10-minute grace) |
-| `fpp-api` cut from Postgres | 14 through Kuma; this time it fell into the open Issue of the stop |
+| `fpp-api` cut from Postgres | 63 through the hourly error alert (Issue 10031, after submission); Kuma's 14 fell into the open Issue of the stop |
 | Error in two tabs | pending: that alert is evaluated once a day |
 | Failing job | not possible without a code change: an outage is waited out, only a bug fails |
 | Feedback message | at the door within 1 s; screened out because its text said "ignore" |

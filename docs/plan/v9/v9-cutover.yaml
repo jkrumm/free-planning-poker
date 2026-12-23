@@ -5,13 +5,14 @@ seat:
   effort: high
   why: It switches production and its data, the one step of the plan that cannot be half done.
 repo: vps
+checkpoint: gate
 needs:
   - v9-cutover-runbook
 facts:
-  why: The owner's verdict on v9-cutover-runbook is the start signal. This row switches production from v1 to v9 (free-planning-poker docs/v9/ARCHITECTURE.md section Cutover) exactly as that repository's docs/v9/CUTOVER.md says on its master. An opus seat because it changes production routing and imports production data.
-  what: What free-planning-poker's docs/v9/CUTOVER.md names (in this repository the v1 freeze, the import, fpp-api's environment, DNS through the cloudflare skill and the observability change; the routers and the tunnel entry are already in place) and nothing else; the evidence file docs/v9/evidence/cutover.md of free-planning-poker.
+  why: The owner coordinates the switch himself and no date is planned (his verdict on v9-cutover-runbook, 2026-12-23), so this row is a gate. Its Spec asks him for the go, and only his verdict on it starts the window. This row switches production from v1 to v9 (free-planning-poker docs/v9/ARCHITECTURE.md section Cutover) exactly as that repository's docs/v9/CUTOVER.md says on its master. An opus seat because it changes production routing and imports production data.
+  what: What free-planning-poker's docs/v9/CUTOVER.md names (in this repository the v1 freeze, the import, fpp-api's environment, DNS through make fpp-apex-dns and the observability change; the routers and the tunnel entry are already in place) and nothing else; the evidence file docs/v9/evidence/cutover.md of free-planning-poker.
   change: |-
-    1. Read the runbook from a fresh checkout of free-planning-poker (git show origin/master:docs/v9/CUTOVER.md) and the Issue of v9-cutover-runbook for the owner's verdict and the window he named. Start only inside that window; before it, defer to its start with factory issue defer.
+    1. Read the runbook from a fresh checkout of free-planning-poker (git show origin/master:docs/v9/CUTOVER.md) and repeat its checks before the window (B1 to B11). Submit the Spec: the runbook's steps with the rehearsal's durations, what failed in B1 to B11 if anything, and the question of the go. Wait for the owner's verdict; he gives it when he starts the window, and only that verdict starts it. A verdict with notes is not the go: fold them in and ask again.
     2. Execute every step as written, in order. Before each step note its start time; after it, the check's output as the runbook states it, and met or not met.
     3. At the first check that fails, stop. Execute the rollback step of every step already done, in reverse, as written; prove that v1 serves production again with v1's own make verify (its probes: git show origin/v1:Makefile); record what failed with its output. Then close the Issue as dropped with that reason: v9-release-9 waits for this row shipped, so the factory files a Replan and the next attempt is planned there.
     4. Change no step on your own judgement. A step that cannot be executed as written (a command that does not exist, a check that cannot be read) ends the attempt with the rollback of step 3; its fix is a correction of the runbook in free-planning-poker.
