@@ -17,7 +17,7 @@ Row `v9-plan-launch`, 2026-12-23, at `8a34fda`. Facts only: no seat, checkpoint,
 |cutover-runbook|`make verify` proves the apex|`make verify-v9` and `make parity` on the apex|#932, `docs/shipping.md`|
 |cutover-runbook|(absent)|Kuma monitors switched; alert for `fpp.day.low` added (none exists); low days to 2027-01-03 say nothing|homelab `uptime-kuma/monitors.yaml`, vps `docs/observability.md`, `docs/v9/ARCHITECTURE.md`, `launch-baseline.md`|
 |cutover-runbook|Rollback may lose v1's storage keys|v9 never deletes one|`docs/v9/ARCHITECTURE.md`, Storage keys|
-|cutover-runbook|ARCHITECTURE.md's Cutover order stands|Its verify and rollback lines are stale (make verify, DNS alone): the runbook row now corrects them|`docs/v9/ARCHITECTURE.md`, section Cutover|
+|cutover-runbook|ARCHITECTURE.md's Cutover order stands|Its verify and rollback lines are stale (make verify; rollback as DNS and route change, no thaw): the runbook row now corrects them|`docs/v9/ARCHITECTURE.md`, section Cutover|
 |cutover-runbook|Rehearsal of dump, import, verify|Also one deliberate break of each kind, minutes to the queue|this row's filed facts|
 |cutover-runbook|Publish draft pages first|None is a draft today|#1033, `apps/site/src/content`|
 |cutover|Sets fpp-api's routes and the tunnel|Already in place; freeze, import, DNS, environment, observability remain|vps `docs/fpp-api.md`|
