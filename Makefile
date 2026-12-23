@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help load check-fast check-fast-static check-fast-steps check fmt fmt-check lint types boundaries test test-server spec build site site-run site-beta site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score arena-score-run e2e e2e-polish e2e-beta parity umami-visits beta-refresh site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next verify-v9 logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
+.PHONY: help load check-fast check-fast-static check-fast-steps check fmt fmt-check lint types boundaries test test-server spec build site site-run site-beta site-browser size-room size-site budget-browser lab-site lab-room budgets budgets-run arena arena-score arena-score-run e2e e2e-polish e2e-beta parity umami-visits umami-reports beta-refresh site-deploy site-destroy indexnow site-bot-probe factory-files bun-version lanes deploy verify verify-production verify-next verify-v9 logs import-v1 data-figures v1-mariadb v9-image v9-image-perms v9-up v9-down v9-sweep v9-logs v9-replace-api v9-smoke v9-size ui-test ui-shots ui-shots-update ui-image ui-run
 
 # Public production hostnames of v1, which runs from the branch v1 until the
 # cutover, and the beta host, where every push that touches lane app rolls out (deploy-next.yml).
@@ -354,6 +354,10 @@ parity: ## v1 URLs, room paths, noindex, crawl files, on production the whole si
 
 umami-visits: ## What Umami stored of the beta host's visits in the last MINUTES (30): page views, events and the kept query
 	@UMAMI_WEBSITE_ID=$(UMAMI_WEBSITE_ID) UMAMI_HOST=$(patsubst https://%,%,$(NEXT_ORIGIN)) MINUTES=$(MINUTES) $(UMAMI_ENV) bun e2e/parity/visits.ts
+
+# Umami keeps them per website and v1 and v9 share the id, so one run serves both hosts.
+umami-reports: ## Create or update Umami's funnels, goals and board by name (scripts/umami-reports.ts); without a key, list them
+	@UMAMI_WEBSITE_ID=$(UMAMI_WEBSITE_ID) $(if $(wildcard $(UMAMI_ENV_TPL)),$(UMAMI_ENV)) bun scripts/umami-reports.ts
 
 # Replaces the beta's data by a fresh import of v1: the vps repo's target, on its host. Never production's data once
 # FPP_BETA is gone: the importer refuses.
