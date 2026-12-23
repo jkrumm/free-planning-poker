@@ -39,13 +39,12 @@ class UmamiUnavailable extends Data.TaggedError('UmamiUnavailable')<{
   readonly status?: number
 }> {}
 
-const Stats = Schema.Struct({ pageviews: Schema.Finite, visits: Schema.Finite })
+// Umami sums on Postgres into a numeric, which its API writes as a string; a count of its own stays a number.
+const Count = Schema.Union([Schema.Finite, Schema.FiniteFromString])
+
+const Stats = Schema.Struct({ pageviews: Count, visits: Count })
 const Breakdown = Schema.Array(
-  Schema.Struct({
-    name: Schema.NullOr(Schema.String),
-    pageviews: Schema.Finite,
-    visits: Schema.Finite,
-  }),
+  Schema.Struct({ name: Schema.NullOr(Schema.String), pageviews: Count, visits: Count }),
 )
 
 const add = (counts: Map<string, number>, key: string, value: number) =>
