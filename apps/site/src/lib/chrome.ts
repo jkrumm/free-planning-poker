@@ -76,8 +76,8 @@ export function languageMenu(
   const entries = versions.map((language) => ({
     href: localePath(language.locale, page),
     label: language.name,
-    lang: language.locale,
-    hrefLang: language.locale,
+    lang: language.tag,
+    hrefLang: language.tag,
     ...(language === current ? { current: true } : {}),
   }))
   // The code, not the name: the names are too wide for a bar that also holds the search and the start button.
