@@ -17,7 +17,7 @@ questions:
 
 |方法|待办规模；人员|时间；结果|
 |-|-|-|
-|计划扑克|少量需要讨论的条目；做这项工作的人|每小时约 20 条；故事点|
+|计划扑克|少量需要讨论的条目；做这项工作的人|目标每小时约 20 条；故事点|
 |亲和估算|多到无法逐条处理；做这项工作的人|每小时约 60 条，有时超过 100 条；粗略点数和待讨论清单|
 |Magic Estimation|100 到 200 条；团队，产品负责人旁观|预告 10 到 15 分钟；每个故事在刻度上的位置|
 |T 恤尺码|第一轮粗筛；无数据|无数据；S、M、L 等尺码|
@@ -36,7 +36,7 @@ questions:
 5. 如果有人想第二次移动，就放进讨论堆。
 6. 用计划扑克估算这一堆。
 
-当条目多到无法逐条估算时，它比计划扑克更合适。团队通常每小时处理约 60 条，有时超过 100 条，而计划扑克约 20 条。你会得到粗略的故事点和一份需要关注的条目清单。代价是讨论少，估算往往没那么准。
+当条目多到无法逐条估算时，它比计划扑克更合适。团队通常每小时处理约 60 条，有时超过 100 条，而计划扑克的参考目标约为 20 条。你会得到粗略的故事点和一份需要关注的条目清单。代价是讨论少，估算往往没那么准。
 
 ## Magic Estimation
 
@@ -53,7 +53,7 @@ Magic Estimation 是大家同时把故事摆到刻度上。Boris Gloger 在 Lowe
 
 ## T 恤尺码
 
-用 [T 恤尺码](/glossary/t-shirt-sizing)时，团队通过互相比较给条目标上 S、M、L 等（[Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/estimating-with-tee-shirt-sizes)，本节来源）。
+用 [T 恤尺码](/glossary/t-shirt-sizing)时，团队通过互相比较给条目标上 S、M、L 等（[Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/estimating-with-tee-shirt-sizes)）。步骤参照 [TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)。
 
 1. 约定一个小的和一个大的参照条目。
 2. 给每个条目一个尺码。
@@ -86,6 +86,7 @@ Magic Estimation 是大家同时把故事摆到刻度上。Boris Gloger 在 Lowe
 - [James Grenning: Planning Poker (2002)](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)
 - [Mountain Goat Software: Affinity Estimation](https://www.mountaingoatsoftware.com/agile/story-points/affinity-estimation)
 - [Mountain Goat Software: Estimating with Tee Shirt Sizes](https://www.mountaingoatsoftware.com/agile/estimating-with-tee-shirt-sizes)
+- [TeamRetro: T-shirt sizing](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)
 - [borisgloger: Dynamic Magic Estimation (德语)](https://www.borisgloger.com/blog/dynamic-magic-estimation-funktionalitaet-schaetzen-3-0)
 - [David Campey: Magic Estimation](https://campey.blogspot.com/2010/09/magic-estimation.html)
 - [Karl Wiegers: Wideband Delphi Team Estimation, Part 1](https://www.projecttimes.com/articles/stop-promising-miracles-wideband-delphi-team-estimation-part-1/)
