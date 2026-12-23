@@ -14,20 +14,11 @@ export function LanguageSwitch(props: {
     <FormField
       label={t`Language`}
       labelHidden
-      field={{
-        state: { value: props.language, meta: { errors: [] } },
-        handleChange: props.onChange,
-        handleBlur: () => {},
+      control={{
+        useValue: () => [props.language as string, (next) => props.onChange(next as Language)],
       }}
     >
-      {(bind) => (
-        <NativeSelect
-          {...bind}
-          onValueChange={(next) => bind.onValueChange(next as Language)}
-          data-testid="language"
-          options={LANGUAGE_OPTIONS}
-        />
-      )}
+      {(bind) => <NativeSelect {...bind} data-testid="language" options={LANGUAGE_OPTIONS} />}
     </FormField>
   )
 }
