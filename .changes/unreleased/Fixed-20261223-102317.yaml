@@ -1,0 +1,3 @@
+kind: Fixed
+body: A room whose language pack did not download now shows the notice for a missing part, and the notice clears once a later try succeeds, instead of staying on screen after the pack loads.
+time: 2026-12-23T10:23:17+01:00

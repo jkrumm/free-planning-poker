@@ -53,3 +53,51 @@ test('calm mode stills the whole page: the html element carries data-motion whil
   expect(motion()).toBe('reduced')
   await act(async () => root.unmount())
 })
+
+test('a pack that fails to load is a missing part, and a later load that succeeds ends it', async () => {
+  const { partFailure, tracked } = await import('./shell/deferred.tsx')
+  const german = (await import('basalt-ui/messages/de')).de
+  let tries = 0
+  const de = tracked(async () => {
+    if (++tries === 1) throw new TypeError('Failed to fetch dynamically imported module')
+    return german
+  })
+  const store = createLocalStore({
+    storage: {
+      getItem: () => null,
+      setItem: () => {},
+      removeItem: () => {},
+    },
+    now: () => 0,
+    random: () => 0.5,
+  })
+  const speak = (locale: string) =>
+    act(async () => {
+      i18n.load(locale, {})
+      i18n.activate(locale)
+    })
+  const container = document.createElement('div')
+  const root = createRoot(container)
+  const render = () =>
+    act(async () => {
+      root.render(
+        <AppEnvProvider value={{ store } as AppEnv}>
+          <I18nProvider i18n={i18n}>
+            <BasaltRoot packs={{ de }}>{null}</BasaltRoot>
+          </I18nProvider>
+        </AppEnvProvider>,
+      )
+    })
+  await speak('de')
+  // The failed import is caught by the root (no unhandled rejection) and stays a missing part for the shell's notice.
+  await render()
+  expect(tries).toBe(1)
+  expect(partFailure()).toBeInstanceOf(TypeError)
+  // A later language is a later load of that language's pack: it succeeds and the notice ends.
+  await speak('es')
+  await speak('de')
+  expect(tries).toBe(2)
+  expect(partFailure()).toBeUndefined()
+  await act(async () => root.unmount())
+  await speak('en')
+})
