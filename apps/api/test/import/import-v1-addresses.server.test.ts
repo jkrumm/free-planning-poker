@@ -81,12 +81,12 @@ test('a short or long v1 number and a digits-only name open their rooms, and nob
   }
 })
 
-const heldUntilTheFloor = async () =>
+const heldUntilTheFloor = async (slug = 'old-team') =>
   (
     await query<{ held: boolean }>(
       db,
       sql`SELECT release_at = ${at(importedAt)} + ${interval(V1_NAME_HOLD)} AS held
-          FROM fpp.room_slug WHERE slug = 'old-team'`,
+          FROM fpp.room_slug WHERE slug = ${slug}`,
     )
   )[0]?.held
 
@@ -98,6 +98,11 @@ test('a name unused for two years is held after the import and cannot be booked'
     body: JSON.stringify({ name: 'old-team' }),
   })
   expect([booked.status, await booked.json()]).toEqual([409, { error: 'name_held' }])
+})
+
+test('a name of digits only is held as a name is, a number keeps the number rule', async () => {
+  expect(await heldUntilTheFloor('1234')).toBe(true)
+  expect(await heldUntilTheFloor('54321')).toBe(false)
 })
 
 test("the team booking its own name again does not shorten the v1 name's hold", async () => {
