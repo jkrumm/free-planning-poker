@@ -34,7 +34,18 @@ test('the overflow check names a planted label by its test id', async ({ page })
   ] as const
   for (const [id, style] of kinds)
     await page.evaluate(plant, { id, style, text: 'a label far too long' })
+  // Words in a one-pixel clipping box are for a screen reader alone, at any depth.
+  await page.evaluate(() => {
+    const box = document.createElement('span')
+    box.dataset['testid'] = 'planted-hidden'
+    box.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap'
+    const words = box.appendChild(document.createElement('span'))
+    words.style.display = 'inline-flex'
+    words.textContent = 'a label far too long'
+    document.body.append(box)
+  })
   const findings = (await overflowFindings(page)).join('\n')
+  expect(findings).not.toContain('planted-hidden')
   for (const [id] of kinds) expect(findings).toContain(id)
   expect(findings).toContain('planted-ellipsis: ellipsised')
 })

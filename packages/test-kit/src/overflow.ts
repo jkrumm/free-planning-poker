@@ -31,6 +31,16 @@ export function overflowFindings(
     }
     const scrolls = (value: string) => value === 'auto' || value === 'scroll'
     const clips = (value: string) => value === 'hidden' || value === 'clip'
+    const hiddenByParent = (element: Element) => {
+      for (let box = element.parentElement; box !== null; box = box.parentElement)
+        if (
+          box.clientWidth === 1 &&
+          box.clientHeight === 1 &&
+          clips(getComputedStyle(box).overflowX)
+        )
+          return true
+      return false
+    }
     const widthOf = (text: string, style: CSSStyleDeclaration) => {
       canvas.font = style.font
       return canvas.measureText(text).width
@@ -75,6 +85,8 @@ export function overflowFindings(
       if (style.visibility === 'hidden' || box.width <= 1 || box.height <= 1) continue
       // The table is drawn with `zoom` on a wall screen, which grows a hidden one-pixel box of its own past the line above.
       if (element.clientWidth <= 1 && element.clientHeight <= 1) continue
+      // The same holds for what stands inside such a box: a hidden label's text is as wide as its words.
+      if (hiddenByParent(element)) continue
       if (cutPlates === 'allowed' && (standsWhole(element, style) || oneLine(element, style)))
         continue
       // basalt-ui's PanelRail stands a count off its button's corner, into the strip's own margin: nothing is cut.
