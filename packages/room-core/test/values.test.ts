@@ -16,7 +16,7 @@ describe('Slug', () => {
   test.each(['482913', '48291377', 'team-alpha', 'a1b', 'TEAM-Alpha '])('%s is a slug', (input) => {
     expect(parseSlug(input)).toBe(input.trim().toLowerCase() as never)
   })
-  test.each(['48291', '4829137', '123-456', 'ab', 'a'.repeat(31), 'team alpha', 'tëam', 42])(
+  test.each(['1234567890123456', '123-456', 'ab', 'a'.repeat(31), 'team alpha', 'tëam', 42])(
     '%p is no slug',
     (input) => {
       expect(parseSlug(input)).toBeUndefined()
@@ -55,7 +55,15 @@ describe('v1 address', () => {
   ])('%s leads to %s', (input, slug) => {
     expect(parseV1Address(input)).toBe(slug as never)
   })
-  test.each(['ab', '!!!', '12 34', '42', '1234567', 'new', 'NEW', 'New!'])(
+  test.each(['42', '48291', '4829137', '007'])(
+    'the v1 number or digits-only name %s is an address nobody can book',
+    (input) => {
+      expect(parseV1Address(input)).toBe(input as never)
+      expect(parseSlug(input)).toBe(input as never)
+      expect(parseRoomName(input)).toBeUndefined()
+    },
+  )
+  test.each(['ab', '!!!', '12 34', '1234567890123456', 'new', 'NEW', 'New!'])(
     '%p leads nowhere',
     (input) => {
       expect(parseV1Address(input)).toBeUndefined()
