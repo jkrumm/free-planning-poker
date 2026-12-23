@@ -1,8 +1,10 @@
 title: "Umami's funnels, goals and board as code: make umami-reports creates or updates them by name through its API"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [me-events, me-campaign]
+after: [ me-events, me-campaign ]
+issue: 9339
+outcome: done
 facts:
   why: "Umami holds no report, segment, board or note, so nobody reads what it collects."
   what: "scripts/umami-reports.ts (new) and its test, Makefile, docs/development.md or docs/shipping.md for the command."
