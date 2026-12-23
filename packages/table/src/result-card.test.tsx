@@ -209,6 +209,15 @@ describe('read out in a translated page', () => {
   )
 })
 
+describe('the result list beside the table', () => {
+  test('adds no tab stop and no column menu', async () => {
+    const { host, unmount } = await mount(laptop, { part: 'card' })
+    expect(host.querySelector('tbody tr')).not.toBeNull()
+    expect(host.querySelectorAll('tbody tr[tabindex], thead button').length).toBe(0)
+    await unmount()
+  })
+})
+
 describe('under the table', () => {
   test('a click on a row still opens the row’s sheet', async () => {
     const { host, unmount } = await mount(phone)
