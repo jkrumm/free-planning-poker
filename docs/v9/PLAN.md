@@ -132,7 +132,7 @@ Exit: v1 is gone.
 | `v9-plan-launch` | corrects the rows of this stage from the verdict, the parity run and the importer's rehearsal | lead | room-verdict, site-parity |
 | `v9-cutover-runbook` (gate) | `CUTOVER.md` with a rollback for every step, one timed rehearsal, the owner's go | opus | plan-launch, importer, budgets, selfhost, readme, site-data, site-landing-i18n, vps-observability |
 | `v9-cutover` (vps) | executes the runbook on the weekend the owner starts it; rolls back at the first failed check | opus | cutover-runbook |
-| `v9-release-9` | production targets, canonical URLs, the noindex header gone, release 9.0.0 | lead | cutover |
+| `v9-release-9` | production as the deploy target, the rollout's rooms out of the statistics, release 9.0.0 | lead | cutover |
 | `v9-v1-hosting-end` | 14 days later: the branch's deploy workflows off, the branch tagged | light | release-9 |
 | `v9-v1-archive` (vps) | 14 days later: the final dump archived and its restore proven | lead | cutover |
 | `v9-v1-remove` (vps, gate) | v1's containers and MariaDB removed after the owner's yes | lead | v1-archive, v1-hosting-end |
