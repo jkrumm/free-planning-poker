@@ -2,7 +2,6 @@
 title: "Planning poker ou autre méthode d’estimation : laquelle ?"
 description: "Planning poker, estimation par affinité, Magic Estimation, tailles de T-shirt et Wideband Delphi : backlog, groupe, temps, résultat et étapes."
 published: 2026-12-23
-figure: result
 updated: 2026-12-23
 draft: false
 questions:
@@ -16,13 +15,13 @@ questions:
 
 Quelle méthode d’estimation une équipe doit-elle utiliser ? Prenez le [planning poker](/glossary/planning-poker) pour un petit nombre d’éléments dont il faut parler. Changez quand le backlog, le groupe, le temps ou le résultat voulu appellent l’une de quatre autres : l’estimation par affinité quand il y a trop d’éléments pour les prendre un à un, Magic Estimation pour un premier chiffre sur 100 ou plus en une courte réunion, les tailles de T-shirt pour une équipe qui découvre l’estimation relative, et Wideband Delphi pour une liste de tâches et une fourchette avant la validation d’un projet.
 
-| Méthode | Backlog | Groupe | Temps | Résultat |
-|-|-|-|-|-|
-| Planning poker | Peu d’éléments à discuter | Ceux qui font le travail | Environ 20 éléments par heure | Story points |
-| Estimation par affinité | Trop pour les prendre un à un | Ceux qui font le travail | Environ 60 éléments par heure, parfois plus de 100 | Points approximatifs et une liste à discuter |
-| Magic Estimation | 100 à 200 éléments | L’équipe, le Product Owner observe | 10 à 15 minutes annoncées | Une place sur l’échelle pour chaque story |
-| Tailles de T-shirt | Un premier passage | Aucun chiffre | Aucun chiffre | Tailles comme S, M et L |
-| Wideband Delphi | Jusqu’à plusieurs dizaines de tâches | Modérateur, chef de projet, 2 à 4 estimateurs | Plusieurs réunions plus la préparation | Liste de tâches et fourchette en heures |
+|Méthode|Backlog ; groupe|Temps ; résultat|
+|-|-|-|
+|Planning poker|Peu d’éléments à discuter; ceux qui font le travail|Environ 20 éléments par heure; story points|
+|Estimation par affinité|Trop pour les prendre un à un; ceux qui font le travail|Environ 60 éléments par heure, parfois plus de 100; points approximatifs et une liste à discuter|
+|Magic Estimation|100 à 200 éléments; l’équipe, le Product Owner observe|10 à 15 minutes annoncées; une place sur l’échelle pour chaque story|
+|Tailles de T-shirt|Un premier passage; aucun chiffre|Aucun chiffre; tailles comme S, M et L|
+|Wideband Delphi|Jusqu’à plusieurs dizaines de tâches; modérateur, chef de projet, 2 à 4 estimateurs|Plusieurs réunions plus la préparation; liste de tâches et fourchette en heures|
 
 Chaque chiffre est sourcé dans la section de la méthode.
 
