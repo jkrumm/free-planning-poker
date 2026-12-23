@@ -67,7 +67,7 @@ export const feature = defineFeature({
   commands: [
     {
       id: 'vote',
-      label: msg`Type a card's value to vote`,
+      label: msg`Type value to vote`,
       keysOnly: true,
       run: () => {},
     },

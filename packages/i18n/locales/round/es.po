@@ -48,6 +48,10 @@ msgid "Reset the round"
 msgstr "Reiniciar la ronda"
 
 #: ../../apps/room/src/features/round/feature.tsx
+msgid "Type value to vote"
+msgstr "Escribe un valor para votar"
+
+#: ../../apps/room/src/features/round/feature.tsx
 msgid "Break"
 msgstr "Descanso"
 
@@ -172,10 +176,6 @@ msgstr "Todos han votado. ¿Revelar las cartas?"
 #: ../../apps/room/src/features/round/title-field.tsx
 msgid "Topic title"
 msgstr "Título del tema"
-
-#: ../../apps/room/src/features/round/feature.tsx
-msgid "Type a card's value to vote"
-msgstr "Escribe el valor de una carta para votar"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Everyone played {low}."

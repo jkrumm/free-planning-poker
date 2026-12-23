@@ -10,7 +10,7 @@ The speed targets that fail a pull request. `make budgets` runs all of them and 
 | Room JavaScript before the name field | 200 kB gzip | the same | the same |
 | Room JavaScript before the first seat | 305 kB gzip | the same | the same |
 | A site page's JavaScript outside islands | 12 kB gzip | size-limit, `apps/site/.size-limit.js` (`make size-site`) | job `site`, inside `make site` |
-| A site page's first paint: its HTML, blocking stylesheets and preloaded fonts | 100 KiB gzip | `apps/site/test/budget.site.test.ts` (`make site`) | job `site`, inside `make site` |
+| A site page's first paint: its HTML, blocking stylesheets and preloaded fonts | 90 KiB gzip | `apps/site/test/budget.site.test.ts` (`make site`) | job `site`, inside `make site` |
 | Site lab run: `/`, `/guide`, `/self-hosting` (mobile), `/` (desktop) | simulated: LCP 2000 ms, CLS 0.1, TBT 200 ms; slowed line: LCP 2000 ms, CLS 0.1 | Lighthouse CI, `scripts/budgets/lighthouserc.cjs` and `lighthouserc.line.cjs` (`make lab-site`) | `nightly.yml`, job `lab-site` |
 | Room shell lab run: `/room`, `/room/<a room just made>` (mobile) | simulated: the same; slowed line: LCP 8500 ms, CLS 0.1 | the same (`make lab-room`) | `nightly.yml`, job `lab-room` |
 
@@ -18,7 +18,7 @@ kB are thousands of bytes.
 
 ## What counts
 
-- **A site page's first paint.** The HTML as served (islands and language links included), every `<link rel="stylesheet">` but a print one, and every preloaded font, each gzipped. A font the stylesheet only names loads after the paint and does not count. The limit is meant to be 90 KiB. It stays at 100 KiB because the 90 KiB step is not met: the largest page (the Chinese landing page) measured 92,616 bytes on 2026-12-23 on basalt-ui 3.47.1, 456 bytes over 90 KiB (92,160), and part of it is utility rules of basalt-ui that no page uses (issue_9853, filed upstream). The measured figure is evidence only.
+- **A site page's first paint.** The HTML as served (islands and language links included), every `<link rel="stylesheet">` but a print one, and every preloaded font, each gzipped. A font the stylesheet only names loads after the paint and does not count. The limit is 90 KiB: the largest page (the Chinese landing page) measured 90,269 bytes on 2026-12-23 on basalt-ui 3.49.0, which leaves unused static styling out of the built stylesheet (92,616 bytes on 3.47.1). The measured figure is evidence only.
 
 - **Room entry.** The shell's module script and every chunk it preloads (`apps/room/scripts/budget.ts`), 20 files today. A route (the room's holds the feature registry), a language's catalogue and the table load on demand and are not counted. A heavy import into the room's own chunks is the next gate's.
 - **To the first seat.** The entry, then the room's route (which holds the feature registry), the table's route, the table and the English catalogue, each with its static imports (`firstSeatFiles` in `apps/room/scripts/budget.ts`, from Vite's manifest), 49 files today. The join screen is counted too, though a device with a name never draws it. What a feature does not draw with the first seat (panels, settings, sheets, the command palette, dialogs) is a chunk behind `deferred` (`apps/room/src/shell/deferred.tsx`): fetched after the table is drawn. The figure is of the static graph at a phone's width, so a `deferred` part drawn with the first seat loads unseen: from 1100 px the panels are, and neither gate counts them.
