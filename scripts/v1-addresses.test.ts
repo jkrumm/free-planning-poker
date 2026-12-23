@@ -30,20 +30,17 @@ describe('addressesOf', () => {
 
 describe('ask', () => {
   test('held and released are the room, free is not', async () => {
-    const reply = (state: string) => () => Promise.resolve(answer(200, { state }))
-    expect(
-      await ask({ origin: 'https://x.test', address: '1', fetch: reply('held') as typeof fetch }),
-    ).toBe('room')
+    const reply = (state: string) =>
+      (() => Promise.resolve(answer(200, { state }))) as unknown as typeof fetch
+    expect(await ask({ origin: 'https://x.test', address: '1', fetch: reply('held') })).toBe('room')
     expect(
       await ask({
         origin: 'https://x.test',
         address: '1',
-        fetch: reply('released') as typeof fetch,
+        fetch: reply('released'),
       }),
     ).toBe('room')
-    expect(
-      await ask({ origin: 'https://x.test', address: '1', fetch: reply('free') as typeof fetch }),
-    ).toBe('free')
+    expect(await ask({ origin: 'https://x.test', address: '1', fetch: reply('free') })).toBe('free')
   })
 
   test('a 429 waits for Retry-After and asks again', async () => {
