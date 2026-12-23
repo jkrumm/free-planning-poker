@@ -6,7 +6,7 @@ description: "L’estimation en tailles de T-shirt, de XS à XL, est rapide pour
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
-guide: decks
+guide: estimation-methods
 related: [relative-estimation, story-points, fibonacci-sequence]
 ---
 

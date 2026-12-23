@@ -90,6 +90,7 @@ export const guideClusters = [
   'large-rooms',
   'story-points-vs-hours',
   'remote-estimation',
+  'estimation-methods',
 ] as const
 export type GuideCluster = (typeof guideClusters)[number]
 
