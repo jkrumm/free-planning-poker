@@ -36,6 +36,7 @@ export function AppHeader() {
             {/* The site's file, by URL: inlined, its path data puts a 13 into the page (AGENTS.md, Conventions). */}
             <img src="/favicon.svg" alt="" width={24} height={24} />
             <span
+              lang="en"
               className={cn(
                 'text-md font-semibold tracking-tight whitespace-nowrap',
                 // On a phone the chip alone is the mark, and the language keeps its name whole.
