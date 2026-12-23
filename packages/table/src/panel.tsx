@@ -85,7 +85,7 @@ function Distribution({
           key: 'votes',
           label: votes,
           color: INK,
-          // A vote is a person, so one block a vote; past eight the bars turn solid.
+          // A vote is a person, so one block a vote; once any card passes eight, every bar turns solid.
           unit: 1,
           unitMax: 8,
           // A card nobody played is a gap on the scale, not a bar of no height.
