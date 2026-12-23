@@ -51,6 +51,8 @@ export const docsIndex = {
 /** The words of the index in any language: every literal widened, `pages` the plural of the count. */
 export type DocsIndexWords = Words<Omit<typeof docsIndex, 'pages'>> & {
   pages: (count: number) => string
+  /** The page's <title> where a search phrase differs from its heading. */
+  seoTitle?: string
 }
 
 export function docsIndexWords(locale: LandingLocale): DocsIndexWords {

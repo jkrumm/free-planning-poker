@@ -22,7 +22,7 @@ Les réglages sont en trois groupes. Chacun s’ouvre sur ce dont vous avez souv
 | Réglage | Choix |
 |-|-|
 | Jeu de cartes | Fibonacci (par défaut), Fibonacci modifiée, tailles de T-shirt, puissances de deux, fruits, animaux ou les vôtres |
-| Révéler quand tous ont voté | Désactivée par défaut ; attend 0, 1, 3, 5 ou 10 secondes |
+| Révéler quand tous ont voté | Désactivé par défaut ; attend 0, 1, 3, 5 ou 10 secondes |
 | Minuteur de tour | Désactivé, 30, 60 ou 120 secondes, à partir du tour suivant |
 | Réactions | Autoriser ou non les emojis entre participants |
 
@@ -42,6 +42,6 @@ Votre **nom** est gardé sur cet appareil et affiché à votre place.
 - **Thème** et **langue :** voyez [Clair et sombre](/docs/light-and-dark) et [Langues](/docs/languages).
 - **Mode calme :** ni réactions, ni confettis, ni son, ni mouvement.
 - **Vibration :** une brève vibration quand votre carte se pose. Pas sur iPhone.
-- **Notifications d’arrivée et de départ :** activés par défaut ; un [message quand quelqu’un arrive, part ou est retiré](/docs/join-and-leave).
+- **Notifications d’arrivée et de départ :** activées par défaut ; un [message quand quelqu’un arrive, part ou est retiré](/docs/join-and-leave).
 - **Raccourcis clavier :** activés par défaut ; désactivés, les touches seules comme `R` et `N` ne font rien. `Cmd K`, Entrée et Échap restent.
 - **Rétablir les réglages par défaut :** remet le son, le mode calme, la vibration, les notifications et les raccourcis clavier comme sur un nouvel appareil, après une question. Les réglages de la salle ne changent pas.

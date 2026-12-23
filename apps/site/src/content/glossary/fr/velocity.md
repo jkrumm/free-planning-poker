@@ -1,5 +1,6 @@
 ---
-title: "Vélocité"
+title: "Vélocité Scrum : définition et calcul"
+heading: "Vélocité : définition et calcul"
 description: "La vélocité est la quantité de travail qu’une équipe termine en un sprint, en story points : elle sert à prévoir, pas à noter."
 published: 2026-11-22
 figure: result
@@ -8,7 +9,7 @@ guide: decks
 related: [story-points, sprint-planning]
 ---
 
-La vélocité est la quantité de travail qu’une équipe termine en un sprint, généralement comptée en story points. La moyenne sur plusieurs sprints est le chiffre que l’équipe prend pour planifier : 60 points en 3 sprints, c’est une vélocité de 20. Seuls les éléments terminés comptent : une story faite à 90 % n’ajoute rien tant qu’elle n’est pas achevée, dans le sprint où elle le sera.
+La vélocité est la quantité de travail qu’une équipe termine en un sprint, généralement comptée en story points. La moyenne sur plusieurs sprints est le chiffre que l’équipe prend pour planifier : 60 points en 3 sprints, c’est une vélocité de 20. Seuls les éléments terminés comptent : une story faite à 90 % n’ajoute rien : elle ne comptera que dans le sprint où elle sera achevée.
 
 La vélocité décrit ce qui s’est passé et n’est pas un objectif. Liée à des primes ou à des évaluations, elle pousse à gonfler les estimations. Comparer deux équipes ne dit rien, car chacune estime sur sa propre échelle. Une vélocité stable est un meilleur signe qu’une vélocité qui monte. Prenez au moins trois à cinq sprints avant de vous fier à la moyenne, et ajustez la prévision pour les congés et les absences, que la vélocité ne voit pas.
 

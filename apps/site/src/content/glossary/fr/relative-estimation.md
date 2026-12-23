@@ -1,5 +1,6 @@
 ---
-title: "Estimation relative"
+title: "Estimation relative : définition"
+heading: "L’estimation relative en agile"
 description: "L’estimation relative mesure un travail en le comparant à un travail que l’équipe connaît déjà, au lieu de prédire des heures."
 published: 2026-11-22
 figure: result
@@ -12,7 +13,7 @@ L’estimation relative mesure une tâche en la comparant à un travail que l’
 
 Les heures dépendent de la personne qui fait le travail et de la façon dont se passe la semaine. Une comparaison dépend bien moins de l’une comme de l’autre, si bien qu’une équipe peut s’accorder vite et répondre honnêtement sans promettre de date. Les heures gardent leur place pour les budgets, les contrats et les dates de lancement fixes.
 
-Pour que la comparaison reste stable, choisissez quelques stories terminées dont tout le monde se souvient, par exemple un petit changement à 1 point, une fonction moyenne à 5 points et une complexe à 13 points. Gardez-les sous les yeux pendant que vous estimez, et revenez-y quand quelqu’un de nouveau arrive.
+Pour que la comparaison reste stable, choisissez quelques stories terminées dont tout le monde se souvient, par exemple un petit changement à 1 point, une fonctionnalité moyenne à 5 points et une complexe à 13 points. Gardez-les sous les yeux pendant que vous estimez, et revenez-y quand quelqu’un de nouveau arrive.
 
 ## Exemple
 

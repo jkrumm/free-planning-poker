@@ -47,7 +47,7 @@ const ICONS: Record<string, string[]> = {
 }
 ---
 
-<Base title={words.title} description={words.description} draft={listDraft} locale={locale} article>
+<Base title={words.seoTitle ?? words.title} description={words.description} draft={listDraft} locale={locale} article>
   <div class={s.page}>
     <header class={s.head}>
       <h1 class={s.title}>{words.title}</h1>

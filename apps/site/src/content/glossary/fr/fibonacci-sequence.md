@@ -1,5 +1,6 @@
 ---
-title: "Suite de Fibonacci"
+title: "Suite de Fibonacci en agile : pourquoi ?"
+heading: "La suite de Fibonacci dans l’estimation agile"
 description: "La suite de Fibonacci est l’échelle habituelle des cartes de planning poker : 1, 2, 3, 5, 8, 13, 21, avec des écarts qui grandissent avec l’incertitude."
 published: 2026-11-22
 figure: result
@@ -18,7 +19,7 @@ L’équipe prend un formulaire de connexion terminé comme référence 3. Une r
 
 ## Dans la salle
 
-Fibonacci est le jeu par défaut, de 1 à 21. Un jeu Fibonacci modifié avec 0, ½ et les paliers jusqu’à 100 est à un réglage de distance, tout comme les tailles de T-shirt, les puissances de deux et un jeu à vous. Chaque jeu propose aussi une carte ? pour « je ne peux pas estimer cela » et une carte pause. Tapez le nombre d’une carte pour la jouer : 1 suivi rapidement de 3 joue le 13.
+Fibonacci est le jeu par défaut, de 1 à 21. Un jeu Fibonacci modifié avec 0, ½ et les paliers jusqu’à 100 s’active d’un simple réglage, tout comme les tailles de T-shirt, les puissances de deux ou votre propre jeu. Chaque jeu propose aussi une carte ? pour « je ne peux pas estimer cela » et une carte pause. Tapez le nombre d’une carte pour la jouer : 1 suivi rapidement de 3 joue le 13.
 
 ## Sources
 

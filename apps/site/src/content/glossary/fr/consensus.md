@@ -1,5 +1,6 @@
 ---
-title: "Consensus"
+title: "Consensus au planning poker"
+heading: "Consensus"
 description: "Au planning poker, le consensus veut dire assez d’accord pour utiliser l’estimation, et non des cartes toutes identiques."
 published: 2026-11-22
 figure: agreement
@@ -8,7 +9,7 @@ guide: when-a-spread-means-split
 related: [spread, re-vote, planning-poker]
 ---
 
-Le consensus au planning poker signifie que l’équipe est assez d’accord pour utiliser l’estimation, et non que toutes les cartes se ressemblent. Mountain Goat Software place la barre là : l’équipe doit être suffisamment d’accord pour soutenir la décision à laquelle le nombre servira.
+Le consensus au planning poker signifie que l’équipe est assez d’accord pour utiliser l’estimation, et non que toutes les cartes se ressemblent. C’est là que Mountain Goat Software place la barre : l’équipe doit être suffisamment d’accord pour assumer la décision que le nombre doit éclairer.
 Quand les cartes diffèrent encore après un nouveau tour, demandez si chacun peut soutenir une estimation donnée. C’est autre chose que faire la moyenne. Soutenir un nombre signifie que les inquiétudes ont été entendues, que les hypothèses sont comprises et que l’équipe peut s’en contenter pour cette décision. Une moyenne saute ces trois étapes et cache qui était en désaccord. Un à trois tours suffisent en général. Un élément qui divise encore l’équipe après cela demande une clarification, un découpage ou un arbitrage du product owner.
 
 ## Exemple
@@ -17,7 +18,7 @@ Cinq développeurs votent sur un nouveau filtre de recherche et montrent 5, 5, 5
 
 ## Dans la salle
 
-Quand toutes les cartes sont identiques, cette valeur devient aussitôt la valeur finale du sujet et la salle fête cela. Des cartes voisines dans le jeu comptent comme un quasi-consensus, et tout ce qui est plus éloigné est un désaccord. Après un désaccord, la salle propose les cartes proches du milieu pour trancher, et un clic fixe la valeur finale. Vous pouvez aussi choisir n’importe quelle autre carte du jeu, ou revoter.
+Quand toutes les cartes sont identiques, cette valeur devient aussitôt la valeur finale du sujet et la salle fête l’accord. Des cartes voisines dans le jeu comptent comme un quasi-consensus, et tout ce qui est plus éloigné est un désaccord. Après un désaccord, la salle propose les cartes proches du milieu pour trancher, et un clic fixe la valeur finale. Vous pouvez aussi choisir n’importe quelle autre carte du jeu, ou revoter.
 
 ## Sources
 

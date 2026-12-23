@@ -1,10 +1,11 @@
 ---
-title: "Alternative à Kollabe : Free Planning Poker"
-description: "Kollabe est gratuit sans inscription : 10 personnes par salle, 4 réunions par mois. Free Planning Poker n’a ni l’une ni l’autre limite. Faits datés et liés."
+title: "Alternative à Kollabe : comparatif"
+heading: "Kollabe ou Free Planning Poker ?"
+description: "Free Planning Poker et Kollabe : joueurs, tours, compte et cookies, avec des faits datés et liés à leur source."
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-11
-verdict: "Free Planning Poker convient à une équipe gratuite de 30 personnes au plus qui estime chaque semaine et garde son historique ; prenez Kollabe si vos estimations doivent arriver dans Jira, GitHub, Azure DevOps ou Linear et qu’une offre payante vous convient."
+verdict: "Free Planning Poker convient à une équipe de 30 personnes au plus qui ne veut rien payer, qui estime chaque semaine et garde son historique ; prenez Kollabe si vos estimations doivent arriver dans Jira, GitHub, Azure DevOps ou Linear et qu’une offre payante vous convienne."
 tool:
   name: "Kollabe"
   url: "https://kollabe.com/"
@@ -19,7 +20,7 @@ facts:
     difference: true
     column: seats
     ours: "30 joueurs par salle."
-  - topic: "Joueurs au-delà"
+  - topic: "Au-delà de cette limite"
     claim: "« Our large team feature allows you to invite up to 500 users in a single room. » La page ne rattache cela à aucune offre. Les cartes des offres payantes indiquent « Unlimited participants » (Planning Poker Only) et « Unlimited team members » (Premium)."
     source: "https://kollabe.com/planning-poker"
     read: 2026-12-09
@@ -94,13 +95,13 @@ questions:
   - question: "Kollabe est-il gratuit ?"
     answer: "Il a une offre gratuite sans inscription : jusqu’à 10 participants par salle, jusqu’à 4 réunions de planning poker par mois et 7 jours d’historique, d’après la lecture du 2026-12-09. Les offres payantes commencent à 12 $ par espace et par mois."
   - question: "Kollabe limite-t-il les tours de vote ?"
-    answer: "Pas d’après sa page de tarifs du 2026-12-09 : elle indique des tours de vote illimités avec l’offre gratuite comme avec l’offre Premium."
+    answer: "Non, d’après sa page de tarifs du 2026-12-09 : elle indique des tours de vote illimités avec l’offre gratuite comme avec l’offre Premium."
 ---
 
 ## Ce que Kollabe fait mieux
 
-Il est relié à votre outil de suivi. Les offres payantes importent les tickets de Jira, GitHub, Azure DevOps et Linear et renvoient les estimations, et Premium ajoute une API publique et un serveur MCP. Nous n’avons rien de cela au lancement. Kollabe indique aussi qu’une salle peut accueillir jusqu’à 500 utilisateurs ; la nôtre s’arrête à 30. Ses offres payantes annoncent des participants et des membres d’équipe illimités, et la phrase sur les 500 utilisateurs ne nomme aucune offre : posez la question avant de planifier une grande salle autour de ce chiffre.
+Kollabe se connecte à votre outil de suivi. Les offres payantes importent les tickets de Jira, GitHub, Azure DevOps et Linear et renvoient les estimations, et Premium ajoute une API publique et un serveur MCP. Nous n’avons rien de cela au lancement. Kollabe indique aussi qu’une salle peut accueillir jusqu’à 500 utilisateurs ; la nôtre s’arrête à 30. Ses offres payantes annoncent des participants et des membres d’équipe illimités, et la phrase sur les 500 utilisateurs ne nomme aucune offre : posez la question avant de prévoir une grande salle sur la base de ce chiffre.
 
 ## Ce que Free Planning Poker fait mieux
 
-L’offre gratuite est plus large. Celle de Kollabe s’arrête à 10 joueurs et 4 réunions de planning poker par mois, avec 7 jours d’historique. Ici, une salle accueille 30 personnes, le nombre de séances n’est pas limité et l’historique reste.
+L’offre gratuite est plus généreuse. Celle de Kollabe s’arrête à 10 joueurs et 4 réunions de planning poker par mois, avec 7 jours d’historique. Ici, une salle accueille 30 personnes, le nombre de séances n’est pas limité et l’historique reste.

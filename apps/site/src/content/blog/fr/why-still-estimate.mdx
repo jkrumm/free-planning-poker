@@ -1,6 +1,6 @@
 ---
-title: 'Pourquoi estimer encore ?'
-description: 'Une estimation vaut la conversation qu’elle impose, pas son nombre : un vote à l’aveugle par story, puis cinq minutes sur le plus grand écart.'
+title: 'Pourquoi encore estimer ?'
+description: 'Une estimation vaut par la conversation qu’elle impose, pas par son nombre : un vote à l’aveugle par story, puis cinq minutes sur le plus grand écart.'
 published: 2026-12-19
 updated: 2026-12-22
 figure: voting
@@ -10,7 +10,7 @@ questions:
   - question: 'Pourquoi ne pas plutôt compter les tickets ?'
     answer: 'Pour une date, comptez-les : les études ci-dessus ont trouvé peu de différence. Un décompte ne montre pas que deux personnes imaginent un travail différent, et c’est à cela que sert un tour.'
   - question: 'Et si le vote de la personne la plus expérimentée influence la salle ?'
-    answer: 'C’est pour cela que les cartes restent face cachée. Chacun s’engage avant de voir un nombre, la première voix ne peut donc pas poser l’ancre.'
+    answer: 'C’est pour cela que les cartes restent face cachée. Chacun s’engage avant de voir un nombre, le premier avis ne peut donc pas servir d’ancre.'
   - question: 'Chaque story a-t-elle besoin d’un tour ?'
     answer: 'Non. Un travail faisable en un ou deux jours n’en a pas besoin. Consacrez les cinq minutes à une story que personne ne sait dimensionner d’un coup d’œil.'
 ---
@@ -26,16 +26,16 @@ export const hours = (value) => `${fmt.number(value)} h`
 export const { countVersusPoints, correlation } = post.forecast
 export const [lowAnchor, noAnchor, highAnchor] = post.anchors.rows.map((row) => row.hours)
 export const barLabels = [
-  'Le client attend 50 heures, leur dit-on',
+  'On leur dit que le client s’attend à 50 heures',
   'On ne leur dit rien',
-  'Le client attend 1 000 heures, leur dit-on',
+  'On leur dit que le client s’attend à 1 000 heures',
 ]
 
 <Lead>
-  Une estimation vaut la conversation qu’elle impose, pas le nombre qu’elle produit. #NoEstimates a
-  raison : un nombre transformé en promesse fait du tort. Il a tort de dire qu’une équipe doit
-  cesser de demander qui voit quoi. Gardez la version la moins coûteuse : un vote à l’aveugle par
-  story, puis cinq minutes sur le plus grand écart.
+  Une estimation vaut par la conversation qu’elle impose, pas par le nombre qu’elle produit.
+  #NoEstimates a raison : un nombre transformé en promesse fait du tort. Il a tort de dire qu’une
+  équipe doit cesser de demander qui voit quoi. Gardez la version la moins coûteuse : un vote à
+  l’aveugle par story, puis cinq minutes sur le plus grand écart.
 </Lead>
 
 ## Un nombre devient une promesse
@@ -57,11 +57,11 @@ Le Guide Scrum ne demande pas non plus de points. Il dit seulement que les déve
   }))}
 />
 
-## Compter les stories prévoit aussi
+## Compter les stories permet aussi de prévoir
 
-Voici le meilleur argument contre les tours. Little et Verhoef ont comparé deux prévisions sur {countVersusPoints.projects} projets agiles : l’une à partir des stories terminées par itération, l’autre à partir des story points. La fourchette de prévision par décompte valait {fmt.number(countVersusPoints.ratio)} fois celle par points : compter était un peu meilleur, avec deux fourchettes larges. Tawosi et ses collègues ont trouvé que les points ne suivent que de loin le temps passé en cours : une corrélation moyenne de {fmt.number(correlation.spearman)} sur {correlation.projects} projets open source. Si vous voulez une date, comptez les stories terminées et passez le dimensionnement.
+Voici le meilleur argument contre les tours. Little et Verhoef ont comparé deux prévisions sur {countVersusPoints.projects} projets agiles : l’une à partir des stories terminées par itération, l’autre à partir des story points. La fourchette de prévision par décompte valait {fmt.number(countVersusPoints.ratio)} fois celle par points : compter était un peu meilleur, avec deux fourchettes larges. Tawosi et ses collègues ont trouvé que les points ne suivent que de loin la durée pendant laquelle les tickets restent en cours : une corrélation moyenne de {fmt.number(correlation.spearman)} sur {correlation.projects} projets open source. Si vous voulez une date, comptez les stories terminées et laissez tomber le dimensionnement.
 
-Lisez les deux avec prudence. La première regardait en arrière, avec les totaux finaux de chaque projet : elle n’a pas testé une prévision faite avant la fin. La seconde mesure le temps écoulé, attentes comprises, pas l’effort. Aucune ne demande ce qu’un tour change à l’image que l’équipe a du travail. Une date demande un décompte. Une image commune demande une conversation.
+Lisez les deux avec prudence. La première était rétrospective, avec les totaux finaux de chaque projet : elle n’a pas testé une prévision faite avant la fin. La seconde mesure le temps écoulé, attentes comprises, pas l’effort. Aucune ne demande ce qu’un tour change à l’image que l’équipe a du travail. Pour une date, il faut un décompte ; pour une vision commune, une conversation.
 
 <SiteDataTable
   label="Deux études derrière #NoEstimates"
@@ -74,7 +74,7 @@ Lisez les deux avec prudence. La première regardait en arrière, avec les totau
   rows={[
     {
       study: { value: 'Little et Verhoef', href: countVersusPoints.url },
-      found: `Décomptes et points prévoient pareil sur ${countVersusPoints.projects} projets (rapport ${fmt.number(countVersusPoints.ratio)})`,
+      found: `Décomptes et points donnent des prévisions équivalentes sur ${countVersusPoints.projects} projets (rapport ${fmt.number(countVersusPoints.ratio)})`,
       limit: 'Rétrospective, à partir des totaux finaux',
     },
     {
@@ -87,9 +87,9 @@ Lisez les deux avec prudence. La première regardait en arrière, avec les totau
 
 ## Pourquoi les votes restent cachés
 
-Un nombre dit à voix haute attire les autres. Dans une expérience de Jørgensen et Sjøberg, {post.anchors.professionals} professionnels ont estimé la même spécification dans trois conditions. Ceux à qui l’on disait que le client attendait 50 heures ont donné une médiane de {fmt.number(lowAnchor)} heures. Sans indication, {fmt.number(noAnchor)}. Avec 1 000 heures, {fmt.number(highAnchor)}. On leur avait demandé d’ignorer l’indication. Dans un tour de planning poker, chaque carte reste face cachée jusqu’à ce que toutes soient posées : le 3 d’une personne expérimentée n’est pas sur la table pour attirer vers lui le 13 d’une nouvelle recrue. Cacher les cartes ne prend pas de temps en plus.
+Un nombre dit à voix haute attire les autres. Dans une expérience de Jørgensen et Sjøberg, {post.anchors.professionals} professionnels ont estimé la même spécification dans trois conditions. Ceux à qui l’on disait que le client s’attendait à 50 heures ont donné une médiane de {fmt.number(lowAnchor)} heures. Sans indication, {fmt.number(noAnchor)}. Avec 1 000 heures, {fmt.number(highAnchor)}. On leur avait demandé d’ignorer l’indication. Dans un tour de planning poker, chaque carte reste face cachée jusqu’à ce que toutes soient posées : le 3 d’une personne expérimentée n’est pas sur la table pour attirer vers lui le 13 d’une nouvelle recrue. Cacher les cartes ne prend pas de temps en plus.
 
-Parler ne supprime pas le biais à lui seul. Les {post.anchors.teams.count} équipes d’étudiants de Mahnič et Hovelja sont devenues plus optimistes après discussion. Moløkken-Østvold et Haugen ont trouvé l’inverse dans un projet réel : les estimations par consensus étaient moins optimistes et plus justes qu’une combinaison mécanique des nombres des mêmes personnes. Traitez la discussion comme le produit et la moyenne comme un sous-produit.
+Parler ne supprime pas le biais à lui seul. Les {post.anchors.teams.count} équipes d’étudiants de Mahnič et Hovelja sont devenues plus optimistes après discussion. Moløkken-Østvold et Haugen ont trouvé l’inverse dans un projet réel : les estimations par consensus étaient moins optimistes et plus justes qu’une combinaison mécanique des nombres des mêmes personnes. Considérez la discussion comme le vrai résultat et la moyenne comme un à-côté.
 
 <Figure caption="Estimation médiane en heures d’une même spécification, selon l’indication que les professionnels avaient reçue et devaient ignorer.">
   <ArticleBars
@@ -105,9 +105,9 @@ Parler ne supprime pas le biais à lui seul. Les {post.anchors.teams.count} équ
 
 Faites un vote à l’aveugle par story et révélez ensemble. Si les cartes divergent, le vote le plus bas et le plus haut disent ce qu’ils imaginent, puis on revote. Notez sur quoi portait le désaccord : cette note est votre liste d’affinage. Un écart qui survit à deux tours désigne une story à découper, pas un nombre à débattre. Un 3 à côté d’un 13 sur une même story signifie souvent que deux personnes imaginent un travail différent. Apprenez-le maintenant, pas au quatrième jour du sprint.
 
-Passez le tour pour un travail faisable en un ou deux jours. Un décompte suffit là. Gardez le nombre dans l’équipe et ne l’additionnez jamais pour en faire une promesse. [Ouvrez une salle](/room/new) avec la prochaine story que personne ne sait dimensionner d’un coup d’œil.
+Pas besoin de tour pour un travail faisable en un ou deux jours. Un décompte suffit là. Gardez le nombre dans l’équipe et ne l’additionnez jamais pour en faire une promesse. [Ouvrez une salle](/room/new) avec la prochaine story que personne ne sait dimensionner d’un coup d’œil.
 
-<Figure caption="Un tour divisé : écoutez d’abord la carte la plus basse et la plus haute.">
+<Figure caption="Un tour sans consensus : écoutez d’abord la carte la plus basse et la plus haute.">
   <ArticleShot id="split" />
 </Figure>
 
