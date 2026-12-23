@@ -14,6 +14,8 @@ export type V1Addresses = {
   readonly names: number
   /** Names `parseV1Address` maps to no address: the importer skips them too. */
   readonly unmappable: number
+  /** Rooms whose number is missing or not a positive integer: the importer skips them too. */
+  readonly badNumbers: number
 }
 
 const fromHex = (hex: string): string =>
@@ -27,10 +29,13 @@ export function addressesOf(lines: readonly string[]): V1Addresses {
   const names = new Set<string>()
   let named = 0
   let unmappable = 0
+  let badNumbers = 0
   for (const line of lines) {
     if (line.trim() === '') continue
     const [number = '', hex = ''] = line.split('\t')
-    if (/^\d+$/.test(number.trim())) numbers.add(String(Number(number.trim())))
+    if (/^\d+$/.test(number.trim()) && Number(number.trim()) > 0)
+      numbers.add(String(Number(number.trim())))
+    else badNumbers += 1
     if (hex.trim() === '') continue
     named += 1
     const address = parseV1Address(fromHex(hex.trim()))
@@ -38,7 +43,7 @@ export function addressesOf(lines: readonly string[]): V1Addresses {
     else names.add(address)
   }
   const addresses = [...new Set([...numbers, ...names])]
-  return { addresses, numbers: numbers.size, names: named, unmappable }
+  return { addresses, numbers: numbers.size, names: named, unmappable, badNumbers }
 }
 
 export type Answer = 'room' | 'free' | 'other'
@@ -98,10 +103,14 @@ if (import.meta.main) {
   const v1 = addressesOf((await Bun.stdin.text()).split('\n'))
   const counts = await check({ origin, addresses: v1.addresses })
   console.log(
-    `v1 addresses of ${origin}: ${v1.addresses.length} (${v1.numbers} numbers, ${v1.names} names, ${v1.unmappable} names with no address)`,
+    `v1 addresses of ${origin}: ${v1.addresses.length} (${v1.numbers} numbers, ${v1.names} names, ${v1.unmappable} names with no address, ${v1.badNumbers} rooms with no number)`,
   )
   console.log(`answered with a room: ${counts.room}`)
   console.log(`free: ${counts.free}`)
   console.log(`other answer: ${counts.other}`)
-  process.exit(counts.free + counts.other + v1.unmappable === 0 && v1.addresses.length > 0 ? 0 : 1)
+  process.exit(
+    counts.free + counts.other + v1.unmappable + v1.badNumbers === 0 && v1.addresses.length > 0
+      ? 0
+      : 1,
+  )
 }

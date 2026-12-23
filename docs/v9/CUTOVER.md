@@ -70,7 +70,7 @@ On a Saturday (UTC): no round was revealed on a Saturday in the 52 weeks to 2026
 ### W5. Every v1 address on the apex
 
 - **Do:** `make -C $FPP v1-addresses ORIGIN=https://free-planning-poker.com`. It reads every room's number and name from the frozen MariaDB on the VPS and asks `fpp-api`'s apex router for each, through Traefik on the host, so it works before the DNS switch. Names stay on the VPS; it prints counts.
-- **Check:** `free: 0`, `other answer: 0`, `0 names with no address`, and `answered with a room` equals the number of addresses (rehearsal: 5150 of 5150, the importer's `room_slug`). Run before W2 and W3 it counts v1's rooms made since the last import as `free` (2 on 2026-12-23, 50 minutes after the rehearsal's import): that is why it runs here.
+- **Check:** `free: 0`, `other answer: 0`, `0 names with no address, 0 rooms with no number`, and `answered with a room` equals the number of addresses (rehearsal: 5150 of 5150, the importer's `room_slug`). Run before W2 and W3 it counts v1's rooms made since the last import as `free` (2 on 2026-12-23, 50 minutes after the rehearsal's import): that is why it runs here.
 - **Rollback:** none.
 - **Duration:** 40 s.
 
