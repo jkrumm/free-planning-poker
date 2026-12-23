@@ -41,6 +41,9 @@ test('the way home carries the site’s poker chip and is named by its text alon
   await ann.choose(ann.byId('language'), 'pt-BR')
   expect(shown()).toBe(false)
   expect(home.textContent).toBe('Free-Planning-Poker.com')
+  // The address is Latin in every language: under `lang="zh"` basalt drops its tracking, and it outgrows a phone's header.
+  await ann.choose(ann.byId('language'), 'zh')
+  expect(home.querySelector('span > span')!.getAttribute('lang')).toBe('en')
   await ann.choose(ann.byId('language'), 'en')
   await ann.unmount()
 })
