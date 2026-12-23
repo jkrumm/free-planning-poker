@@ -1,7 +1,10 @@
 title: "The weekly telemetry review reads small products: no request floor where an upkeep plan exists, and services that send logs only are read by error pattern"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: agent-workflows
+issue: 9353
+outcome: done
+closed: 2026-12-22T03:55:38.239Z
 facts:
   why: "telemetry-review/gather.ts drops a service under 500 root spans a day (MIN_REQUESTS_PER_DAY). A product with 60 sessions a working day never passes it, and a browser service that sends only logs is not found at all, so the review that should catch slow faults skips them."
   what: "telemetry-review/gather.ts and its tests, the review's documentation."

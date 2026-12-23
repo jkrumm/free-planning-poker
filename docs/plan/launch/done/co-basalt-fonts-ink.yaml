@@ -1,8 +1,11 @@
 title: "The site's body and code faces reach the page beside an app's token sheet, and dark muted ink is visibly quieter than ink"
 kind: bug
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 prio: 90
 repo: basalt-ui
+issue: 9318
+outcome: done
+closed: 2026-12-22T10:47:11.893Z
 facts:
   why: "Two faults make a dark basalt site read \"all plain white\" (the owner on Free Planning Poker, 2026-12-21 and 2026-12-22). First, BasaltFonts.astro writes --basalt-font-sans on :root in an inline style, and an app's token sheet writes the same name later and wins with a family the page never declares: a consumer site draws its text in the system font (the browser's font report on five pages of next.free-planning-poker.com, 2026-12-22). The heading face survives, because it is mapped through a second variable. Second, INK_TONE.dark puts muted at 84.91 beside ink at 90.94; in light the pair is 34.88 beside 15.16."
   what: "packages/basalt-ui/src/astro/BasaltFonts.astro, packages/basalt-ui/src/astro/fonts.ts, packages/basalt-ui/src/tokens/derive.ts (INK_TONE), the golden sheets and gates.test.ts."

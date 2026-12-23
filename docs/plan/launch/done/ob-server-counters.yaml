@@ -1,7 +1,10 @@
 title: "A counter counts from its first event: counters and histograms are exported as changes, and a planned drain wait is no warning"
 kind: bug
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: basalt-server
+issue: 9354
+outcome: done
+closed: 2026-12-22T04:06:00.498Z
 facts:
   why: "Counters go out as running totals (telemetry/temporality.ts), and the store reads growth between two samples, so the first value of every new process counts as nothing. In one product 276 handoffs and 152 closes were stored and 0 shown. The same service logs 46 warnings in 14 days for a drain step that is meant to take 7 s."
   what: "packages or src telemetry/temporality.ts, the lifecycle's drain steps, their tests, the changelog fragment."

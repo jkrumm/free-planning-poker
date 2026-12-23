@@ -1,9 +1,12 @@
 title: "Release basalt-ui with the ink steps and the font fix"
 kind: chore
-seat: {role: lead}
+seat: { role: lead }
 prio: 90
 repo: basalt-ui
-needs: [co-basalt-fonts-ink]
+needs: [ co-basalt-fonts-ink ]
+issue: 9337
+outcome: done
+closed: 2026-12-22T12:03:07.642Z
 facts:
   why: "Free Planning Poker takes the changes from npm only, before its release is signed off."
   what: "docs/release.md, `make release`."

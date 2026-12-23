@@ -1,7 +1,10 @@
 title: "Forced colours show state: switch thumb and primary button keep a border, the site header has a skip link, and a code block scrolls by keyboard"
 kind: bug
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: basalt-ui
+issue: 9399
+outcome: done
+closed: 2026-12-22T06:53:51.369Z
 facts:
   why: "In forced colours every Switch loses its thumb, so on and off look alike, and the primary button loses its frame. The site header has no skip link. A code block that scrolls sideways cannot be scrolled by keyboard (axe, serious, on a consumer's /self-hosting)."
   what: "the Switch and Button styles, the SiteHeader part, the code block of the site parts, their tests."

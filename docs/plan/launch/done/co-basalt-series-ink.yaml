@@ -1,8 +1,11 @@
 title: "A figure may wear the colour of its series: every series entry emits a text-safe ink, and StatCard, StatCell and SiteFacts take series"
 kind: feature
-seat: {tier: opus, effort: high, why: "It adds a token role to the design system that every app and chart builds on, and changes a doctrine line."}
+seat: { tier: opus, effort: high, why: "It adds a token role to the design system that every app and chart builds on, and changes a doctrine line." }
 repo: basalt-ui
-after: [co-basalt-fonts-ink]
+after: [ co-basalt-fonts-ink ]
+issue: 9332
+outcome: done
+closed: 2026-12-22T13:57:36.317Z
 facts:
   why: "The owner: \"I think we could work with more shades in colors somehow ... So maybe Basalt UI and we should allow for shaded colors a bit more\" (2026-12-22). Chart colours are fills and refused as text, a StatCell takes no colour, and DESIGN-CORE calls one stat tile neutral. So an app cannot show the same thing in the same hue as chart and as figure."
   what: "packages/basalt-ui/src/tokens (the series generator and the solver of status-text.ts), the StatCard, StatCell and SiteFacts parts with their contracts and type guards, stylelint and lint rules on chart colours as text, docs/DESIGN-CORE.md, the rule basalt-tokens.md, the basalt-charts and basalt-design skills where they state the old line."

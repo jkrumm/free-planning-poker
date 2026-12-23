@@ -1,8 +1,11 @@
 title: "fpp-api answers for free-planning-poker.com behind the proxy before the DNS switch: apex routers for the API, the room and the tracker, allowed origin, tunnel entry"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 prio: 85
 repo: vps
+issue: 9316
+outcome: done
+closed: 2026-12-22T03:22:58.376Z
 facts:
   why: "The three routers of apps/fpp/compose.yml and compose.monitoring.yml name the beta host only. At the switch the apex would reach nothing."
   what: "apps/fpp/compose.yml, compose.monitoring.yml (the tracker router of Umami), the tunnel ingress as AGENTS.md describes it, apps/fpp/AGENTS.md."

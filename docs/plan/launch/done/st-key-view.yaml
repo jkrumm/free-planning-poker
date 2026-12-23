@@ -1,8 +1,11 @@
 title: "fpp-api holds a view-only Umami key instead of an admin's"
 kind: chore
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: vps
-after: [st-key]
+after: [ st-key ]
+issue: 9620
+outcome: done
+closed: 2026-12-22T15:09:40.547Z
 facts:
   why: "The key in common/umami answers /api/me as an admin. fpp-api is reached from the internet and only reads statistics."
   what: "Umami's users and keys through its API, .env.tpl, apps/fpp/.env.tpl, apps/fpp/AGENTS.md."

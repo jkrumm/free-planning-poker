@@ -1,7 +1,10 @@
 title: "Uptime Kuma watches v9's health address: the paused monitor runs, and the apex one is ready for the switch"
 kind: chore
-seat: {role: light, moveUp: true}
+seat: { role: light, moveUp: true }
 repo: homelab
+issue: 9312
+outcome: done
+closed: 2026-12-22T03:32:17.588Z
 facts:
   why: "uptime-kuma/monitors.yaml declares the monitor of https://next.free-planning-poker.com/api/health paused, and the apex monitor will see only a static page after the switch. A dead API would look healthy."
   what: "uptime-kuma/monitors.yaml."

@@ -1,9 +1,12 @@
 title: "Release basalt-ui with the series ink and the forced-colours fixes"
 kind: chore
-seat: {role: lead}
+seat: { role: lead }
 repo: basalt-ui
-after: [co-basalt-release]
-needs: [co-basalt-series-ink, ax-basalt]
+after: [ co-basalt-release ]
+needs: [ co-basalt-series-ink, ax-basalt ]
+issue: 9406
+outcome: done
+closed: 2026-12-22T14:57:59.502Z
 facts:
   why: "Free Planning Poker takes both from npm only."
   what: "docs/release.md, `make release`."

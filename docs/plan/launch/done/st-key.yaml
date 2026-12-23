@@ -1,8 +1,11 @@
 title: "fpp-api gets Umami's address and read key from 1Password, so the statistics page can show who visits"
 kind: chore
-seat: {role: light, moveUp: true}
+seat: { role: light, moveUp: true }
 prio: 70
 repo: vps
+issue: 9613
+outcome: done
+closed: 2026-12-22T13:39:34.896Z
 facts:
   why: "The daily job of st-traffic reads Umami and skips without a key. The key exists (the owner, 2026-12-22): item umami in the vault common, fields URL and API_KEY."
   what: "apps/fpp/compose.yml (the environment of fpp-api), .env.tpl, apps/fpp/AGENTS.md."
