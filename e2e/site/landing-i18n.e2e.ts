@@ -12,7 +12,8 @@ test.use({ viewport: { width: 360, height: 740 } })
 for (const locale of ['de', 'es', 'fr', 'zh', 'pt-br']) {
   test(`/${locale} fits a 360 px screen`, async ({ page }, info) => {
     await serve(page, away, 'beta')
-    await page.goto(`${origin}/${locale}`)
+    // At an anchor the page is laid out whole: a section left for later would clip what sticks out of it.
+    await page.goto(`${origin}/${locale}#features`)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.waitForLoadState('networkidle')
     // A failure names what sticks out: the runner's fonts differ from a Mac's, so CI can be the only place that sees it.
