@@ -1,9 +1,8 @@
 // The second pass of the lab budgets (lighthouserc.cjs is the first): the same pages and phone with the line and the CPU
 // slowed for real (Chrome's DevTools throttling: 562.5 ms added to each request, 1.47 Mbit/s down) instead of simulated
 // after an unthrottled load, which reported half of what a really slowed line measured. It holds the two figures of the
-// paint. Blocking time stays with the first pass: a really slowed landing page, whose demo plays by itself, never leaves
-// the CPU quiet long enough on every runner, and Lighthouse then has no figure. The limits come from ten runs on hosted
-// runners (docs/v9/evidence/budgets.md).
+// paint. Blocking time stays with the first pass: on a really slowed line it spreads widely between hosted runners. The
+// limits come from ten runs on hosted runners (docs/v9/evidence/budgets.md).
 const median = (maxNumericValue) => ['error', { maxNumericValue, aggregationMethod: 'median' }]
 const paint = (matchingUrlPattern, lcp) => ({
   matchingUrlPattern,
