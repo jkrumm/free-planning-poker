@@ -44,6 +44,7 @@ A recipe is the shipped answer to a pattern basalt composes but does not export:
 - [end-marker](node_modules/basalt-ui/docs/recipes/end-marker.md): a ringed marker on the last point with its value written beside it
 - [forecast-segment](node_modules/basalt-ui/docs/recipes/forecast-segment.md): a measured series that runs on as a dashed forecast, with a labelled time band
 - [lollipop](node_modules/basalt-ui/docs/recipes/lollipop.md): ranked values on stems from zero, each dot in the status its value means
+- [unit-bars](node_modules/basalt-ui/docs/recipes/unit-bars.md): a count per category where each unit is one thing, such as a vote, and may arrive on its own
 - [threshold-recolor](node_modules/basalt-ui/docs/recipes/threshold-recolor.md): a line that changes color where it crosses a threshold (below an alert, over a budget)
 - [trend-line](node_modules/basalt-ui/docs/recipes/trend-line.md): a dashed linear trend through a series, with its slope as a footer fact
 - [area-fill](node_modules/basalt-ui/docs/recipes/area-fill.md): a chart's area filled with dots or stripes instead of a flat tint, on a site

@@ -1,5 +1,6 @@
 import { type Language } from '@fpp/i18n'
 import { useLingui } from '@lingui/react/macro'
+import { FormField } from 'basalt-ui/controls'
 import { NativeSelect } from 'basalt-ui/ui/native-select'
 import { LANGUAGE_OPTIONS } from './language-options.ts'
 
@@ -10,13 +11,23 @@ export function LanguageSwitch(props: {
 }) {
   const { t } = useLingui()
   return (
-    // oxlint-disable-next-line basalt/control-home -- FormField keeps its label's row, and ControlHome adds 27 kB to the entry; upstream:issue_9405
-    <NativeSelect
-      aria-label={t`Language`}
-      value={props.language}
-      onValueChange={(next) => props.onChange(next as Language)}
-      data-testid="language"
-      options={LANGUAGE_OPTIONS}
-    />
+    <FormField
+      label={t`Language`}
+      labelHidden
+      field={{
+        state: { value: props.language, meta: { errors: [] } },
+        handleChange: props.onChange,
+        handleBlur: () => {},
+      }}
+    >
+      {(bind) => (
+        <NativeSelect
+          {...bind}
+          onValueChange={(next) => bind.onValueChange(next as Language)}
+          data-testid="language"
+          options={LANGUAGE_OPTIONS}
+        />
+      )}
+    </FormField>
   )
 }
