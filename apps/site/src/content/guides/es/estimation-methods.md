@@ -17,7 +17,7 @@ questions:
 
 |Método|Backlog; grupo|Tiempo; resultado|
 |-|-|-|
-|Planning poker|Pocos elementos que piden discusión; quienes hacen el trabajo|Unos 20 elementos por hora; puntos de historia|
+|Planning poker|Pocos elementos que piden discusión; quienes hacen el trabajo|Objetivo de unos 20 elementos por hora; puntos de historia|
 |Estimación por afinidad|Demasiados para ir uno a uno; quienes hacen el trabajo|Unos 60 elementos por hora, a veces más de 100; puntos aproximados y una lista para discutir|
 |Magic Estimation|De 100 a 200 elementos; el equipo, con el Product Owner mirando|De 10 a 15 minutos anunciados; un lugar en la escala para cada historia|
 |Tallas de camiseta|Una primera pasada; sin cifra|Sin cifra; tallas como S, M y L|
@@ -36,7 +36,7 @@ En la estimación por afinidad, quienes hacen el trabajo ordenan elementos bajo 
 5. Si alguien quiere moverlo por segunda vez, va a la pila de discusión.
 6. Estima esa pila con planning poker.
 
-Es preferible al planning poker cuando hay demasiados elementos para estimarlos uno a uno. Un equipo suele llegar a unos 60 elementos por hora, a veces más de 100, frente a unos 20 con planning poker. Obtienes puntos aproximados y una lista de elementos que requieren atención. El coste es la poca conversación, y las estimaciones suelen ser menos precisas.
+Es preferible al planning poker cuando hay demasiados elementos para estimarlos uno a uno. Un equipo suele llegar a unos 60 elementos por hora, a veces más de 100, frente a un objetivo orientativo de unos 20 con planning poker. Obtienes puntos aproximados y una lista de elementos que requieren atención. El coste es la poca conversación, y las estimaciones suelen ser menos precisas.
 
 ## Magic Estimation
 
@@ -53,7 +53,7 @@ Es preferible al planning poker cuando un backlog entero de 100 o más elementos
 
 ## Tallas de camiseta
 
-Con las [tallas de camiseta](/glossary/t-shirt-sizing) el equipo etiqueta los elementos como S, M, L, etc., comparándolos ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/estimating-with-tee-shirt-sizes), fuente de esta sección).
+Con las [tallas de camiseta](/glossary/t-shirt-sizing) el equipo etiqueta los elementos como S, M, L, etc., comparándolos ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/estimating-with-tee-shirt-sizes)). Los pasos siguen a [TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/).
 
 1. Acordad un elemento pequeño y uno grande de referencia.
 2. Dad una talla a cada elemento.
@@ -86,6 +86,7 @@ Leídas el 2026-12-23.
 - [James Grenning: Planning Poker (2002)](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)
 - [Mountain Goat Software: Affinity Estimation](https://www.mountaingoatsoftware.com/agile/story-points/affinity-estimation)
 - [Mountain Goat Software: Estimating with Tee Shirt Sizes](https://www.mountaingoatsoftware.com/agile/estimating-with-tee-shirt-sizes)
+- [TeamRetro: T-shirt sizing](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)
 - [borisgloger: Dynamic Magic Estimation (en alemán)](https://www.borisgloger.com/blog/dynamic-magic-estimation-funktionalitaet-schaetzen-3-0)
 - [David Campey: Magic Estimation](https://campey.blogspot.com/2010/09/magic-estimation.html)
 - [Karl Wiegers: Wideband Delphi Team Estimation, Part 1](https://www.projecttimes.com/articles/stop-promising-miracles-wideband-delphi-team-estimation-part-1/)

@@ -17,7 +17,7 @@ Mit welcher Methode sollte ein Team schätzen? Nimm [Planning Poker](/glossary/p
 
 |Methode|Backlog; Gruppe|Zeit; Ergebnis|
 |-|-|-|
-|Planning Poker|Wenige Einträge mit Gesprächsbedarf; wer die Arbeit macht|Etwa 20 Einträge pro Stunde; Story Points|
+|Planning Poker|Wenige Einträge mit Gesprächsbedarf; wer die Arbeit macht|Ziel: etwa 20 Einträge pro Stunde; Story Points|
 |Affinity Estimation|Zu viele für einen nach dem anderen; wer die Arbeit macht|Etwa 60 Einträge pro Stunde, manchmal über 100; grobe Punkte und eine Liste zum Besprechen|
 |Magic Estimation|100 bis 200 Einträge; das Team, der Product Owner schaut zu|10 bis 15 Minuten angekündigt; ein Platz auf der Skala je Story|
 |T-Shirt-Größen|Ein erster Durchgang; keine Angabe|Keine Angabe; Größen wie S, M und L|
@@ -36,7 +36,7 @@ Bei der Affinity Estimation sortieren die, die die Arbeit machen, Einträge unte
 5. Will ihn jemand ein zweites Mal verschieben, kommt er auf den Diskussionsstapel.
 6. Schätzt den Stapel mit Planning Poker.
 
-Besser als Planning Poker ist sie, wenn es zu viele Einträge sind, um sie einzeln zu schätzen. Ein Team schafft typischerweise etwa 60 Einträge pro Stunde, manchmal mehr als 100, gegenüber etwa 20 mit Planning Poker. Ihr bekommt grobe Story Points und eine Liste der Einträge, die Aufmerksamkeit brauchen. Der Preis: wenig Gespräch, und die Schätzungen sind oft ungenauer.
+Besser als Planning Poker ist sie, wenn es zu viele Einträge sind, um sie einzeln zu schätzen. Ein Team schafft typischerweise etwa 60 Einträge pro Stunde, manchmal mehr als 100, gegenüber einem Coaching-Ziel von etwa 20 mit Planning Poker. Ihr bekommt grobe Story Points und eine Liste der Einträge, die Aufmerksamkeit brauchen. Der Preis: wenig Gespräch, und die Schätzungen sind oft ungenauer.
 
 ## Magic Estimation
 
@@ -53,7 +53,7 @@ Besser als Planning Poker ist sie, wenn ein ganzes Backlog mit 100 oder mehr Ein
 
 ## T-Shirt-Größen
 
-Bei [T-Shirt-Größen](/glossary/t-shirt-sizing) vergibt das Team S, M, L und so weiter im Vergleich der Einträge ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/estimating-with-tee-shirt-sizes), Quelle dieses Abschnitts).
+Bei [T-Shirt-Größen](/glossary/t-shirt-sizing) vergibt das Team S, M, L und so weiter im Vergleich der Einträge ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/estimating-with-tee-shirt-sizes)). Die Schritte folgen [TeamRetro](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/).
 
 1. Einigt euch auf einen kleinen und einen großen Referenzeintrag.
 2. Gebt jedem Eintrag eine Größe.
@@ -86,6 +86,7 @@ Gelesen am 2026-12-23.
 - [James Grenning: Planning Poker (2002)](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)
 - [Mountain Goat Software: Affinity Estimation](https://www.mountaingoatsoftware.com/agile/story-points/affinity-estimation)
 - [Mountain Goat Software: Estimating with Tee Shirt Sizes](https://www.mountaingoatsoftware.com/agile/estimating-with-tee-shirt-sizes)
+- [TeamRetro: T-shirt sizing](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)
 - [borisgloger: Dynamic Magic Estimation (deutsch)](https://www.borisgloger.com/blog/dynamic-magic-estimation-funktionalitaet-schaetzen-3-0)
 - [David Campey: Magic Estimation](https://campey.blogspot.com/2010/09/magic-estimation.html)
 - [Karl Wiegers: Wideband Delphi Team Estimation, Part 1](https://www.projecttimes.com/articles/stop-promising-miracles-wideband-delphi-team-estimation-part-1/)
