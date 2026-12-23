@@ -26,6 +26,7 @@ import { ChevronUp } from 'lucide-react'
 import { Button, Pressable } from 'basalt-ui/ui/button'
 import { ButtonGroup } from 'basalt-ui/ui/control-group'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from 'basalt-ui/ui/menu'
+import { Ring } from 'basalt-ui/ui/progress'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import {
   SPECIAL_CARDS,
@@ -147,27 +148,6 @@ const Panel = memo(
     before.turning === after.turning &&
     before.ring === after.ring,
 )
-
-/**
- * The countdown to an automatic reveal as a ring on the reveal button: how much of it is left, 0 to 1.
- * Not basalt-ui's Ring: its `current` tone (3.45.0) inks the arc only, the track stays the neutral `stroke-selected`,
- * which is no part of a primary button's ink, and Base UI's progress module would join the first seat.
- */
-function CountdownRing({ left }: { readonly left: number }) {
-  return (
-    <svg className={styles.ring} viewBox="0 0 16 16" aria-hidden="true">
-      <circle className={styles.ringTrack} cx="8" cy="8" r="6" />
-      <circle
-        className={styles.ringArc}
-        cx="8"
-        cy="8"
-        r="6"
-        pathLength="100"
-        style={{ '--left': Math.round(left * 100) } as Vars}
-      />
-    </svg>
-  )
-}
 
 /**
  * Another person's plate is the trigger of their menu: one row of emoji to throw at them, each named for the person,
@@ -932,7 +912,17 @@ function Felt(
                 disabled={round.votes.length === 0}
                 onClick={() => onIntent({ type: 'reveal' })}
               >
-                {left === null ? null : <CountdownRing left={Math.min(1, left / whole)} />}
+                {/* The countdown as a ring on the button it counts down to, in the button's ink; its words are above. */}
+                {seconds === null || left === null ? null : (
+                  <Ring
+                    aria-hidden
+                    label={false}
+                    tone="current"
+                    value={Math.min(1, left / whole)}
+                    max={1}
+                    sentence={messages.countdown(seconds)}
+                  />
+                )}
                 {messages.reveal}
               </Button>
               {seconds === null ? null : (

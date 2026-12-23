@@ -143,8 +143,8 @@ test('the header lists the versions of a page by their own names, the current on
       {
         title: 'Sprachen',
         entries: [
-          { href: '/guide', label: 'English' },
-          { href: '/de/guide', label: 'Deutsch', current: true },
+          { href: '/guide', label: 'English', lang: 'en', hrefLang: 'en' },
+          { href: '/de/guide', label: 'Deutsch', lang: 'de', hrefLang: 'de', current: true },
         ],
       },
     ],
