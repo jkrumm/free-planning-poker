@@ -1,10 +1,10 @@
 import { afterAll, describe, expect, test } from 'bun:test'
 import { entryFile, tempSite } from '../../test/temp-site.ts'
-import { alternatesOf, publishedLanguages, translatedPaths, withPublished } from './landing.ts'
+import { alternatesOf, publishedLanguages, translatedPaths, withDrafts } from './landing.ts'
 import { readPageIndex } from './translations.ts'
 
-const drafts = withPublished(undefined)
-const german = withPublished('de')
+const drafts = withDrafts('de,es,fr,zh,pt-br')
+const german = withDrafts('es,fr,zh,pt-br')
 
 describe('the landing page languages', () => {
   test('only English is published', () => {
@@ -17,7 +17,7 @@ describe('the landing page languages', () => {
     expect(translatedPaths('de', 'production', german)).toHaveLength(1)
   })
 
-  test('withPublished publishes the landing page and the content of the locales it names', () => {
+  test('withDrafts holds back the landing page and the content of the locales it names', () => {
     const de = german.find((language) => language.locale === 'de')
     const fr = german.find((language) => language.locale === 'fr')
     expect([de?.data.draft, de?.content.draft, fr?.data.draft, fr?.content.draft]).toEqual([

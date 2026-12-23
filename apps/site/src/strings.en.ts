@@ -87,6 +87,7 @@ export const strings = {
   },
   llms: {
     startHeading: 'Start here',
+    languagesHeading: 'In other languages',
     sections: sectionNames,
   },
   // The answer of /docs/languages to whether the documentation is translated (lib/docs-languages.ts).

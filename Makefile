@@ -227,13 +227,13 @@ ui-run: $(if $(UI_IN_IMAGE),,ui-image)
 	@cd apps/room && bun run vite build -c test/ui/vite.config.ts --logLevel warn
 	@bun apps/room/test/ui/run.ts $(UI_MODE)
 
-# The marketing site (lane site): both targets, every language published and the fixture content, then the tests over the built output.
+# The marketing site (lane site): both targets and the fixture content, then the tests over the built output.
 site: ## Build apps/site for production and beta, then test the output (lane site)
 	@$(call step,site,$(call slot,site) $(MAKE) --no-print-directory site-run)
 	@echo "==> site passed"
 
 site-run:
-	@$(call step,site build (production, beta, published, fixtures),ASTRO_TELEMETRY_DISABLED=1 bun run --filter '@fpp/site' build)
+	@$(call step,site build (production, beta, fixtures),ASTRO_TELEMETRY_DISABLED=1 bun run --filter '@fpp/site' build)
 	@$(MAKE) --no-print-directory size-site
 	@$(call step,site tests,bun test apps/site e2e/parity/probe.site.test.ts $(TEST_BAIL) --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,site))
 

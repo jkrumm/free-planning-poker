@@ -8,6 +8,7 @@ import {
   listFiles,
   metaOf,
   outputRoot,
+  propertyOf,
   readText,
   visibleText,
   type Output,
@@ -58,47 +59,59 @@ async function sitemapUrls(output: Output) {
   }))
 }
 
-describe('production, where a language is a draft', () => {
-  test('no file under the prefix of a language whose switch is a draft', async () => {
-    const files = await listFiles(outputRoot('production'))
-    for (const language of translations) {
-      const { locale } = language
-      if (language.content.draft)
-        expect(
-          files.filter((file) => file.startsWith(`${locale}/`) || file.startsWith(`og/${locale}/`)),
-        ).toEqual([])
-      if (language.data.draft)
-        expect(
-          files.filter((file) => file === `${locale}.html` || file === `og/${locale}.png`),
-        ).toEqual([])
-    }
-  })
+// Every language is published (row la-open): production holds what beta holds.
+describe('production, every translation published', () => {
+  const prefixed = (files: string[], locale: string) =>
+    files
+      .filter((file) => file.endsWith('.html'))
+      .filter((file) => file === `${locale}.html` || file.startsWith(`${locale}/`))
+      .toSorted()
 
-  test('no page names or links a draft language, and neither does the sitemap', async () => {
-    const draft = translations.filter((language) => language.data.draft && language.content.draft)
-    const prefixes = draft.map((language) => language.locale).join('|')
-    for (const { file, html } of await pages('production')) {
-      for (const language of draft) {
-        expect(html, file).not.toContain(`hreflang="${language.tag}"`)
-        expect(html.includes(`og:locale:alternate" content="${language.ogLocale}"`), file).toBe(
-          false,
-        )
+  test.each(translations)(
+    'holds every page of $tag, none noindex, all in the sitemap',
+    async (language) => {
+      const built = prefixed(await listFiles(outputRoot('production')), language.locale)
+      expect(built).toEqual(prefixed(await listFiles(outputRoot('beta')), language.locale))
+      expect(built.length).toBeGreaterThan(20)
+      const listed = new Set((await sitemapUrls('production')).map((url) => url.loc))
+      for (const file of built) {
+        const html = await readText(outputRoot('production'), file)
+        expect(metaOf(html, 'robots'), file).toBe('index, follow')
+        expect(listed, file).toContain(`${origin}/${file.replace(/\.html$/, '')}`)
       }
-      if (prefixes !== '')
-        expect(html, file).not.toMatch(
-          new RegExp(`href="(?:https://free-planning-poker\\.com)?/(?:${prefixes})["/#]`),
-        )
-    }
-    const urls = await sitemapUrls('production')
-    for (const language of draft) {
-      expect(urls.flatMap((url) => url.links.map(([hreflang]) => hreflang))).not.toContain(
-        language.tag,
-      )
+    },
+  )
+
+  test('llms.txt lists the landing page of every language', async () => {
+    const text = await readText(outputRoot('production'), 'llms.txt')
+    for (const { path, name } of translations)
+      expect(text).toContain(`- [${name}](${origin}${path}): `)
+  })
+})
+
+// The draft rule, on the fixture build that holds all but German back.
+describe('production, where a language is a draft', () => {
+  const draft = translations.filter((language) => language.locale !== 'de')
+
+  test('no file under its prefix, and no page or sitemap line names it', async () => {
+    const files = await listFiles(outputRoot('fixture-production'))
+    const urls = await sitemapUrls('fixture-production')
+    const hreflangs = urls.flatMap((url) => url.links.map(([hreflang]) => hreflang))
+    const prefixes = draft.map((language) => language.locale).join('|')
+    const linked = new RegExp(`href="(?:https://free-planning-poker\\.com)?/(?:${prefixes})["/#]`)
+    for (const { locale, tag } of draft) {
       expect(
-        urls.filter((url) =>
-          new RegExp(`/${language.locale}(/|$)`).test(new URL(url.loc).pathname),
-        ),
+        files.filter((file) => file === `${locale}.html` || file.startsWith(`${locale}/`)),
       ).toEqual([])
+      expect(hreflangs).not.toContain(tag)
+    }
+    expect(urls.filter((url) => linked.test(`href="${url.loc}"`))).toEqual([])
+    for (const { file, html } of await pages('fixture-production')) {
+      expect(html, file).not.toMatch(linked)
+      for (const { tag, ogLocale } of draft) {
+        expect(html, file).not.toContain(`hreflang="${tag}"`)
+        expect(html, file).not.toContain(`og:locale:alternate" content="${ogLocale}"`)
+      }
     }
   })
 })
@@ -216,17 +229,20 @@ describe('a build with German published', () => {
   })
 })
 
-describe.each(translations)('the beta page in $tag', (language) => {
+describe.each(translations)('the landing page in $tag', (language) => {
   const words = landingStrings[language.locale].landing
-  const read = () => readText(outputRoot('beta'), `${language.locale}.html`)
+  const read = () => readText(outputRoot('production'), `${language.locale}.html`)
 
-  test('is a marked draft at its own address, in its own language', async () => {
+  test('is indexable at its own address, in its own language, naming all six', async () => {
     const html = await read()
     expect(html).toContain(`<html lang="${language.tag}"`)
     expect(canonicalOf(html)).toBe(`${origin}${language.path}`)
-    expect(metaOf(html, 'robots')).toBe('noindex, nofollow')
-    expect(alternatesIn(html)).toEqual([])
-    expect(visibleText(html)).toContain(landingStrings[language.locale].chrome.draftLine)
+    expect(propertyOf(html, 'og:locale')).toBe(language.ogLocale)
+    expect(alternatesIn(html)).toEqual([
+      ...LANDING_LANGUAGES.map(({ tag, path }) => [tag, `${origin}${path}`]),
+      ['x-default', `${origin}/`],
+    ])
+    expect(visibleText(html)).not.toContain(landingStrings[language.locale].chrome.draftLine)
   })
 
   test('holds valid structured data in its language', async () => {

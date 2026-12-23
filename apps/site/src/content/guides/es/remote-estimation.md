@@ -62,8 +62,7 @@ La gente hace varias cosas a la vez, o una persona convence al equipo de un núm
 
 **Medio equipo está en la misma oficina.** Es muy difícil que quienes trabajan en remoto rindan bien cuando la mayoría comparte oficina ([Martin Fowler](https://martinfowler.com/articles/remote-or-co-located.html)). Que todos entren desde su propio portátil y cámara, también las cinco personas de la misma sala de reuniones.
 
-**El equipo habla varios idiomas.** Cada persona lee la sala en el suyo: inglés, alemán, español, francés, chino simplificado o portugués de Brasil. Los cuatro últimos están marcados como beta hasta que los lea un hablante.
-
+**El equipo habla varios idiomas.** Cada persona lee la sala en el suyo: inglés, alemán, español, francés, chino simplificado o portugués de Brasil.
 **Alguien está con el móvil.** La sala también funciona ahí.
 
 ## Husos horarios

@@ -62,8 +62,7 @@ As pessoas fazem outra coisa ao mesmo tempo, ou alguém convence o time de um n�
 
 **Metade do time está no mesmo escritório.** É muito difícil que quem trabalha à distância seja eficaz quando a maioria está no mesmo lugar ([Martin Fowler](https://martinfowler.com/articles/remote-or-co-located.html)). Peça que todos entrem do próprio notebook, com a própria câmera, inclusive os cinco que dividem uma sala de reunião.
 
-**O time fala vários idiomas.** Cada um lê a sala no seu: inglês, alemão, espanhol, francês, chinês simplificado ou português do Brasil. Os quatro últimos aparecem como beta até que um falante nativo os tenha lido.
-
+**O time fala vários idiomas.** Cada um lê a sala no seu: inglês, alemão, espanhol, francês, chinês simplificado ou português do Brasil.
 **Alguém está no celular.** A sala também funciona ali.
 
 ## Fusos horários

@@ -63,8 +63,7 @@ People multitask, or one person talks the team into a number before the others h
 
 **Half the team sits in one office.** It is very difficult to make remote workers effective when most people are co-located ([Martin Fowler](https://martinfowler.com/articles/remote-or-co-located.html)). Have everyone join from their own laptop and camera, also the five who share a meeting room.
 
-**The team speaks several languages.** Each person reads the room in their own: English, German, Spanish, French, Simplified Chinese or Brazilian Portuguese. The last four are marked beta until a speaker has read them.
-
+**The team speaks several languages.** Each person reads the room in their own: English, German, Spanish, French, Simplified Chinese or Brazilian Portuguese.
 **Someone is on a phone.** The room works there too.
 
 ## Time zones

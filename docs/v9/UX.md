@@ -263,7 +263,7 @@ The room speaks its visitor's language from the first release: English, German, 
 - Room numbers and generated passwords use digits and Latin letters only, so they can be read out in any language.
 - Translations are files in the repository. All six are complete in every change and the checks insist on all of them. Spanish, French, Chinese and Portuguese were filled in one pass when the room was whole, against a glossary of the fixed terms, and each was checked by translating it back.
 - No language is marked "beta" (the owner, 2026-12-22): each is read through by independent readers before 9.0.0 (`docs/v9/evidence/search-words/`, the rows la-words-*). The settings link to the files, so somebody who spots a wrong word can correct it.
-- The landing page exists in all six languages, each a whole page at its own address under a language prefix (`/de/`, `/es/`, `/fr/`, `/zh/` and one for Portuguese), each listing the others for search engines. All of them go live with 9.0.0 (the owner, 2026-12-22, in place of "when a speaker has read it"); until the row la-open has landed they are drafts that only the beta host shows. Nothing redirects by browser language: the page offers the other languages as links.
+- The landing page exists in all six languages, each a whole page at its own address under a language prefix (`/de/`, `/es/`, `/fr/`, `/zh/` and one for Portuguese), each listing the others for search engines. All of them go live with 9.0.0 (the owner, 2026-12-22, in place of "when a speaker has read it"). Nothing redirects by browser language: the page offers the other languages as links.
 - Every page of the site that exists in more than one language lists them in the header, each under its own name: a menu under the current language's code (EN, DE), part of the phone menu on a small screen. A page in one language shows no menu.
 - Guides, the glossary, the comparisons, the blog and the documentation are to be translated into the five languages (the owner's expectation, 2026-12-16) and go live with them, one switch per language in the code. An article is translated whole or not at all, and a missing translation is a missing page, never an English page under a translated address (`research/r25`).
 
@@ -296,7 +296,7 @@ Static pages whose JavaScript is the 4 kB analytics script and a few small scrip
 | `/self-hosting` | one compose file |
 | `/privacy`, `/imprint`, `/contact` | what is measured and how, in plain words; the imprint as it stands |
 
-Every existing URL keeps its path. A page that states an opinion or makes a claim about another product (the cluster guides, the glossary, the comparison pages, `/data`, blog posts, a translated landing page) is merged as a draft: the beta host shows it, production does not until the owner has read it and removes the flag. Each page gets its own title, description, canonical link, social image and structured data, none of which v1 has. Room pages stay out of every index.
+Every existing URL keeps its path. A page that states an opinion or makes a claim about another product (the cluster guides, the glossary, the comparison pages, `/data`, blog posts) is merged as a draft: the beta host shows it, production does not until the owner has read it and removes the flag. Each page gets its own title, description, canonical link, social image and structured data, none of which v1 has. Room pages stay out of every index.
 
 ### Being found
 

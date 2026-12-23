@@ -3,6 +3,8 @@ import { allOutputs, listFiles, outputRoot, readText } from './output.ts'
 
 const origin = 'https://free-planning-poker.com'
 const contentPage = /^(?:guides|glossary|vs|blog|docs)\/[^/]+\.html$/
+// The translated landing pages: listed under their languages' names, without a Markdown twin.
+const landingPage = /^(?:de|es|fr|zh|pt-br)\.html$/
 
 // The addresses llms.txt lists, one per "- [title](address): description" line.
 function listedAddresses(text: string): string[] {
@@ -13,7 +15,7 @@ describe.each(allOutputs)('llms.txt, build %s', (output) => {
   test('lists every content page the build serves, the guide included, and nothing else', async () => {
     const root = outputRoot(output)
     const served = (await listFiles(root))
-      .filter((file) => contentPage.test(file) || file === 'guide.html')
+      .filter((file) => contentPage.test(file) || landingPage.test(file) || file === 'guide.html')
       .map((file) => `${origin}/${file.replace(/\.html$/, '')}`)
     const listed = listedAddresses(await readText(root, 'llms.txt'))
     expect(listed.toSorted()).toEqual(served.toSorted())
@@ -23,7 +25,8 @@ describe.each(allOutputs)('llms.txt, build %s', (output) => {
     const root = outputRoot(output)
     const files = new Set(await listFiles(root))
     for (const address of listedAddresses(await readText(root, 'llms.txt'))) {
-      expect(files.has(`${address.slice(origin.length + 1)}.md`), address).toBe(true)
+      const path = address.slice(origin.length + 1)
+      if (!landingPage.test(`${path}.html`)) expect(files.has(`${path}.md`), address).toBe(true)
     }
   })
 })

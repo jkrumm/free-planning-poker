@@ -1,6 +1,5 @@
 // The words of the documentation index at /fr/docs in French, in the terms of docs/v9/glossary-i18n.md (vous), with the
-// groups and slugs of the English index (strings.docs-index.ts); change them together. A draft until a speaker has read it
-// (data/landing-languages.ts).
+// groups and slugs of the English index (strings.docs-index.ts); change them together.
 import { article } from './strings.frame.fr.ts'
 import type { DocsIndexWords } from './strings.docs-index.ts'
 

@@ -1,6 +1,5 @@
 // The frame and the article pages in Brazilian Portuguese, in the terms of docs/v9/glossary-i18n.md. The header and
-// footer words are the Portuguese landing page's (strings.landing.pt-br.ts). A draft until a speaker has read it
-// (data/landing-languages.ts).
+// footer words are the Portuguese landing page's (strings.landing.pt-br.ts).
 import type { ArticleWords } from './strings.frame.ts'
 
 export const article: ArticleWords = {

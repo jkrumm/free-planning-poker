@@ -4,7 +4,11 @@ import { inlineMarkup } from './inline-markup.ts'
 test('code, a link and strong become tags, and a site link goes to the page of the language when it exists', () => {
   expect(
     inlineMarkup('Run `docker compose up` and read [the page](/privacy)', 'de', 'production'),
-  ).toBe('Run <code>docker compose up</code> and read <a href="/privacy">the page</a>')
+  ).toBe('Run <code>docker compose up</code> and read <a href="/de/privacy">the page</a>')
+  // Spanish has no privacy page of its own, so its link stays on the English one.
+  expect(inlineMarkup('[the page](/privacy)', 'es', 'production')).toBe(
+    '<a href="/privacy">the page</a>',
+  )
   expect(inlineMarkup('A **bold** word', 'en', 'production')).toBe('A <strong>bold</strong> word')
 })
 

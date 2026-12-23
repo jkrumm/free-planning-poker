@@ -1,6 +1,6 @@
-// About, contact and self-hosting in German, in the terms of docs/v9/glossary-i18n.md (du-form). A draft until a speaker has
-// read it (data/landing-languages.ts). The facts and the links are the English words' (strings.pages.ts); change them
-// together. Commands, file names and settings stay as they are.
+// About, contact and self-hosting in German, in the terms of docs/v9/glossary-i18n.md (du-form). The facts and the
+// links are the English words' (strings.pages.ts); change them together. Commands, file names and settings stay as they
+// are.
 import type { PageWords } from './strings.pages.ts'
 
 export const page: PageWords = {
