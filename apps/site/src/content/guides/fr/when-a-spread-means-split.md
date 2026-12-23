@@ -15,7 +15,7 @@ questions:
   - question: "Qui parle en premier quand les cartes diffèrent ?"
     answer: "Les deux personnes qui ont joué la carte la plus basse et la plus haute. La salle les nomme dans le résultat. L’estimation haute signale souvent un travail ou un risque caché, et la basse un raccourci que les autres n’ont pas vu."
   - question: "Que faire si l’écart ne porte que sur deux cartes voisines ?"
-    answer: "La salle affiche alors « Presque d’accord ». Une équipe a besoin d’assez d’accord pour la décision que l’estimation doit éclairer. L’équipe fixe alors une valeur finale sous Décider, ou revote."
+    answer: "La salle affiche alors « Presque d’accord ». Une équipe a besoin d’assez d’accord pour la décision que l’estimation doit éclairer. L’équipe fixe alors une valeur finale sous Décider, ou revote."
 ---
 
 Quand une équipe doit-elle découper une story au lieu de revoter ? Découpez-la quand les votes le plus bas et le plus haut décrivent des volumes de travail différents, quand un [second vote](/glossary/re-vote) les laisse éloignés, ou quand l’estimation dépasse la plus grande taille que votre équipe s’engage à traiter.

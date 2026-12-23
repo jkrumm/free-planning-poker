@@ -1,5 +1,6 @@
 ---
 title: "Consensus au planning poker"
+term: "Consensus"
 heading: "Consensus"
 description: "Au planning poker, le consensus veut dire assez d’accord pour utiliser l’estimation, et non des cartes toutes identiques."
 published: 2026-11-22

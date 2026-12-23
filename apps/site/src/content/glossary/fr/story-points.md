@@ -1,5 +1,6 @@
 ---
 title: "Story points : définition et exemple"
+term: "Story points"
 heading: "Story points : c’est quoi ?"
 description: "Les story points mesurent l’effort relatif d’une user story : complexité, risque et volume de travail, et non des heures."
 published: 2026-11-22

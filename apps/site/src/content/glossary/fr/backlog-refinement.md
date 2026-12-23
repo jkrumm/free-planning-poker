@@ -1,5 +1,6 @@
 ---
 title: "Backlog refinement : c’est quoi ?"
+term: "Backlog refinement"
 heading: "Backlog refinement (affinage du backlog)"
 description: "Définition de l’affinage du backlog : découper et préciser les éléments jusqu’à ce qu’ils soient prêts pour un sprint."
 published: 2026-11-22

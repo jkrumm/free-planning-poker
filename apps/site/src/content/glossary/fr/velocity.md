@@ -1,5 +1,6 @@
 ---
 title: "Vélocité Scrum : définition et calcul"
+term: "Vélocité"
 heading: "Vélocité : définition et calcul"
 description: "La vélocité est la quantité de travail qu’une équipe termine en un sprint, en story points : elle sert à prévoir, pas à noter."
 published: 2026-11-22

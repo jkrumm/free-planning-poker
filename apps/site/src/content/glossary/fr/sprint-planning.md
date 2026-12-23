@@ -1,5 +1,6 @@
 ---
 title: "Sprint planning : définition"
+term: "Sprint planning"
 heading: "Sprint planning (planification de sprint)"
 description: "La planification de sprint est l’évènement Scrum qui ouvre un sprint en définissant le travail à y faire, planifié par toute l’équipe."
 published: 2026-11-22
