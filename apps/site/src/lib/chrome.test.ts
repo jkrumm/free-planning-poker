@@ -7,7 +7,7 @@ import { chromeFr } from '../strings.landing.fr.ts'
 import { chromePtBr } from '../strings.landing.pt-br.ts'
 import { chromeZh } from '../strings.landing.zh.ts'
 import { builtWithParts, footerGroups, headerLinks, languageMenu } from './chrome.ts'
-import { withPublished, type PageIndex } from './translations.ts'
+import { landingLanguages, withPublished, type PageIndex } from './translations.ts'
 
 const none = { blog: false, docs: false, glossary: false, vs: false }
 const items = (visible: typeof none) =>
@@ -149,6 +149,18 @@ test('the header lists the versions of a page by their own names, the current on
       },
     ],
   })
+})
+
+test('a row names its language by the BCP 47 tag, not by the path prefix', () => {
+  const index: PageIndex = new Map([
+    [
+      '/guide',
+      new Map((['en', 'zh', 'pt-br'] as const).map((locale) => [locale, { draft: false }])),
+    ],
+  ])
+  const menu = languageMenu('/guide', 'en', 'beta', 'Languages', index, landingLanguages)
+  const rows = menu?.menu[0]?.entries.map((entry) => ('hrefLang' in entry ? entry.hrefLang : ''))
+  expect(rows).toEqual(['en', 'zh-Hans', 'pt-BR'])
 })
 
 test('the header offers no language on a page this build has in one only', () => {
