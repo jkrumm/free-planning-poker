@@ -175,7 +175,7 @@ describe('the settings', () => {
     await ann.unmount()
   })
 
-  test('Deutsch changes every string in place; Español is translated and marked beta', async () => {
+  test('Deutsch changes every string in place; Español also offers a way to correct a word', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
       path: `/room/${ADDRESS}`,
