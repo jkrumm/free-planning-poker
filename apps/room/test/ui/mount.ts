@@ -75,6 +75,14 @@ export async function mount(
     held.boxes = boxes
     return held.held >= 3
   })
+  // The table comes in chunks of its own (src/shell/room-parts.ts, src/table-entry.ts): the room's frame and round bar
+  // stand before it, and `networkidle` may be over before a busy browser has run them. A room with no view draws none.
+  await page.waitForFunction(() => {
+    if (document.querySelector('[data-testid=room]') === null) return true
+    if (document.querySelector('[data-testid=status-screen]') !== null) return true
+    const tables = [...document.querySelectorAll('[data-testid=table]')]
+    return tables.length > 0 && tables.every((table) => table.childElementCount > 0)
+  })
   if (item.state.feature === 'insights' && item.state.name !== 'loading')
     await page.waitForFunction(
       () => document.querySelector('[data-testid=insights][data-phase=loading]') === null,

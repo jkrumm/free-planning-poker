@@ -55,6 +55,9 @@ export default defineConfig({
   globalSetup: './setup.ts',
   use: {
     headless: true,
+    // Partial raster redraws only the changed part of a tile, and the anti-aliased pixels of a corner under it came out a
+    // step or two apart between runs of one build (room--kick--1280--dark, 3 of 40).
+    launchOptions: { args: ['--disable-partial-raster'] },
     deviceScaleFactor: 1,
     locale: 'en-US',
     timezoneId: 'UTC',
