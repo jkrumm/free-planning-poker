@@ -1,8 +1,10 @@
 title: "Every v1 room link opens its room: the addresses the importer skips come over too, and a booked v1 name stays its team's for a year"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 prio: 60
 repo: free-planning-poker
+issue: 9924
+outcome: done
 facts:
   why: "The owner, 2026-12-23: 'it's really, really important that the existing room links are not breaking', and after the switch everybody can use the old room links they have bookmarked. The rehearsal of 2026-11-22 skipped 41 of 4,996 addresses: 32 numbers that are not six digits and 9 names of digits only. And a name unused for six months arrives released, so a stranger may book it the day after the switch; a v1 visitor's browser holds no v9 record of the room and gets no notice."
   what: "packages/room-core/src/values.ts (parseSlug, parseV1Address) and its tests, apps/api/src/core/import-v1/plan.ts and its tests, the hold of an imported address, apps/room's reading of an address, docs/v9/ARCHITECTURE.md (Room model, What comes over from v1), docs/v9/protocol.md where it states the address rule, docs/v9/evidence/import-rehearsal.md."
