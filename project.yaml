@@ -67,6 +67,9 @@ steps:
       dockerfile: e2e/step.Dockerfile,
       platforms: [linux/amd64, linux/arm64],
     }
+  # The smoke tests against a live host: they need that host, so they stay on the mini (a step container has no network).
+  # A slot label must say `e2e-beta`: `e2e beta` is read as the step `e2e` above and sent to a step host.
+  e2e-beta: { make: e2e-beta, remote: false }
   # The same harness for named states or the full sweep, and its two modes that write files: a host is handed the variables
   # named in `vars` and copies `returns` back into the worktree. arm64 alone, as ui-test.
   ui-states:
