@@ -18,7 +18,7 @@ import {
   type PageIndex,
 } from './translations.ts'
 
-export { landingLanguages, withPublished, type LandingLanguage } from './translations.ts'
+export { landingLanguages, withDrafts, type LandingLanguage } from './translations.ts'
 
 export function landingLanguage(
   locale: LandingLocale,

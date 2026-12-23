@@ -7,7 +7,7 @@ import { chromeFr } from '../strings.landing.fr.ts'
 import { chromePtBr } from '../strings.landing.pt-br.ts'
 import { chromeZh } from '../strings.landing.zh.ts'
 import { builtWithParts, footerGroups, headerLinks, languageMenu } from './chrome.ts'
-import { landingLanguages, withPublished, type PageIndex } from './translations.ts'
+import { landingLanguages, withDrafts, type PageIndex } from './translations.ts'
 
 const none = { blog: false, docs: false, glossary: false, vs: false }
 const items = (visible: typeof none) =>
@@ -136,7 +136,7 @@ const versions: PageIndex = new Map([
 ])
 
 test('the header lists the versions of a page by their own names, the current one marked', () => {
-  const published = withPublished('de')
+  const published = withDrafts('es,fr,zh,pt-br')
   expect(languageMenu('/de/guide', 'de', 'production', 'Sprachen', versions, published)).toEqual({
     label: 'DE',
     menu: [
@@ -165,9 +165,16 @@ test('a row names its language by the BCP 47 tag, not by the path prefix', () =>
 
 test('the header offers no language on a page this build has in one only', () => {
   expect(
-    languageMenu('/roadmap', 'en', 'beta', 'Languages', versions, withPublished('de')),
+    languageMenu('/roadmap', 'en', 'beta', 'Languages', versions, withDrafts('es,fr,zh,pt-br')),
   ).toBeUndefined()
   expect(
-    languageMenu('/guide', 'en', 'production', 'Languages', versions, withPublished(undefined)),
+    languageMenu(
+      '/guide',
+      'en',
+      'production',
+      'Languages',
+      versions,
+      withDrafts('de,es,fr,zh,pt-br'),
+    ),
   ).toBeUndefined()
 })

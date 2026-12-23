@@ -3,8 +3,8 @@
  * entry's `draft` is: `data.draft` switches the landing page, `content.draft` every other page of that language (guides,
  * glossary, comparisons, the guide, blog, docs, about, contact, self-hosting, imprint, privacy). A draft page is built on the
  * beta host only, and no hreflang, sitemap entry or language link names it. Both flags per language are the whole publish
- * decision, and `content.draft: false` goes only with `data.draft: false`. A translation goes live when someone who speaks
- * the language has read it (docs/v9/UX.md, Languages): set its flag to false. `locale` is the address prefix (and the name
+ * decision, and `content.draft: false` goes only with `data.draft: false`. All six are published (docs/v9/UX.md,
+ * Languages); a new language starts with both flags true. `locale` is the address prefix (and the name
  * Astro's i18n config knows), `catalogue` the room's catalogue file, `tag` the BCP 47 tag of lang and hreflang.
  */
 export const LANDING_LANGUAGES = [
@@ -25,8 +25,8 @@ export const LANDING_LANGUAGES = [
     ogLocale: 'de_DE',
     path: '/de',
     name: 'Deutsch',
-    data: { draft: true },
-    content: { draft: true },
+    data: { draft: false },
+    content: { draft: false },
   },
   {
     locale: 'es',
@@ -35,8 +35,8 @@ export const LANDING_LANGUAGES = [
     ogLocale: 'es_ES',
     path: '/es',
     name: 'Español',
-    data: { draft: true },
-    content: { draft: true },
+    data: { draft: false },
+    content: { draft: false },
   },
   {
     locale: 'fr',
@@ -45,8 +45,8 @@ export const LANDING_LANGUAGES = [
     ogLocale: 'fr_FR',
     path: '/fr',
     name: 'Français',
-    data: { draft: true },
-    content: { draft: true },
+    data: { draft: false },
+    content: { draft: false },
   },
   {
     locale: 'zh',
@@ -55,8 +55,8 @@ export const LANDING_LANGUAGES = [
     ogLocale: 'zh_CN',
     path: '/zh',
     name: '简体中文',
-    data: { draft: true },
-    content: { draft: true },
+    data: { draft: false },
+    content: { draft: false },
   },
   {
     locale: 'pt-br',
@@ -65,8 +65,8 @@ export const LANDING_LANGUAGES = [
     ogLocale: 'pt_BR',
     path: '/pt-br',
     name: 'Português (Brasil)',
-    data: { draft: true },
-    content: { draft: true },
+    data: { draft: false },
+    content: { draft: false },
   },
 ] as const
 

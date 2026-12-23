@@ -63,8 +63,7 @@ On fait autre chose en même temps, ou une personne impose un nombre avant que l
 
 **La moitié de l’équipe est dans un même bureau.** Il est très difficile de rendre efficaces des personnes à distance quand la plupart sont réunies au même endroit ([Martin Fowler](https://martinfowler.com/articles/remote-or-co-located.html)). Demandez à chacun de se connecter depuis son propre ordinateur, avec sa caméra, même aux cinq personnes qui partagent une salle de réunion.
 
-**L’équipe parle plusieurs langues.** Chacun lit la salle dans la sienne : anglais, allemand, espagnol, français, chinois simplifié ou portugais du Brésil. Les quatre dernières sont marquées bêta tant qu’une personne qui les parle ne les a pas relues.
-
+**L’équipe parle plusieurs langues.** Chacun lit la salle dans la sienne : anglais, allemand, espagnol, français, chinois simplifié ou portugais du Brésil.
 **Quelqu’un est sur son téléphone.** La salle y fonctionne aussi.
 
 ## Fuseaux horaires

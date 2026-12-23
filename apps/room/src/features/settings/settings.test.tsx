@@ -206,14 +206,13 @@ describe('the settings', () => {
     expect(english.filter((word) => german.includes(word) && !SHARED.has(word))).toEqual([])
     expect(german).toContain('Dieser Raum')
     expect(ann.address()).toBe(address)
-    expect(document.querySelector('[data-testid="language-beta"]')).toBeNull()
-
+    // The other languages are offered a way to correct a word; no language is marked beta.
     await ann.choose(shown('language'), 'es')
-    expect(shown('language-beta').textContent).toContain('beta')
+    expect(shown('language').textContent).not.toContain('beta')
     expect(shown('language-catalogue').getAttribute('href')).toBe(
       'https://github.com/jkrumm/free-planning-poker/tree/master/packages/i18n/locales',
     )
-    expect(shown('language-catalogue').textContent).toContain('es.po')
+    expect(shown('language-catalogue').textContent).toBe('Sugerir una palabra mejor')
     expect(words()).toContain('Esta sala')
     expect(ann.address()).toBe(address)
     await ann.choose(shown('language'), 'en')

@@ -8,26 +8,14 @@ msgstr ""
 "Language: zh\n"
 
 #: ../../apps/room/src/features/language/language-section.tsx
-msgid "beta"
-msgstr "测试版"
+msgid "Suggest a better word"
+msgstr "建议更好的用词"
 
 #: ../../apps/room/src/features/language/app-header.tsx
 msgid "Main"
 msgstr "主导航"
 
 #: ../../apps/room/src/features/language/language-section.tsx
-msgid "Suggest a correction in the {file} catalogues"
-msgstr "在 {file} 翻译文件中提交更正"
-
-#: ../../apps/room/src/features/language/language-options.ts
-msgid "{name} (beta)"
-msgstr "{name}（测试版）"
-
-#: ../../apps/room/src/features/language/language-section.tsx
 #: ../../apps/room/src/features/language/language-switch.tsx
 msgid "Language"
 msgstr "语言"
-
-#: ../../apps/room/src/features/language/language-section.tsx
-msgid "Nobody who speaks this language has read it through yet."
-msgstr "还没有说这种语言的人完整审阅过。"

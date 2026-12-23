@@ -4,7 +4,7 @@ Playwright, four suites and the parity check. `arena/` is the table arena's scor
 
 ## site
 
-`make site && make site-browser` (CI's `site` job). It serves `apps/site/dist/fixture-production`, or `beta` for the draft translations, through `page.route` (`site/serve.ts`): no server or stack, and the test answers `/api/stats`. A landing test stubs `window.umami` and the clock (`page.clock`) instead of waiting.
+`make site && make site-browser` (CI's `site` job). It serves `apps/site/dist/fixture-production`, or `production` for translations, through `page.route` (`site/serve.ts`): no server or stack, and the test answers `/api/stats`. A landing test stubs `window.umami` and the clock (`page.clock`) instead of waiting.
 
 ## parity
 

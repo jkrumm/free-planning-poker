@@ -12,7 +12,6 @@ import {
 } from './output.ts'
 
 const origin = 'https://free-planning-poker.com'
-const german = LANDING_LANGUAGES.find((language) => language.locale === 'de')
 
 const hreflangs = (html: string) =>
   [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(
@@ -204,10 +203,10 @@ describe('the blog in the fixture-beta build, where German is a draft', () => {
   })
 })
 
-describe.each(['beta', 'fixture-beta'] as const)('the %s build', (output) => {
-  test('no page names a language whose content is a draft in its head', async () => {
-    const root = outputRoot(output)
-    const draft = LANDING_LANGUAGES.filter((language) => language.content.draft)
+describe('the fixture-beta build', () => {
+  test('names no draft language in a head', async () => {
+    const root = outputRoot('fixture-beta')
+    const draft = LANDING_LANGUAGES.filter((language) => language.locale !== 'en')
     for (const file of (await listFiles(root)).filter((name) => name.endsWith('.html')))
       expect(
         hreflangs(await readText(root, file)).filter((line) =>
@@ -221,7 +220,7 @@ describe.each(['beta', 'fixture-beta'] as const)('the %s build', (output) => {
 // The answer is derived from the build (lib/docs-languages.ts), so it cannot contradict a published translation.
 test('the languages page says which languages its build has the documentation in', async () => {
   const production = await readText(outputRoot('production'), 'docs/languages.html')
-  expect(visibleText(production)).toContain('No. The documentation is in English.')
+  expect(visibleText(production)).toMatch(/Yes\. The documentation is also in [^.]*German/)
   const beta = await readText(outputRoot('beta'), 'docs/languages.html')
   expect(visibleText(beta)).toMatch(/Yes\. The documentation is also in [^.]*German/)
   for (const html of [production, beta]) expect(html).not.toContain('{documentationLanguages}')
@@ -231,11 +230,4 @@ test('a translation of an English draft is not built in production, even with Ge
   const page = 'de/guides/draft-guide.html'
   expect(await listFiles(outputRoot('fixture-production'))).not.toContain(page)
   expect(await listFiles(outputRoot('fixture-beta'))).toContain(page)
-})
-
-test('German is a draft in the real production build, which has no folder for it', async () => {
-  expect(german?.content.draft).toBe(true)
-  expect(
-    (await listFiles(outputRoot('production'))).filter((file) => file.startsWith('de/')),
-  ).toEqual([])
 })

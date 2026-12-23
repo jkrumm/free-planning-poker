@@ -15,13 +15,13 @@ import {
   readPageIndex,
   shownLocales,
   splitId,
-  withPublished,
+  withDrafts,
   withoutLocale,
   type PageIndex,
 } from './translations.ts'
 
-const drafts = withPublished(undefined)
-const german = withPublished('de')
+const drafts = withDrafts('de,es,fr,zh,pt-br')
+const german = withDrafts('es,fr,zh,pt-br')
 const origin = 'https://free-planning-poker.com'
 
 type Version = 'published' | 'draft'
@@ -405,7 +405,7 @@ describe('the versions of a page a build shows', () => {
 
   test('are only the published ones in production', () => {
     expect(shownLocales('/guides/decks', 'production', index, drafts)).toEqual(['en'])
-    expect(shownLocales('/guides/decks', 'production', index, withPublished('de,fr'))).toEqual([
+    expect(shownLocales('/guides/decks', 'production', index, withDrafts('es,zh,pt-br'))).toEqual([
       'en',
       'fr',
     ])

@@ -1,5 +1,5 @@
 /**
- * The header's language menu (row la-publish), over make site's build with every language published: a panel on a wide
+ * The header's language menu (row la-publish), over make site's production build: a panel on a wide
  * screen, part of the menu on a phone. The bar holds it beside everything else at every width it shows it.
  */
 import { expect, test, type Page, type Route } from '@playwright/test'
@@ -10,7 +10,7 @@ const header = (page: Page) => page.locator('[data-slot="site-header"]')
 
 test('the header switches the guide to German at 1440', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await serve(page, away, 'published')
+  await serve(page, away, 'production')
   await page.goto(`${origin}/guide`)
   await header(page).getByRole('button', { name: 'EN', exact: true }).click()
   await header(page).getByRole('link', { name: 'Deutsch' }).click()
@@ -24,7 +24,7 @@ test('the header switches the guide to German at 1440', async ({ page }) => {
 
 test('the menu switches the guide to German at 390', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await serve(page, away, 'published')
+  await serve(page, away, 'production')
   await page.goto(`${origin}/guide`)
   await header(page).getByRole('button', { name: 'Menu' }).click()
   // The list is open already: one tap on the name.
@@ -40,7 +40,7 @@ const widths = ['', '/de', '/es', '/fr', '/zh', '/pt-br'].flatMap((prefix) =>
 for (const [path, width] of widths) {
   test(`the header of ${path} holds its items at ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
-    await serve(page, away, 'published')
+    await serve(page, away, 'production')
     await page.goto(`${origin}${path}`)
     await page.waitForLoadState('networkidle')
     const spill = await header(page).evaluate((bar) => {

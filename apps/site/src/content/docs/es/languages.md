@@ -11,15 +11,6 @@ questions:
 
 La sala sigue el idioma de tu navegador en la primera visita. Cámbialo en la cabecera de [tus salas](/room) o en los ajustes de la sala: dentro de **Este dispositivo**, pulsa **Colores, idioma y más**.
 
-| Idioma | Estado |
-|-|-|
-| English | completo |
-| Deutsch | completo |
-| Español | beta |
-| Français | beta |
-| 简体中文 | beta |
-| Português | beta |
-
-**Beta** significa que nadie que hable el idioma lo ha revisado entero todavía. Los ajustes enlazan a los archivos de traducción, donde puedes proponer una corrección.
+Los seis están completos. Si una palabra suena mal o rara, en los ajustes **Sugerir una palabra mejor** lleva a los archivos de traducción.
 
 El enlace de una sala no lleva idioma, así que un equipo mixto comparte un único enlace y cada persona lee en el suyo.

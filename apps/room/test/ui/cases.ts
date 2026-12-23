@@ -481,7 +481,7 @@ const SHOTS: readonly Case[] = [
   shot('home--naming', 1280, 'dark', 'en'),
   shot('home--many', 360, 'dark', 'en'),
   shot('home--many', 1280, 'light', 'en'),
-  /** Every section of the settings sheet in German and the pseudo-locale, and Spanish's beta mark. */
+  /** Every section of the settings sheet in German and the pseudo-locale, and Spanish's line for a better word. */
   ...SETTINGS_STATES.filter(({ name }) => name !== 'deck-later').flatMap(({ name }) =>
     ([360, 1280] as const).flatMap((width) =>
       THEMES.flatMap((theme) =>

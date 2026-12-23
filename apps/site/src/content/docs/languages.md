@@ -11,15 +11,6 @@ questions:
 
 The room follows your browser's language on the first visit. Change it in the header of [your rooms](/room), or in the room's settings: under **This device**, select **Colours, language and more**.
 
-| Language | Status |
-|-|-|
-| English | complete |
-| Deutsch | complete |
-| Español | beta |
-| Français | beta |
-| 简体中文 | beta |
-| Português | beta |
-
-**Beta** means nobody who speaks the language has read it through yet. The settings link to the translation files, where you can suggest a correction.
+All six are complete. If a word reads wrong or odd, the settings link to the translation files under **Suggest a better word**.
 
 A room link carries no language, so a mixed team shares one link and each person reads their own.

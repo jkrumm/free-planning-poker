@@ -8,26 +8,14 @@ msgstr ""
 "Language: fr\n"
 
 #: ../../apps/room/src/features/language/language-section.tsx
-msgid "beta"
-msgstr "bêta"
+msgid "Suggest a better word"
+msgstr "Proposer un meilleur mot"
 
 #: ../../apps/room/src/features/language/app-header.tsx
 msgid "Main"
 msgstr "Principal"
 
 #: ../../apps/room/src/features/language/language-section.tsx
-msgid "Suggest a correction in the {file} catalogues"
-msgstr "Proposer une correction dans les catalogues {file}"
-
-#: ../../apps/room/src/features/language/language-options.ts
-msgid "{name} (beta)"
-msgstr "{name} (bêta)"
-
-#: ../../apps/room/src/features/language/language-section.tsx
 #: ../../apps/room/src/features/language/language-switch.tsx
 msgid "Language"
 msgstr "Langue"
-
-#: ../../apps/room/src/features/language/language-section.tsx
-msgid "Nobody who speaks this language has read it through yet."
-msgstr "Aucune personne parlant cette langue ne l’a encore relue en entier."

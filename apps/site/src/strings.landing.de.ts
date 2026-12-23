@@ -1,6 +1,5 @@
 // The landing page in German: every word of src/components/landing/page.astro and of its header and footer, in the
-// terms of docs/v9/glossary-i18n.md. A draft until a speaker has read it (data/landing-languages.ts). The facts are
-// the English page's (strings.landing.en.ts); change them together.
+// terms of docs/v9/glossary-i18n.md. The facts are the English page's (strings.landing.en.ts); change them together.
 import type { ChromeStrings } from './strings.en.ts'
 import type { LandingWords } from './strings.landing.en.ts'
 

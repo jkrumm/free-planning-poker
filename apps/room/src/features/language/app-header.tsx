@@ -5,20 +5,20 @@ import { cn } from 'basalt-ui/core/cn'
 import { Pressable } from 'basalt-ui/ui/button'
 import { useAppEnv } from '../../app-env.tsx'
 import { writePrefs } from '../../prefs.ts'
-import { useLanguageOptions } from './language-options.ts'
+import { LANGUAGE_OPTIONS } from './language-options.ts'
 import { LanguageSwitch } from './language-switch.tsx'
 
 /** The site's address as its name: the same in every language, as the site's own header writes it. */
 const WORDMARK = 'Free-Planning-Poker.com'
 
-/** The longest language name, its beta mark included, that stands beside the wordmark at 360 px. */
+/** The longest language name that stands beside the wordmark at 360 px. */
 const SHORT_NAME = 8
 
 /** The one header of every page: the way home and the language, switched in place and remembered. */
 export function AppHeader() {
   const env = useAppEnv()
   const { t, i18n } = useLingui()
-  const label = useLanguageOptions().find(({ value }) => value === i18n.locale)?.label ?? ''
+  const label = LANGUAGE_OPTIONS.find(({ value }) => value === i18n.locale)?.label ?? ''
   const long = label.length > SHORT_NAME
   const change = (language: Language) => {
     writePrefs(env.store, { language })

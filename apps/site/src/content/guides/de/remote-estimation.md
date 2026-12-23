@@ -64,8 +64,7 @@ Alle machen nebenbei etwas anderes, oder eine Person bringt das Team auf eine Za
 
 **Das halbe Team sitzt in einem Büro.** Es ist sehr schwer, Remote-Mitarbeitende wirksam einzubinden, wenn die meisten am selben Ort sitzen ([Martin Fowler](https://martinfowler.com/articles/remote-or-co-located.html)). Alle sollten vom eigenen Laptop mit eigener Kamera teilnehmen, auch die fünf, die sich einen Besprechungsraum teilen.
 
-**Das Team spricht mehrere Sprachen.** Jede Person liest den Raum in ihrer eigenen: Englisch, Deutsch, Spanisch, Französisch, vereinfachtes Chinesisch oder brasilianisches Portugiesisch. Die letzten vier sind als Beta markiert, bis jemand, der die Sprache spricht, sie gelesen hat.
-
+**Das Team spricht mehrere Sprachen.** Jede Person liest den Raum in ihrer eigenen: Englisch, Deutsch, Spanisch, Französisch, vereinfachtes Chinesisch oder brasilianisches Portugiesisch.
 **Jemand nutzt das Handy.** Auch dort funktioniert der Raum.
 
 ## Zeitzonen

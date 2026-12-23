@@ -20,17 +20,17 @@ export type LandingLanguage = Omit<(typeof LANDING_LANGUAGES)[number], 'data' | 
   content: { draft: boolean }
 }
 
-/** The list with the locales of `publish` (comma-separated) published, landing and content. For the fixture builds of `make site` only. */
-export function withPublished(publish: string | undefined): LandingLanguage[] {
-  const named = new Set(publish?.split(',') ?? [])
+/** The list with the locales of `draft` (comma-separated) held back as drafts, landing and content. For the fixture builds of `make site` only. */
+export function withDrafts(draft: string | undefined): LandingLanguage[] {
+  const named = new Set(draft?.split(',') ?? [])
   return LANDING_LANGUAGES.map((language) => ({
     ...language,
-    data: { draft: language.data.draft && !named.has(language.locale) },
-    content: { draft: language.content.draft && !named.has(language.locale) },
+    data: { draft: language.data.draft || named.has(language.locale) },
+    content: { draft: language.content.draft || named.has(language.locale) },
   }))
 }
 
-export const landingLanguages = withPublished(process.env.FPP_SITE_PUBLISH)
+export const landingLanguages = withDrafts(process.env.FPP_SITE_DRAFT)
 
 /** The language of a site path: its first segment when that is a locale, else English ('/de/guides/x' is de, '/deck' en). */
 export function localeOfPath(pathname: string): LandingLocale {

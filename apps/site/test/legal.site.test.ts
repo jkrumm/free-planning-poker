@@ -298,7 +298,10 @@ describe.each(['fixture-production', 'fixture-beta', 'beta'] as const)(
   },
 )
 
-test('production builds no German legal page while German content is a draft', async () => {
+test('production holds the German legal pages', async () => {
   const files = await listFiles(outputRoot('production'))
-  expect(files.filter((file) => /^de\/(imprint|privacy)\.html$/.test(file))).toEqual([])
+  expect(files.filter((file) => /^de\/(imprint|privacy)\.html$/.test(file)).toSorted()).toEqual([
+    'de/imprint.html',
+    'de/privacy.html',
+  ])
 })

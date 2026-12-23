@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { page as german } from '../src/strings.pages.de.ts'
-import { canonicalOf, fieldOf, listFiles, metaOf, outputRoot, readText } from './output.ts'
+import { canonicalOf, fieldOf, metaOf, outputRoot, readText } from './output.ts'
 
 const origin = 'https://free-planning-poker.com'
 const pages = ['about', 'contact', 'self-hosting'] as const
@@ -87,17 +87,10 @@ describe('a build with German published', () => {
   })
 })
 
-describe('production, where German is a draft', () => {
-  test('no static page exists in German', async () => {
-    const files = await listFiles(outputRoot('production'))
-    for (const page of pages) expect(files).not.toContain(`de/${page}.html`)
-  })
-})
-
-describe('the beta build', () => {
-  test.each(pages)('/de/%s is a marked draft', async (page) => {
-    const html = await readText(outputRoot('beta'), `de/${page}.html`)
+describe('the production build', () => {
+  test.each(pages)('/de/%s is published', async (page) => {
+    const html = await readText(outputRoot('production'), `de/${page}.html`)
     expect(html).toContain('<html lang="de"')
-    expect(metaOf(html, 'robots')).toBe('noindex, nofollow')
+    expect(metaOf(html, 'robots')).toBe('index, follow')
   })
 })

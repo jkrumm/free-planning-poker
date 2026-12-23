@@ -11,15 +11,6 @@ questions:
 
 La salle suit la langue de votre navigateur à la première visite. Changez-la dans l’en-tête de [vos salles](/room), ou dans les réglages de la salle : sous **Cet appareil**, choisissez **Couleurs, langue et plus**.
 
-| Langue | Statut |
-|-|-|
-| English | complète |
-| Deutsch | complète |
-| Español | bêta |
-| Français | bêta |
-| 简体中文 | bêta |
-| Português | bêta |
-
-**Bêta** signifie qu’aucune personne parlant cette langue ne l’a encore relue en entier. Les réglages renvoient vers les fichiers de traduction, où vous pouvez proposer une correction.
+Les six sont complètes. Si un mot sonne faux ou bizarre, **Proposer un meilleur mot**, dans les réglages, mène aux fichiers de traduction.
 
 Le lien d’une salle n’impose aucune langue : une équipe mixte partage un seul lien et chacun lit le sien.
