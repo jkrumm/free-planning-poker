@@ -24,7 +24,7 @@ const { tag } = landingLanguage(locale)
 // of its own index: the guide's reading order, the glossary's alphabet, the docs' reading order, the rest newest first.
 const order: readonly string[] = guideClusters
 const rank = (id: string) => order.indexOf(id) + 1 || order.length + 1
-const ordered: { slug: string; data: { title: string } }[] =
+const ordered: { slug: string; data: { title: string; heading?: string } }[] =
   section === 'docs'
     ? inReadingOrder(await sectionEntries('docs', locale), tag)
     : section === 'guides'
