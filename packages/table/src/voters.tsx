@@ -119,9 +119,6 @@ type Row = {
 
 const c = col<Row>()
 
-/** A table with a row handler opens no sheet of its own: beside the table a click on a row does nothing. */
-const noRowSheet = () => undefined
-
 /**
  * The two columns in letters: the card is a small card and a count (57 px with "×4"), the names take the rest. The
  * list scrolls sideways once its box is narrower than the columns' sum (`phone: 'scroll'`, 88 + 216 = 304 px), and
@@ -279,7 +276,10 @@ export function useVoters({
   const shared = {
     getRowId: (row: Row) => row.id,
     // Under the table (a phone) the row keeps the sheet the table derives from its columns.
-    ...(compact ? {} : { onRowActivate: noRowSheet }),
+    // Beside the table a row opens nothing and is no tab stop.
+    ...(compact ? {} : { onRowActivate: false as const }),
+    // Neither column sorts or hides.
+    columnMenu: false,
     mode: { kind: 'client' },
     phone: 'scroll',
     rowHeight: compact ? 'dense' : 'normal',
