@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
@@ -28,15 +28,19 @@ describe('the script scanner', () => {
 
   test('fails a built site with a planted script tag and a planted JavaScript file', async () => {
     const root = await mkdtemp(join(tmpdir(), 'fpp-site-scripts-'))
-    await mkdir(join(root, '_astro'))
-    await writeFile(
-      join(root, 'index.html'),
-      '<!doctype html><title>x</title><script>alert(1)</script>',
-    )
-    await writeFile(join(root, '_astro', 'x.js'), 'export {}')
-    const found = await scriptsIn(root)
-    expect(found).toHaveLength(2)
-    expect(notAllowed(found, allowlist)).toHaveLength(2)
+    try {
+      await mkdir(join(root, '_astro'))
+      await writeFile(
+        join(root, 'index.html'),
+        '<!doctype html><title>x</title><script>alert(1)</script>',
+      )
+      await writeFile(join(root, '_astro', 'x.js'), 'export {}')
+      const found = await scriptsIn(root)
+      expect(found).toHaveLength(2)
+      expect(notAllowed(found, allowlist)).toHaveLength(2)
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
   })
 
   test('an allowlist entry lets exactly what it matches through', () => {
