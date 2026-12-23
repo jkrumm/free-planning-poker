@@ -31,7 +31,17 @@ Lighthouse's default mobile profile: a mid-range phone (412 x 823 px at 1.75 dev
 
 ## Two passes: simulated and slowed line
 
-Every URL runs twice. The simulated pass loads the page unthrottled and computes what a slow phone would have seen. On 2026-12-22 it reported 909 ms for `/guide`, where a really slowed line measured 1.7 s, so it did not see that the preloaded fonts delayed every page. The slowed-line pass slows the line and the CPU for real (Chrome's DevTools throttling): 562.5 ms added to each request and 1.47 Mbit/s down, Lighthouse's figures for the same slow 4G; the desktop run takes 150 ms and 9.2 Mbit/s. It holds LCP and CLS. It holds no blocking time: on a really slowed line the landing page's demo, which plays by itself, keeps the CPU busy, and on one hosted runner in ten (benchmark 3873, slowed 4.67 times) Lighthouse never found a quiet window and had no figure. Where it had one, the landing page's was 298 to 378 ms (nine runs) against the simulated 4 ms.
+Every URL runs twice. The simulated pass loads the page unthrottled and computes what a slow phone would have seen. On 2026-12-22 it reported 909 ms for `/guide`, where a really slowed line measured 1.7 s, so it did not see that the preloaded fonts delayed every page. The slowed-line pass slows the line and the CPU for real (Chrome's DevTools throttling): 562.5 ms added to each request and 1.47 Mbit/s down, Lighthouse's figures for the same slow 4G; the desktop run takes 150 ms and 9.2 Mbit/s. It holds LCP and CLS. It holds no blocking time: the figure spreads widely between hosted runners, and the faster ones, which are slowed more, measure the landing page at or over the simulated pass's 200 ms.
+
+The landing page's blocking time on the slowed line, ten hosted runners, each the median of three loads:
+
+| `/` mobile | loads with a figure | median of ten | range |
+|-|-|-|-|
+| before (run 51207492585) | 27 of 30 | 309 ms | 253 to 392 ms |
+| the demo resting off screen, alone | 30 of 30 | 283 ms | 259 to 403 ms |
+| and sections laid out as they near (run 51219733214) | 30 of 30 | 137 ms | 101 to 269 ms |
+
+A load had no figure when the demo, playing under the fold, left Lighthouse no quiet window; most of the time itself was the first layout of the whole page.
 
 Ten runs on hosted runners (`ubuntu-24.04`, run 51152183521, 2026-12-22), each the median of three loads:
 
