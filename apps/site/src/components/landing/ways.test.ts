@@ -27,12 +27,16 @@ describe('the join field', () => {
     expect(open('Team-Alpha')).toBe('/room/team-alpha')
   })
 
+  test("a v1 room's number of another length opens its room", () => {
+    expect(open('12345')).toBe('/room/12345')
+    expect(open('https://free-planning-poker.com/room/1234567')).toBe('/room/1234567')
+  })
+
   test('anything else opens nothing', () => {
     for (const input of [
       '',
       'ab',
       'new',
-      '12345',
       'team alpha',
       '---',
       'https://example.com/about',
