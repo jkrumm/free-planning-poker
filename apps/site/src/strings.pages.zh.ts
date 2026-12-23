@@ -14,7 +14,7 @@ export const page: PageWords = {
       '我是 Johannes Krumm，负责开发和运行 Free Planning Poker。它免费、开源、非商业，我以个人身份运营。我的代码在 [github.com/jkrumm](https://github.com/jkrumm)。',
     why: {
       heading: '背后的想法',
-      text: '想一起估算的团队应该只需要一个链接，而不是注册。你开一个房间、分享链接就能估算：没有账号、没有广告，轮数和房间不设上限。项目始于 2023 年 2 月。',
+      text: '想一起估算的团队应该只需要一个链接，而不是注册。你开一个房间、分享链接就能估算：没有账号、没有广告，轮数和房间不设上限。项目始于 2023 年 2 月。服务器费用由我自己承担，它会一直免费。',
     },
     writing: {
       heading: '撰写与核对',

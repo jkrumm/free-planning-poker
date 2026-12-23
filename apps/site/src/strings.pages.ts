@@ -18,7 +18,7 @@ const english = {
       'I am Johannes Krumm, and I build and run Free Planning Poker. It is free, open source and non-commercial, and I run it as a private individual. My code is at [github.com/jkrumm](https://github.com/jkrumm).',
     why: {
       heading: 'The idea behind it',
-      text: 'A team that wants to estimate together should need a link, not a sign-up. You open a room, share the link and estimate: no account, no ads, no cap on rounds or rooms. The project started in February 2023.',
+      text: 'A team that wants to estimate together should need a link, not a sign-up. You open a room, share the link and estimate: no account, no ads, no cap on rounds or rooms. The project started in February 2023. I pay for the servers myself, and it will always be free.',
     },
     writing: {
       heading: 'Writing and checking',

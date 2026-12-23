@@ -223,7 +223,7 @@ export const story = {
   who: {
     id: 'who-writes-it',
     heading: 'Who writes it',
-    text: 'AI coding agents write much of the code. A change starts with a test that fails, and it is merged when every check passes. Johannes Krumm sets the direction and has the last word on how it looks and reads.',
+    text: 'AI coding agents write much of the code. A change starts with a test that fails, and it is merged when every check passes. Johannes Krumm sets the direction and has the last word on how it looks and reads. He rebuilt version 1 for a more stable and up-to-date base, for better features and to use Basalt UI, his own design system.',
     links: [
       { text: 'About the project', href: '/about' },
       { text: 'Run it yourself', href: '/self-hosting' },
