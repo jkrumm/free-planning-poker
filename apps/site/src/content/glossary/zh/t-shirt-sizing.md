@@ -5,7 +5,7 @@ description: '用 XS 到 XXL 代替数字做相对估算，适合待办列表初
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
-guide: decks
+guide: estimation-methods
 related: [relative-estimation, story-points, fibonacci-sequence]
 ---
 

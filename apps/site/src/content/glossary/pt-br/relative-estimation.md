@@ -4,7 +4,7 @@ description: "Dimensionar o trabalho comparando com histórias conhecidas, em ve
 published: 2026-11-22
 figure: result
 updated: 2026-12-16
-guide: decks
+guide: estimation-methods
 related: [story-points, t-shirt-sizing, fibonacci-sequence]
 ---
 

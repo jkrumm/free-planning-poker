@@ -289,7 +289,10 @@ const more = (slug: string) => pages.get(slug)
 
         {id === 'which-cards-to-use' && (
           <>
-            <Prose className={f.text}><Fragment set:html={part(id, 'cards')} /></Prose>
+            <Prose className={f.text}>
+              <Fragment set:html={part(id, 'cards')} />
+              {more('estimation-methods') && <p><a href={more('estimation-methods')!.href}>{more('estimation-methods')!.title}</a></p>}
+            </Prose>
             <figure class={f.chart}>
               <ol class={s.scale} aria-label={words.cards.label}>
                 {fibonacciShares.map((card) => (
