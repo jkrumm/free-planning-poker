@@ -1,9 +1,11 @@
 title: "All five translations go live together: no draft, no noindex, no beta mark"
 kind: feature
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 prio: 60
 repo: free-planning-poker
-after: [la-words-de, la-words-es, la-words-fr, la-words-pt-br, la-words-zh, la-publish]
+after: [ la-words-de, la-words-es, la-words-fr, la-words-pt-br, la-words-zh, la-publish ]
+issue: 9611
+outcome: done
 facts:
   why: "The owner, 2026-12-22: 'which languages go live? All of them go live. I don't know even why we would need to mark the other ones as beta.' This replaces his ruling of 2026-11-21 that a speaker reads first."
   what: "apps/site/src/data/landing-languages.ts, apps/room/src/features/language/ (beta.ts and its users), content/docs/languages.md in six languages, apps/site/AGENTS.md, the sitemap and hreflang tests."
