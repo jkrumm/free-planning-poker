@@ -46,6 +46,8 @@ export type PlannedSlug = {
   readonly slug: string
   readonly roomId: number
   readonly kind: AddressKind
+  /** A name in v1, of digits only or not: held at least `V1_NAME_HOLD` after the import. */
+  readonly v1Name: boolean
   primary: boolean
   /** The hold is counted from here (`release_at` = last use + the hold of `holds.ts`). */
   readonly lastUsedAt: Date
@@ -198,6 +200,7 @@ function planAddresses(rooms: readonly V1Room[], skips: Skip[]) {
         slug: number,
         roomId: room.id,
         kind: 'number',
+        v1Name: false,
         primary: name === undefined,
         lastUsedAt: room.lastUsedAt,
         v1Id: room.id,
@@ -208,6 +211,7 @@ function planAddresses(rooms: readonly V1Room[], skips: Skip[]) {
         slug: digits,
         roomId: room.id,
         kind: 'number',
+        v1Name: true,
         primary: name === undefined && number === undefined,
         lastUsedAt: room.lastUsedAt,
         v1Id: room.id,
@@ -217,6 +221,7 @@ function planAddresses(rooms: readonly V1Room[], skips: Skip[]) {
         slug: name,
         roomId: room.id,
         kind: 'name',
+        v1Name: true,
         primary: true,
         lastUsedAt: room.lastUsedAt,
         v1Id: room.id,
