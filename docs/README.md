@@ -39,6 +39,8 @@
 | `site-look.md` | how `apps/site` takes basalt-ui's site profile: layout, header and footer, tokens, theme, scripts |
 | `site-content.md` | the rules for the site's comparisons, glossary, guides and the page on how it is built |
 | `site-stats.md` | the analytics page: its layout, build-time snapshot, islands and browser test |
+| `site-facts.md` | the facts of `apps/site` by label: strings, look, legal pages, articles, blog, head, edge, crawl files; read from `apps/site/AGENTS.md` |
+| `landing-build.md` | the landing page's game, dealer, table islands and result card; read from the landing `AGENTS.md` |
 
 ## Folders
 
