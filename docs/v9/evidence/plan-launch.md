@@ -17,6 +17,7 @@ Row `v9-plan-launch`, 2026-12-23, at `8a34fda`. Facts only: no seat, checkpoint,
 |cutover-runbook|`make verify` proves the apex|`make verify-v9` and `make parity` on the apex|#932, `docs/shipping.md`|
 |cutover-runbook|(absent)|Kuma monitors switched; alert for `fpp.day.low` added (none exists); low days to 2027-01-03 say nothing|homelab `uptime-kuma/monitors.yaml`, vps `docs/observability.md`, `docs/v9/ARCHITECTURE.md`, `launch-baseline.md`|
 |cutover-runbook|Rollback may lose v1's storage keys|v9 never deletes one|`docs/v9/ARCHITECTURE.md`, Storage keys|
+|cutover-runbook|ARCHITECTURE.md's Cutover order stands|Its verify and rollback lines are stale (make verify, DNS alone): the runbook row now corrects them|`docs/v9/ARCHITECTURE.md`, section Cutover|
 |cutover-runbook|Rehearsal of dump, import, verify|Also one deliberate break of each kind, minutes to the queue|this row's filed facts|
 |cutover-runbook|Publish draft pages first|None is a draft today|#1033, `apps/site/src/content`|
 |cutover|Sets fpp-api's routes and the tunnel|Already in place; freeze, import, DNS, environment, observability remain|vps `docs/fpp-api.md`|
@@ -31,9 +32,9 @@ Row `v9-plan-launch`, 2026-12-23, at `8a34fda`. Facts only: no seat, checkpoint,
 |v1-remove|Monitors and dashboards "v9-vps-observability marked", all in vps|The list in vps `docs/observability.md`; freeze and refresh targets; Kuma monitors live in homelab|those files|
 |`PLAN.md` Stage 4|release-9 removes the noindex header|It moves the deploy target and hides the rollout's rooms|as above|
 
-Unchanged: `v9-v1-hosting-end` (`deploy.yml` is still on `v1`, none on `master`). `v9-budgets` is done.
+Unchanged: `v9-v1-hosting-end` (`deploy.yml` is on `v1` and not in `master`'s `.github/workflows`: `git ls-tree --name-only origin/v1 .github/workflows/`). `v9-budgets` is done (`factory plan show free-planning-poker`, issue_5580).
 
-One step of `v9-release-9` stands as filed: no commit since 8.5.0 marks a breaking change in its header, so its own commit will likely have to.
+One step of `v9-release-9` stands as filed: no commit since 8.5.0 marks a breaking change in its header (`git log 8.5.0..8a34fda --grep '^[a-z]+(\(.*\))?!:' -E`), so its own commit will likely have to.
 
 ## Numbers read
 
@@ -50,8 +51,8 @@ One step of `v9-release-9` stands as filed: no commit since 8.5.0 marks a breaki
 |v1 dashboards to remove|one dashboard, two alerts, two registry entries, the monitors|vps `docs/observability.md`|
 |v1 storage keys|Read once, none deleted|`docs/v9/ARCHITECTURE.md`, row `v9-room-home`|
 |DNS|apex A 300 s to Vercel, `www` CNAME 300 s|`dig` at the zone's name server, 2026-12-23|
-|Saturdays|no `fpp_votes` row on a Saturday (UTC) in 52 weeks; 28 on Sundays, latest 2026-12-06|read-only `SELECT DAYNAME(voted_at), COUNT(*) FROM fpp_votes WHERE voted_at >= UTC_DATE() - INTERVAL 52 WEEK AND DAYOFWEEK(voted_at) IN (1,7) GROUP BY 1` on v1's MariaDB, 2026-12-23|
+|Saturdays|no `fpp_votes` row on a Saturday (UTC) in 52 weeks; 28 on Sundays, latest 2026-12-06|read-only, session `time_zone` `+00:00`: `SELECT DAYNAME(voted_at), COUNT(*) FROM fpp_votes WHERE voted_at >= UTC_DATE() - INTERVAL 52 WEEK AND DAYOFWEEK(voted_at) IN (1,7) GROUP BY 1` on v1's MariaDB, 2026-12-23|
 
 ## Notes on open Issues
 
-Sent 2026-12-23: issue_5734, issue_5735, issue_5736, issue_5737, issue_5739. issue_5738 needs none.
+Sent 2026-12-23 with `factory issue note`: issue_5734, issue_5735, issue_5736, issue_5737, issue_5739. issue_5738 needs none.
