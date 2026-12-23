@@ -177,13 +177,6 @@ async function sourceFiles(dir: string): Promise<string[]> {
 /** A nested AGENTS.md is at most this many bytes (the budgets in rules/writing-for-agents.md). */
 const NESTED_AGENTS_BUDGET = 8000
 
-/** Nested AGENTS.md files over the budget today, each with the size it may keep until its own row trims it: a ceiling, never a raise. */
-const NESTED_AGENTS_OVER_BUDGET: Record<string, number> = {
-  'apps/site/AGENTS.md': 19206,
-  'apps/site/src/components/landing/AGENTS.md': 8827,
-  'e2e/AGENTS.md': 9816,
-}
-
 const NESTED_AGENTS_SKIPPED_DIRS = ['node_modules', 'dist', '.astro', '.git', '.claude']
 
 /** Every AGENTS.md under `dir` but the root one. The worktrees under .claude hold copies of the tree, so they are skipped. */
@@ -205,12 +198,11 @@ async function nestedAgentsViolations(root: string): Promise<Violation[]> {
   const violations: Violation[] = []
   for (const file of await nestedAgentsFiles(root, root)) {
     const rel = posix(relative(root, file))
-    const budget = NESTED_AGENTS_OVER_BUDGET[rel] ?? NESTED_AGENTS_BUDGET
     const { size } = await stat(file)
-    if (size > budget) {
+    if (size > NESTED_AGENTS_BUDGET) {
       violations.push({
         file: rel,
-        rule: `a nested AGENTS.md is at most ${budget} bytes`,
+        rule: `a nested AGENTS.md is at most ${NESTED_AGENTS_BUDGET} bytes`,
         detail: `${size} bytes`,
       })
     }
