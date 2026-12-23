@@ -20,7 +20,8 @@ let umami: ReturnType<typeof Bun.serve>
 /** A day of the fake: 30 visits from DE and 4 from AT, one referrer of a team tool. */
 function answer(url: URL): unknown {
   if (url.pathname.endsWith('/stats')) return { pageviews: 60, visits: 34 }
-  const row = (name: string, visits: number) => ({ name, visits, pageviews: visits * 2 })
+  // A breakdown's page views are a string: Postgres sums Umami's counts into a numeric.
+  const row = (name: string, visits: number) => ({ name, visits, pageviews: String(visits * 2) })
   switch (url.searchParams.get('type')) {
     case 'country':
       return [row('DE', 30), row('AT', 4)]
