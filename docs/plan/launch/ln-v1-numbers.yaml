@@ -1,0 +1,19 @@
+title: "Every v1 room link opens its room: the addresses the importer skips come over too, and a booked v1 name stays its team's for a year"
+kind: feature
+seat: {role: lead, moveUp: true}
+prio: 60
+repo: free-planning-poker
+facts:
+  why: "The owner, 2026-12-23: 'it's really, really important that the existing room links are not breaking', and after the switch everybody can use the old room links they have bookmarked. The rehearsal of 2026-11-22 skipped 41 of 4,996 addresses: 32 numbers that are not six digits and 9 names of digits only. And a name unused for six months arrives released, so a stranger may book it the day after the switch; a v1 visitor's browser holds no v9 record of the room and gets no notice."
+  what: "packages/room-core/src/values.ts (parseSlug, parseV1Address) and its tests, apps/api/src/core/import-v1/plan.ts and its tests, the hold of an imported address, apps/room's reading of an address, docs/v9/ARCHITECTURE.md (Room model, What comes over from v1), docs/v9/protocol.md where it states the address rule, docs/v9/evidence/import-rehearsal.md."
+  change: |-
+    1. An address of digits only that is not six or eight digits long, as v1 stored it, is a valid address to look up. The generator never draws one and nobody can book one.
+    2. The importer carries these numbers and names as addresses of their rooms. The collision rules stay.
+    3. A v1 name is held until its own hold ends or twelve months after the import, whichever is later. Numbers keep today's rule: released ones are handed out last.
+    4. The importer's report gives one figure, v1 addresses without a v9 room, and lists each by v1 id and reason.
+  acceptance: |-
+    - Tests, red first: a five-digit and a seven-digit v1 number and a digits-only name open their rooms; the name rule still refuses them for booking; a name unused for two years is held after the import and cannot be booked.
+    - make beta-refresh, then the report's figure quoted: 0, or each remaining address by v1 id with its reason.
+    - make check passes.
+  decided: "Twelve months for names: this plan's, 2026-12-23; one constant takes it back."
+  not: "Names in the report or the Issue: ids and counts only. How long a v9 address is held."
