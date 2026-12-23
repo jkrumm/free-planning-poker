@@ -15,7 +15,7 @@ One vote runs through it: an 8, from the click to the reveal, while the server i
 | 4 Replacing the server | follows five steps beside one picture | `SiteStory`, no script |
 | 5 The WebSocket bake-off | compares three bars | the 12 runs that all three took part in |
 | 6 What it cannot do | reads five limits, each with its number | a list |
-| 7 Who writes it | reads three sentences | links to About, self-hosting and `AGENTS.md` |
+| 7 Who writes it | reads four sentences | links to About, self-hosting and `AGENTS.md` |
 
 ## Claims
 
@@ -27,7 +27,7 @@ One vote runs through it: an 8, from the click to the reveal, while the server i
 
 ## Decided
 
-- The opening starts with the measurement. Why version 1 was rebuilt is for the owner to write, so the page does not say it.
+- The opening starts with the measurement. Why version 1 was rebuilt is one sentence in section 7, in the owner's reasons (2026-12-23). Who pays and that it stays free are on About, in six languages.
 - How agents work here is three sentences, with nothing on models, cost, machines or other projects.
 - "Confirmed" stands for "acknowledged" and "message" for "frame".
 - The bars show the 12 runs of all three candidates (Bun 234 ms); the 20 paired runs of Bun and Elysia are in the text, because Effect was not in them.
