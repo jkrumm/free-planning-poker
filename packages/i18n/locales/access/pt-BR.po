@@ -40,6 +40,10 @@ msgstr "Senha"
 msgid "invite link"
 msgstr "link de convite"
 
+#: ../../apps/room/src/features/access/lock-section.tsx
+msgid "Require the new password"
+msgstr "Exigir a nova senha"
+
 #: ../../apps/room/src/features/access/invite-center.tsx
 msgid "Invite your team"
 msgstr "Convide seu time"
@@ -67,10 +71,6 @@ msgstr "Bloqueio"
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Use 2 to 32 characters."
 msgstr "Use de 2 a 32 caracteres."
-
-#: ../../apps/room/src/features/access/lock-section.tsx
-msgid "Ask everyone for the new password"
-msgstr "Pedir a todos a nova senha"
 
 #: ../../apps/room/src/features/access/lock-section.tsx
 msgid "Lock with a generated password"

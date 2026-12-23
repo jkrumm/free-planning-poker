@@ -144,7 +144,7 @@ describe('the key badges of the hand', () => {
       ['Next topic', 'N'],
     ] as const)
       expect(entry(label)).toBe(`${label}${chord}`)
-    expect(entry("Type a card's value to vote")).toBeDefined()
+    expect(entry('Type value to vote')).toBeDefined()
     await press(world, 'Escape')
     await close()
   })

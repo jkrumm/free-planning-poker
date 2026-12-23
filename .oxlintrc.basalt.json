@@ -273,7 +273,7 @@
         "basalt/inert-control": "warn",
         "basalt/native-title": "warn",
         "basalt/site-copy": "off",
-        "basalt/app-copy": "warn",
+        "basalt/app-copy": "error",
         "shadcn/no-raw-colors": [
           "error",
           {

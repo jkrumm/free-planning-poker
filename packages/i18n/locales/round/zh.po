@@ -48,6 +48,10 @@ msgid "Reset the round"
 msgstr "重置本轮"
 
 #: ../../apps/room/src/features/round/feature.tsx
+msgid "Type value to vote"
+msgstr "输入数值即可投票"
+
+#: ../../apps/room/src/features/round/feature.tsx
 msgid "Break"
 msgstr "休息"
 
@@ -172,10 +176,6 @@ msgstr "所有人都已投票。现在亮牌吗？"
 #: ../../apps/room/src/features/round/title-field.tsx
 msgid "Topic title"
 msgstr "议题标题"
-
-#: ../../apps/room/src/features/round/feature.tsx
-msgid "Type a card's value to vote"
-msgstr "输入牌的数值即可投票"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Everyone played {low}."
