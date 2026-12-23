@@ -138,22 +138,21 @@ export const insertRooms = (rooms: readonly PlannedRoom[]) =>
   }).pipe(Effect.orDie)
 
 /**
- * Writes addresses, each released at the room's last use plus its hold (`holds.ts`), a name no earlier than
- * `V1_NAME_HOLD` after the import; returns how many were new.
+ * Writes addresses, each released at the room's last use plus the hold of its kind (`holds.ts`), one that was a v1
+ * name no earlier than `V1_NAME_HOLD` after the import; returns how many were new.
  */
 export const insertAddresses = (slugs: readonly PlannedSlug[], importedAt: Date) =>
   Effect.gen(function* () {
     if (slugs.length === 0) return 0
     const db = yield* Db
     const values = sql.join(
-      slugs.map(
-        (s) =>
-          sql`(${s.slug}, ${s.roomId}, ${s.kind}, ${s.primary}, ${
-            s.kind === 'number'
-              ? sql`${at(s.lastUsedAt)} + ${interval(NUMBER_HOLD)}`
-              : sql`GREATEST(${at(s.lastUsedAt)} + ${interval(NAME_HOLD)}, ${at(importedAt)} + ${interval(V1_NAME_HOLD)})`
-          })`,
-      ),
+      slugs.map((s) => {
+        const used = sql`${at(s.lastUsedAt)} + ${interval(s.kind === 'number' ? NUMBER_HOLD : NAME_HOLD)}`
+        const release = s.v1Name
+          ? sql`GREATEST(${used}, ${at(importedAt)} + ${interval(V1_NAME_HOLD)})`
+          : used
+        return sql`(${s.slug}, ${s.roomId}, ${s.kind}, ${s.primary}, ${release})`
+      }),
       sql`, `,
     )
     const rows = rowsOf<{ slug: string }>(
