@@ -70,6 +70,26 @@ describe('the frames of a browser error', () => {
 })
 
 describe('the browser facade', () => {
+  test('a browser that software drives records and sends nothing: a test or a probe is no visitor', () => {
+    const sent: BrowserRequest[] = []
+    const due: (() => void)[] = []
+    const telemetry = createBrowserTelemetry({
+      endpoint: 'https://room.test/api/otel',
+      automated: true,
+      service: SERVICE.room,
+      build: undefined,
+      route: () => '/room/:slug',
+      fetch: async (_url, init) => void sent.push(init),
+      now: () => 0,
+      schedule: (run) => void due.push(run),
+    })
+    telemetry.recordError(new Error('x'), at, 'high')
+    telemetry.connection({ from: 'connecting', to: 'live', closeCode: null })
+    telemetry.flush()
+    expect(due).toHaveLength(0)
+    expect(sent).toHaveLength(0)
+  })
+
   test('records wait, go in one request with keepalive, and share a session id', () => {
     const { telemetry, sent, due, tick, records } = start()
     telemetry.recordError(new Error('x'), at, 'high')
