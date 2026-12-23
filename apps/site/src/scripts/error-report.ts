@@ -4,6 +4,7 @@ import { createBrowserTelemetry, reportGlobal } from '@fpp/telemetry/reporter'
 
 const telemetry = createBrowserTelemetry({
   endpoint: `${window.location.origin}/api/otel`,
+  automated: navigator.webdriver,
   service: SERVICE.site,
   // The commit the site was built from (astro.config.ts); none in a local build.
   build: import.meta.env.PUBLIC_FPP_BUILD,

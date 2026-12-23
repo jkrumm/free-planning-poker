@@ -25,6 +25,8 @@ export type BrowserRequest = {
 export type BrowserTelemetryOptions = {
   /** `/api/otel` on the page's origin; undefined, nothing is recorded and nothing is sent. */
   readonly endpoint: string | undefined
+  /** `navigator.webdriver`: a browser that software drives, a test or a probe, records and sends nothing. */
+  readonly automated?: boolean
   /** The app that reports: the room, or a page of the site. */
   readonly service: typeof SERVICE.room | typeof SERVICE.site
   /** The commit this tab's files were built from; a longer hash is cut, none or an empty one is left out. */
@@ -60,7 +62,9 @@ export type BrowserTelemetry = {
 }
 
 export function createBrowserTelemetry(options: BrowserTelemetryOptions): BrowserTelemetry {
-  const { endpoint, service } = options
+  const { service } = options
+  // A test or a probe is no visitor: its failures are its own run's, and would count as two visitors' in the alert.
+  const endpoint = options.automated === true ? undefined : options.endpoint
   const build = options.build?.slice(0, 7)
   const queue: BrowserRecord[] = []
   const seen = new WeakSet<object>()

@@ -11,7 +11,7 @@ The names every telemetry signal carries, and the facades that send them. Rule `
 | `src/umami-script.ts` | pure: the two script tags (the `data-before-send` hook, then the tracker from `/api/u/p.js`) that the site's base layout and the room's `vite.config.ts` both render; `beforeSend` is shipped as its own text, so it stays one self-contained function |
 | `src/facade.server.ts` | `createServerTelemetry`: spans, metrics, log records, `recordError`, `recordEvent` through the global OpenTelemetry API; the SDK is basalt-server's `startTelemetry`, called in `apps/api/src/main.ts` |
 | `src/facade.browser.ts` | `track(event, data)` for `window.umami` |
-| `src/facade.reporter.ts` | `createBrowserTelemetry`: `recordError` and connection state as OTLP logs to `/api/otel`, a small exporter in place of the OpenTelemetry web SDK (13.8 kB gzip); `reportGlobal` for the two global error events. A file of its own, so a page that only counts loads none of it |
+| `src/facade.reporter.ts` | `createBrowserTelemetry`: `recordError` and connection state as OTLP logs to `/api/otel`, a small exporter in place of the OpenTelemetry web SDK (13.8 kB gzip); `reportGlobal` for the two global error events. `automated` (the shells pass `navigator.webdriver`) sends nothing: tests and probes of the beta are no visitors. A file of its own, so a page that only counts loads none of it |
 | `src/page.ts` | pure: the closed values a record says about its page: route pattern, build, browser family. A new page kind of the site is added here (`apps/site/test/routes.site.test.ts`) |
 | `src/otlp.ts`, `src/scrub.ts` | pure: the browser's wire format, which the API reads with `BROWSER_ATTRS` and length caps; a browser error's type and frames without origin, query, fragment or slug |
 
