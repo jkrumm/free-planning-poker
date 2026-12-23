@@ -1,8 +1,10 @@
 title: "The four English-only blog posts exist in all five languages, the Jira one first"
 kind: docs
-seat: {role: lead, moveUp: true}
+seat: { role: lead, moveUp: true }
 repo: free-planning-poker
-after: [la-words-de, la-words-es, la-words-fr, la-words-pt-br, la-words-zh]
+after: [ la-words-de, la-words-es, la-words-fr, la-words-pt-br, la-words-zh ]
+issue: 9606
+outcome: done
 facts:
   why: "'planning poker jira' is suggested by search engines in every market read, and only the English post answers it (docs/v9/evidence/search-words/, sections Missing pages)."
   what: "apps/site/src/content/blog/<l>/ for estimate-jira-tickets-with-planning-poker, how-to-estimate-a-story-you-do-not-understand, is-agile-dead, why-still-estimate."
