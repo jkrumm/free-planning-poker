@@ -9,7 +9,8 @@
  *
  * A page may hand it `auto` (the landing page): from the moment it is awake it then plays by itself, the visitor's card included
  * (`GameTopic.pick`), voting again once after a split and moving on to the next topic, until a pointer, focus or touch
- * reaches it; then the topic it was voting on opens fresh for the visitor. With reduced
+ * reaches it; then the topic it was voting on opens fresh for the visitor. While less than a quarter of it is on screen
+ * it rests. With reduced
  * motion it never plays by itself, and while it does it counts nothing and says nothing to a screen reader.
  *
  * No shift: the HTML holds the first topic's table waiting for the visitor's card, drawn at a fixed design size per width (the laptop's
@@ -50,6 +51,11 @@ const TICK_MS = 100
 /** While it plays by itself: the wait before it picks the visitor's card, and its rest on an outcome before it moves on. */
 const AUTO_PICK_MS = 1600
 const AUTO_REST_MS = 1800
+/**
+ * How much of the game is on screen for it to play by itself. Under it the game rests: a phone's first screen shows a
+ * strip of the demo, and a game playing there kept a slowed CPU busy for as long as the page was open.
+ */
+const SEEN_RATIO = 0.25
 
 /** The game's own words (strings.landing.<locale>.ts, `game`); the table's come from the room's catalogue. */
 export type GameWords = {
@@ -96,6 +102,7 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
   const [now, setNow] = useState(topic.now)
   const [shown, setShown] = useState(false)
   const [still, setStill] = useState(false)
+  const [seen, setSeen] = useState(false)
   // Every table the game opens, a topic reopened included: the bots' timers of the table before it end with it.
   const [dealt, setDealt] = useState(0)
   const [mode, setMode] = useState<Mode>(auto === true ? 'wait' : 'own')
@@ -119,6 +126,8 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
   const revealed = round.state === 'revealed'
   const self = topic.view.self
   const playing = mode === 'auto' && !still
+  // Its own next move waits until enough of it is on screen; it stays in its own hands meanwhile.
+  const moving = playing && seen
 
   // Still under reduced motion, or while the page's pause control holds data-motion="reduced" on <main> (WCAG 2.2.2).
   useEffect(() => {
@@ -154,6 +163,18 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    const element = root.current
+    if (auto !== true || element === null) return
+    // The last entry is the latest: several crossings can arrive in one call.
+    const observer = new IntersectionObserver(
+      (entries) => setSeen((entries.at(-1)?.intersectionRatio ?? 0) >= SEEN_RATIO),
+      { threshold: SEEN_RATIO },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [auto])
 
   const tell = useCallback(
     (move: Move) => {
@@ -245,13 +266,13 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
   // split, else the next topic.
   const autoPick = topic.pick
   useEffect(() => {
-    if (!playing || opening === null || mine !== undefined || autoPick === undefined) return
+    if (!moving || opening === null || mine !== undefined || autoPick === undefined) return
     const timer = setTimeout(() => tell({ type: 'vote', seat: self, card: autoPick }), AUTO_PICK_MS)
     return () => clearTimeout(timer)
-  }, [playing, opening, mine, autoPick, self, tell])
+  }, [moving, opening, mine, autoPick, self, tell])
 
   useEffect(() => {
-    if (!playing || !shown || !revealed) return
+    if (!moving || !shown || !revealed) return
     const timer = setTimeout(() => {
       const view = current.current.view
       const now = currentRound(view)
@@ -264,7 +285,7 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
       open(nth + 1)
     }, AUTO_REST_MS)
     return () => clearTimeout(timer)
-  }, [playing, shown, revealed, tell, open, nth])
+  }, [moving, shown, revealed, tell, open, nth])
 
   // The visitor reaches for the game: it stops playing by itself, and a round it was voting on opens fresh.
   const takeOver = useCallback(() => {
@@ -338,6 +359,7 @@ export function Game({ topics, table, words, locale, auto }: GameProps) {
       data-topic={nth}
       data-step={outcome === null ? round.state : 'outcome'}
       data-auto={playing ? '' : undefined}
+      data-resting={playing && !seen ? '' : undefined}
       onPointerOver={auto === true ? takeOver : undefined}
       onFocus={auto === true ? takeOver : undefined}
       onTouchStart={auto === true ? takeOver : undefined}
