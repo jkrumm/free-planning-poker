@@ -116,6 +116,13 @@ test("the demo says nothing to a screen reader while it plays by itself, and a v
   await heroHydrated(page)
   await expect(game(page)).toHaveAttribute('data-auto', '')
   await listen(page)
+  // Under the fold of this window only a strip of it shows, and it rests: no round is played that nobody sees.
+  // A second at a time: the page renders between the steps, as one long run of the clock would not let it.
+  for (let second = 0; second < 12; second++) await page.clock.runFor(1_000)
+  await expect(game(page)).toHaveAttribute('data-topic', '0')
+  await expect(game(page)).toHaveAttribute('data-step', 'voting')
+  await game(page).evaluate((element) => element.scrollIntoView())
+  await expect(game(page)).not.toHaveAttribute('data-resting')
   // Twenty seconds of its own rounds, with nobody at the table: the topic moves on, and no line of the table changes.
   await page.clock.runFor(20_000)
   await expect(game(page)).not.toHaveAttribute('data-topic', '0')
