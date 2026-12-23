@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
 import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
 import type { DbClient } from '../db.ts'
-import { NAME_HOLD, NUMBER_HOLD } from '../../src/core/holds.ts'
+import { NUMBER_HOLD, V1_NAME_HOLD } from '../../src/core/holds.ts'
 import { computeDay } from '../../src/db/rollups.ts'
 import { METRIC } from '../../src/core/stat-metrics.ts'
 import { at, interval } from '../../src/db/sql.ts'
@@ -101,7 +101,7 @@ describe('the import', () => {
     expect(printed).toMatch(/fpp_estimations\s+25/)
     expect(printed).toMatch(/room\s+13\s+0\s+0\s+0/)
     expect(printed).toMatch(/round\s+6\s+0\s+0\s+0/)
-    expect(printed).toContain(`skipped: ${dry.skips.length}`)
+    expect(printed).toMatch(/v1 addresses without a v9 room: \d+/)
     for (const skip of dry.skips)
       expect(printed).toContain(`${skip.table} ${skip.id} ${skip.part}: ${skip.reason}`)
     expect(dry.source).toEqual({
@@ -116,8 +116,8 @@ describe('the import', () => {
     // The 34 is no card of v1's deck.
     expect(dry.votesOffDeck).toBe(1)
     expect(dry.target.visitor_day.planned).toBe(5)
-    // Twelve numbers of six digits, one name of six digits; five names: team-alpha, my-team, muller, o-neil-x, rockets.
-    expect(dry.target.room_slug.planned).toBe(12 + 1 + 5)
+    // Thirteen numbers (one of two digits), two names of digits only; five names: team-alpha, my-team, muller, o-neil-x, rockets.
+    expect(dry.target.room_slug.planned).toBe(13 + 2 + 5)
     expect(Object.values(await tables()).every((table) => table.rows === 0)).toBe(true)
   })
 
@@ -154,7 +154,8 @@ describe('the import', () => {
     }>(
       db,
       sql`SELECT slug, kind, is_primary,
-                 release_at = ${at(lastUsed)} + CASE kind WHEN 'number' THEN ${interval(NUMBER_HOLD)} ELSE ${interval(NAME_HOLD)} END AS on_time
+                 release_at = CASE kind WHEN 'number' THEN ${at(lastUsed)} + ${interval(NUMBER_HOLD)}
+                                        ELSE ${at(NOW)} + ${interval(V1_NAME_HOLD)} END AS on_time
           FROM fpp.room_slug WHERE room_id = 2 ORDER BY kind`,
     )
     expect(addresses).toEqual([
@@ -178,11 +179,11 @@ describe('the import', () => {
     expect(await primary(11)).toBe('o-neil-x')
     expect(await primary(12)).toBe('rockets')
     expect(await primary(4)).toBe('456789')
-    expect(await primary(5)).toBeUndefined()
+    expect(await primary(5)).toBe('42')
 
     expect(skipOf(dry, 4, 'name')?.reason).toContain('no v9 name remains')
     expect(skipOf(dry, 9, 'name')?.reason).toContain('no v9 name remains')
-    expect(skipOf(dry, 13, 'name')?.reason).toContain('not six or eight')
+    expect(await primary(13)).toBe('334455')
     // A name of six digits stays an address of its room, as a number beside the room's own.
     expect(
       await query(
@@ -194,7 +195,7 @@ describe('the import', () => {
       { slug: '999999', kind: 'number', is_primary: false },
     ])
     expect(skipOf(dry, 8, 'name')).toBeUndefined()
-    expect(skipOf(dry, 5, 'number')?.reason).toContain('not six digits')
+    expect(skipOf(dry, 5, 'number')).toBeUndefined()
     expect(skipOf(dry, 7, 'name')?.reason).toContain('room 3')
     expect(skipOf(dry, 10, 'name')?.reason).toContain('room 2')
     expect(dry.skips.filter((skip) => skip.table === 'fpp_rooms' && skip.part === 'room')).toEqual(

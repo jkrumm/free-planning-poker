@@ -1,6 +1,8 @@
 /** How long an address stays held after the room's last visit, and the other periods of the namespace (Room model). */
 export const NUMBER_HOLD = '3 months'
 export const NAME_HOLD = '6 months'
+/** A name imported from v1 is held at least this long after the import: its team may not have met for a while. */
+export const V1_NAME_HOLD = '12 months'
 /** How long the address a name replaces keeps leading to the room. */
 export const REPLACED_ADDRESS_GRACE = '30 days'
 /** A hold is pushed forward at most once per this period. */

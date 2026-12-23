@@ -89,7 +89,9 @@ export const bookName = (args: {
         INSERT INTO fpp.room_slug (slug, room_id, kind, is_primary, release_at)
         VALUES (${args.name}, ${args.roomId}, 'name', false, ${at(args.now)} + ${holdOf('name')})
         ON CONFLICT (slug) DO UPDATE
-          SET room_id = EXCLUDED.room_id, kind = 'name', is_primary = false, release_at = EXCLUDED.release_at
+          SET room_id = EXCLUDED.room_id, kind = 'name', is_primary = false,
+              -- Booking a name the room already holds never shortens its hold (a v1 name is held longer).
+              release_at = GREATEST(fpp.room_slug.release_at, EXCLUDED.release_at)
           WHERE fpp.room_slug.release_at < ${at(args.now)} OR fpp.room_slug.room_id = EXCLUDED.room_id
         RETURNING slug`),
         )

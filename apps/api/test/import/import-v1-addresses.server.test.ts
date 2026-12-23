@@ -5,12 +5,12 @@
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
-import { startTestDatabase, type TestDatabase } from 'basalt-server/test'
+import { freePort, startTestDatabase, type TestDatabase } from 'basalt-server/test'
 import { V1_NAME_HOLD } from '../../src/core/holds.ts'
 import { formatReport, type ImportReport, runImport } from '../../src/jobs/import-v1/command.ts'
 import { at, interval } from '../../src/db/sql.ts'
 import type { DbClient } from '../db.ts'
-import { type Api, prepare, query, startApi } from '../api.ts'
+import { prepare, query, startApi } from '../api.ts'
 import { join } from '../contract/client.ts'
 import { ENV } from '../support.ts'
 
@@ -23,7 +23,7 @@ const ROOMS = [
 
 let cluster: TestDatabase
 let db: DbClient
-let api: Api
+let api: Awaited<ReturnType<typeof startApi>>
 let report: ImportReport
 const importedAt = new Date()
 
@@ -44,7 +44,7 @@ beforeAll(async () => {
     beta: false,
     now: importedAt,
   })
-  api = await startApi(cluster.url)
+  api = await startApi(cluster.url, await freePort())
 }, 60_000)
 
 afterAll(async () => {

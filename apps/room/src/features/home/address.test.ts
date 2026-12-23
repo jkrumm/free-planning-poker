@@ -6,6 +6,8 @@ describe('the join field', () => {
     ['482913', '482913', ''],
     [' 482 913 ', '482913', ''],
     ['4829 1357', '48291357', ''],
+    // A v1 room's number of another length.
+    ['12 34', '1234', ''],
     ['Team-Alpha', 'team-alpha', ''],
     ['https://free-planning-poker.com/room/team-alpha', 'team-alpha', ''],
     ['http://localhost/room/482913/?embed=1#Gr%C3%BCn%20%237', '482913', 'Gr%C3%BCn%20%237'],
@@ -20,7 +22,7 @@ describe('the join field', () => {
 
   test.each([
     '',
-    '12 34',
+    '12-34',
     'ab',
     'new',
     'team alpha',

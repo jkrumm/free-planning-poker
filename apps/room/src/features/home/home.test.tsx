@@ -476,7 +476,7 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
     expect(seat.address()).toBe('/room/team-alpha')
     await open('482 913')
     expect(seat.address()).toBe('/room/482913')
-    for (const wrong of ['12 34', 'https://example.com/elsewhere', 'new']) {
+    for (const wrong of ['12-34', 'https://example.com/elsewhere', 'new']) {
       await open(wrong)
       expect(seat.byId('join-invalid')).toBeDefined()
       expect(seat.address()).toBe('/room')

@@ -145,7 +145,15 @@ const checkTarget = (plan: Plan, foreign: boolean, emptied: boolean) =>
     for (const batch of batches(plan.slugs, BATCH.rows)) {
       const held = yield* run(heldAddresses(batch.map((slug) => slug.slug)))
       for (const slug of batch) {
-        if (taken.has(slug.roomId)) continue
+        if (taken.has(slug.roomId)) {
+          skips.push({
+            table: 'fpp_rooms',
+            id: slug.v1Id,
+            part: slug.kind,
+            reason: `its room was not imported, so its ${slug.kind} leads nowhere new`,
+          })
+          continue
+        }
         const holder = held.get(slug.slug)
         if (holder === undefined || holder === slug.roomId) slugs.push(slug)
         else
@@ -248,7 +256,10 @@ const importV1 = (options: ImportOptions) => {
             const slugs = part.flatMap((room) => slugsOf.get(room.id) ?? [])
             const [rooms, addresses] = yield* batch(
               Effect.gen(function* () {
-                return [yield* insertRooms(part), yield* insertAddresses(slugs)] as const
+                return [
+                  yield* insertRooms(part),
+                  yield* insertAddresses(slugs, options.now),
+                ] as const
               }),
             )
             written.room += rooms
@@ -350,6 +361,10 @@ const pad = (value: string | number, width: number) => String(value).padStart(wi
 
 /** The report as the command prints it: counts per source and target table, every skip with its reason, the phases. */
 export function formatReport(report: ImportReport): string {
+  // A skip of an address, not of a whole room or a round: a v1 link that leads to no v9 room of its own.
+  const addresses = report.skips.filter((skip) => skip.part === 'number' || skip.part === 'name')
+  const others = report.skips.filter((skip) => !addresses.includes(skip))
+  const skipLine = (skip: Skip) => `  ${skip.table} ${skip.id} ${skip.part}: ${skip.reason}`
   const lines = [
     report.mode === 'apply'
       ? `v1 import: applied ${report.dump}`
@@ -374,8 +389,11 @@ export function formatReport(report: ImportReport): string {
         ]
       : []),
     '',
-    `skipped: ${report.skips.length}`,
-    ...report.skips.map((skip) => `  ${skip.table} ${skip.id} ${skip.part}: ${skip.reason}`),
+    `v1 addresses without a v9 room: ${addresses.length}`,
+    ...addresses.map(skipLine),
+    '',
+    `other skips: ${others.length}`,
+    ...others.map(skipLine),
     '',
     ...report.phases.map((phase) => `phase ${phase.phase}: ${phase.ms} ms`),
   ]

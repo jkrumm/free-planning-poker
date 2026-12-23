@@ -10,7 +10,7 @@ declare const brand: unique symbol
 /** A value of `T` that went through the parser named `B`. */
 export type Brand<T, B extends string> = T & { readonly [brand]: B }
 
-/** What stands in the URL after `/room/`: six or eight digits, or a booked name. */
+/** What stands in the URL after `/room/`: a number (v9 draws six digits; v1 kept others) or a booked name. */
 export type Slug = Brand<string, 'Slug'>
 
 /** A seat's place in its room; never reused while the room is live, and the only way history names a person. */
@@ -36,10 +36,11 @@ export type AccessCode = Brand<string, 'AccessCode'>
 export const isRecord = (input: unknown): input is Record<string, unknown> =>
   typeof input === 'object' && input !== null && !Array.isArray(input)
 
-const NUMBER_SLUG = /^(\d{6}|\d{8})$/
+/** Up to the 15 characters of a v1 name, which may be digits only. */
+const NUMBER_SLUG = /^\d{1,15}$/
 const NAME_SLUG = /^(?=[a-z0-9-]*[a-z])[a-z0-9-]{3,30}$/
 
-/** A six- or eight-digit number, or a name of 3 to 30 characters of a-z, 0-9 and - with at least one letter. */
+/** A number of 1 to 15 digits, or a name of 3 to 30 characters of a-z, 0-9 and - with at least one letter. */
 export function parseSlug(input: unknown): Slug | undefined {
   if (typeof input !== 'string') return undefined
   const slug = input.trim().toLowerCase()
