@@ -1,6 +1,6 @@
 # Cutover rehearsal on the beta host
 
-Row `v9-cutover-runbook` (Issue 5734), 2026-12-23, repository at `7926a26`, beta image `9bc209b` (`/api/version`). One rehearsal of the window's data steps on `https://next.free-planning-poker.com` with a real production dump of v1, then one deliberate break of each kind. The runbook is `../CUTOVER.md`; the route switch's proof is `edge-routing.md` (row `v9-edge-routing`). v1 was not frozen: the freeze, the DNS switch and the site's apex routes change production and are not rehearsed.
+Row `v9-cutover-runbook` (Issue 5734), 2026-12-23, repository at `7926a26`, beta image `9bc209b` (`/api/version`). One rehearsal of the window's data steps on `https://next.free-planning-poker.com` with a real production dump of v1, then one deliberate break of each kind. The runbook is `../CUTOVER.md`; the route switch's proof is `edge-routing.md` (row `v9-edge-routing`). v1 was not frozen: the freeze, the DNS switch and the site's apex routes change production and are not rehearsed. No date is planned: the owner coordinates the switch (2026-12-23), and `v9-cutover` is a gate whose verdict starts the window.
 
 ## Import and verify
 
