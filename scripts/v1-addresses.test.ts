@@ -18,13 +18,19 @@ describe('addressesOf', () => {
       '',
     ])
     expect(v1.addresses).toEqual(['12', '345', '678', 'team-rocket', 'uber-team'])
-    expect(v1).toMatchObject({ numbers: 3, names: 3, unmappable: 0 })
+    expect(v1).toMatchObject({ numbers: 3, names: 3, unmappable: 0, badNumbers: 0 })
   })
 
   test('a name with nothing valid left is counted, not asked', () => {
     const v1 = addressesOf([`7\t${hex('!!!')}`, `8\t${hex('new')}`])
     expect(v1.addresses).toEqual(['7', '8'])
     expect(v1.unmappable).toBe(2)
+  })
+
+  test('a room with no positive number is counted, not dropped', () => {
+    const v1 = addressesOf(['-4\t', 'NULL\t', '0\t', '9\t'])
+    expect(v1.addresses).toEqual(['9'])
+    expect(v1.badNumbers).toBe(3)
   })
 })
 
