@@ -27,10 +27,10 @@ describe('addressesOf', () => {
     expect(v1.unmappable).toBe(2)
   })
 
-  test('a room with no positive number is counted, not dropped', () => {
+  test('a room with no number or a negative one is counted, not dropped', () => {
     const v1 = addressesOf(['-4\t', 'NULL\t', '0\t', '9\t'])
-    expect(v1.addresses).toEqual(['9'])
-    expect(v1.badNumbers).toBe(3)
+    expect(v1.addresses).toEqual(['0', '9'])
+    expect(v1.badNumbers).toBe(2)
   })
 })
 

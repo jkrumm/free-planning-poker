@@ -14,7 +14,7 @@ export type V1Addresses = {
   readonly names: number
   /** Names `parseV1Address` maps to no address: the importer skips them too. */
   readonly unmappable: number
-  /** Rooms whose number is missing or not a positive integer: the importer skips them too. */
+  /** Rooms whose number is missing or negative: the importer skips them too. */
   readonly badNumbers: number
 }
 
@@ -33,8 +33,7 @@ export function addressesOf(lines: readonly string[]): V1Addresses {
   for (const line of lines) {
     if (line.trim() === '') continue
     const [number = '', hex = ''] = line.split('\t')
-    if (/^\d+$/.test(number.trim()) && Number(number.trim()) > 0)
-      numbers.add(String(Number(number.trim())))
+    if (/^\d+$/.test(number.trim())) numbers.add(String(Number(number.trim())))
     else badNumbers += 1
     if (hex.trim() === '') continue
     named += 1
