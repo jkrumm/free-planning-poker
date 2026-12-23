@@ -1,7 +1,7 @@
 /**
  * The room by keyboard (docs/v9/UX.md, Accessibility): from the felt's Reset to the end of the page a person in a
- * voting round passes at most 11 tab stops, the hand, the reactions and the other players' plates being one each, so a
- * further player adds none.
+ * voting round passes at most 11 tab stops, the hand, the reactions and the other players' plates being one each and
+ * each of the result card's lists one, so a further player adds none.
  */
 import { expect, test } from '@playwright/test'
 import { STATES } from './cases.ts'
@@ -9,7 +9,7 @@ import { mount } from './mount.ts'
 
 const MOST = 11
 
-// The bound is the two-player round's; a larger room's result card holds stops of its own, but never a second plate.
+// A larger room holds the same bound: the result card's lists are one stop each (docs/v9/UX.md, Accessibility).
 for (const name of ['voting-2', 'voting-9']) {
   const state = STATES.find((item) => item.feature === 'round' && item.name === name)!
 
@@ -30,6 +30,6 @@ for (const name of ['voting-2', 'voting-9']) {
     }
     expect(stops.filter((stop) => stop === 'card')).toHaveLength(1)
     expect(stops.filter((stop) => stop === 'plate')).toHaveLength(1)
-    if (name === 'voting-2') expect(stops.length, stops.join(', ')).toBeLessThanOrEqual(MOST)
+    expect(stops.length, stops.join(', ')).toBeLessThanOrEqual(MOST)
   })
 }
