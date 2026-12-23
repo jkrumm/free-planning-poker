@@ -2,7 +2,6 @@
 title: "Planning poker ou outro método de estimativa: qual usar?"
 description: "Planning poker, estimativa por afinidade, Magic Estimation, tamanhos de camiseta e Wideband Delphi: backlog, grupo, tempo, resultado e passos."
 published: 2026-12-23
-figure: result
 updated: 2026-12-23
 draft: false
 questions:
@@ -16,13 +15,13 @@ questions:
 
 Qual método de estimativa um time deve usar? Use [planning poker](/glossary/planning-poker) para poucos itens que precisam de conversa. Troque quando o backlog, o grupo, o tempo ou o resultado que você precisa pedirem um de outros quatro: estimativa por afinidade quando há itens demais para ver um a um, Magic Estimation para um primeiro número em 100 ou mais numa reunião curta, tamanhos de camiseta para um time novo em estimativa relativa e Wideband Delphi para uma lista de tarefas e uma faixa antes de aprovar um projeto.
 
-| Método | Backlog | Grupo | Tempo | Resultado |
-|-|-|-|-|-|
-| Planning poker | Poucos itens que pedem conversa | Quem faz o trabalho | Cerca de 20 itens por hora | Story points |
-| Estimativa por afinidade | Demais para ver um a um | Quem faz o trabalho | Cerca de 60 itens por hora, às vezes mais de 100 | Pontos aproximados e uma lista para discutir |
-| Magic Estimation | 100 a 200 itens | O time, com o Product Owner observando | 10 a 15 minutos anunciados | Um lugar na escala para cada história |
-| Tamanhos de camiseta | Uma primeira passada | Sem número | Sem número | Tamanhos como S, M e L |
-| Wideband Delphi | Até várias dezenas de tarefas | Moderação, gerência de projeto, 2 a 4 estimadores | Várias reuniões mais preparação | Lista de tarefas e uma faixa em horas |
+|Método|Backlog; grupo|Tempo; resultado|
+|-|-|-|
+|Planning poker|Poucos itens que pedem conversa; quem faz o trabalho|Cerca de 20 itens por hora; story points|
+|Estimativa por afinidade|Demais para ver um a um; quem faz o trabalho|Cerca de 60 itens por hora, às vezes mais de 100; pontos aproximados e uma lista para discutir|
+|Magic Estimation|100 a 200 itens; o time, com o Product Owner observando|10 a 15 minutos anunciados; um lugar na escala para cada história|
+|Tamanhos de camiseta|Uma primeira passada; sem número|Sem número; tamanhos como S, M e L|
+|Wideband Delphi|Até várias dezenas de tarefas; moderação, gerência de projeto, 2 a 4 estimadores|Várias reuniões mais preparação; lista de tarefas e uma faixa em horas|
 
 Cada número tem sua fonte na seção do método.
 

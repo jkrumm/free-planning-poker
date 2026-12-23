@@ -2,7 +2,6 @@
 title: "Planning Poker oder Magic Estimation: welche Schätzmethode?"
 description: "Planning Poker, Affinity Estimation, Magic Estimation, T-Shirt-Größen und Wideband Delphi im Vergleich: Backlog, Gruppe, Zeit, Ergebnis und Ablauf."
 published: 2026-12-23
-figure: result
 updated: 2026-12-23
 draft: false
 questions:
@@ -16,13 +15,13 @@ questions:
 
 Mit welcher Methode sollte ein Team schätzen? Nimm [Planning Poker](/glossary/planning-poker) für wenige Einträge, über die ihr reden müsst. Wechsle, wenn Backlog, Gruppe, Zeit oder das gewünschte Ergebnis zu einer von vier anderen passen: Affinity Estimation für zu viele Einträge, um sie einzeln durchzugehen, Magic Estimation für eine erste Zahl auf 100 oder mehr in einem kurzen Termin, T-Shirt-Größen für ein Team, das relatives Schätzen erst lernt, und Wideband Delphi für eine Aufgabenliste mit Spanne, bevor ein Projekt freigegeben wird.
 
-| Methode | Backlog | Gruppe | Zeit | Ergebnis |
-|-|-|-|-|-|
-| Planning Poker | Wenige Einträge mit Gesprächsbedarf | Wer die Arbeit macht | Etwa 20 Einträge pro Stunde | Story Points |
-| Affinity Estimation | Zu viele für einen nach dem anderen | Wer die Arbeit macht | Etwa 60 Einträge pro Stunde, manchmal über 100 | Grobe Punkte und eine Liste zum Besprechen |
-| Magic Estimation | 100 bis 200 Einträge | Das Team, der Product Owner schaut zu | 10 bis 15 Minuten angekündigt | Ein Platz auf der Skala je Story |
-| T-Shirt-Größen | Ein erster Durchgang | Keine Angabe | Keine Angabe | Größen wie S, M und L |
-| Wideband Delphi | Bis zu mehrere Dutzend Aufgaben | Moderation, Projektleitung, 2 bis 4 Schätzende | Mehrere Termine plus Vorbereitung | Aufgabenliste und Spanne in Stunden |
+|Methode|Backlog; Gruppe|Zeit; Ergebnis|
+|-|-|-|
+|Planning Poker|Wenige Einträge mit Gesprächsbedarf; wer die Arbeit macht|Etwa 20 Einträge pro Stunde; Story Points|
+|Affinity Estimation|Zu viele für einen nach dem anderen; wer die Arbeit macht|Etwa 60 Einträge pro Stunde, manchmal über 100; grobe Punkte und eine Liste zum Besprechen|
+|Magic Estimation|100 bis 200 Einträge; das Team, der Product Owner schaut zu|10 bis 15 Minuten angekündigt; ein Platz auf der Skala je Story|
+|T-Shirt-Größen|Ein erster Durchgang; keine Angabe|Keine Angabe; Größen wie S, M und L|
+|Wideband Delphi|Bis zu mehrere Dutzend Aufgaben; Moderation, Projektleitung, 2 bis 4 Schätzende|Mehrere Termine plus Vorbereitung; Aufgabenliste und Spanne in Stunden|
 
 Jede Zahl ist im Abschnitt der Methode belegt.
 

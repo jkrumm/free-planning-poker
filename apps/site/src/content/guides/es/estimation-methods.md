@@ -2,7 +2,6 @@
 title: "¿Qué método de estimación usar: planning poker u otro?"
 description: "Planning poker, estimación por afinidad, Magic Estimation, tallas de camiseta y Wideband Delphi: backlog, grupo, tiempo, resultado y pasos."
 published: 2026-12-23
-figure: result
 updated: 2026-12-23
 draft: false
 questions:
@@ -16,13 +15,13 @@ questions:
 
 ¿Qué método de estimación debería usar un equipo? Usa [planning poker](/glossary/planning-poker) para pocos elementos que necesitan conversación. Cambia cuando el backlog, el grupo, el tiempo o el resultado que buscas pidan uno de otros cuatro: estimación por afinidad si hay demasiados elementos para verlos uno a uno, Magic Estimation para un primer número en 100 o más en una reunión corta, tallas de camiseta para un equipo nuevo en la estimación relativa y Wideband Delphi para un desglose de tareas y un rango antes de aprobar un proyecto.
 
-| Método | Backlog | Grupo | Tiempo | Resultado |
-|-|-|-|-|-|
-| Planning poker | Pocos elementos que piden discusión | Quienes hacen el trabajo | Unos 20 elementos por hora | Puntos de historia |
-| Estimación por afinidad | Demasiados para ir uno a uno | Quienes hacen el trabajo | Unos 60 elementos por hora, a veces más de 100 | Puntos aproximados y una lista para discutir |
-| Magic Estimation | De 100 a 200 elementos | El equipo, con el Product Owner mirando | De 10 a 15 minutos anunciados | Un lugar en la escala para cada historia |
-| Tallas de camiseta | Una primera pasada | Sin cifra | Sin cifra | Tallas como S, M y L |
-| Wideband Delphi | Hasta varias decenas de tareas | Moderación, jefatura de proyecto, de 2 a 4 estimadores | Varias reuniones más preparación | Lista de tareas y un rango en horas |
+|Método|Backlog; grupo|Tiempo; resultado|
+|-|-|-|
+|Planning poker|Pocos elementos que piden discusión; quienes hacen el trabajo|Unos 20 elementos por hora; puntos de historia|
+|Estimación por afinidad|Demasiados para ir uno a uno; quienes hacen el trabajo|Unos 60 elementos por hora, a veces más de 100; puntos aproximados y una lista para discutir|
+|Magic Estimation|De 100 a 200 elementos; el equipo, con el Product Owner mirando|De 10 a 15 minutos anunciados; un lugar en la escala para cada historia|
+|Tallas de camiseta|Una primera pasada; sin cifra|Sin cifra; tallas como S, M y L|
+|Wideband Delphi|Hasta varias decenas de tareas; moderación, jefatura de proyecto, de 2 a 4 estimadores|Varias reuniones más preparación; lista de tareas y un rango en horas|
 
 Cada cifra tiene su fuente en la sección del método.
 

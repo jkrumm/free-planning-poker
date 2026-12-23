@@ -2,7 +2,6 @@
 title: Which estimation method should a team use?
 description: "Planning poker, affinity estimation, Magic Estimation, T-shirt sizes and Wideband Delphi compared by backlog, group, time and result, with steps."
 published: 2026-12-23
-figure: result
 updated: 2026-12-23
 draft: false
 questions:
@@ -16,13 +15,13 @@ questions:
 
 Which estimation method should a team use? Use [planning poker](/glossary/planning-poker) for a smaller number of items that need talk. Switch when the size of the backlog, the group, the time or the result you need calls for one of four others: affinity estimation for too many items to take one at a time, Magic Estimation for a first number on 100 or more in one short meeting, T-shirt sizes for a team new to relative estimating, and Wideband Delphi for a task breakdown and a range before a project is approved.
 
-| Method | Backlog | Group | Time | Result |
-|-|-|-|-|-|
-| Planning poker | Fewer items that need talk | The people who do the work | About 20 items an hour | Story points |
-| Affinity estimation | Too many to take one at a time | The people who do the work | About 60 items an hour, sometimes over 100 | Rough points and a list to discuss |
-| Magic Estimation | 100 to 200 items | The team, product owner watching | 10 to 15 minutes announced | A place on the scale for each story |
-| T-shirt sizes | A first pass | No figure given | No figure given | Sizes such as S, M and L |
-| Wideband Delphi | Up to several dozen tasks | Moderator, project manager, 2 to 4 estimators | Several meetings plus preparation | Task list and a range in hours |
+|Method|Backlog; group|Time; result|
+|-|-|-|
+|Planning poker|Fewer items that need talk; the people who do the work|About 20 items an hour; story points|
+|Affinity estimation|Too many to take one at a time; the people who do the work|About 60 items an hour, sometimes over 100; rough points and a list to discuss|
+|Magic Estimation|100 to 200 items; the team, product owner watching|10 to 15 minutes announced; a place on the scale for each story|
+|T-shirt sizes|A first pass; no figure given|No figure given; sizes such as S, M and L|
+|Wideband Delphi|Up to several dozen tasks; moderator, project manager, 2 to 4 estimators|Several meetings plus preparation; task list and a range in hours|
 
 Each figure is sourced in the method's section.
 
