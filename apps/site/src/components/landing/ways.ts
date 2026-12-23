@@ -49,7 +49,7 @@ function targetOfLink(text: string): JoinTarget | undefined {
 }
 
 /**
- * What a person typed or pasted into the join field: a link (its fragment kept), a six-digit number with or without
+ * What a person typed or pasted into the join field: a link (its fragment kept), a number with or without
  * spaces, or a name (docs/v9/ARCHITECTURE.md, Room model). The same reading as the room's own join field.
  */
 export function parseJoin(input: string): JoinTarget | undefined {

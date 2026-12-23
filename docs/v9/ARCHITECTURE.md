@@ -81,7 +81,7 @@ A gap found in basalt-ui is filed in basalt-ui and fixed there, never patched he
 
 ## Room model
 
-A room has an id (bigint), one or two addresses that lead to it (a six-digit number, and a name if someone booked one), a display name, settings, an access mode, at most 30 players and at most 20 spectators. A player who finds the table full is offered a spectator seat.
+A room has an id (bigint), one or two addresses that lead to it (a number, and a name if someone booked one), a display name, settings, an access mode, at most 30 players and at most 20 spectators. A player who finds the table full is offered a spectator seat.
 
 | Term | Meaning |
 |-|-|
@@ -118,7 +118,7 @@ Rules the reducer enforces:
 - A link without the fragment on a new device opens the table behind one field. After sixty wrong attempts within a minute on one room, or five from one client, further attempts are refused for a minute. A client is an IPv4 address or an IPv6 /64; a proxy that names none is no client (HTTP API).
 - Any seat can change the password or remove the lock, and chooses whether the people already seated stay.
 
-**A room is reached by a number, and by a name if someone books one.** v1 gives every room a six-digit number and lets a team name it, and never takes either back. v9 keeps both kinds and adds the way back into the pool.
+**A room is reached by a number, and by a name if someone books one.** v1 gives every room a number, six digits where it drew it itself, and lets a team name it, and never takes either back. v9 keeps both kinds and adds the way back into the pool.
 
 | | A number | A name |
 |-|-|-|
@@ -302,7 +302,7 @@ There is no user table, no page-view table and no event table: visits are measur
 **What comes over from v1.** The importer (stage 3) carries:
 
 - every room with its number, of whatever length, and, where it has one, its custom name as a booked name (a name of digits only as a second number address), so each existing link keeps working (`origin = 'v1'`)
-- `release_at`, computed from v1's `last_used_at`. Most v1 rooms were opened once, so their numbers arrive released: still open for anyone who comes back, and back in the pool. A booked name is held for twelve months from the import where its own hold ends earlier (`V1_NAME_HOLD`, the plan of 2026-12-23): a v1 visitor's browser holds no v9 record of the room, so a stranger who booked it would seat them without a notice
+- `release_at`, computed from v1's `last_used_at`. Most v1 rooms were opened once, so their numbers arrive released: still open for anyone who comes back, and back in the pool. A booked name is held for twelve months from the import where its own hold ends earlier (`V1_NAME_HOLD`, the plan of 2026-12-23): a v1 visitor's browser holds no v9 record of the room, so a stranger who booked it would seat them without a notice. A team that changes its name in v9 gives that floor up: the old one stays 30 days, as for any room
 - one untitled `topic` and one `round` per v1 `votes` row, with what v1 recorded of it
 - the days on which each v1 user id voted, as `visitor_day` rows under the same hash a returning browser will produce
 - daily aggregates of v1's traffic and event tables in `stat_daily`, and its visits per day (a device's page views with no 30 minutes between two) by country, device class and source group, counted from `fpp_users` and `fpp_page_views` and stored as counts only
