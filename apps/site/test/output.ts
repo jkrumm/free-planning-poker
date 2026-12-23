@@ -2,9 +2,13 @@ import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { translatedLocales } from '../src/lib/content-index.ts'
-import { languageMenuMarkup } from '../src/lib/localized-links.ts'
 
 const locales = translatedLocales.join('|')
+
+// The header's language menu in the built markup, the site's only header menu: a panel in the bar, a disclosure in the
+// phone menu.
+const languageMenuMarkup =
+  /<li><button[^>]*popoverTarget="basalt-site-menu-p[\s\S]*?<\/ul><\/div><\/div><\/div><\/li>|<li><details[^>]*class="group\/menu">[\s\S]*?<\/details><\/li>/g
 
 /**
  * The page without what each published version of it adds: a `<link rel="alternate" hreflang>` and an
@@ -17,7 +21,7 @@ export function withoutLanguageLinks(html: string): string {
     .replace(/<link\b[^>]*\shreflang=[^>]*>/g, '')
     .replace(/<meta property="og:locale:alternate"[^>]*>/g, '')
     .replace(/<nav\b[^>]*\sdata-languages\b[\s\S]*?<\/nav>/g, '')
-    .replace(new RegExp(languageMenuMarkup, 'g'), '')
+    .replace(languageMenuMarkup, '')
 }
 
 /** The five builds `make site` writes: the real site for both targets and with every language published, the fixture content for both targets. */

@@ -334,6 +334,9 @@ describe('a table says a thing once', () => {
     expect(spoken?.nodeName).toBe('SPAN')
     expect(spoken?.textContent).toStartWith('Revealing in ')
     expect(buttons(document, MESSAGES.reveal)).toHaveLength(1)
+    expect(
+      buttons(document, MESSAGES.reveal)[0]?.querySelector('[data-slot="ring"]'),
+    ).not.toBeNull()
     expect(buttons(document, MESSAGES.cancel)).toHaveLength(1)
   })
 
