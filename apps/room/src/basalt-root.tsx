@@ -4,14 +4,20 @@ import { BasaltProvider, routerDefaults } from 'basalt-ui/router'
 import { LucideProvider } from 'lucide-react'
 import { type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
 import { schemeOf, usePrefs } from './prefs.ts'
+import { tracked } from './shell/deferred.tsx'
 
-/** basalt-ui's own words for a language (`basalt-ui/messages/<language>`); English is its default and needs no pack. */
-const PACKS: Readonly<Record<string, () => Promise<BasaltMessages>>> = {
-  de: () => import('basalt-ui/messages/de').then((pack) => pack.de),
-  es: () => import('basalt-ui/messages/es').then((pack) => pack.es),
-  fr: () => import('basalt-ui/messages/fr').then((pack) => pack.fr),
-  zh: () => import('basalt-ui/messages/zh-hans').then((pack) => pack.zhHans),
-  'pt-BR': () => import('basalt-ui/messages/pt-br').then((pack) => pack.ptBR),
+type Packs = Readonly<Record<string, () => Promise<BasaltMessages>>>
+
+/**
+ * basalt-ui's own words for a language (`basalt-ui/messages/<language>`); English is its default and needs no pack. Each
+ * pack is tracked: a failed import is a missing part, which the shell says, and a later load that succeeds ends it.
+ */
+const PACKS: Packs = {
+  de: tracked(() => import('basalt-ui/messages/de').then((pack) => pack.de)),
+  es: tracked(() => import('basalt-ui/messages/es').then((pack) => pack.es)),
+  fr: tracked(() => import('basalt-ui/messages/fr').then((pack) => pack.fr)),
+  zh: tracked(() => import('basalt-ui/messages/zh-hans').then((pack) => pack.zhHans)),
+  'pt-BR': tracked(() => import('basalt-ui/messages/pt-br').then((pack) => pack.ptBR)),
 }
 
 const { link } = routerDefaults()
@@ -22,7 +28,8 @@ const { link } = routerDefaults()
  * is the device's `prefs.theme`: one copy of the preference, in the room client's store. Calm mode puts
  * `data-motion="reduced"` on the document element, where it stills basalt's popups too, portaled to the body.
  */
-export function BasaltRoot(props: { readonly children: ReactNode }) {
+export function BasaltRoot(props: { readonly children: ReactNode; readonly packs?: Packs }) {
+  const packs = props.packs ?? PACKS
   const { i18n } = useLingui()
   const [prefs] = usePrefs()
   const language = i18n.locale
@@ -30,14 +37,18 @@ export function BasaltRoot(props: { readonly children: ReactNode }) {
   useEffect(() => {
     let current = true
     const load = async () => {
-      const messages = await PACKS[language]?.()
-      if (current && messages !== undefined) setPack({ language, messages })
+      try {
+        const messages = await packs[language]?.()
+        if (current && messages !== undefined) setPack({ language, messages })
+      } catch {
+        // The failure is the shell's missing-part notice (usePartFailure); English stays until a load succeeds.
+      }
     }
     void load()
     return () => {
       current = false
     }
-  }, [language])
+  }, [language, packs])
   const messages = pack?.language === language ? pack.messages : undefined
   const calm = prefs.calm
   useLayoutEffect(() => {
