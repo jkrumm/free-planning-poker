@@ -545,6 +545,18 @@
   scroll-margin-block-start: calc(var(--basalt-space) * 16);
 }
 
+/*
+ * On a phone a section is laid out when the reader nears it: the first layout of the whole page was most of a slowed
+ * phone's blocking time (docs/v9/evidence/budgets.md). The size held meanwhile is a middle one; `auto` keeps the real one
+ * once seen. An anchor is found by the sizes above it, so a page reached at one is laid out whole.
+ */
+@container (width < 48rem) {
+  html:not(:has(:target)) .section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 720px;
+  }
+}
+
 .head {
   display: grid;
   justify-items: center;
