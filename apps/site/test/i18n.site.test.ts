@@ -188,9 +188,15 @@ describe('a build with German published', () => {
   test("the header's menu lists the published versions of a page and marks its own", async () => {
     const html = await readText(outputRoot('fixture-production'), 'de/guide.html')
     const header = /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? ''
-    const rows = [...header.matchAll(/<a href="([^"]+)"( aria-current="page")?[^>]*><span/g)]
+    // Each row names its language (lang, hreflang), in whatever order React writes the attributes.
+    const rows = [...header.matchAll(/<a\b([^>]*\shrefLang="[^"]*"[^>]*)><span/g)].map(
+      ([, tag = '']) => ({
+        href: /\shref="([^"]+)"/.exec(tag)?.[1],
+        current: tag.includes(' aria-current="page"'),
+      }),
+    )
     // Once in the bar's panel and once in the phone menu.
-    const listed = rows.map((row) => [row[1], row[2] !== undefined])
+    const listed = rows.map((row) => [row.href, row.current])
     const expected = [
       ['/guide', false],
       ['/de/guide', true],

@@ -15,6 +15,7 @@ import {
   sectionsOf,
   textOf,
   visibleText,
+  withoutLanguageLinks,
   landingFile,
   linksPage,
   prefixOf,
@@ -265,7 +266,8 @@ describe.each(['fixture-production', 'fixture-beta', 'beta'] as const)(
       expect(html).toContain('href="/de/contact"')
       expect(html).toContain('href="/de/imprint"')
       expect(html).toContain('<html lang="de"')
-      expect(html).not.toMatch(/\slang="en"/)
+      // The header's language menu names each row's language; nothing else on the page is English.
+      expect(withoutLanguageLinks(html)).not.toMatch(/\slang="en"/)
     })
 
     test('/de/privacy names the controller and, where set, the owner', async () => {
@@ -290,7 +292,8 @@ describe.each(['fixture-production', 'fixture-beta', 'beta'] as const)(
       expect(html).toContain('href="/de/contact"')
       expect(html).toContain('href="/de/privacy"')
       expect(html).toContain('(2011/83/EU)')
-      expect(html).not.toMatch(/\slang="en"/)
+      // The header's language menu names each row's language; nothing else on the page is English.
+      expect(withoutLanguageLinks(html)).not.toMatch(/\slang="en"/)
     })
   },
 )
