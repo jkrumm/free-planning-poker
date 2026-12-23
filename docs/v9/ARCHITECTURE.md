@@ -479,13 +479,15 @@ The simulator is also the engine of the landing page's demo table and of the are
 
 ## Cutover
 
-One switch on a weekend, when no room is in use, by the owner's ruling of 2026-11-19. In order:
+One switch on a Saturday (UTC), when no room is in use, by the owner's ruling of 2026-11-19 (a weekend; no round was revealed on a Saturday in the 52 weeks to 2026-12-23). The runbook, with the command, the check and the rollback of every step and the rehearsal's durations, is `CUTOVER.md`. In order:
 
-1. Announce a short maintenance window on v1 and stop its writes.
-2. Run the importer against a fresh production dump. It has run once before on the beta host with a real dump.
-3. Point the apex at the Worker and the tunnel.
-4. Verify with `make verify` and one real round.
+1. Stop v1's writes: `make fpp-v1-freeze` in `vps` makes MariaDB read-only across restarts and stops v1's server, which stays startable. v1 shows no notice: that would need a push to the branch `v1`, which restarts the frozen server.
+2. Run the importer's replace against a fresh production dump (`make fpp-beta-refresh`, which takes the dump itself). It ran on the beta host with a real dump on 2026-12-23 (`evidence/cutover-rehearsal.md`).
+3. Make `fpp-api` production: `FPP_BETA` removed, the apex first in `ALLOWED_ORIGINS`, the same `VISITOR_KEY`.
+4. Point the apex and `www` at the tunnel and turn the site's apex routes on (`SITE_APEX_ROUTES`).
+5. Verify with `make verify-v9` and `make parity` on the apex, every v1 address asked for on it (`make v1-addresses`), and one real round. `make verify` asks v1 and proves nothing about v9.
+6. Switch the monitors: Kuma's apex monitor on, v1's off, an alert for `fpp.day.low`.
 
-Live rooms are not carried over, because none is running; rooms, history and counts are. Production is the instance that served the beta host: one service, one schema. Its test rooms are removed in the window before the import, because v1's numbers and names would collide with them, and the beta hostname stays as a second name of the same service that search engines are told not to index. v1's server and its Vercel deployment keep running for 14 days, so rollback is the DNS and route change in reverse. After 14 days without a rollback v1's containers and the MariaDB instance go, the last behind an owner gate because it deletes data; the Vercel project is removed, and the branch `v1` is kept and tagged `v1-final`. The runbook is `docs/v9/CUTOVER.md`, written in the launch stage.
+Live rooms are not carried over, because none is running; rooms, history and counts are. Production is the instance that served the beta host: one service, one schema. The import empties the schema's data in its own transaction, because v1's numbers and names would collide with the beta's test rooms, and the beta hostname stays as a second name of the same service that search engines are told not to index. v1's server (stopped), its read-only MariaDB and its Vercel deployment are kept for 14 days, so rollback is the reverse of the steps done: the site's routes off, DNS back to Vercel, `make fpp-v1-thaw`, the monitors back; Postgres keeps its data for a second attempt. A rollback loses the rooms and rounds made in v9 meanwhile, and no v1 storage key. After 14 days without a rollback v1's containers and the MariaDB instance go, the last behind an owner gate because it deletes data; the Vercel project is removed, and the branch `v1` is kept and tagged `v1-final`.
 
 Until the cutover the beta host holds v1's data, refreshed by the importer's replace mode (`make import-v1 ... REPLACE=1`): in one transaction it empties the schema's data and imports a complete dump, and it runs only where the service has `FPP_BETA=1`. The cutover runs it once more and then removes `FPP_BETA`, so production refuses it (`docs/v9/evidence/import-rehearsal.md`, Replace on the beta host).

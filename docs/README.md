@@ -28,6 +28,7 @@
 | `shipping.md` | the two branches, redeploying v1, Vercel, branch protection, releases, verify and monitor |
 | `v9/TABLE-BRIEF.md` | the brief every table arena entry gets, complete on its own |
 | `v9/ARENA.md` | the owner's runbook for the arena: starting an entry, scoring, the gallery, closing it |
+| `v9/CUTOVER.md` | the runbook of the switch from v1 to v9: before the window, the window step by step with checks and rollbacks, the 14 days after |
 | `v9/glossary-i18n.md` | the room's fixed terms, one word per thing, in six languages |
 | `img/round.webp` | the recording in the root `README.md`, at most 500 kB (`apps/site/scripts/readme.test.ts`). To record again: `make arena-score ENTRY=table`, take the `9-split-reveal` webm the scorecard writes (gitignored) at 12.5 fps and 960 px wide with ffmpeg, drop the blank and fading frames at the start, join the frames with `img2webp -loop 0 -lossy -q 80 -m 6 -d 80`, the last held 3 s |
 
