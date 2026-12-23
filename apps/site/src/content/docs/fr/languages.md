@@ -22,4 +22,4 @@ La salle suit la langue de votre navigateur à la première visite. Changez-la d
 
 **Bêta** signifie qu’aucune personne parlant cette langue ne l’a encore relue en entier. Les réglages renvoient vers les fichiers de traduction, où vous pouvez proposer une correction.
 
-Le lien d’une salle ne porte aucune langue : une équipe mixte partage un seul lien et chacun lit le sien.
+Le lien d’une salle n’impose aucune langue : une équipe mixte partage un seul lien et chacun lit le sien.

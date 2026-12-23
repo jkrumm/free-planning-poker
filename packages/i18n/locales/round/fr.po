@@ -79,7 +79,7 @@ msgstr "Révéler les cartes"
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgid "Round timer, {time} left"
-msgstr "Minuteur du tour, {time} restantes"
+msgstr "Minuteur du tour, temps restant : {time}"
 
 #: ../../apps/room/src/features/round/round-bar.tsx
 #: ../../apps/room/src/features/round/round-phone.tsx
@@ -150,7 +150,7 @@ msgstr "Abstention"
 
 #: ../../apps/room/src/features/round/use-round-voice.ts
 msgid "Cards revealed. Every estimate is {low}."
-msgstr "Cartes révélées. Toutes les estimations sont {low}."
+msgstr "Cartes révélées. Toutes les estimations sont à {low}."
 
 #: ../../apps/room/src/features/round/round-clocks.tsx
 msgctxt "time remaining"

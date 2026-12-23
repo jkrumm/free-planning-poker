@@ -1,16 +1,16 @@
 ---
-title: "Planning Poker en ligne : le guide complet"
-heading: "Planning Poker en ligne : déroulé et animation"
-description: "Le planning poker en huit courts chapitres : essayez un tour, voyez pourquoi les cartes restent cachées, puis lancez votre première séance."
+title: "Poker planning Scrum : le guide complet"
+heading: "Poker planning : déroulé d’un tour et animation"
+description: "Étapes d’un tour de poker planning, cartes, story points, sens d’un grand écart, travail à distance et erreurs fréquentes."
 published: 2026-11-22
 updated: 2026-12-22
 questions:
   - question: "Qu’est-ce que le planning poker ?"
-    answer: "Une façon pour une équipe d’estimer un travail ensemble. Chacun choisit une carte en secret, toutes les cartes se retournent au même instant, et les personnes à la carte la plus basse et la plus haute s’expliquent avant de revoter."
+    answer: "Une façon pour une équipe d’estimer un travail ensemble. Chacun choisit une carte en secret, toutes les cartes se retournent au même instant, et les personnes qui ont posé la carte la plus basse et la plus haute s’expliquent avant de revoter."
   - question: "Pourquoi les cartes suivent-elles la suite de Fibonacci ?"
     answer: "Les écarts grandissent avec la taille du travail, comme l’incertitude. Personne n’a à choisir entre 6 et 7."
   - question: "Que faire quand les votes sont très éloignés ?"
-    answer: "Demandez aux cartes la plus basse et la plus haute d’expliquer, puis revotez. Après trois tours, clarifiez la story ou découpez-la."
+    answer: "Demandez aux personnes qui ont posé la carte la plus basse et la plus haute de s’expliquer, puis revotez. Après trois tours, clarifiez la story ou découpez-la."
   - question: "Quand une story est-elle trop grosse pour être estimée ?"
     answer: "Quand personne ne sait dire à quoi ressemble le travail terminé, ou quand elle ne tient pas dans un sprint. Découpez-la et estimez les morceaux."
   - question: "Faut-il un compte pour estimer ?"
@@ -61,7 +61,7 @@ Friederike monte alors à 5 et Pål descend à 8. L’équipe semble presque d�
 
 <!-- stage:hidden -->
 
-Cet effet s’appelle l’ancrage. Lors d’une expérience de 1974, on a fait tourner une roue de la fortune devant des personnes, qui ont ensuite estimé la part des pays des Nations unies qui sont africains. [Le nombre de la roue a tiré leurs réponses](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf), alors qu’il n’avait rien à voir avec la question.
+Cet effet s’appelle l’ancrage. Lors d’une expérience de 1974, on a fait tourner une roue de la fortune devant des personnes, qui ont ensuite estimé la part des pays africains parmi les membres des Nations unies. [Le nombre de la roue a influencé leurs réponses](https://stanford.edu/~jlmcc/Presentations/tversky_kahneman_1974.pdf), alors qu’il n’avait rien à voir avec la question.
 
 <!-- stage:wheel -->
 
@@ -77,7 +77,7 @@ L’écart est la distance entre la carte la plus basse et la plus haute. Trois 
 
 ### Une carte à part
 
-**Laissez cette personne expliquer.** Elle sait quelque chose que les autres ont manqué, ou l’inverse. Puis revotez.
+**Laissez cette personne s’expliquer.** Elle sait quelque chose qui a échappé aux autres, ou l’inverse. Puis revotez.
 
 ### Deux camps
 
@@ -87,7 +87,7 @@ L’écart est la distance entre la carte la plus basse et la plus haute. Trois 
 
 La moyenne cache tout cela. Entre un 5 et un 13, un 8 paraît équitable, et [personne n’apprend pourquoi les deux étaient éloignés](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
 
-L’accord complet est rare, et plus rare dans une grande équipe. Nous l’avons compté sur {{rounds}} tours dans nos salles.
+L’accord complet est rare, et plus rare dans une grande équipe. Nous l’avons mesuré sur {{rounds}} tours dans nos salles.
 
 <!-- stage:agreement -->
 
@@ -101,7 +101,7 @@ Commencez avec Fibonacci ({{deck-fibonacci}}), le jeu par défaut dans nos salle
 
 ### Fibonacci modifiée
 
-Des nombres plus ronds en haut, pour les séances sur de grandes idées encore neuves.
+Des valeurs plus rondes vers le haut, pour les séances sur de grands sujets encore à l’état d’ébauche.
 
 {{deck-modified-fibonacci}}
 
@@ -111,7 +111,7 @@ Chaque carte vaut le double de la précédente.
 
 {{deck-powers-of-two}}
 
-### Tailles de t-shirt
+### Tailles de T-shirt
 
 Aucun nombre. Utile pour un premier passage sur un long backlog.
 
@@ -123,9 +123,9 @@ Chaque jeu a aussi un ? pour « je ne sais pas encore » et une tasse de caf�
 
 ## Points, heures, dates
 
-Un story point dit la taille d’une story à côté d’une autre. Il couvre [la quantité de travail, sa complexité et la part d’inconnu](https://www.mountaingoatsoftware.com/blog/what-are-story-points). Une nouvelle collègue mettra plus longtemps que Mara sur la carte enregistrée, et les deux peuvent dire qu’elle est plus grosse qu’un formulaire de connexion.
+Un story point indique la taille d’une story par rapport à une autre. Il couvre [la quantité de travail, sa complexité et la part d’inconnu](https://www.mountaingoatsoftware.com/blog/what-are-story-points). Une nouvelle collègue mettra plus de temps que Mara pour le paiement par carte enregistrée, et toutes deux peuvent dire que cette story est plus grosse qu’un formulaire de connexion.
 
-Ce tableau est un début. Remplacez chaque ligne par une story que votre équipe a terminée.
+Ce tableau est un point de départ. Remplacez chaque ligne par une story que votre équipe a terminée.
 
 | Story points | Ce que cela veut souvent dire |
 |-|-|
@@ -134,14 +134,14 @@ Ce tableau est un début. Remplacez chaque ligne par une story que votre équipe
 | 3 | Des étapes claires qui demandent du soin |
 | 5 | Il reste à trouver comment construire une partie |
 | 8 | Un gros morceau avec un vrai risque |
-| 13 | Si gros ou si flou qu’il faudrait découper |
+| 13 | Si gros ou si flou qu’il faudrait essayer de le découper |
 | 21 | Trop gros pour un sprint : découpez d’abord |
 
 <!-- stage:points -->
 
-On demandera une date. Additionnez les points restants et divisez-les par ce que l’équipe a terminé lors de ses derniers sprints. Le plus lent et le plus rapide donnent une fourchette.
+On vous demandera une date. Additionnez les points restants et divisez-les par ce que l’équipe a terminé lors de ses derniers sprints. Le sprint le plus faible et le sprint le plus fort donnent une fourchette.
 
-Les contrats et les dates de lancement fixes [réclament toujours des heures](https://www.atlassian.com/agile/project-management/estimation). Un nombre fixe d’heures par point n’aide pas : [les points cessent d’être une comparaison](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
+Les contrats et les dates de lancement fixes [réclament encore des heures](https://www.atlassian.com/agile/project-management/estimation). Un nombre fixe d’heures par point n’aide pas : [les points cessent d’être une comparaison](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker).
 
 <!-- stage:dates -->
 
@@ -149,22 +149,22 @@ Donnez la fourchette comme réponse et mettez-la à jour après chaque sprint.
 
 ## Quand ça dérape
 
-Huit phrases entendues en réunion d’estimation, et quoi faire quand vous en entendez une.
+Huit phrases entendues en réunion d’estimation, et que faire quand vous en entendez une.
 
-| Ce que vous entendez | Quoi faire |
+| Ce que vous entendez | Que faire |
 |-|-|
 | « C’est un cinq, non ? » | D’abord les cartes. Les nombres se disent après la révélation. |
 | « Faisons simplement la moyenne. » | Écoutez la carte la plus basse et la plus haute, puis revotez. |
-| « Bon, je prends le 8 aussi. » | Arrêtez de voter. Notez la question ouverte et mettez la story de côté. |
+| « Bon, je mets 8 aussi. » | Arrêtez de voter. Notez la question ouverte et mettez la story de côté. |
 | « Je n’ai aucune idée de ce que c’est. » | Laissez-la de côté aujourd’hui. Le product owner la clarifie d’abord. |
 | « Ça ne peut pas être un trois ? » | Le product owner décide ce qui est construit. Ceux qui le construisent décident de sa taille. |
 | « Alors, un 5, ça fait combien d’heures ? » | Citez une story terminée qui valait 5. |
 | « L’autre équipe fait 40 points. » | Chaque équipe a son échelle. Comparez la vôtre à vos derniers sprints. |
-| « Il nous faut un nombre sur chaque ticket. » | Estimez ce qui servira à planifier et passez le reste. |
+| « Il nous faut un nombre sur chaque ticket. » | Estimez ce qui servira à planifier et laissez le reste de côté. |
 
 <!-- stage:phrases -->
 
-Si vous entendez la même phrase chaque semaine, portez-la à la rétrospective.
+Si vous entendez la même phrase chaque semaine, abordez-la en rétrospective.
 
 ## Votre première séance
 
@@ -194,13 +194,13 @@ Cinq stories et une demi-heure suffisent pour commencer. Copiez cette fiche dans
 
 <!-- stage:sheet -->
 
-### En appel
+### En visio
 
-Gardez un canal vocal ouvert : les cartes montrent que vous n’êtes pas d’accord, et les gens disent pourquoi. Interrogez par leur nom les collègues discrets.
+Gardez un canal vocal ouvert : les cartes montrent que vous n’êtes pas d’accord, et les gens disent pourquoi. Sollicitez nommément les collègues discrets.
 
 ### Plus de dix personnes
 
-Le Scrum Guide décrit une équipe de [10 personnes au plus en général](https://scrumguides.org/scrum-guide.html) : demandez-vous si deux équipes pourraient estimer séparément. Sinon, ceux qui font le travail votent et les autres regardent. Une salle accueille 30 joueurs.
+Le Scrum Guide décrit une équipe de [10 personnes au plus en général](https://scrumguides.org/scrum-guide.html) : demandez-vous si deux équipes pourraient estimer séparément. Sinon, ceux qui font le travail votent et les autres regardent. Une salle accueille jusqu’à 30 joueurs.
 
 <!-- stage:notes -->
 

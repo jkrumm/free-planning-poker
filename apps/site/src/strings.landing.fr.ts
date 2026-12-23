@@ -5,14 +5,14 @@ import type { ChromeStrings } from './strings.en.ts'
 import type { LandingWords } from './strings.landing.en.ts'
 
 export const chromeFr: ChromeStrings = {
-  homeTitle: 'Free Planning Poker en ligne | Scrum poker sans inscription',
+  homeTitle: 'Planning poker en ligne gratuit, sans inscription | Free Planning Poker',
   navLabel: 'Navigation principale',
   footerLabel: 'Pied de page',
   draftLine: 'Brouillon : cette page n’est pas encore publiée.',
   menuLabel: 'Menu',
   skipLabel: 'Aller au contenu',
   theme: {
-    group: 'Jeu de couleurs',
+    group: 'Thème',
     options: {
       light: 'Clair',
       dark: 'Sombre',
@@ -104,17 +104,17 @@ export const chromeFr: ChromeStrings = {
 
 export const landingFr: LandingWords = {
   description:
-    'Free-Planning-Poker.com\u00a0: le scrum poker pour vos story points. Partagez un lien et planifiez. Sans inscription, tours illimités, open source.',
-  motion: { pause: 'Mettre le mouvement en pause', play: 'Reprendre le mouvement' },
+    'Poker planning (scrum poker) gratuit\u00a0: partagez un lien, votez à cartes cachées, sans inscription. Tours illimités, open source.',
+  motion: { pause: 'Mettre les animations en pause', play: 'Relancer les animations' },
   hero: {
     mark: 'Free-Planning-Poker.com',
     line: 'Estimez vos story points',
-    text: 'Partagez un lien et planifiez. Sans inscription, tours illimités.',
+    text: 'Partagez un lien et estimez. Sans inscription, tours illimités.',
   },
   proof: {
     users: 'Utilisateurs',
     estimates: 'Estimations',
-    caption: 'Plébiscité par les équipes agiles du monde entier',
+    caption: 'Apprécié par des équipes agiles du monde entier',
   },
   start: chromeFr.start,
   join: {
@@ -138,14 +138,14 @@ export const landingFr: LandingWords = {
     nearNext: 'Décidez d’une carte, ou revotez.',
     split: 'Pas encore d’accord.',
     splitNext:
-      'Les votes le plus bas et le plus haut s’expliquent d’abord, puis tout le monde revote.',
+      'Les personnes qui ont voté le plus bas et le plus haut s’expliquent d’abord, puis tout le monde revote.',
     noEstimate: 'Pas d’estimation à ce tour.',
     talkNext: 'On en discute, puis on revote.',
   },
   play: { first: 'Lancer le tour', again: 'Relancer le tour' },
   languages: 'Langue',
   features: {
-    title: 'Riche en fonctionnalités',
+    title: 'Tout pour estimer en équipe',
     result: {
       title: 'La carte de résultat',
       text: 'Qui a voté quelle carte, la moyenne, et qui doit s’expliquer en premier.',
@@ -159,13 +159,13 @@ export const landingFr: LandingWords = {
     },
     decks: {
       title: 'Jeux de cartes pour chaque équipe',
-      text: 'Fibonacci, Fibonacci modifiée, tailles de T-shirt, puissances de deux ou vos propres valeurs. Chaque jeu contient la carte ? et la carte pause.',
+      text: 'Fibonacci, Fibonacci modifiée, tailles de T-shirt, puissances de deux ou vos propres valeurs. Chaque jeu contient la carte\u00a0? et la carte pause.',
       names: ['Fibonacci', 'Fibonacci modifiée', 'Tailles de T-shirt', 'Puissances de deux'],
     },
     topics: {
       title: 'Sujets facultatifs',
       text: 'Un tour n’exige aucun sujet. Saisissez-en un, ou collez une liste.',
-      items: ['Relances de paiement', 'Facture en PDF', 'Sujet sans titre'],
+      items: ['Nouvelles tentatives de paiement', 'Facture en PDF', 'Sujet sans titre'],
     },
     reactions: {
       title: 'Réactions',
@@ -179,7 +179,7 @@ export const landingFr: LandingWords = {
     },
     spectators: {
       title: 'Spectateurs',
-      text: 'Suivez sans carte. Rejoignez le vote en un clic.',
+      text: 'Suivez la séance sans voter. Rejoignez le vote en un clic.',
     },
     timer: {
       title: 'Minuteur et révélation automatique',
@@ -204,15 +204,15 @@ export const landingFr: LandingWords = {
     figureText: 'personnes à la même table',
   },
   tickets: {
-    title: 'Intégrez votre outil de planification',
-    text: 'Collez les tickets ou importez un CSV depuis Jira, Linear, Azure DevOps ou GitHub. Recopiez les estimations.',
+    title: 'Travaillez avec votre outil de suivi',
+    text: 'Collez les tickets ou importez un CSV depuis Jira, Linear, Azure DevOps ou GitHub. Puis reportez les estimations dans votre outil.',
     from: 'Tickets issus de',
     tools: ['Jira', 'Linear', 'Azure DevOps', 'GitHub'],
     in: {
       title: 'Coller ou importer',
-      text: 'Collez les clés ou les liens des tickets, une par ligne, ou déposez l’export CSV de votre outil. Chaque clé et chaque lien reste attaché à son sujet.',
+      text: 'Collez les clés ou les liens des tickets, un par ligne, ou déposez l’export CSV de votre outil. Chaque clé et chaque lien reste attaché à son sujet.',
       items: [
-        'FPP-214 Relances de paiement',
+        'FPP-214 Nouvelles tentatives de paiement',
         'FPP-215 Facture en PDF',
         'FPP-216 Connexion SSO',
         'FPP-217 Mode sombre',
@@ -220,7 +220,7 @@ export const landingFr: LandingWords = {
     },
     out: {
       title: 'Copier ou exporter',
-      text: 'Chaque sujet avec sa valeur finale\u00a0: copiez-le en Markdown ou exportez-le en CSV.',
+      text: 'Chaque sujet avec sa valeur finale\u00a0: à copier en Markdown ou à exporter en CSV.',
       formats: ['Markdown', 'CSV'],
       rows: [
         { key: 'FPP-214', value: '5' },
@@ -250,7 +250,7 @@ export const landingFr: LandingWords = {
       { icon: 'user', title: 'Sans compte', text: 'Ouvrez une salle et partagez le lien.' },
       {
         icon: 'cookie',
-        title: 'Nous ne posons aucun cookie',
+        title: 'Nous ne déposons aucun cookie',
         text: 'Rien à accepter, donc pas de bandeau.',
       },
       {
@@ -274,7 +274,7 @@ export const landingFr: LandingWords = {
       { text: 'Un tour, pas à pas', href: '/guide#a-planning-poker-round-step-by-step' },
       { text: 'Jeux de cartes et échelles', href: '/guide#decks-and-scales' },
       {
-        text: 'Story points, et pourquoi pas des heures',
+        text: 'Les story points, et pourquoi ne pas compter en heures',
         href: '/guide#story-points-and-why-not-hours',
       },
       { text: 'Ce que signifie un écart', href: '/guide#what-a-spread-means' },
@@ -282,19 +282,19 @@ export const landingFr: LandingWords = {
     ],
   },
   contact: {
-    title: 'Me contacter',
-    text: 'Un avis, une question ou une fonction qui vous manque\u00a0: je lis chaque message.',
+    title: 'Contactez-moi',
+    text: 'Un avis, une question ou une fonctionnalité qui vous manque\u00a0: je lis chaque message.',
     ways: [
       {
         icon: 'mail',
         text: 'Écrivez-moi',
-        note: 'Le formulaire de contact, auquel je réponds',
+        note: 'Le formulaire de contact\u00a0: c’est moi qui réponds',
         href: '/contact',
       },
       {
         icon: 'code',
         text: 'Ouvrir une issue',
-        note: 'Un bug ou une fonction, sur GitHub',
+        note: 'Un bug ou une fonctionnalité, sur GitHub',
         href: 'https://github.com/jkrumm/free-planning-poker/issues',
       },
       {
@@ -306,7 +306,7 @@ export const landingFr: LandingWords = {
     ],
   },
   compare: {
-    heading: 'Planning poker comparé',
+    heading: 'Comparatif de planning poker',
     columns: {
       tool: 'Outil',
       account: 'Compte',
@@ -333,44 +333,44 @@ export const landingFr: LandingWords = {
       parabol: {
         account: 'Inscription pour commencer',
         rounds: '10 réunions par mois',
-        ads: 'Aucune vue hors réunions',
+        ads: 'Aucune constatée hors réunions',
         cookies: 'Oui, suivi par des tiers',
         seats: 'Utilisateurs illimités par équipe',
       },
       planitpoker: {
         account: 'Facultatif',
         rounds: 'Sans limite',
-        ads: 'Aucune vue',
+        ads: 'Aucune constatée',
         cookies: 'Cookies de session',
         seats: '7',
       },
       'planning-poker-online': {
         account: 'Aucun',
         rounds: '9 tours par partie',
-        ads: 'Aucune vue ; traceurs publicitaires',
+        ads: 'Aucune constatée\u00a0; traceurs publicitaires',
         cookies: 'Oui, avec bandeau',
         seats: 'Sans limite',
       },
       'planningpoker-live': {
         account: 'Aucun',
         rounds: '1 crédit par salle',
-        ads: 'Sur les crédits de départ',
+        ads: 'Avec les crédits de départ',
         cookies: 'Oui, Google Analytics',
         seats: 'Sans limite',
       },
       scrumpokerplay: {
         account: 'Aucun',
         rounds: 'Aucune limite indiquée',
-        ads: 'Aucune vue',
+        ads: 'Aucune constatée',
         cookies: 'Un cookie par salle',
         seats: '50',
       },
       theplanningpoker: {
         account: 'Aucun',
         rounds: 'Sans limite',
-        ads: 'Aucune vue',
+        ads: 'Aucune constatée',
         cookies: 'Google Analytics, si accepté',
-        seats: '30, observateurs compris',
+        seats: '30, spectateurs compris',
       },
     },
   },
@@ -390,7 +390,7 @@ export const landingFr: LandingWords = {
     },
   },
   close: {
-    title: 'Partagez un lien et planifiez',
+    title: 'Partagez un lien et estimez',
     text: 'Sans inscription, tours illimités, open source.',
   },
 }

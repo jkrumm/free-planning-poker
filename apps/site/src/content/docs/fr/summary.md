@@ -15,7 +15,7 @@ Le récapitulatif liste tous les sujets de la salle. Il se trouve dans le pannea
 
 Chaque sujet montre :
 
-- sa **valeur finale**, ou sa carte la plus jouée, marqué **ouvert**
+- sa **valeur finale**, ou sa carte la plus jouée, avec la mention **ouvert**
 - l’**écart** de la carte la plus basse à la plus haute
 - le nombre de **tours** et le temps qu’ils ont pris
 

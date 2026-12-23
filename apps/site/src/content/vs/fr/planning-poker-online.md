@@ -1,10 +1,11 @@
 ---
-title: "Alternative à Planning Poker Online : sans limite"
-description: "Planning Poker Online limite une partie gratuite à 9 tours et 5 tickets et vend l’historique. Free Planning Poker n’a aucune limite. Faits datés et liés."
+title: "Alternative à Planning Poker Online : comparatif"
+heading: "Planning Poker Online ou Free Planning Poker ?"
+description: "Free Planning Poker et Planning Poker Online : joueurs, tours, compte et cookies, avec des faits datés et liés à leur source."
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-21
-verdict: "Free Planning Poker fait tourner un long backlog dans une seule salle, gratuitement ; prenez Planning Poker Online si vos estimations doivent arriver dans Linear ou Jira par une intégration, ou s’il vous faut une salle de plus de 30 joueurs."
+verdict: "Free Planning Poker permet de traiter un long backlog dans une seule salle, gratuitement ; prenez Planning Poker Online si vos estimations doivent arriver dans Linear ou Jira par une intégration, ou s’il vous faut une salle de plus de 30 joueurs."
 tool:
   name: "Planning Poker Online"
   url: "https://planningpokeronline.com/"
@@ -37,7 +38,7 @@ facts:
     source: "https://planningpokeronline.com/pricing/"
     read: 2026-12-09
     ahead: even
-    ours: "Un numéro de salle reste à sa salle trois mois après la dernière visite, un nom réservé six mois. Ensuite, la salle s’ouvre encore jusqu’à ce que l’adresse aille à une nouvelle salle."
+    ours: "Un numéro reste attribué à sa salle pendant trois mois après la dernière visite, un nom réservé pendant six mois. Ensuite, la salle s’ouvre encore tant que l’adresse n’a pas été attribuée à une nouvelle salle."
   - topic: "Prix de l’offre payante"
     claim: "Premium coûte « $30 » « per facilitator / month », ou « $300 billed yearly », et lève les limites de tours et de tickets."
     source: "https://planningpokeronline.com/pricing/"
@@ -93,8 +94,8 @@ questions:
 
 ## Ce que Planning Poker Online fait mieux
 
-Il rejoint votre outil de suivi. Linear est une intégration native, et un module Jira figure sur l’Atlassian Marketplace. Free Planning Poker n’a aucune intégration de ce type au lancement : vous collez une liste ou déposez un export CSV, puis vous copiez le résultat. Son offre gratuite n’a pas de limite de joueurs, alors que notre salle en accueille 30. Il affiche des badges ISO 27001 et RGPD, et nous n’avons aucun certificat.
+Il se connecte à votre outil de suivi. Linear est une intégration native, et un module Jira figure sur l’Atlassian Marketplace. Free Planning Poker n’a aucune intégration de ce type au lancement : vous collez une liste ou déposez un export CSV, puis vous copiez le résultat. Son offre gratuite n’a pas de limite de joueurs, alors que notre salle en accueille 30. Il affiche des badges ISO 27001 et RGPD, et nous n’avons aucun certificat.
 
 ## Ce que Free Planning Poker fait mieux
 
-Rien ne s’épuise. L’offre gratuite de Planning Poker Online s’arrête à 9 tours de vote et 5 tickets votés par partie, et un long backlog dépasse les deux très vite. Ici, il n’y a aucune limite de tours et aucune offre payante à prendre. Chez eux, l’historique est réservé à Premium ; ici, chaque tour est conservé.
+Aucun quota à épuiser. L’offre gratuite de Planning Poker Online s’arrête à 9 tours de vote et 5 tickets votés par partie, et un long backlog dépasse les deux très vite. Ici, il n’y a aucune limite de tours et aucune offre payante à souscrire. Chez eux, l’historique est réservé à Premium ; ici, chaque tour est conservé.

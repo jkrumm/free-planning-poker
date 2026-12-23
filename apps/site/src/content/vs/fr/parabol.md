@@ -1,10 +1,11 @@
 ---
-title: "Alternative à Parabol : Free Planning Poker"
-description: "Parabol est une suite de réunions, avec Jira, GitHub et GitLab, gratuite pour 2 équipes. Free Planning Poker : une salle, aucun compte. Faits datés et liés."
+title: "Alternative à Parabol Sprint Poker : comparatif"
+heading: "Parabol Sprint Poker ou Free Planning Poker ?"
+description: "Free Planning Poker et Parabol Sprint Poker : joueurs, tours, compte et cookies, avec des faits datés et liés à leur source."
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-21
-verdict: "Free Planning Poker, c’est l’estimation rapide, sans configuration et sans rien à compter ; prenez Parabol si les estimations doivent arriver dans Jira, GitHub ou GitLab, ou si votre équipe veut des rétrospectives dans le même outil."
+verdict: "Free Planning Poker, c’est l’estimation rapide, sans configuration et sans quotas à surveiller ; prenez Parabol si les estimations doivent arriver dans Jira, GitHub ou GitLab, ou si votre équipe veut des rétrospectives dans le même outil."
 tool:
   name: "Parabol"
   url: "https://www.parabol.co/"
@@ -19,7 +20,7 @@ facts:
     ahead: us
     difference: true
     column: rounds
-    ours: "Aucune limite de salles, de séances ou de tours, et aucune limite au nombre de jours où une salle est conservée."
+    ours: "Aucune limite de salles, de séances ou de tours, et aucune limite à la durée de conservation d’une salle."
   - topic: "Prix de l’offre payante"
     claim: "Team : « $8 per active user per month »."
     source: "https://www.parabol.co/pricing/"
@@ -38,7 +39,7 @@ facts:
     source: "https://www.parabol.co/agile/sprint-poker/"
     read: 2026-12-09
     ahead: them
-    ours: "Fibonacci, Fibonacci modifié, tailles de T-shirt, puissances de deux et valeurs personnalisées, avec « ? » pour s’abstenir."
+    ours: "Fibonacci, Fibonacci modifiée, tailles de T-shirt, puissances de deux et valeurs personnalisées, avec « ? » pour s’abstenir."
   - topic: "Récapitulatif de séance"
     claim: "« An automated summary of your meeting when it’s over, including each story, the final estimate for that story, the total story points estimated and the team’s velocity », partagé ou exporté « as a CSV »."
     source: "https://www.parabol.co/agile/sprint-poker/"
@@ -71,7 +72,7 @@ facts:
     column: account
     ours: "Il n’existe aucun compte."
   - topic: "Publicité"
-    claim: "Une visite le 2026-12-21 n’a trouvé aucune publicité sur son site ni sur sa page de connexion. Ses traceurs (Google Tag Manager, Google Analytics, DoubleClick) diffusent ses propres publicités sur d’autres sites, comme le dit sa politique de confidentialité. Une réunion demande un compte et n’a pas été ouverte."
+    claim: "Une visite le 2026-12-21 n’a trouvé aucune publicité sur son site ni sur sa page de connexion. Ses traceurs (Google Tag Manager, Google Analytics, DoubleClick) diffusent ses propres publicités sur d’autres sites, comme le dit sa politique de confidentialité. Une réunion demande un compte, nous n’en avons donc pas ouvert."
     source: "https://www.parabol.co/privacy/"
     read: 2026-12-21
     ahead: even
@@ -100,8 +101,8 @@ questions:
 
 ## Ce que Parabol fait mieux
 
-C’est une suite. Sprint Poker récupère les stories de Jira, GitHub et GitLab avec l’offre gratuite et écrit l’estimation dans le ticket. Il ajoute une deuxième dimension à une échelle, pour qu’une équipe note la valeur et l’effort pour le WSJF. Il anime aussi des rétrospectives et des bilans de santé d’équipe. Free Planning Poker ne fait que l’estimation, et rien de tout cela au lancement.
+C’est une suite logicielle. Sprint Poker récupère les stories de Jira, GitHub et GitLab avec l’offre gratuite et écrit l’estimation dans le ticket. Il ajoute une deuxième dimension à une échelle, pour qu’une équipe note la valeur et l’effort pour le WSJF. Il anime aussi des rétrospectives et des bilans de santé d’équipe. Free Planning Poker ne fait que l’estimation, et rien de tout cela au lancement.
 
 ## Ce que Free Planning Poker fait mieux
 
-C’est une salle et rien d’autre. L’offre gratuite de Parabol s’arrête à 2 équipes, 10 réunions par mois et 30 jours d’historique, et le palier suivant coûte 8 $ par utilisateur actif et par mois. Ici, aucune offre ne se dépasse. La licence de Parabol est la Business Source 1.1, que son propre fichier ne qualifie pas d’open source tant que chaque version n’est pas passée sous AGPL-3.0, quatre ans plus tard ; la nôtre est AGPL-3.0 dès maintenant. Free Planning Poker n’a aucun compte à créer.
+C’est une salle et rien d’autre. L’offre gratuite de Parabol s’arrête à 2 équipes, 10 réunions par mois et 30 jours d’historique, et le palier suivant coûte 8 $ par utilisateur actif et par mois. Ici, il n’y a aucune offre dont on puisse atteindre les limites. La licence de Parabol est la Business Source 1.1, que son propre fichier ne considère pas comme open source : chaque version ne passe sous AGPL-3.0 qu’au bout de quatre ans ; la nôtre est AGPL-3.0 dès maintenant. Avec Free Planning Poker, aucun compte à créer.

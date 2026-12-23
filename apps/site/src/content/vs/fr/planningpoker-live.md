@@ -1,10 +1,11 @@
 ---
-title: "Alternative à PlanningPoker.live : sans crédits"
-description: "PlanningPoker.live est open source et sans inscription, mais créer une salle coûte un crédit. Free Planning Poker n’a aucun crédit. Faits datés et liés."
+title: "Alternative à PlanningPoker.live : comparatif"
+heading: "PlanningPoker.live ou Free Planning Poker ?"
+description: "Free Planning Poker et PlanningPoker.live : joueurs, tours, compte et cookies, avec des faits datés et liés à leur source."
 published: 2026-11-22
 updated: 2026-12-22
 checked: 2026-12-11
-verdict: "Free Planning Poker ouvre une salle pour chaque affinage sans les compter ; prenez PlanningPoker.live si vous estimez dans un appel vidéo ou si vous renvoyez les estimations vers Jira ou Linear, et que vous ouvrez peu de salles."
+verdict: "Free Planning Poker vous laisse ouvrir une salle à chaque affinage sans les compter ; prenez PlanningPoker.live si vous estimez dans un appel vidéo ou si vous renvoyez les estimations vers Jira ou Linear, et que vous ouvrez peu de salles."
 tool:
   name: "PlanningPoker.live"
   url: "https://planningpoker.live/"
@@ -53,12 +54,12 @@ facts:
     read: 2026-12-09
     ahead: even
     ours: "AGPL-3.0, avec un dépôt public."
-  - topic: "Examen externe"
+  - topic: "Audit externe"
     claim: "« Passed independent security reviews by Microsoft, Google, Zoom, and Cisco Webex. »"
     source: "https://planningpoker.live/"
     read: 2026-12-09
     ahead: them
-    ours: "Aucun examen par un tiers à citer."
+    ours: "Aucun audit tiers à citer."
   - topic: "Cookies et suivi"
     claim: "« The Company uses cookies in order to ensure the effective operation of the Website », et « to measure the visitor data of the website ». La page nomme Google Analytics."
     source: "https://planningpoker.live/privacy"
@@ -75,8 +76,8 @@ questions:
 
 ## Ce que PlanningPoker.live fait mieux
 
-Il rejoint l’équipe là où elle travaille. Il fonctionne dans Zoom, Teams, Meet et Webex, importe depuis Jira et Linear et y renvoie les estimations, et accepte les commandes Slack. Nous n’avons rien de cela au lancement. N’importe qui peut rejoindre une salle, sans limite de votants ; la nôtre s’arrête à 30. Il annonce aussi des examens de sécurité par Microsoft, Google, Zoom et Cisco Webex, et nous n’en avons aucun à citer.
+Il s’intègre là où l’équipe travaille. Il fonctionne dans Zoom, Teams, Meet et Webex, importe depuis Jira et Linear et y renvoie les estimations, et accepte les commandes Slack. Nous n’avons rien de cela au lancement. N’importe qui peut rejoindre une salle, sans limite de votants ; la nôtre s’arrête à 30. Il annonce aussi des audits de sécurité par Microsoft, Google, Zoom et Cisco Webex, et nous n’en avons aucun à citer.
 
 ## Ce que Free Planning Poker fait mieux
 
-Ouvrir une salle ne coûte rien. Sur PlanningPoker.live, chaque nouvelle salle coûte un crédit : cinq au départ, un de plus par mois après inscription, et de 9 $ à 50 $ pour en avoir davantage. Les crédits de départ s’accompagnent de publicité. Ici, une salle est gratuite, autant que vous voulez, sans crédits et sans publicité.
+Ouvrir une salle ne coûte rien. Sur PlanningPoker.live, chaque nouvelle salle coûte un crédit : cinq au départ, un de plus par mois après inscription, et de 9 $ à 50 $ pour en avoir davantage. Les crédits de départ s’accompagnent de publicité. Ici, les salles sont gratuites, autant que vous en voulez, sans crédits et sans publicité.

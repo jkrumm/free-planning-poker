@@ -100,6 +100,24 @@ What a Brazilian team types and says (`docs/v9/evidence/search-words/pt-br.md`).
 |velocity|velocity ("velocidade do time" once, as a gloss)|"rapidez"|
 |facilitator|quem conduz, facilitador|"moderador"|
 
+## French words people search with
+
+French teams and searchers keep the English name of the method and put French around it (`docs/v9/evidence/search-words/fr.md`). The room and the site use the table's words; these settle what the table does not name:
+
+|English|French|never|
+|-|-|-|
+|planning poker, scrum poker|planning poker, scrum poker; "poker planning" as a synonym in titles and descriptions|"poker de planification" alone, "poker Scrum"|
+|backlog refinement|backlog refinement, explained once as affinage du backlog|peaufinage|
+|sprint planning|sprint planning, explained once as planification de sprint|French alone in a title|
+|T-shirt sizes|tailles de T-shirt, t-shirt sizing|tailles de maillot|
+|velocity|vélocité|vitesse|
+|facilitator|facilitateur, la personne qui anime|modérateur|
+|estimation|estimer, estimation|chiffrage as the main word|
+|story points|story points|points d’histoire|
+|a second vote (noun)|nouveau vote; "revote" only as the glossary term's name||
+
+Quebec's terminology bank says "planification poker" and "points de récit"; French pages in France, Belgium and Canada share one wording and use neither.
+
 ## Words ruled out
 
 The message check (`packages/i18n/scripts/messages.ts`, `RULED_OUT`) refuses these whole words in the catalogues and in the site's `strings*.ts`: English "access code"; German Storypoint; French Réessaie (the address is `vous`); Brazilian Portuguese aparelho (say dispositivo) and equipe (say time); Chinese 揭示 (say 亮牌) and 卡牌 (say 牌).

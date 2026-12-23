@@ -128,3 +128,29 @@ The map is in `search-words/de.md`, section 3.
 | `/de/glossary/anchoring` | „… alle anderen mitzieht“ | a reader's correction: „zieht“ lacks a direction |
 | `/de/blog/team-never-agrees-on-an-estimate` | „… und bei vielen die Ursache finden“ | a reader's correction of the word order |
 | `/de/blog/how-to-estimate-a-story-you-do-not-understand` | „… Story teilen oder Spike einplanen …“ | a reader's correction: a bare noun stood in a list of verbs |
+
+## French (2026-12-22)
+
+Read by language models standing in for native readers. No person who speaks French has read it.
+
+|Pass|What was read|Major|Minor|
+|-|-|-|-|
+|1, three readers|the room's catalogues, the site's strings, the guide, documentation, guide pages, glossary, blog, comparisons|181|61|
+|2, fresh|ten pages|23|26|
+|3, fresh|ten pages, the retranslated ones among them|30|22|
+|4, fresh, strict weight|ten pages|7|28|
+|5, fresh, strict weight|the same ten pages|1|10|
+
+Every major error of each pass was fixed. The strict weight of passes 4 and 5 counts only grammar, spelling, wrong or unintelligible meaning, a differing fact and a sentence that is not French; a phrasing a reader would only write better is minor. No pass read the text again after the last fix, and a further fresh reader may still name one.
+
+Besides single lines, six pages followed an English text that had since been rewritten, so they were translated again: the guide pages on decks, large rooms, remote estimation and splitting, and the posts on round length and disagreement.
+
+|Before|After|
+|-|-|
+|Partagez un lien et planifiez.|Partagez un lien et estimez.|
+|une intégration n’ajoute que la réécriture.|une intégration n’ajoute que le renvoi automatique des valeurs.|
+|Atlassian indique que la plupart des équipes ont besoin d’environ 30 minutes|Une heure suffit après la première séance d’affinage, qui peut en demander deux|
+
+### Page map
+
+Every address of `search-words/fr.md`, section Page map, has its title and description in the build. One deviation: `/fr` keeps the owner's first screen (the name and "Estimez vos story points", design verdict v57) instead of the map's H1; its title and description follow the map.
