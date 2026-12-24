@@ -1,7 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
-import { readContentIndex, readEntryDate, readPillarIndex } from '../src/lib/content-index.ts'
+import pageDates from '../src/data/page-dates.json'
+import {
+  readContentIndex,
+  readEntryDate,
+  readPillarIndex,
+  readReleaseDate,
+} from '../src/lib/content-index.ts'
 import { reportRoot } from '../src/lib/content-root.ts'
+import { visibleEntries } from '../src/lib/drafts.ts'
+import { hubDates, pageLastmods } from '../src/lib/page-dates.ts'
 import { localePath, withDrafts } from '../src/lib/translations.ts'
 import { allOutputs, listFiles, outputRoot, readText, type Output } from './output.ts'
 import {
@@ -34,8 +42,14 @@ function contentDays(output: Output): Map<string, string> {
     : join(import.meta.dir, '..', 'src', 'content')
   const day = (date: Date) => date.toISOString().slice(0, 10)
   const url = (path: string) => `https://free-planning-poker.com${path}`
+  const entries = readContentIndex(content)
+  // Production lists no draft, so a section index there dates from its published entries.
+  const listed = output.endsWith('beta') ? entries : visibleEntries(entries, 'production')
   return new Map([
-    ...readContentIndex(content).map(
+    ...[...pageLastmods(pageDates, readReleaseDate()), ...hubDates(listed)].map(
+      ([path, date]) => [url(path), day(date)] as const,
+    ),
+    ...entries.map(
       ({ section, locale, id, data }) =>
         [
           url(localePath(locale, `/${section}/${id}`)),

@@ -1,0 +1,126 @@
+{
+  "/": {
+    "date": "2026-12-22T08:56:43.000Z",
+    "hash": "5de0c4f7c3fed81f"
+  },
+  "/about": {
+    "date": "2026-12-23T09:13:53.000Z",
+    "hash": "51988b1fcf7eb77e"
+  },
+  "/contact": {
+    "date": "2026-12-23T09:13:53.000Z",
+    "hash": "4dbae13976632ba5"
+  },
+  "/de": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "b76eefd247dc36d4"
+  },
+  "/de/about": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "e2886b0a2d5dc7f4"
+  },
+  "/de/contact": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "50ff956b7f4d8c81"
+  },
+  "/de/imprint": {
+    "date": "2026-12-22T08:41:13.000Z",
+    "hash": "a47d2300b3393360"
+  },
+  "/de/privacy": {
+    "date": "2026-12-22T17:58:44.000Z",
+    "hash": "b04d540517cb7d91"
+  },
+  "/de/self-hosting": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "d3eec0798599eddd"
+  },
+  "/es": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "5b041ba918dbfe92"
+  },
+  "/es/about": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "0fd3fefcb4d04eb5"
+  },
+  "/es/contact": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "028bdeb0e613494b"
+  },
+  "/es/self-hosting": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "4f523f807e9638b7"
+  },
+  "/fr": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "2d8beda0b66ebd06"
+  },
+  "/fr/about": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "4a83b0746a413675"
+  },
+  "/fr/contact": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "90156853af4211e4"
+  },
+  "/fr/self-hosting": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "aa58981a0c94074f"
+  },
+  "/how-it-is-built": {
+    "date": "2026-12-23T09:13:53.000Z",
+    "hash": "617272d0d08bc2a4"
+  },
+  "/imprint": {
+    "date": "2026-12-22T08:41:13.000Z",
+    "hash": "2122586b6c8a46ee"
+  },
+  "/privacy": {
+    "date": "2026-12-22T17:58:44.000Z",
+    "hash": "4f32fb2d5fdc7762"
+  },
+  "/pt-br": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "4779f8f368ffc8ab"
+  },
+  "/pt-br/about": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "8e8dd2ba383d1880"
+  },
+  "/pt-br/contact": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "e6d2b665da507d33"
+  },
+  "/pt-br/self-hosting": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "d75f3e7b619f3db0"
+  },
+  "/roadmap": {
+    "date": "2026-12-22T08:36:22.000Z",
+    "hash": "d1da44f74c9f641b"
+  },
+  "/roadmap#lead": {
+    "date": "2026-12-22T11:45:36.000Z",
+    "hash": "8ed87aa3b846b39c"
+  },
+  "/self-hosting": {
+    "date": "2026-12-23T09:13:53.000Z",
+    "hash": "64a955bb21e0d7d8"
+  },
+  "/zh": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "5f8e92a3e2ce36c2"
+  },
+  "/zh/about": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "8447c9c63a378988"
+  },
+  "/zh/contact": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "96f103d93742c51d"
+  },
+  "/zh/self-hosting": {
+    "date": "2026-12-23T10:19:46.000Z",
+    "hash": "5782b6aa0c5ef8dc"
+  }
+}
