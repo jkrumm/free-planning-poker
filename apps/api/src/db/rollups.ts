@@ -341,6 +341,8 @@ export const firstDayToRoll = (today: string) =>
     return day < today ? day : today
   }).pipe(Effect.orDie)
 
+/** Statements of `readStats` in flight at once. */
+const STATS_READS = 4
 /** Weeks of the `weeks` list, and the days of the heatmap and the week-over-week figures. */
 const WEEKS_SHOWN = 52
 /** Days of the rooms created and activated, today included: eight weeks. */
@@ -433,53 +435,60 @@ export const readStats = (args: { readonly today: string }) =>
       complete.previous.from < spans.previous.from ? complete.previous.from : spans.previous.from
     const query = (statement: SQL) =>
       Effect.map(db.execute(statement), (result) => rowsOf<Record<string, unknown>>(result))
-    const totals = yield* query(sql`
+    // Independent reads, side by side: a cold answer waits for the slowest ones, not for their sum. The bound leaves
+    // connections of the pool to the rooms' writes.
+    const { totals, agreed, userRows, weekly, cards, heat, recent, activation, peaks } =
+      yield* Effect.all(
+        {
+          totals: query(sql`
     SELECT metric, sum(value) AS value FROM fpp.stat_daily
     WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.votes}, ${METRIC.spectatorSeats}, ${METRIC.roomsCreated})
-    GROUP BY metric`)
-    const agreed = yield* query(sql`
+    GROUP BY metric`),
+          agreed: query(sql`
     SELECT metric, dimension, sum(value) AS value FROM fpp.stat_daily
     WHERE metric IN (${METRIC.roundsByVoters}, ${METRIC.roundsBySpread})
-    GROUP BY metric, dimension`)
-    // v1's count of its users and the new devices of the days after the import's last one. Without an import there is no
-    // row and no figure.
-    const [users] = yield* query(sql`
+    GROUP BY metric, dimension`),
+          // v1's count of its users and the new devices of the days after the import's last one. Without an import there is no
+          // row and no figure.
+          userRows: query(sql`
     SELECT v.value + (SELECT coalesce(sum(n.value), 0) FROM fpp.stat_daily n
                       WHERE n.metric = ${METRIC.estimatorsNew} AND n.dimension = '' AND n.day > v.day) AS users
     FROM fpp.stat_daily v WHERE v.metric = ${METRIC.v1Users} AND v.dimension = ''
-    ORDER BY v.day DESC LIMIT 1`)
-    const weekly = yield* query(sql`
+    ORDER BY v.day DESC LIMIT 1`),
+          weekly: query(sql`
     SELECT to_char(date_trunc('week', day::timestamp), 'YYYY-MM-DD') AS week, metric, sum(value) AS value
     FROM fpp.stat_daily
     WHERE (metric = ${METRIC.rounds} AND dimension = ''
            OR metric = ${METRIC.roundsByVoters} AND split_part(dimension, '/', 2) = ${AGREED})
       AND day >= ${firstWeek}::date
-    GROUP BY 1, 2`)
-    const cards = yield* query(sql`
+    GROUP BY 1, 2`),
+          cards: query(sql`
     SELECT split_part(dimension, '/', 1) AS deck, substr(dimension, strpos(dimension, '/') + 1) AS label, sum(value) AS value
-    FROM fpp.stat_daily WHERE metric = ${METRIC.cardVotes} GROUP BY dimension`)
-    const heat = yield* query(sql`
+    FROM fpp.stat_daily WHERE metric = ${METRIC.cardVotes} GROUP BY dimension`),
+          heat: query(sql`
     SELECT extract(isodow FROM day)::int AS weekday, dimension AS hour, sum(value) AS value
     FROM fpp.stat_daily WHERE metric = ${METRIC.roundsByHour} AND day >= ${firstWeek}::date
-    GROUP BY 1, 2`)
-    const recent = yield* query(sql`
+    GROUP BY 1, 2`),
+          recent: query(sql`
     SELECT day::text AS day, metric, value FROM fpp.stat_daily
     WHERE dimension = '' AND metric IN (${METRIC.rounds}, ${METRIC.votes}, ${METRIC.roomsCreated}, ${METRIC.estimatorsNew})
-      AND day >= ${recentFrom}::date AND day <= ${args.today}::date`)
-
-    const activation = yield* query(sql`
+      AND day >= ${recentFrom}::date AND day <= ${args.today}::date`),
+          activation: query(sql`
     SELECT a.day::text AS day, c.value AS created, a.value AS activated
     FROM fpp.stat_daily a
     JOIN fpp.stat_daily c ON c.day = a.day AND c.metric = ${METRIC.roomsCreated} AND c.dimension = ''
     WHERE a.metric = ${METRIC.roomsActivated} AND a.dimension = ''
       AND a.day >= ${addDays(args.today, 1 - ACTIVATION_DAYS_SHOWN)}::date AND a.day <= ${args.today}::date
-    ORDER BY a.day`)
-
-    const peaks = yield* query(sql`
+    ORDER BY a.day`),
+          peaks: query(sql`
     SELECT day::text AS day, value FROM fpp.stat_daily
     WHERE metric = ${METRIC.tablesOpenPeak} AND dimension = ''
       AND day >= ${addDays(args.today, 1 - PEAK_DAYS_SHOWN)}::date AND day <= ${args.today}::date
-    ORDER BY day`)
+    ORDER BY day`),
+        },
+        { concurrency: STATS_READS },
+      )
+    const [users] = userRows
 
     const total = (metric: string) => num(totals.find((row) => row['metric'] === metric)?.['value'])
     const rounds = total(METRIC.rounds)
