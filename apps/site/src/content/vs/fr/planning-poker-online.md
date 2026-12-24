@@ -1,6 +1,6 @@
 ---
-title: "Alternative à Planning Poker Online : comparatif"
-heading: "Planning Poker Online ou Free Planning Poker ?"
+title: Alternative à Planning Poker Online | Free Planning Poker
+heading: Planning Poker Online ou Free Planning Poker ?
 description: "Free Planning Poker et Planning Poker Online : joueurs, tours, compte et cookies, avec des faits datés et liés à leur source."
 published: 2026-11-22
 updated: 2026-12-22

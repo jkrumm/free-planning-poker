@@ -1,6 +1,6 @@
 ---
-title: "Estimation agile à distance : la méthode"
-heading: "Comment mener une estimation agile à distance ?"
+title: Estimation agile à distance
+heading: Comment mener une estimation agile à distance ?
 description: "Préparer les éléments, voter en secret, révéler ensemble, écouter les extrêmes : le poker planning à distance pas à pas."
 published: 2026-12-09
 figure: voting

@@ -1,5 +1,6 @@
 ---
-title: Re-vote
+title: Re-vote in planning poker
+heading: Re-vote
 description: "A re-vote is a second round on the same story after the team has discussed the first reveal."
 published: 2026-11-22
 figure: split

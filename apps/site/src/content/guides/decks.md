@@ -1,6 +1,7 @@
 ---
-title: Which planning poker deck should a team use?
-description: "Fibonacci, modified Fibonacci, T-shirt sizes, powers of two or your own values: what each deck is for, and how the decks in Free Planning Poker relate to each other."
+title: "Planning poker cards: decks and values"
+heading: Which planning poker cards should a team use?
+description: "Fibonacci, modified Fibonacci, T-shirt sizes, powers of two or your own cards: what each planning poker deck is for and how they relate."
 published: 2026-11-22
 figure: result
 updated: 2026-12-22

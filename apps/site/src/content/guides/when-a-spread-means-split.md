@@ -1,6 +1,7 @@
 ---
-title: When does a spread in planning poker mean the story should be split?
-description: "A wide spread is information, not a failure. Three signs that a story should be split instead of voted on again, and what Free Planning Poker shows at the reveal."
+title: When to split a user story
+heading: When should you split a user story?
+description: "A wide spread is information, not a failure. Three signs a user story should be split instead of voted on again, and ways to split it."
 published: 2026-11-22
 figure: split
 updated: 2026-12-22
@@ -38,6 +39,16 @@ Distance counts in deck positions, so this works for [T-shirt sizes](/glossary/t
 
 **The estimate is above your ceiling.** Refinement means breaking backlog items into smaller, more precise ones, and the developers who do the work are responsible for sizing them ([Scrum Guide](https://scrumguides.org/scrum-guide.html)). Set a ceiling and split what is above it. A story that large rarely fits one sprint as one piece.
 
+## Ways to split it
+
+Cut along something a user can see, not along the layers of the code. These patterns come from [Humanizing Work's splitting guide](https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/):
+
+- **Workflow steps.** Deliver a thin slice through the whole flow first, then add the steps in between.
+- **Operations.** A story about "managing" something often holds create, edit and delete.
+- **Business rules or data.** One rule or one kind of data first, the others as their own stories.
+- **Simple and complex.** Build the simplest version, and make each variation its own story.
+- **Spike.** If nobody understands how to build it, time-box an investigation first. The guide calls this the last resort.
+
 ## After the decision
 
 If the story is split, paste the smaller stories into the room as topics, one per line, and estimate them one by one. If it stays whole, decide a value under **Decide**. Do not reach for the average: it looks efficient and hides the disagreement, which is information ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
@@ -51,3 +62,4 @@ Read on 2026-12-22.
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)
 - [Atlassian: Fibonacci story points](https://www.atlassian.com/agile/project-management/fibonacci-story-points)
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
+- [Humanizing Work: Guide to splitting user stories](https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/) (read on 2026-12-24)

@@ -4,7 +4,7 @@ import type { ChromeStrings } from './strings.en.ts'
 import type { LandingWords } from './strings.landing.en.ts'
 
 export const chromeFr: ChromeStrings = {
-  homeTitle: 'Planning poker en ligne gratuit, sans inscription | Free Planning Poker',
+  homeTitle: 'Planning poker en ligne gratuit | Free Planning Poker',
   navLabel: 'Navigation principale',
   footerLabel: 'Pied de page',
   draftLine: 'Brouillon : cette page n’est pas encore publiée.',

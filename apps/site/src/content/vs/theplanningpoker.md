@@ -1,5 +1,6 @@
 ---
-title: "Free Planning Poker vs The Planning Poker"
+title: "The Planning Poker alternative: Free Planning Poker"
+heading: Free Planning Poker vs The Planning Poker
 description: "The Planning Poker is free with no account for 30 people and awards titles after a session. Free Planning Poker is open source and sets no cookie. Dated facts."
 published: 2026-12-11
 updated: 2026-12-22

@@ -1,5 +1,6 @@
 ---
-title: Consensus
+title: Consensus in planning poker
+heading: Consensus
 description: "In planning poker, consensus means enough agreement to use the estimate, not that every card matches."
 published: 2026-11-22
 figure: agreement

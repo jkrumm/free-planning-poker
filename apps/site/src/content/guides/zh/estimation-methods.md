@@ -73,6 +73,15 @@ Magic Estimation 是大家同时把故事摆到刻度上。Boris Gloger 在 Lowe
 
 当项目在批准前需要任务分解和区间、且不该让有影响力的人左右数字时，它比计划扑克更合适。你会得到任务清单、假设和小时区间：平均值是计划情形，最小值是最好情形，最大值是最坏情形。它适用于至多几十个任务。代价是多次会议和准备工作。
 
+## 其他常见方法
+
+以下内容依据 [Parabol 的清单](https://www.parabol.co/blog/agile-estimation-techniques/)。
+
+- **三点估算。** 分别给出乐观值（O）、最可能值（M）和悲观值（P）。三角平均为 (O + M + P) / 3，Beta 平均为 (O + 4M + P) / 6。
+- **点投票。** 大家在故事上贴圆点，工作量越大点越多。全部投完再公开，否则先出现的点会带偏其他人。
+- **分桶法。** 把庞大的待办列表按相近大小分到不同的桶里。
+- **#NoEstimates。** 不估大小，用已完成的工作做预测：[为什么还要估算？](/blog/why-still-estimate)
+
 ## 什么时候用计划扑克
 
 计划扑克是每人暗中选一张牌，一起亮牌，团队只讨论分歧。[James Grenning 在 2002 年写下了它](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf)：大多数故事约一分钟就估完，Grenning 也提醒，没有讨论，估算可能失去意义。
@@ -88,6 +97,7 @@ Magic Estimation 是大家同时把故事摆到刻度上。Boris Gloger 在 Lowe
 - [Mountain Goat Software: Estimating with Tee Shirt Sizes](https://www.mountaingoatsoftware.com/agile/estimating-with-tee-shirt-sizes)
 - [TeamRetro: T-shirt sizing](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)
 - [borisgloger: Dynamic Magic Estimation (德语)](https://www.borisgloger.com/blog/dynamic-magic-estimation-funktionalitaet-schaetzen-3-0)
+- [Parabol: 12 agile estimation techniques](https://www.parabol.co/blog/agile-estimation-techniques/) (阅读日期：2026-12-24)
 - [David Campey: Magic Estimation](https://campey.blogspot.com/2010/09/magic-estimation.html)
 - [Karl Wiegers: Wideband Delphi Team Estimation, Part 1](https://www.projecttimes.com/articles/stop-promising-miracles-wideband-delphi-team-estimation-part-1/)
 - [Karl Wiegers: Wideband Delphi Team Estimation, Part 2](https://www.projecttimes.com/articles/stop-promising-miracles-wideband-delphi-team-estimation-part-2/)

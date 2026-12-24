@@ -1,5 +1,6 @@
 ---
-title: T-shirt sizing
+title: T-shirt sizing in agile estimation
+heading: T-shirt sizing
 description: "T-shirt sizing is relative estimation with sizes from XS to XL instead of numbers: fast for a rough first pass, too coarse to commit a sprint to."
 published: 2026-11-22
 figure: result

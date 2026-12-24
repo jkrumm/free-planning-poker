@@ -1,6 +1,7 @@
 ---
-title: How do you run a remote estimation session?
-description: "Send the stories ahead, vote in private, reveal at once, hear the highest and lowest first and park what is unclear. A remote planning poker session, step by step."
+title: "Remote planning poker: step by step"
+heading: How do you run remote planning poker?
+description: "Remote planning poker step by step: send the stories ahead, vote in private, reveal at once, hear highest and lowest first, park what is unclear."
 published: 2026-12-09
 figure: voting
 updated: 2026-12-22

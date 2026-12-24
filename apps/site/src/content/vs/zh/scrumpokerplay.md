@@ -1,5 +1,6 @@
 ---
-title: 'Scrum Poker Online（scrumpokerplay.com）替代工具对比'
+title: scrumpokerplay.com 替代工具对比 | Free Planning Poker
+heading: Scrum Poker Online（scrumpokerplay.com）替代工具对比
 description: 'Scrum Poker Online（scrumpokerplay.com）的限制与价格，对照 Free Planning Poker 的做法，每条事实附日期和链接。'
 published: 2026-12-11
 updated: 2026-12-22

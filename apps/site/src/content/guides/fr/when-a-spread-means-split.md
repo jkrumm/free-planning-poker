@@ -38,6 +38,16 @@ La distance se compte en positions dans le jeu, cela vaut donc aussi pour les [t
 
 **L’estimation dépasse votre plafond.** L’affinage découpe les éléments du backlog en éléments plus petits et plus précis, et les développeurs qui font le travail sont responsables de leur dimensionnement ([Scrum Guide](https://scrumguides.org/scrum-guide.html)). Fixez un plafond et découpez ce qui le dépasse. Une story aussi grosse tient rarement d’un seul bloc dans un sprint.
 
+## Comment la découper
+
+Coupez selon ce que l’utilisateur peut voir, pas selon les couches du code. Ces modèles viennent du [guide de Humanizing Work](https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/) :
+
+- **Étapes du parcours.** Livrez d’abord une tranche fine de tout le parcours, puis les étapes intermédiaires.
+- **Opérations.** Une story qui parle de « gérer » cache souvent créer, modifier et supprimer.
+- **Règles ou données.** Une règle ou un type de données d’abord, les autres en stories séparées.
+- **Simple et complexe.** Construisez la version la plus simple et faites de chaque variante une story.
+- **Spike.** Si personne ne sait comment la construire, explorez d’abord en temps limité. Le guide y voit le dernier recours.
+
 ## Après la décision
 
 Si la story est découpée, collez les stories plus petites dans la salle comme sujets, une par ligne, et estimez-les une à une. Si elle reste entière, fixez une valeur sous **Décider**. Ne vous rabattez pas sur la moyenne : elle paraît efficace mais cache le désaccord, qui est une information ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
@@ -51,3 +61,4 @@ Sources consultées le 2026-12-22.
 - [Mountain Goat Software : Planning Poker](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)
 - [Atlassian : story points en suite de Fibonacci](https://www.atlassian.com/agile/project-management/fibonacci-story-points)
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
+- [Humanizing Work: Guide to splitting user stories](https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/) (consulté le 24 décembre 2026)

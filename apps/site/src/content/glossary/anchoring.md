@@ -1,5 +1,6 @@
 ---
-title: Anchoring
+title: Anchoring bias in estimation
+heading: Anchoring
 description: "Anchoring is the bias in which the first number a group hears pulls later estimates toward it; planning poker hides the cards to avoid it."
 published: 2026-11-22
 figure: voting

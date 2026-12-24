@@ -1,6 +1,6 @@
 ---
-title: "Alternative à Parabol Sprint Poker : comparatif"
-heading: "Parabol Sprint Poker ou Free Planning Poker ?"
+title: Alternative à Parabol Sprint Poker | Free Planning Poker
+heading: Parabol Sprint Poker ou Free Planning Poker ?
 description: "Free Planning Poker et Parabol Sprint Poker : joueurs, tours, compte et cookies, avec des faits datés et liés à leur source."
 published: 2026-11-22
 updated: 2026-12-22

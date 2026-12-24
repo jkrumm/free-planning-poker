@@ -6,14 +6,14 @@ import { listFiles, outputRoot, readText } from './output.ts'
 const origin = 'https://free-planning-poker.com'
 const contentDir = join(import.meta.dir, '..', 'src', 'content', 'glossary')
 
-// The entries of the real glossary: id, title and whether it is still a draft.
+// The entries of the real glossary: id, term (the heading, else the title) and whether it is still a draft.
 const entries = readdirSync(contentDir)
   .filter((file) => file.endsWith('.md'))
   .map((file) => {
     const text = readFileSync(join(contentDir, file), 'utf8')
     return {
       id: file.replace(/\.md$/, ''),
-      title: /^title: (.*)$/m.exec(text)?.[1] ?? '',
+      title: (/^heading: (.*)$/m.exec(text) ?? /^title: (.*)$/m.exec(text))?.[1] ?? '',
       draft: /^draft: true$/m.test(text),
     }
   })

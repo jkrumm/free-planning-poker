@@ -302,7 +302,8 @@ describe('the cluster guides', () => {
       expect(html.match(marked)?.length).toBe(1)
       const beside = html.replace(marked, '')
       expect(beside).not.toContain(`href="/guides/${id}"`)
-      const title = /^title: (.*)$/m.exec(source)?.[1] ?? ''
+      // The h1 asks the question: `title` is the search words (docs/v9/evidence/search-words/en.md).
+      const title = (/^heading: (.*)$/m.exec(source) ?? /^title: (.*)$/m.exec(source))?.[1] ?? ''
       // A comparison is the question as a reader types it, without the mark.
       expect(title.endsWith('?') || title.includes(' vs ')).toBe(true)
       const firstParagraph =

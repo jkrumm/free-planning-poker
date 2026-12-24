@@ -1,5 +1,6 @@
 ---
-title: Velocity
+title: "Sprint velocity: meaning and formula"
+heading: Velocity
 description: "Velocity is the amount of work a team completes in a sprint, usually counted in story points; it forecasts, it does not grade."
 published: 2026-11-22
 figure: result

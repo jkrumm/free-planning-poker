@@ -1,6 +1,6 @@
 ---
-title: "Alternative zu Scrum Poker Online (scrumpokerplay.com): Free Planning Poker"
-heading: "Scrum Poker Online (scrumpokerplay.com) und Free Planning Poker im Vergleich"
+title: "scrumpokerplay.com-Alternative: Free Planning Poker"
+heading: Scrum Poker Online (scrumpokerplay.com) und Free Planning Poker im Vergleich
 description: "Grenzen, Konto und Cookies von Scrum Poker Online (scrumpokerplay.com), mit Quelle und Lesedatum."
 published: 2026-12-11
 updated: 2026-12-22

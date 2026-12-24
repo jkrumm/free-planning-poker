@@ -1,7 +1,7 @@
 ---
-title: "Écart entre les estimations : que dit-il ?"
+title: Écart entre les estimations
 term: "Écart"
-heading: "L’écart au planning poker"
+heading: L’écart au planning poker
 description: "L’écart est la distance entre la carte la plus basse et la plus haute d’un tour, et le résultat le plus utile du planning poker."
 published: 2026-11-22
 figure: split

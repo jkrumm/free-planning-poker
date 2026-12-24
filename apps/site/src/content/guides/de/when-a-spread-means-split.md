@@ -39,6 +39,16 @@ Der Abstand wird in Positionen des Kartensets gemessen, das gilt also auch für 
 
 **Die Schätzung liegt über eurer Obergrenze.** Refinement heißt, Backlog-Einträge in kleinere, genauere zu zerlegen, und die Größe schätzen die Entwickler, die die Arbeit machen ([Scrum Guide](https://scrumguides.org/scrum-guide.html)). Legt eine Obergrenze fest und teilt, was darüber liegt. So eine große Story passt selten in einem Stück in einen Sprint.
 
+## So teilt ihr sie
+
+Schneidet entlang von etwas, das Nutzer sehen, nicht entlang der Code-Schichten. Die Muster stammen aus dem [Splitting-Guide von Humanizing Work](https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/):
+
+- **Arbeitsschritte.** Zuerst ein dünner Durchstich durch den ganzen Ablauf, danach die Schritte dazwischen.
+- **Operationen.** In einer Story über das „Verwalten“ stecken oft Anlegen, Ändern und Löschen.
+- **Regeln oder Daten.** Zuerst eine Regel oder eine Datenart, die übrigen als eigene Storys.
+- **Einfach und komplex.** Baut die einfachste Version und macht jede Variante zu einer eigenen Story.
+- **Spike.** Weiß niemand, wie man es baut, untersucht es zuerst mit festem Zeitlimit. Der Guide nennt das den letzten Ausweg.
+
 ## Nach der Entscheidung
 
 Wird die Story geteilt, fügt die kleineren Storys als Themen in den Raum ein, eine pro Zeile, und schätzt sie einzeln. Bleibt sie ganz, legt unter **Entscheiden** einen Wert fest. Greift nicht zum Durchschnitt: Er wirkt effizient und verdeckt die Uneinigkeit, und die ist eine Information ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
@@ -52,3 +62,4 @@ Gelesen am 2026-12-22.
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)
 - [Atlassian: Fibonacci story points](https://www.atlassian.com/agile/project-management/fibonacci-story-points)
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
+- [Humanizing Work: Guide to splitting user stories](https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/) (gelesen am 24.12.2026)

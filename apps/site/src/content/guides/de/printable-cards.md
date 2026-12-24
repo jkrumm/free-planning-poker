@@ -1,6 +1,6 @@
 ---
-title: "Planning-Poker-Karten zum Ausdrucken: welche PDF passt?"
-heading: "Planning-Poker-Karten zum Ausdrucken"
+title: Planning-Poker-Karten zum Ausdrucken
+heading: Planning-Poker-Karten zum Ausdrucken
 description: "Kostenlose PDF-Vorlagen mit Fibonacci- oder T-Shirt-Karten für A4 und US Letter, mit ?-Karte, Kaffeekarte und Schnittlinien."
 published: 2026-12-23
 figure: result
