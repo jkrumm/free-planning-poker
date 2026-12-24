@@ -48,6 +48,7 @@ const related = docs ? undefined : await relatedPosts({ section, id: entry.id },
     <slot name="before" slot="before" />
     <slot />
     <Questions questions={withDocumentationLanguages(data.questions, target)} />
-    <slot name="after" />
+    {/* Passed on only where the page has one: an empty footer would still draw its rule. */}
+    {Astro.slots.has('footer') ? <slot name="footer" slot="footer" /> : <Fragment slot="none" />}
   </ArticleFrame>
 </Base>

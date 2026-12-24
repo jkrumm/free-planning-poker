@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
+import { SitePager } from 'basalt-ui/static'
 import DocPictures from '../../components/docs/doc-pictures.astro'
 import DocsIndex from '../../components/docs/index-page.astro'
 import Post from '../../layouts/post.astro'
@@ -29,24 +30,18 @@ const href = (slug: string) => localePath(locale, `/docs/${slug}`)
       <DocPictures>
         <rendered.Content />
       </DocPictures>
-      <nav
-        slot="after"
-        aria-label={words.neighboursLabel}
-        class="flex flex-wrap justify-between gap-4 border-t border-border pt-4"
-        data-pagefind-ignore
-      >
-        {around?.previous && (
-          <span>
-            {words.previous}: <a href={href(around.previous.slug)}>{around.previous.data.title}</a>
-          </span>
-        )}
-        <a href={localePath(locale, '/docs')}>{words.all}</a>
-        {around?.next && (
-          <span>
-            {words.next}: <a href={href(around.next.slug)}>{around.next.data.title}</a>
-          </span>
-        )}
-      </nav>
+      <div slot="footer" class="flex flex-col items-start gap-4" data-pagefind-ignore>
+        <div class="self-stretch">
+          <SitePager
+            label={words.neighboursLabel}
+            prevLabel={words.previous}
+            nextLabel={words.next}
+            prev={around?.previous && { href: href(around.previous.slug), label: around.previous.data.title }}
+            next={around?.next && { href: href(around.next.slug), label: around.next.data.title }}
+          />
+        </div>
+        <a class="focus-ring link" href={localePath(locale, '/docs')}>{words.all}</a>
+      </div>
     </Post>
   ) : (
     <DocsIndex entries={entries} words={docsIndexWords(locale)} locale={locale} />
