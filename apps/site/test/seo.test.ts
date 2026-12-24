@@ -107,14 +107,14 @@ describe('title and description', () => {
   })
 
   test('a title too short or too long fails', () => {
-    expect(titleProblems(page({ title: 'Short' }))).toEqual(['title is 5 units, not 10 to 90'])
-    expect(titleProblems(page({ title: 'x'.repeat(91) }))).toHaveLength(1)
-    expect(titleProblems(page({ title: '扑'.repeat(46) }))).toHaveLength(1)
+    expect(titleProblems(page({ title: 'Short' }))).toEqual(['title is 5 units, not 10 to 60'])
+    expect(titleProblems(page({ title: 'x'.repeat(61) }))).toHaveLength(1)
+    expect(titleProblems(page({ title: '扑'.repeat(31) }))).toHaveLength(1)
   })
 
   test('a description too short or too long fails', () => {
     expect(descriptionProblems(page({ description: 'x'.repeat(39) }))).toHaveLength(1)
-    expect(descriptionProblems(page({ description: 'x'.repeat(183) }))).toHaveLength(1)
+    expect(descriptionProblems(page({ description: 'x'.repeat(161) }))).toHaveLength(1)
   })
 
   test('a social title or description that differs fails', () => {
