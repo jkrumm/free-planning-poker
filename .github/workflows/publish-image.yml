@@ -109,4 +109,4 @@ jobs:
           # The runtime stage runs `apk upgrade`: a cached layer would keep the packages of the day it was first built.
           no-cache-filters: runtime
           cache-from: type=gha,scope=fpp-api
-          cache-to: type=gha,scope=fpp-api,mode=max
+          cache-to: type=gha,scope=fpp-api,mode=max,ignore-error=true

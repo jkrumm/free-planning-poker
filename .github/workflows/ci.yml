@@ -218,7 +218,7 @@ jobs:
           build-args: OTEL_SERVICE_VERSION=${{ github.sha }}
           tags: fpp-api:local
           cache-from: type=gha,scope=fpp-api
-          cache-to: type=gha,scope=fpp-api,mode=max
+          cache-to: type=gha,scope=fpp-api,mode=max,ignore-error=true
           outputs: type=docker,dest=${{ runner.temp }}/fpp-api.tar
       - run: docker load --input "${{ runner.temp }}/fpp-api.tar"
       - run: make v9-image-perms
