@@ -6,6 +6,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { landingMessages } from '../components/landing/catalogue.ts'
 import { ours } from '../data/compare-ours.ts'
 import { LANDING_LANGUAGES } from '../data/landing-languages.ts'
 import { landingStrings } from '../strings.landing.ts'
@@ -19,8 +20,13 @@ const files = (...paths: string[]) => paths.map((path) => readFileSync(at(path),
 
 export async function pageSources(): Promise<Record<string, string>> {
   const sources: Record<string, string> = {}
-  for (const { locale } of LANDING_LANGUAGES) {
-    sources[localePath(locale, '/')] = JSON.stringify([landingStrings[locale].landing, ours])
+  for (const { locale, catalogue } of LANDING_LANGUAGES) {
+    // The demo table draws these messages of the room's catalogue. The component holds no words.
+    sources[localePath(locale, '/')] = JSON.stringify([
+      landingStrings[locale].landing,
+      landingMessages(catalogue).app,
+      ours,
+    ])
     if (locale !== 'en' && !existsSync(at(`../strings.pages.${locale}.ts`))) continue
     // pageWords finds a translation by import.meta.glob, which only the Astro build has.
     const words =
