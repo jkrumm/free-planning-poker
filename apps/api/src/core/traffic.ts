@@ -3,14 +3,14 @@
  * Umami's daily figures share these groups, so the two series add up. Pure.
  */
 
-export const SOURCE_GROUPS = ['search', 'ads', 'chat', 'sites', 'direct'] as const
+const SOURCE_GROUPS = ['search', 'ads', 'chat', 'sites', 'direct'] as const
 export type SourceGroup = (typeof SOURCE_GROUPS)[number]
 
 export type DeviceClass = 'desktop' | 'mobile' | 'tablet' | 'other'
 
 /** The bucket a ranked list folds its small entries into, and the least count an entry of its own needs. */
 export const OTHER = 'other'
-export const LIST_MINIMUM = 10
+const LIST_MINIMUM = 10
 
 export const UNKNOWN_COUNTRY = 'unknown'
 

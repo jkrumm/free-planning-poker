@@ -7,9 +7,9 @@ const root = join(import.meta.dir, '..', '..', '..', '..')
 const read = (file: string) => readFileSync(join(root, file), 'utf8')
 const facts = Object.entries(privacyFacts) as [string, PrivacyFact][]
 
-/** The right-hand side of `export const NAME = ...`, without a trailing comment. */
+/** The right-hand side of `const NAME = ...` (exported or not), without a trailing comment. */
 function constantOf(source: string, name: string): string | undefined {
-  return new RegExp(`^export const ${name} = (.+)$`, 'm')
+  return new RegExp(`^(?:export )?const ${name} = (.+)$`, 'm')
     .exec(source)?.[1]
     ?.replace(/\s*\/\/.*$/, '')
     .trim()

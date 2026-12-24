@@ -5,7 +5,7 @@ import type { SQL } from 'drizzle-orm'
 import { Effect, ManagedRuntime } from 'effect'
 import { Db, databaseLayer, migrateOnStart } from '../src/db/client.ts'
 
-export const MIGRATIONS = new URL('../drizzle', import.meta.url).pathname
+const MIGRATIONS = new URL('../drizzle', import.meta.url).pathname
 
 /** A pool of the API's own layer on a database, for a test's queries and its calls of the repositories. */
 export type DbClient = {

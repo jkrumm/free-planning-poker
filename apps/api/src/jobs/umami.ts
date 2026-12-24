@@ -141,7 +141,7 @@ const readDay = (umami: Umami, day: string) =>
 export type UmamiDeps = { readonly now: () => Date; readonly umami: Umami }
 
 /** One run: the missing days, oldest first. */
-export const umamiTick = (deps: UmamiDeps) =>
+const umamiTick = (deps: UmamiDeps) =>
   Effect.gen(function* () {
     const today = utcDay(deps.now())
     const last = yield* retryWhileDown(guarded(lastUmamiDay))
