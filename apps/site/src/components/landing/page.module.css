@@ -490,30 +490,17 @@
 }
 
 /* The pause control: small, under the bento, at its end (v18: never prominent). */
+/* basalt's pause control, in the lower corner of the tiles. Without a script it does nothing, so it does not show. */
+.tiles {
+  position: relative;
+}
+
 .motion {
-  display: flex;
-  min-block-size: calc(var(--basalt-space) * 6);
-  margin: calc(var(--basalt-space) * 4) 0 0 auto;
-  padding-inline: calc(var(--basalt-space) * 2);
-  border: 0;
-  border-radius: var(--basalt-radius-ctrl);
-  background: none;
-  font-size: var(--basalt-text-xs);
-  line-height: var(--basalt-text-xs-lh);
-  color: var(--basalt-ink-muted);
-  align-items: center;
-  cursor: pointer;
+  position: absolute;
+  inset-block-end: var(--basalt-space);
+  inset-inline-end: var(--basalt-space);
 
-  &:hover {
-    background: var(--basalt-hover);
-    color: var(--basalt-ink);
-  }
-
-  &[hidden] {
-    display: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
+  @media (scripting: none) {
     display: none;
   }
 }

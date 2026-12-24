@@ -166,13 +166,11 @@ describe.each(realOutputs)('the landing page, build %s', (output) => {
     expect(textOf(html)).toContain(landing.join.label)
   })
 
-  test('one quiet pause control, pressed off, labelled in every built language', async () => {
+  test("one pause control, basalt's, named in every built language", async () => {
     const html = await readText(outputRoot(output), 'index.html')
-    const controls = html.match(/<button[^>]*data-motion-toggle[^>]*>/g) ?? []
-    expect(controls).toHaveLength(1)
-    expect(controls[0]).toContain('aria-pressed="false"')
-    expect(controls[0]).toContain(' hidden')
+    expect(html.match(/<button[^>]*data-basalt-motion[^>]*>/g)).toHaveLength(1)
     expect(html).toContain(landing.motion.pause)
+    expect(html).toContain(landing.motion.play)
     for (const { locale } of LANDING_LANGUAGES) {
       if (locale === 'en' || !existsSync(join(outputRoot(output), `${locale}.html`))) continue
       const page = await readText(outputRoot(output), `${locale}.html`)

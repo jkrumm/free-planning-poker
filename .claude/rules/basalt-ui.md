@@ -48,7 +48,7 @@ Compose the shipped surface; each bullet names the lint id or type that holds it
 not guarded:
 
 - Icons draw at 16 px (`size-icon`) with the 1.5 px stroke of the shipped glyphs: `<LucideProvider size={16} strokeWidth={1.5} absoluteStrokeWidth>` once at each React root, which the `init` root templates mount; keep it when you edit the root.
-- Run `basalt-ui docs <Name>` before guessing an import or a prop (`basalt-ui parts --json` lists every part). Where no part fits, climb the ladder (`basalt-design`, `references/ladder.md`): a shipped part, a typed seam, a frame built from the card parts, then a report that names what you built in its place. A recipe in `docs/recipes/` often covers the step; never a local copy of a part.
+- Run `basalt-ui docs <Name>` before guessing an import or a prop (`basalt-ui parts --json` lists every part); a type a signature names is asked with `basalt-ui docs <Type>`, never read in `dist`. Where no part fits, climb the ladder (`basalt-design`, `references/ladder.md`): a shipped part, a typed seam, a frame built from the card parts, then a report that names what you built in its place. A recipe in `docs/recipes/` often covers the step; never a local copy of a part.
 - Never `shadcn add` a primitive basalt ships; to change one, eject it with `basalt-ui eject <name> --reason`.
 - Run `bun run check` before reporting done; the editor hook is a floor, not the gate.
 - A field names its `autoComplete` token and a numeric one its `inputMode`; its schema uses `validators.onDynamic` to validate on blur, on submit and on every change after a submit.

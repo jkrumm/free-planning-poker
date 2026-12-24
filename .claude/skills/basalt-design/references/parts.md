@@ -110,6 +110,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `MiniBars` (`basalt-ui/charts`): a card, a table row or a strip shows a state or a count per item: runs, hosts, days
 - `RangeNavigator` (`basalt-ui/charts`): a series spans far more time than one plot can show (years of daily data) and the reader picks the window
 - `Sankey` (`basalt-ui/charts`): a total flows through stages into many groups and the sizes of the flows, not their order, are the answer
+- `Scatter` (`basalt-ui/charts`): two measures of the same things are compared, and which thing is which matters
 - `Sparkline` (`basalt-ui/charts`): a card, a table row or a strip shows the trend of one metric in a small box
 - `Treemap` (`basalt-ui/charts`): parts of one whole are many (a few dozen) and their sizes, not their order, are the answer
 - `Waffle` (`basalt-ui/charts`): a few parts of one total should be countable, such as who holds what of a hundred
@@ -172,7 +173,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/context-menu` (`ContextMenu`): a row, card or item already has a "..." menu and a right click should open the same actions
 - `basalt-ui/ui/control-group` (`ButtonGroup`, `ControlGroup`, `InputAddon`, `InputGroup`): controls that together make one request: a field and the select that scopes it, a search and its submit
 - `basalt-ui/ui/copy-button` (`CopyButton`): a value the user copies elsewhere: an API key, an id, a URL, a command
-- `basalt-ui/ui/date-picker` (`DatePicker`, `DateRangePicker`): the user picks one calendar day (a due date, a birthday, a report day)
+- `basalt-ui/ui/date-picker` (`DatePicker`, `DateRangePicker`, `DateTimePicker`): the user picks one calendar day (a due date, a birthday, a report day)
 - `basalt-ui/ui/dialog` (`AlertDialog`, `Dialog`): a modal decision or a short form interrupts the page; a destructive confirm is `AlertDialog` (modal decision: `Dialog`, edit beside the page: `Sheet`, name an icon: `Tooltip`, anywhere else: `Popover`)
 - `basalt-ui/ui/document-list` (`RecentList`, `RevisionList`): the reader wants to get back to the documents they opened last (a notes reader, a drawing app, a dashboard of saved views); or the reader browses the saved revisions of one document and restores one
 - `basalt-ui/ui/document-tabs` (`DocumentTabs`): the reader keeps several documents open at once (a notes reader, a drawing app, a dashboard of saved views) and switches, closes, pins and orders them

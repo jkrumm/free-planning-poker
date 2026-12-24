@@ -14,7 +14,7 @@ An agent's default is the block list in order: header, hero, three cards, questi
 4. Each arm names the shelf reference the owner picked for its place on the axis: composition, scale and contrast, never words, marks or product pictures, shown beside it in the pick view. A page of his own named as the look is ported value by value; a lint rule refusing a value is waived there (`upstream:<id>`) and reported as a defect.
 5. Each arm carries one identity from the hero to the close: a mark, a signature object or texture and one motion, named before the first section is built and visible in every section and the footer. An arm whose sections could swap with another site's has no identity.
 6. List every claim on the page beside the line it comes from: a file, a count, a release note. A claim with no source blocks the round. Never invent proof: a logo wall, a testimonial, a rating or a user count nobody can check.
-7. Run the computed floors that exist today: `basalt-ui shot --film`, `basalt-ui shot detect`, the budgets and reduced motion. Word counts are findings to report, not gates. Seed believable, varied data and show the real product working in the first screen (a live part in an island, or a capture in both schemes).
+7. Run the computed floors: `basalt-ui shot --film`, `basalt-ui shot detect`, the budgets and reduced motion. It names `cut-text`, `empty-tile` and `lone-tile`; repeat it deployed (`--base`) before a tour. Word counts never gate. Seed believable, varied data and show the product working in the first screen (live, or captured in both schemes).
 8. Before a tour, each arm's builder opens the crop of every section at 1440 and 390 in light and dark and fixes what it would not show the owner: a section with default type, a bare card row or a missing state is unfinished.
 9. Report arms, claims and floors, then stop. A tour's link is the dev address, where the marks toolbar loads, beside the deployed one, with one line: mark the page and press Send. The owner's verdict passes a page; this skill never scores one or puts one live.
 
@@ -24,6 +24,6 @@ The identity sheets (a mark, one display face, a signature object or texture, a 
 
 ## Never
 
-- A competitor's screenshot or copied code in the repository; competitor shots stay in the gitignored shot folder.
+- A competitor's screenshot or code in the repository; their shots stay in the gitignored shot folder.
 - A part rebuilt in the page when it is missing or refuses a legitimate shape: report it as a defect of basalt-ui.
 - Outside code that is not free MIT (paid, or barred from redistribution in a library), in a page or the library: read the LICENSE, not the badge. Port MIT code onto the tokens and `src/ui`, keep its copyright line and permission notice atop the file, name the source file in the commit.

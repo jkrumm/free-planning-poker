@@ -10,14 +10,14 @@
  * the islands' tables speak the room's catalogue (catalogue.ts).
  *
  * Loading order: HTML and CSS at first paint, with one module script, the ways in (ways.client.ts: join field, this
- * device's rooms, landing_cta, the pause control), plus scripts/room-language.ts on a translated page. The demo loads when the page is idle (client:idle) so that it can run
+ * device's rooms, landing_cta), plus scripts/room-language.ts on a translated page. The demo loads when the page is idle (client:idle) so that it can run
  * by itself until the visitor reaches for it; the phone's game and the result card load on the first pointer, focus or
  * touch (client:interaction). The tiles' light follows the pointer through basalt's site script (data-basalt-follow);
  * the totals count up in CSS.
  */
 import { buttonVariants } from 'basalt-ui/ui/button'
 import { inputVariants } from 'basalt-ui/ui/input'
-import { SiteBand, SitePhoneFrame } from 'basalt-ui/static'
+import { SiteBand, SiteMotionToggle, SitePhoneFrame } from 'basalt-ui/static'
 import { Swatch } from 'basalt-ui/ui/status'
 import { createFormat } from 'basalt-ui'
 import { THEMED_DECK_IDS, THEMED_DECKS } from '@fpp/room-core/themed-decks'
@@ -202,60 +202,62 @@ const ROUND = ['3', '5', '8', '?', '21'] as const
       <header class={p.head}>
         <h2 id="features-title">{f.title}</h2>
       </header>
-      <div class={p.bento} data-basalt-follow>
-        <article class="border-light" data-tile="result">
-          <div class={p.picture} data-shot="result">
-            <Shot client:interaction frames={frames.result} size="card" part="card" {...shot} />
-          </div>
-          <h3>{f.result.title}</h3>
-          <p>{f.result.text}</p>
-        </article>
-        <article class="border-light" data-tile="link">
-          <p class={p.address} dir="ltr"><span>{f.link.host}</span><span>{f.link.path}<b>{f.link.room}</b></span></p>
-          <h3>{f.link.title}</h3>
-          <p>{f.link.text}</p>
-        </article>
-        <article class="border-light" data-tile="decks">
-          <ul>
-            {SAMPLE_DECKS.map((cards, row) => (
-              <li><span>{f.decks.names[row]}</span>{cards.map((card) => (<b>{card}</b>))}</li>
-            ))}
-          </ul>
-          <h3>{f.decks.title}</h3>
-          <p>{f.decks.text}</p>
-        </article>
-        <article class="border-light" data-tile="topics">
-          <ol>{f.topics.items.map((item) => (<li>{item}</li>))}</ol>
-          <h3>{f.topics.title}</h3>
-          <p>{f.topics.text}</p>
-        </article>
-        <article class="border-light" data-tile="reactions">
-          <ul aria-hidden="true">{REACTIONS.map((emoji) => (<li>{emoji}</li>))}</ul>
-          <h3>{f.reactions.title}</h3>
-          <p>{f.reactions.text}</p>
-        </article>
-        <article class="border-light" data-tile="lock">
-          <p class={p.lock}><span>{f.lock.label}</span><code>{f.lock.sample}</code></p>
-          <h3>{f.lock.title}</h3>
-          <p>{f.lock.text}</p>
-        </article>
-        <article class="border-light" data-tile="spectators">
-          <div class={p.seats} aria-hidden="true"><i></i><i></i><i></i><Icon name="eye" /></div>
-          <h3>{f.spectators.title}</h3>
-          <p>{f.spectators.text}</p>
-        </article>
-        <article class="border-light" data-tile="timer">
-          <div class={p.timer} aria-hidden="true"><span>{f.timer.time}</span></div>
-          <h3>{f.timer.title}</h3>
-          <p>{f.timer.text}</p>
-        </article>
-        <article class="border-light" data-tile="languages">
-          <ul>{LANDING_LANGUAGES.map((other) => (<li lang={other.tag}>{other.name}</li>))}</ul>
-          <h3>{f.languages.title}</h3>
-          <p>{f.languages.text}</p>
-        </article>
+      <div class={p.tiles}>
+        <div class={p.bento} data-basalt-follow>
+          <article class="border-light" data-tile="result">
+            <div class={p.picture} data-shot="result">
+              <Shot client:interaction frames={frames.result} size="card" part="card" {...shot} />
+            </div>
+            <h3>{f.result.title}</h3>
+            <p>{f.result.text}</p>
+          </article>
+          <article class="border-light" data-tile="link">
+            <p class={p.address} dir="ltr"><span>{f.link.host}</span><span>{f.link.path}<b>{f.link.room}</b></span></p>
+            <h3>{f.link.title}</h3>
+            <p>{f.link.text}</p>
+          </article>
+          <article class="border-light" data-tile="decks">
+            <ul>
+              {SAMPLE_DECKS.map((cards, row) => (
+                <li><span>{f.decks.names[row]}</span>{cards.map((card) => (<b>{card}</b>))}</li>
+              ))}
+            </ul>
+            <h3>{f.decks.title}</h3>
+            <p>{f.decks.text}</p>
+          </article>
+          <article class="border-light" data-tile="topics">
+            <ol>{f.topics.items.map((item) => (<li>{item}</li>))}</ol>
+            <h3>{f.topics.title}</h3>
+            <p>{f.topics.text}</p>
+          </article>
+          <article class="border-light" data-tile="reactions">
+            <ul aria-hidden="true">{REACTIONS.map((emoji) => (<li>{emoji}</li>))}</ul>
+            <h3>{f.reactions.title}</h3>
+            <p>{f.reactions.text}</p>
+          </article>
+          <article class="border-light" data-tile="lock">
+            <p class={p.lock}><span>{f.lock.label}</span><code>{f.lock.sample}</code></p>
+            <h3>{f.lock.title}</h3>
+            <p>{f.lock.text}</p>
+          </article>
+          <article class="border-light" data-tile="spectators">
+            <div class={p.seats} aria-hidden="true"><i></i><i></i><i></i><Icon name="eye" /></div>
+            <h3>{f.spectators.title}</h3>
+            <p>{f.spectators.text}</p>
+          </article>
+          <article class="border-light" data-tile="timer">
+            <div class={p.timer} aria-hidden="true"><span>{f.timer.time}</span></div>
+            <h3>{f.timer.title}</h3>
+            <p>{f.timer.text}</p>
+          </article>
+          <article class="border-light" data-tile="languages">
+            <ul>{LANDING_LANGUAGES.map((other) => (<li lang={other.tag}>{other.name}</li>))}</ul>
+            <h3>{f.languages.title}</h3>
+            <p>{f.languages.text}</p>
+          </article>
+        </div>
+        <SiteMotionToggle pause={words.motion.pause} play={words.motion.play} className={p.motion} />
       </div>
-      <button type="button" class={`${p.motion} focus-ring`} aria-pressed="false" data-motion-toggle data-play={words.motion.play} hidden>{words.motion.pause}</button>
     </section>
 
     <section class={p.section} id="deck" aria-labelledby="deck-title">
