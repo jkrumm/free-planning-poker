@@ -107,6 +107,7 @@
         "NumberField": "input",
         "OneTimeCode": "div",
         "PasswordInput": "input",
+        "Photo": "div",
         "PopoverContent": "div",
         "PopoverTrigger": "PopoverTrigger",
         "Pressable": "button",
