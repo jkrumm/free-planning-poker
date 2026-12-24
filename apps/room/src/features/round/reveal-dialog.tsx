@@ -1,7 +1,6 @@
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { Button } from 'basalt-ui/ui/button'
-import { AlertDialog, AlertDialogContent, DialogClose } from 'basalt-ui/ui/dialog'
+import { ConfirmDialog } from 'basalt-ui/ui/confirm-dialog'
 
 /** The question a reveal is held for while somebody is still thinking (reveal-confirm.tsx). */
 export function RevealDialog(props: {
@@ -20,22 +19,17 @@ export function RevealDialog(props: {
           other: '# still thinking. Reveal anyway?',
         })
   return (
-    <AlertDialog
+    <ConfirmDialog
       open={props.open}
       onOpenChange={(next) => {
         if (!next) props.onClose()
       }}
-    >
-      <AlertDialogContent title={title} data-testid="confirm-reveal">
-        <DialogClose render={<Button data-testid="reveal-cancel" />}>{t`Keep voting`}</DialogClose>
-        <DialogClose
-          render={
-            <Button variant="primary" data-testid="reveal-confirm" onClick={props.onConfirm} />
-          }
-        >
-          {t`Reveal anyway`}
-        </DialogClose>
-      </AlertDialogContent>
-    </AlertDialog>
+      title={title}
+      label={t`Reveal anyway`}
+      cancelLabel={t`Keep voting`}
+      testIds={{ panel: 'confirm-reveal', cancel: 'reveal-cancel', confirm: 'reveal-confirm' }}
+      destructive={false}
+      onConfirm={props.onConfirm}
+    />
   )
 }

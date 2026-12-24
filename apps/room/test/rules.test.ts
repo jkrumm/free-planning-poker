@@ -85,6 +85,9 @@ test('e2e/TESTIDS.md lists every test id of the source, and only those', () => {
         /data-testid=(?:"([a-z-]+)"|\{[^{}']*'([a-z-]+)'[^{}]*\})|'data-testid': '([a-z-]+)'/g,
       ))
         used.add((match[1] ?? match[2] ?? match[3]) as string)
+      // A basalt part that sets the ids itself takes them as one object (`testIds={{ panel: 'kick-dialog' }}`).
+      for (const [, object] of text.matchAll(/testIds=\{\{([^{}]*)\}\}/g))
+        for (const [, id] of (object as string).matchAll(/'([a-z-]+)'/g)) used.add(id as string)
     }
   }
   expect([...used].filter((id) => !listed.has(id)).toSorted()).toEqual([])
