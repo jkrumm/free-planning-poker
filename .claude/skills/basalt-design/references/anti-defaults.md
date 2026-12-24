@@ -16,7 +16,7 @@ Taste checks for a page that reads as a default. Read before the first build and
 
 Marks a default page wears; each has a plainer form. The reviewer scores each P2 with its crop.
 
-- **Gradient text.** One solid ink; the accent colors a mark, not a word.
+- **Gradient text.** One solid ink (`ink-fall` on one wordmark aside); the accent colors a mark, not a word.
 - **Glass or blur as decoration.** A surface step, the card or the inset.
 - **A kicker or eyebrow above a heading.** The heading names the subject.
 - **Section numbers (01, 02, 03).** The layout gives the order.

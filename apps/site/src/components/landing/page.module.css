@@ -246,24 +246,6 @@
   block-size: calc(var(--basalt-space) * 16);
 }
 
-/* The name falls from the full ink to the faint one, as v1's does (v67); forced colours get the plain ink.
- * Against basalt's gradient-text rule on the owner's word; a class of its own is asked for in basalt-ui issue_9597. */
-.word {
-  /* Room for the g's tail: the ink is cut to the line box, which the wordmark's line height of 1 ends too early. */
-  padding-block-end: calc(var(--basalt-space) * 3);
-  margin-block-end: calc(var(--basalt-space) * -3);
-
-  @media (forced-colors: none) {
-    background-image: linear-gradient(
-      to bottom,
-      var(--basalt-ink) 35%,
-      var(--basalt-ink-faint) 95%
-    );
-    background-clip: text;
-    color: transparent;
-  }
-}
-
 /* The promise steps back from the wordmark: the muted ink, as v1's lines (v38). */
 .line {
   max-inline-size: 60rem;
