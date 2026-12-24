@@ -20,7 +20,7 @@ Every control has a home; the home draws it and the handle holds its state. Prop
 
 ## Waivers
 
-- A raw selection control outside a home is a waiver with a reason, on the line: `oxlint-disable-next-line basalt/control-home -- <why>`. The record lists each; a handle-bound composite is clean without one.
+- A raw selection control outside a home is a waiver with a reason, on the line: `oxlint-disable-next-line basalt/control-home -- <why>`. Handle composites, state-free named `NativeSelect`: none.
 - One control alone in its slot draws from the binding `filterSlot.custom(handle, label, (bind) => …)` hands it; one beside other specs, or recurring, is a `defineControlKind`. Both are seams.
 - A status split over a card's rows is `frameTabs(spec)` or `frameTiles(spec)` in the frame's region, the spec's `facets` from `facetCounts` over the rows the other filters keep; a view that steps through days, weeks or months is `DateStepper`, or `as: 'date-stepper'` in a slot (`now` and `timeZone` for a page on a fixed clock).
 
