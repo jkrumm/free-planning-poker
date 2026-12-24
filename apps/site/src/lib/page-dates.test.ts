@@ -30,7 +30,9 @@ describe('the dates of the pages without a content entry', () => {
     const stamped = restamp(stored, await pageSources(), later)
     // A release consumes the lead with no restamp; its own date is newer than the entry it leaves.
     const moved = Object.keys({ ...stored, ...stamped }).filter(
-      (path) => path !== roadmapLead && stamped[path]?.hash !== stored[path]?.hash,
+      (path) =>
+        !(path === roadmapLead && stamped[path] === undefined) &&
+        stamped[path]?.hash !== stored[path]?.hash,
     )
     expect(moved).toEqual([])
   })
