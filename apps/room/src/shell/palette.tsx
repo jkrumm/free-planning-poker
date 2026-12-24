@@ -24,15 +24,6 @@ function Key({ chord, onPress }: KeyProps) {
 }
 
 /**
- * basalt-ui binds `?` to its list of keys itself and takes no switch for it (upstream issue_9626): with the single keys
- * off this takes the press first, and basalt-ui leaves a press somebody has taken.
- */
-function MuteHelpKey() {
-  useHotkey({ key: '?' }, (event) => event.preventDefault(), { capture: true, ignoreInputs: true })
-  return null
-}
-
-/**
  * Every feature's commands as one basalt-ui command set: listed in the palette (Mod+K, and `?` for the keys), each bound
  * to its chord. The set is built again with the room, the features and the language, so a command sees the room as it is.
  */
@@ -105,11 +96,12 @@ export function RoomPalette(props: {
         }),
       ),
     ]),
+    // Off leaves basalt-ui's own `?`, its list of keys, unbound; the app's chords are dropped above (WCAG 2.1.4).
+    { singleKeys: shortcuts },
   )
   return (
     <>
       <CommandPalette commands={commands} open={props.open} onOpenChange={props.onOpenChange} />
-      {shortcuts ? null : <MuteHelpKey />}
       {features.map(({ id, keys: Keys }) =>
         Keys === undefined || !shortcuts ? null : <Keys key={id} Key={Key} />,
       )}
