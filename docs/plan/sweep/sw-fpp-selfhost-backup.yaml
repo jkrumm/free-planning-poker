@@ -16,7 +16,7 @@ facts:
   what: |-
     apps/site/src/pages/self-hosting.astro, .github/workflows/selfhost.yml, apps/site/src/data/page-dates.json.
   change: |-
-    1. Backup command: pg_dump with -Z 6 and --no-unlogged-table-data into a temporary name, then mv to fpp-backup.sql.gz, without a pipe. The page's command blocks take no braces and no `<`. Restore: psql with --single-transaction.
+    1. Backup command: pg_dump with -Z 6 and --no-unlogged-table-data into a temporary name and `&& mv` to fpp-backup.sql.gz on the same line (a second pasted line would run after a failed dump), without a pipe. The page's command blocks take no braces and no `<`. Restore: put `gzip -t fpp-backup.sql.gz &&` before the gunzip pipe (a truncated file otherwise reaches psql's end of input and is committed), and give psql `--single-transaction -f -` (psql refuses --single-transaction without -f).
     2. selfhost.yml: insert a marker row before the backup, delete it after, and assert it is back after the restore.
     3. Restamp page-dates.json (bun apps/site/scripts/page-dates.ts).
   acceptance: |-
