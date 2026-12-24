@@ -9,15 +9,19 @@ paths:
   - "packages/room-core/test/runtime.test.ts"
   - "packages/room-core/test/protocol.test.ts"
   - "packages/room-core/test/snapshot-fixture.json"
+  - "packages/room-core/src/decks.ts"
+  - "packages/room-core/src/decks.test.ts"
+  - "packages/room-core/src/values.ts"
+  - "docs/v9/protocol.md"
 facts:
   why: |-
     A room started again from the database keeps a decided active topic (room.ts:67-73 keeps `final`) but has no revealed round for it. check() (check.ts:107) then calls every snapshot of that room invalid, so the next restart or idle unload (130 s without a socket) throws seats, votes and countdown away and everyone is seated again. Separately, title, avatar and message id are only length-checked (schema.ts:49, 51, 56): a NUL or a lone surrogate makes every snapshot write of the room fail while it is in the state. No test reads a snapshot an earlier build wrote.
   what: |-
-    packages/room-core/src/check.ts, packages/room-core/src/poker/poker.decide.ts, packages/room-core/src/protocol/schema.ts, packages/room-core/test/runtime.test.ts, packages/room-core/test/protocol.test.ts, packages/room-core/test/snapshot-fixture.json.
+    packages/room-core/src/check.ts, packages/room-core/src/poker/poker.decide.ts, packages/room-core/src/protocol/schema.ts, packages/room-core/test/runtime.test.ts, packages/room-core/test/protocol.test.ts, packages/room-core/test/snapshot-fixture.json, packages/room-core/src/decks.ts, packages/room-core/src/decks.test.ts, packages/room-core/src/values.ts, docs/v9/protocol.md.
   change: |-
-    1. check(): a topic with a `final` and no round of its own in activity.rounds is a cold start, not a fault; relax the done-topic rule (line 105) the same way.
+    1. check(): a topic with a `final` whose round (`final.round`) is not in activity.rounds is a cold start, not a fault. It does have a round: a cold start gives it a new voting one (room.ts:95-110). Line 107 fails only when that round is present and no round of the topic is revealed; line 105 (done) is relaxed by the same condition. A done topic without a `final` and without a reveal stays a fault.
     2. hasReveal (poker.decide.ts:34) counts a topic with a `final`, so moving on marks it done, not skipped.
-    3. The command schemas refuse NUL and unpaired surrogates in title, avatar and message id (url and ref if a test shows they let one through). The read of stored state stays as lenient as today.
+    3. Commands and `hello` refuse NUL and unpaired surrogates in title, avatar, message id, the parts of a tracker reference (values.ts:91-96) and the labels of a custom deck (decks.ts:37-45), and in url if a test shows it lets one through. TopicInputSchema, avatar and messageId are shared with what the server sends and stores: give the commands schemas of their own, so the read of stored state stays as lenient as today. Say it in docs/v9/protocol.md.
     4. Commit one synthetic mid-round snapshot (votes, topics, a lock) as a fixture; a test imports it, compares the projected view and applies a reveal.
     Red tests first: a cold room with a decided active topic passes check() and keeps its seat token over unload and reload.
   acceptance: |-

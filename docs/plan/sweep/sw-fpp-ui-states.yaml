@@ -1,19 +1,22 @@
 title: "make ui-test STATES=... runs only the states it names"
 kind: chore
 prio: 30
+after:
+  - sw-fpp-ci-jobs
 paths:
   - "apps/room/test/ui/playwright.config.ts"
   - "apps/room/test/ui/result.ui.ts"
   - "apps/room/test/ui/room.ui.ts"
   - "apps/room/test/ui/cases.ts"
   - "apps/room/test/ui/cases.test.ts"
+  - "docs/development.md"
 facts:
   why: |-
     With STATES set, and in shots mode, only checks.ui.ts is left out (playwright.config.ts:33-34). The layout, keyboard, phone, tablet, wide, rail and contrast files still run: about 85 tests by count, though the Makefile says the named cases run alone. result.ui.ts:41 matches by substring only, so a glob selects none of its cases, and room.ui.ts:343 fails the run when only result.ui.ts holds the name.
   what: |-
-    apps/room/test/ui/playwright.config.ts, apps/room/test/ui/result.ui.ts, apps/room/test/ui/room.ui.ts, apps/room/test/ui/cases.ts, apps/room/test/ui/cases.test.ts.
+    apps/room/test/ui/playwright.config.ts, apps/room/test/ui/result.ui.ts, apps/room/test/ui/room.ui.ts, apps/room/test/ui/cases.ts, apps/room/test/ui/cases.test.ts, docs/development.md.
   change: |-
-    1. With STATES set or in shots mode, testMatch is room.ui.ts and result.ui.ts.
+    1. With STATES set or in shots mode, testMatch is room.ui.ts and result.ui.ts. Correct the ui-shots line of docs/development.md:107 ("the checks of ui-test run too").
     2. result.ui.ts uses the matcher of cases.ts; the run fails only when neither file knows the name.
     3. Correct the header of result.ui.ts (six CHECKED cases run no axe) and move expectOneScreen above the sweep comment it splits.
   acceptance: |-

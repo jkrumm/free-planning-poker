@@ -29,7 +29,7 @@ facts:
   acceptance: |-
     - A red-then-green test for 2, 3 and 6; content.test.ts (nothing private leaves) passes unchanged.
     - A drain in handoff.server.test.ts writes no warning.
-    - `make size-room` within its budgets, figures quoted; `make check-fast` and `factory slot run -- make test-server` pass.
+    - `bun run --filter '@fpp/room' build && make size-room` within its budgets, figures quoted; `make check-fast` and `factory slot run -- make test-server` pass.
   evidence: |-
     Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
   decided: |-

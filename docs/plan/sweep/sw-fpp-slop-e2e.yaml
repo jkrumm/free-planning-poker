@@ -24,11 +24,13 @@ paths:
   - "e2e/suite/summary.e2e.ts"
   - "e2e/suite/native.ts"
   - "e2e/AGENTS.md"
+  - "e2e/suite/restart.e2e.ts"
+  - "Makefile"
 facts:
   why: |-
     Read by two agents: one wait never waits, two checks cannot fail for the reason they name, and helpers are copied across files.
   what: |-
-    e2e/arena/support.ts, e2e/polish/inspect.ts, e2e/polish/thumb.e2e.ts, packages/test-kit/src/overflow.ts, e2e/site/serve.ts, e2e/site/guide.e2e.ts, e2e/site/landing-i18n.e2e.ts, e2e/site/landing.e2e.ts, e2e/site/vs.e2e.ts, e2e/site/header-languages.e2e.ts, e2e/site/language.e2e.ts, e2e/site/contact.e2e.ts, e2e/suite/votes.e2e.ts, e2e/suite/room.ts, e2e/suite/socket.ts, e2e/suite/round.e2e.ts, e2e/suite/final.e2e.ts, e2e/suite/summary.e2e.ts, e2e/suite/native.ts, e2e/AGENTS.md.
+    e2e/arena/support.ts, e2e/polish/inspect.ts, e2e/polish/thumb.e2e.ts, packages/test-kit/src/overflow.ts, e2e/site/serve.ts, e2e/site/guide.e2e.ts, e2e/site/landing-i18n.e2e.ts, e2e/site/landing.e2e.ts, e2e/site/vs.e2e.ts, e2e/site/header-languages.e2e.ts, e2e/site/language.e2e.ts, e2e/site/contact.e2e.ts, e2e/suite/votes.e2e.ts, e2e/suite/room.ts, e2e/suite/socket.ts, e2e/suite/round.e2e.ts, e2e/suite/final.e2e.ts, e2e/suite/summary.e2e.ts, e2e/suite/native.ts, e2e/AGENTS.md, e2e/suite/restart.e2e.ts, Makefile.
   change: |-
     - support.ts:65: settle() waits for ".arena-stage [data-pending]", which the real room never has. Wait for "span[hidden][data-pending]" and correct e2e/AGENTS.md:33.
     - votes.e2e.ts:46-70: the check that no card leaks has no positive control. After the reveal assert that the same search finds the other seats' cards.
@@ -37,7 +39,7 @@ facts:
     - inspect.ts:96-117: delete the second overflow walk, whose list nothing reads, and the cutPlates option of test-kit.
     - guide.e2e.ts:145 and landing-i18n.e2e.ts:43: 15 full-page pictures nobody reads.
     - One away() and loaded() in serve.ts, one secretOf() in room.ts, and joinBySocket takes a seat token; the copies go. story.e2e.ts and stats.e2e.ts keep their own.
-    - native.ts:150: keep the drained process's log for a failed restart journey.
+    - A failed restart journey shows the drained API's log in both modes. Native: startNative returns it with the current one (native.ts:150). Image, which CI runs: v9-replace-api prints the api logs between stop and rm (Makefile:283-286) and restart.e2e.ts:76-79 keeps that output; printing must not fail the target.
   acceptance: |-
     - Each new assertion is seen red once with a planted fault, quoted.
     - The suite keeps its 12 journeys; CI's e2e, polish and site jobs are green, and the polish job takes no longer than before.

@@ -1,4 +1,4 @@
-title: "A second tab does not erase the seat another tab just took, and a remade room is remembered with its own date"
+title: "A tab keeps a locked room's password, a second tab does not erase a new seat, and a remade room gets its own date"
 kind: bug
 prio: 20
 paths:
@@ -7,6 +7,7 @@ paths:
   - "packages/room-client/test/bundle.test.ts"
 facts:
   why: |-
+    - A tab of a locked room forgets the password. The client reads it once, at its start (client.ts:264-269); when somebody locks the room or changes the password, remember() (391-406) updates the device's list only. After the snapshot expires (6 h), the server answers 4004, the tab says hello without a password or with the old one (512, 623-629) and shows "This room is locked", to the person who locked it too. With the old one, 647-651 then delete the right password from the device, and five such hellos in a minute from one address pause new seats there.
     - forgetSeat (client.ts:380-389) clears the stored token of the slug without looking at it. When two tabs share a seat whose token is refused, the later tab erases the token the first one just stored and takes a second seat.
     - knownCreatedAt is never reset: after 4004 to no-room, rejoin() makes a new room and remember() (client.ts:391) stores the dead room's date, so the next visit shows its own maker "this address leads to a different room".
     - The bundle test "holds none of the room's rules" searches a minified bundle for function names, so it cannot fail.
@@ -15,9 +16,11 @@ facts:
   change: |-
     1. Remember the token being forgotten and clear each stored key only while it still equals that token.
     2. rejoin() sets knownCreatedAt to null when the status is no-room; kicked and gone keep it.
-    3. Build that one bundle test unminified, as packages/room-core/test/bundle.test.ts does, and match `function decidePoker`, `function project(`, `function step(` and `createRoomRuntime`; the size and Zod test stays on the minified build.
+    3. In remember(): when a locked room's view shows a password, take it over for this client (code, codeSource 'recent'); an open room clears it. A password from the link that is refused without a seat gives way once to a different remembered one. After a seat, 4005 still clears the password (docs/v9/protocol.md).
+    4. Build that one bundle test unminified, as packages/room-core/test/bundle.test.ts does, and match `function decidePoker`, `function project(`, `function step(` and `createRoomRuntime`; the size and Zod test stays on the minified build.
   acceptance: |-
     - A red-then-green client test for 1 (two clients, one memoryStorage, a lock port: the second hello carries the new token) and for 2 (the stored createdAt is null after the rejoin).
+    - Red-then-green client tests for 3: join an open room, serve room.accessChanged, end with 4004: the second hello carries the password; the same after a changed password: the stored one survives; a stale password in the link gives way to the remembered one, once.
     - A refused new token is still cleared and joins again; kick, own leave and 4005 still clear.
     - The bundle test is seen red once with a rules import, quoted.
     - `make check-fast` passes.

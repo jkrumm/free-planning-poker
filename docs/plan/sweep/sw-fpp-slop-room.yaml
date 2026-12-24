@@ -4,6 +4,7 @@ after:
   - sw-fpp-room-state-bugs
   - sw-fpp-slop-core
   - sw-fpp-ci-jobs
+  - sw-fpp-ui-states
 paths:
   - "apps/room/src/prefs.ts"
   - "apps/room/src/features/settings/prefs-fields.ts"
@@ -33,7 +34,7 @@ facts:
     - settings.test.tsx:63, 209, 286 and rail.test.tsx:205-209 assert that removed features are absent. Keep the clicks around rail.test.tsx:204 and :210, which later steps need.
     - apps/room: motion (only the harness imports it), @babel/plugin-transform-runtime and @babel/runtime (read only with runtimeVersion, which is not set). packages/i18n: esbuild. Move the two rolldown 1.3.4 pins to the version vite resolves, or drop them if the lockfile then holds one rolldown. Correct docs/development.md:43.
   acceptance: |-
-    - `make size-room` before and after: no figure grows.
+    - `bun run --filter '@fpp/room' build && make size-room` before and after: no figure grows.
     - A build and `bun run i18n` give the same catalogues; the component tests pass with no new animation wait.
     - bun.lock changes hold only what these removals cause (Bun at the pinned version); `make check` is green in CI.
   evidence: |-

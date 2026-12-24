@@ -9,20 +9,21 @@ paths:
   - "packages/room-core/src/poker/poker.decide.ts"
   - "packages/room-core/test/runtime.test.ts"
   - "packages/room-core/test/room.test.ts"
+  - "docs/v9/protocol.md"
 facts:
   why: |-
     Two rules break when commands cross.
-    - With reveal countdown 0 and auto reveal on, a person who takes a lost seat back by name is made active first (runtime.ts:747); that alone can complete the vote and reveal the round with the old hidden card, and the clearVote after it (751) comes too late. docs/v9/ARCHITECTURE.md and .claude/rules/protocol.md say a reclaim never keeps the vote.
+    - With reveal countdown 0 and auto reveal on, a person who takes a lost seat back by name is made active first (runtime.ts:747); that alone can complete the vote and reveal the round with the old hidden card, and the clearVote after it (751) comes too late. docs/v9/protocol.md says a reclaim never keeps the vote.
     - poker.timerElapsed does nothing while a votes countdown runs (poker.decide.ts:198), and the clock's timer is gone. If followPoker then cancels that countdown (somebody joins, a vote is cleared), the round's timer never reveals, although a restart in the same state would.
   what: |-
-    packages/room-core/src/runtime/runtime.ts, packages/room-core/src/poker/poker.decide.ts, packages/room-core/test/runtime.test.ts, packages/room-core/test/room.test.ts.
+    packages/room-core/src/runtime/runtime.ts, packages/room-core/src/poker/poker.decide.ts, packages/room-core/test/runtime.test.ts, packages/room-core/test/room.test.ts, docs/v9/protocol.md.
   change: |-
     1. In the reclaim path only, clear the seat's vote of the voting round before back(). A resume with the token keeps its vote.
-    2. Where followPoker cancels a countdown of cause votes: if timerEndsAt has passed, auto reveal is on, the round is armed and has a vote, start a countdown of cause timer instead. Nothing else re-arms a timer.
+    2. Where followPoker cancels a countdown of cause votes: if timerEndsAt has passed, auto reveal is on, the round is armed and has a vote, start a countdown of cause timer instead. Nothing else re-arms a timer. Say it in docs/v9/protocol.md under poker.timerElapsed and poker.countdownCancelled.
   acceptance: |-
     - One red-then-green test per rule (a runtime test for 1, a reducer test for 2).
     - After a reclaim the welcome still carries `cleared: true`; a seat's own cancelReveal still holds.
-    - A timer that ends with no votes or with auto reveal off still does nothing (.claude/rules/protocol.md).
+    - A timer that ends with no votes or with auto reveal off still does nothing (docs/v9/protocol.md:168).
     - `bun run sim --seeds 500` and `make check-fast` pass.
   evidence: |-
     Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.

@@ -2,6 +2,7 @@ title: "The landing page stops building two demo rooms, two stage sizes and a de
 kind: chore
 after:
   - sw-fpp-site-search
+  - sw-fpp-astro-types
 paths:
   - "apps/site/src/components/landing/frames.ts"
   - "apps/site/src/components/landing/scripts.ts"
@@ -30,7 +31,7 @@ facts:
     - demoFrames returns the result frames alone; delete roundScript, ROUND_AT, phoneScript and the words demo.topic and demo.topics.phone in all six files. Keep the seed of resultScript, demo.queue and demo.game.
     - Delete PLAYS (scripts.ts:108-132) and both defaults. dealer.test.ts proves NEAR_PLAYS instead, the deal the page ships; its first topic has no consensus in round one, so the consensus and refused-move cases reach it by a revote.
     - Stage and Shot keep the sizes story and card; the sizes felt, lying and phone, the phone frame and onIntent have no caller. Keep LAPTOP, data-size and data-playing.
-    - chip-nav.astro and questions.astro keep the variant that is used.
+    - chip-nav.astro keeps the variant that is used. questions.astro keeps definitions and bare; details, plain, title and classes have no caller. The FAQPage script stays in both.
     - Delete scripts.test.ts, which repeats the literals of scripts.ts.
   acceptance: |-
     - The built HTML and CSS of the six landing pages and /guide, before and after: only the removed data differs; quote the bytes.

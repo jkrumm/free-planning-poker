@@ -16,13 +16,13 @@ facts:
   what: |-
     apps/site/src/pages/self-hosting.astro, .github/workflows/selfhost.yml, apps/site/src/data/page-dates.json.
   change: |-
-    1. Backup command: pg_dump with -Z 6 and --no-unlogged-table-data into a temporary name, then mv to fpp-backup.sql.gz, without a pipe. Restore: psql with --single-transaction.
+    1. Backup command: pg_dump with -Z 6 and --no-unlogged-table-data into a temporary name, then mv to fpp-backup.sql.gz, without a pipe. The page's command blocks take no braces and no `<`. Restore: psql with --single-transaction.
     2. selfhost.yml: insert a marker row before the backup, delete it after, and assert it is back after the restore.
     3. Restamp page-dates.json (bun apps/site/scripts/page-dates.ts).
   acceptance: |-
     - selfhost.yml is dispatched and green; its log shows the marker gone and back; quote the run id.
     - With Postgres stopped, the backup command as pasted leaves an existing fpp-backup.sql.gz as it was and exits non-zero; quote both.
-    - `make site` passes; a changie Fixed fragment.
+    - `make site` passes; `Changelog: none`, because this page was never released.
   evidence: |-
     Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
   decided: |-

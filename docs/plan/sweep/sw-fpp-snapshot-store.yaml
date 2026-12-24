@@ -15,8 +15,8 @@ facts:
   what: |-
     apps/api/src/db/rooms.ts, apps/api/src/db/store.ts, apps/api/test/db/store.server.test.ts, apps/api/src/db/AGENTS.md, docs/v9/ARCHITECTURE.md.
   change: |-
-    1. When the fenced UPDATE matches nothing, insert the row with this epoch and owner, ON CONFLICT DO NOTHING: `owned` when inserted, else `lost`. One mechanism for both cases; the sweep stays as it is.
-    2. writeSnapshot takes a release flag that sets owner = NULL in the same statement; delete releaseRoom and the transact branch of persist.
+    1. When the fenced UPDATE matches nothing, a second statement inserts the row with this epoch, ON CONFLICT DO NOTHING, owner this process, or NULL when the write is a release: `owned` when inserted, else `lost`. The UPDATE stays a statement of its own with its WHERE line unchanged: store.server.test.ts:278 holds a plain write to one UPDATE, and apps/site/src/data/story.ts:125 quotes the line. The sweep stays as it is.
+    2. writeSnapshot takes a release flag that sets owner = NULL in the UPDATE and in the insert; delete releaseRoom and the transact branch of persist. The test at store.server.test.ts:284 then expects one UPDATE.
     3. Correct the comments, db/AGENTS.md and the one sentence in ARCHITECTURE (Ownership and handoff). Invariant 12 is unchanged.
     Red test first: delete the row under a held room, the next write answers owned and a reload restores the state.
   acceptance: |-

@@ -28,7 +28,7 @@ facts:
   what: |-
     The files under paths, the five strings.frame.<language>.ts files, and the site tests that take a shared helper.
   change: |-
-    - Dead: figureCover (figures.ts:19), the pairing sitemap.ts:58-86 builds and throws away, translatedPillar's own draft rule (entries.ts:84), the splitId re-export (translations.ts:16), the word moreGuides in seven files.
+    - Dead: figureCover (figures.ts:19), the pairing sitemap.ts:58-86 builds and throws away, translatedPillar's own draft rule (entries.ts:84; entriesIn holds it, but keep undefined for 'en'), the splitId re-export (translations.ts:16), the word moreGuides in seven files. content-root.ts:6-7 describe pillarRoot and stand above reportRoot: move them.
     - live.ts and contract.ts: one fetch-and-parse helper; declare it before its first use at module level.
     - Tests: favicon.site.test.ts (head.site.test.ts holds link and file); the types test of schema.site.test.ts:31 and schemaProblems in i18n.site.test.ts:250 and data-page.site.test.ts:29 (schema.site.test.ts:22 checks every page, seo-audit.site.test.ts the types); og:locale:alternate in i18n.site.test.ts:158 (hreflangProblems in seo.ts); contact.test.ts:45-52 (legal.site.test.ts:150); translations.test.ts:323-345 (landing.test.ts:47-73); guide-figures.test.ts:27-30, which pins this month's dates (figures.site.test.ts prints the period).
     - data-page.site.test.ts:19-25 compares the positions of id="agreement" and id="method"; today it cannot fail on the order.

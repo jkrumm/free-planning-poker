@@ -20,18 +20,21 @@ paths:
   - "apps/api/src/db/traffic.ts"
   - "apps/api/src/app/messages.ts"
   - "apps/api/src/http/messages.test.ts"
+  - "apps/api/src/db/addresses.ts"
+  - "apps/api/src/db/rounds.ts"
+  - "apps/api/src/db/topics.ts"
 facts:
   why: |-
     About 300 lines that prove or serve nothing of the server.
   what: |-
     The files under paths, and the callers of the moved helpers under apps/api/test.
   change: |-
-    - store.server.test.ts:337-394, 442 and 666: three tests assert the merge SQL of fixtures.ts, which only tests use. First add to the writeQueue tests: the same key under another tracker site stays on both topics, and the external id wins over the key. Then delete the three tests and make both fixtures plain inserts.
+    - store.server.test.ts:337, 376 and 666: three tests assert the merge SQL of fixtures.ts, which only tests use. First add to the writeQueue tests: the same key under another tracker site stays on both topics, and the external id wins over the key. Then delete the three tests, loadRoom and its two lines 442-443 (the test around them stays), and make both fixtures plain inserts.
     - reveal-capture.ts and its test have one caller. Move cardsIn and its two assertions into transport.server.test.ts "a hidden vote reaches no other seat", over every frame before the reveal; then delete both files.
     - contract/client.ts: a pending next() or join() rejects with the close code when the socket closes (today it hangs for 30 s), without unhandled rejections. Export cmd and lastSeq there and drop the five and three copies.
     - traffic.server.test.ts:77-81: the assertion that nothing asks Umami cannot fail; cover the missing key in env.test.ts instead.
     - clock.ts: delete pending() and its counter; add one test for order, a cancelled head and a throwing call, without a sleep.
-    - One owner in src/db for the advisory-lock namespace, its three ids and the locked transaction, which rollups.ts and traffic.ts each write; one list() helper in db/sql.ts.
+    - One owner in src/db for the advisory-lock namespace, its three ids and the locked transaction, which rollups.ts and traffic.ts each write; one list() helper in db/sql.ts for its five copies.
     - messages.test.ts:285-292 pins two constants to themselves: delete it and un-export them.
   acceptance: |-
     - The moved privacy assertion is seen red once with a planted card in a frame, quoted.

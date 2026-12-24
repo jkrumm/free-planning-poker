@@ -24,8 +24,8 @@ facts:
     4. Fetch the route error module with the other deferred parts (room-parts.ts) by a plain import whose rejection is caught; not through lazyRouteComponent's preload().
   acceptance: |-
     - A test runs newAvatar with crypto.randomUUID removed; access.test.tsx covers 3 (red first); a test covers one failed catalogue load (one reload, no loop).
-    - `make size-room`: no budget is passed; quote the three figures before and after.
-    - `make check-fast` passes; a changie Fixed fragment for 1 to 3.
+    - `bun run --filter '@fpp/room' build && make size-room`: no budget is passed; quote the three figures before and after.
+    - `make check-fast` passes; `Changelog: none`, because these faults were never released.
   evidence: |-
     Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
   decided: |-

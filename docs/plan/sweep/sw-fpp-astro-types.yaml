@@ -1,0 +1,27 @@
+title: "The site's .astro files are type-checked, which no gate does today"
+kind: chore
+prio: 10
+after:
+  - sw-fpp-site-search
+  - sw-fpp-unit-isolate
+  - sw-fpp-selfhost-backup
+paths:
+  - "Makefile"
+facts:
+  why: |-
+    The six projects of `bun check` (Makefile:129) cover .ts and .tsx only. 61 .astro files (about 4,000 lines) reach the build unchecked, although apps/site declares @astrojs/check and keeps an older TypeScript for `astro check` alone (docs/development.md:36). Nothing calls it. Two later rows delete props and exports these files use.
+  what: |-
+    The site-run target of the Makefile, and the .astro files under apps/site/src that the check reports.
+  change: |-
+    1. Run `astro check` in apps/site once and quote its errors and its time.
+    2. Fix what it reports and add it as a step of site-run, before the build. With more than about 20 errors, land the step for errors in new files only if the tool allows it; otherwise report the list and stop.
+  acceptance: |-
+    - A planted wrong prop in one .astro file turns `make site` red, quoted, then removed.
+    - The step's time is quoted; the built pages do not change.
+    - `make site` and `make check-fast` pass.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent, and the missing call was searched again by a second session; static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    In `make site`, not in check-fast, so its cost falls on lane site only: the sweep's.
+  not: |-
+    New rules or a stricter TypeScript setting for the site.

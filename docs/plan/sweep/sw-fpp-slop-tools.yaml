@@ -6,6 +6,7 @@ after:
   - sw-fpp-signals
   - sw-fpp-site-search
   - sw-fpp-slop-room
+  - sw-fpp-astro-types
 paths:
   - "Makefile"
   - "project.yaml"

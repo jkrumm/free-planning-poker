@@ -13,7 +13,7 @@ facts:
   change: |-
     Import Table from @fpp/table statically in table-entry.ts, which only lazy modules reach. Drop packages/table/src/entry.tsx from the first-seat roots in budget.ts:26 and its test. Fix the comment.
   acceptance: |-
-    - `make size-room` before and after: the first seat does not grow (300.75 of 305 kB on 2026-12-24) and the name field does not gain the table. Otherwise do not ship; say so.
+    - `bun run --filter '@fpp/room' build && make size-room` before and after: the first seat does not grow (300.75 of 305 kB on 2026-12-24) and the name field does not gain the table. Otherwise do not ship; say so.
     - The room's table tests pass without a Suspense wait; `make check-fast` passes.
   evidence: |-
     Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.

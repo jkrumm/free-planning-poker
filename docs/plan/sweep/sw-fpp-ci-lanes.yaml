@@ -1,4 +1,4 @@
-title: "A test, a document or the site's own suite no longer builds the image or rolls the beta host"
+title: "A document or the site's own suite no longer starts the app jobs, and a test no longer rolls the beta host"
 kind: chore
 prio: 30
 after:
@@ -25,10 +25,10 @@ facts:
     1. Lane app leaves out e2e/site, e2e/parity, scripts/budgets, **/AGENTS.md and e2e/TESTIDS.md, and takes apps/site/public/favicon.ico. e2e/arena stays: polish imports it. Lane site leaves out **/AGENTS.md and the lighthouse, edge and calibration scripts, and keeps size.ts.
     2. deploy-next.yml: the same shape, plus negations for Markdown, *.test.ts(x), apps/*/test/**, packages/*/test/** and e2e/**, then e2e/package.json again (the Dockerfile copies it), plus the favicons. publish-image.yml: '!apps/room/test/**'.
     3. nightly.yml: one job runs make site and make site-browser.
-    4. deploy-site.yml: the IndexNow step runs last and only after a successful deploy, whatever the probes said; its POST gets a 30 s timeout.
+    4. deploy-site.yml: '!**/AGENTS.md' at the end of its paths, because they follow lane site (its lines 17-19). The IndexNow step runs last and only after a successful deploy, whatever the probes said; its POST gets a 30 s timeout. The header (lines 8-12) names the new order.
     5. scripts/render-tests.ts ignores *.md and apps/room/test/ui/**.
   acceptance: |-
-    - `make lanes` on a planted change of e2e/site, an AGENTS.md and apps/room/src prints the lanes expected; quote the three.
+    - With the lane change committed, plant each case as a throwaway commit and run `EVENT=push BEFORE=<the lane commit> .github/lanes.sh`: e2e/site gives app=false site=true, apps/room/AGENTS.md app=false site=false, apps/room/src app=true site=false. Quote the three. (`make lanes` prints every lane as true on this branch: .github is on the every line.)
     - publish-image.test.ts and render-tests.test.ts pass, with a red case for point 5.
     - docs/shipping.md names the new path rule (lanes and deploy-next change together).
     - The nightly's new job is green in one dispatched run.

@@ -1,5 +1,7 @@
 title: "The v1 importer and the cutover's scripts leave the repository once v1 is gone"
 kind: chore
+after:
+  - sw-fpp-slop-tools
 needs:
   - v9-v1-remove
 paths:
@@ -12,6 +14,10 @@ paths:
   - "scripts/v1-addresses.test.ts"
   - "scripts/v1-mariadb.sh"
   - "apps/api/Dockerfile"
+  - "docs/v9/ARCHITECTURE.md"
+  - "docs/v9/CUTOVER.md"
+  - "docs/development.md"
+  - "apps/api/package.json"
 facts:
   why: |-
     After the cutover, its rollback window and v9-v1-remove nothing runs these 21 files (3,607 lines); about 1,800 of them are bundled into the image as import-v1.js. No open row deletes them.
@@ -19,7 +25,7 @@ facts:
     The files under paths; the Makefile targets import-v1, v1-addresses, v1-mariadb and beta-refresh; the entries in .fallowrc.jsonc and .gitignore; the pointer in apps/api/src/jobs/data-figures/AGENTS.md.
   change: |-
     1. Check first that apps/api/test/import holds the only cover of nothing that stays: import-v1-addresses.server.test.ts:108 is the one test found where booking a name again does not shorten a longer hold. Move that case to the store tests.
-    2. Delete the files, targets, Dockerfile lines and entries.
+    2. Delete the files, targets, Dockerfile lines and entries, and what the documents under paths say about the importer (ARCHITECTURE.md:260, 302-311, 485-493, CUTOVER.md:73, development.md:186, the lint reason in apps/api/package.json:69). What the import carried stays recorded in docs/v9/evidence.
   acceptance: |-
     - rg finds import-v1, v1-addresses, v1-mariadb and beta-refresh only under docs/plan, docs/archive and docs/v9/evidence.
     - The image builds without import-v1.js; `make check` passes.
