@@ -1,5 +1,6 @@
 ---
-title: Spread
+title: Spread in planning poker estimates
+heading: Spread
 description: "The spread is the range between the lowest and the highest card in a round, and the most useful output of planning poker."
 published: 2026-11-22
 figure: split

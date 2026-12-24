@@ -1,5 +1,6 @@
 ---
-title: Relative estimation
+title: Relative estimation in agile
+heading: Relative estimation
 description: "Relative estimation sizes work by comparing it with other work the team already knows, instead of predicting hours."
 published: 2026-11-22
 figure: result

@@ -1,6 +1,6 @@
 ---
 title: Story points vs hours
-description: "Size the backlog in story points, quote fixed dates and billable work in hours, and never convert one into the other at a fixed rate. Why, and what to do instead."
+description: "Story points vs hours: size the backlog in points, quote dates and billable work in hours, and never convert at a fixed rate. What to do instead."
 published: 2026-12-09
 figure: result
 updated: 2026-12-22

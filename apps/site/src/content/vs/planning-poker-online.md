@@ -1,5 +1,6 @@
 ---
-title: "Free Planning Poker vs Planning Poker Online"
+title: "Planning Poker Online alternative: Free Planning Poker"
+heading: Free Planning Poker vs Planning Poker Online
 description: "Planning Poker Online caps a free game at 9 rounds and 5 issues and sells history. Free Planning Poker has no cap. Every fact dated and linked."
 published: 2026-11-22
 updated: 2026-12-22

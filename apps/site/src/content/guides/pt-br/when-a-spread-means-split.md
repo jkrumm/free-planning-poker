@@ -37,6 +37,16 @@ A distância é contada em posições do baralho, então isso vale também para 
 
 **A estimativa passa do teto do time.** O Scrum Guide descreve o refinamento como a quebra dos itens do backlog em itens menores e mais precisos e diz que os developers que farão o trabalho são responsáveis por dimensioná-los ([Scrum Guide](https://scrumguides.org/scrum-guide.html)). Defina um teto e divida o que estiver acima dele. Uma história desse tamanho raramente cabe inteira em uma sprint.
 
+## Formas de dividir
+
+Corte por algo que o usuário consegue ver, não pelas camadas do código. Estes padrões vêm do [guia da Humanizing Work](https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/):
+
+- **Etapas do fluxo.** Entregue primeiro uma fatia fina do fluxo inteiro e depois as etapas do meio.
+- **Operações.** Uma história sobre “gerenciar” algo costuma esconder criar, editar e excluir.
+- **Regras ou dados.** Primeiro uma regra ou um tipo de dado, o resto em histórias próprias.
+- **Simples e complexo.** Construa a versão mais simples e transforme cada variação em uma história.
+- **Spike.** Se ninguém sabe como construir, investigue antes com tempo limitado. O guia chama isso de último recurso.
+
 ## Depois da decisão
 
 Se a história for dividida, digite ou cole as histórias menores na sala como tópicos, um por linha, e estime uma a uma. Se ela continuar inteira, defina um valor em **Decidir**. Uma pergunta de esclarecimento ou uma decisão de produto também pode encerrar uma rodada travada, então peçam isso primeiro. A divisão é para o caso em que a história contém duas tarefas. Se não der para nomear nenhuma das duas metades, o time ainda não sabe o suficiente: anotem o que falta e passem para a próxima história. Não recorra à média: ela parece eficiente e esconde a discordância, que é informação ([Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)).
@@ -48,3 +58,4 @@ Consultadas em 22/12/2026.
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)
 - [Atlassian: Fibonacci story points](https://www.atlassian.com/agile/project-management/fibonacci-story-points)
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
+- [Humanizing Work: Guide to splitting user stories](https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/) (lido em 24/12/2026)

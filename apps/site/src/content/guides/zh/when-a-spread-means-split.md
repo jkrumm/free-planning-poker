@@ -38,6 +38,16 @@ questions:
 
 **估算超过你的上限。** 梳理就是把待办事项拆成更小、更精确的条目，由做这项工作的开发者负责估大小（[Scrum Guide](https://scrumguides.org/scrum-guide.html)）。设一个上限，超过的就拆。这么大的故事很少能原样装进一个冲刺。
 
+## 怎么拆
+
+按用户看得见的东西切分，而不是按代码分层。这些模式来自 [Humanizing Work 的拆分指南](https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/)：
+
+- **流程步骤。** 先交付贯穿整个流程的一条细线，再补中间步骤。
+- **操作。** 写着“管理”某物的故事，往往包含新建、编辑和删除。
+- **规则或数据。** 先做一条规则或一种数据，其余各自成为故事。
+- **简单与复杂。** 先做最简单的版本，每个变体单独成故事。
+- **技术预研。** 如果没人知道怎么做，先限时调研。指南认为这是最后的手段。
+
 ## 决定之后
 
 如果故事拆开了，把更小的故事逐行粘贴进房间作为议题，逐个估算。如果保持完整，就在**决定**里定一个值。别图省事取平均值：它看起来高效，却把分歧藏了起来，而分歧本身就是信息（[Mountain Goat Software](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)）。
@@ -51,3 +61,4 @@ questions:
 - [Mountain Goat Software: Planning Poker](https://www.mountaingoatsoftware.com/agile/story-points/planning-poker)
 - [Atlassian: Fibonacci story points](https://www.atlassian.com/agile/project-management/fibonacci-story-points)
 - [The Scrum Guide (2020)](https://scrumguides.org/scrum-guide.html)
+- [Humanizing Work: Guide to splitting user stories](https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/) (阅读日期：2026-12-24)

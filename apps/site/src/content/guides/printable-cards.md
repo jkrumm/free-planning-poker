@@ -1,6 +1,6 @@
 ---
-title: Which planning poker cards should you print?
-heading: "Planning poker cards to print"
+title: Printable planning poker cards (PDF)
+heading: Which planning poker cards should you print?
 description: "Free PDF sheets with Fibonacci or T-shirt cards, for A4 and US Letter, with a ? card, a coffee card and lines to cut along."
 published: 2026-12-23
 figure: result

@@ -1,5 +1,6 @@
 ---
-title: Fibonacci sequence
+title: "Fibonacci in Scrum: the card numbers"
+heading: Fibonacci sequence
 description: "The Fibonacci sequence is the usual scale of planning poker cards: 1, 2, 3, 5, 8, 13, 21, with gaps that widen as uncertainty grows."
 published: 2026-11-22
 figure: result

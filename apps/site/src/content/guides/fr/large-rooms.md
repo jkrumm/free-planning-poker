@@ -1,5 +1,5 @@
 ---
-title: "Planning poker en grande équipe (10 à 30)"
+title: "Planning poker : équipe de 10 à 30"
 heading: "Planning poker en grande équipe : comment faire ?"
 description: "Diviser le groupe, désigner qui révèle, écouter les votes extrêmes : mener une séance jusqu’à 30 joueurs."
 published: 2026-11-22

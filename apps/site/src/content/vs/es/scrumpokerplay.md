@@ -1,5 +1,6 @@
 ---
-title: "Free Planning Poker vs Scrum Poker Online (scrumpokerplay.com)"
+title: Free Planning Poker vs scrumpokerplay.com
+heading: Free Planning Poker vs Scrum Poker Online (scrumpokerplay.com)
 description: "Alternativa a Scrum Poker Online: según su página, gratis y sin cuenta para 50 personas, con chat. Cada dato con fecha y fuente."
 published: 2026-12-11
 updated: 2026-12-22

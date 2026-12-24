@@ -1,5 +1,5 @@
 ---
-title: "Poker planning Scrum : le guide complet"
+title: "Poker planning Scrum : le guide"
 heading: "Poker planning : déroulé d’un tour et animation"
 description: "Étapes d’un tour de poker planning, cartes, story points, sens d’un grand écart, travail à distance et erreurs fréquentes."
 published: 2026-11-22

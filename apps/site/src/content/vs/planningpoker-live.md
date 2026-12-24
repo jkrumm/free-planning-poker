@@ -1,5 +1,6 @@
 ---
-title: "Free Planning Poker vs PlanningPoker.live"
+title: "PlanningPoker.live alternative: Free Planning Poker"
+heading: Free Planning Poker vs PlanningPoker.live
 description: "PlanningPoker.live is open source with no signup, but creating a room costs a credit. Free Planning Poker has no credits. Every fact dated and linked."
 published: 2026-11-22
 updated: 2026-12-22

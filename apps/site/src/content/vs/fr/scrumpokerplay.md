@@ -1,6 +1,6 @@
 ---
-title: "Alternative à scrumpokerplay.com : comparatif"
-heading: "scrumpokerplay.com ou Free Planning Poker ?"
+title: Alternative à scrumpokerplay.com | Free Planning Poker
+heading: scrumpokerplay.com ou Free Planning Poker ?
 description: "Free Planning Poker et scrumpokerplay.com : joueurs, tours, compte et cookies, avec des faits datés et liés à leur source."
 published: 2026-12-11
 updated: 2026-12-22

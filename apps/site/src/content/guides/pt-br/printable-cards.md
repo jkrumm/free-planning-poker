@@ -1,6 +1,6 @@
 ---
-title: "Cartas de planning poker para imprimir: qual PDF usar?"
-heading: "Cartas de planning poker para imprimir"
+title: Cartas de planning poker em PDF
+heading: Cartas de planning poker para imprimir
 description: "Folhas em PDF grátis com cartas Fibonacci ou tamanhos de camiseta, em A4 e US Letter, com carta ?, carta de café e linhas de corte."
 published: 2026-12-23
 figure: result

@@ -1,5 +1,5 @@
 ---
-title: "Story points en jours-homme : faut-il convertir ?"
+title: Story points en jours-homme ?
 heading: "Story points ou jours-homme : que choisir ?"
 description: "Pourquoi un taux fixe entre story points, heures ou jours-homme casse l’estimation, et comment tirer une date de la vélocité."
 published: 2026-12-09

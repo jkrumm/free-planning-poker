@@ -1,5 +1,6 @@
 ---
-title: "¿Qué método de estimación usar: planning poker u otro?"
+title: "¿Qué método de estimación usar?"
+heading: "¿Qué método de estimación usar: planning poker u otro?"
 description: "Planning poker, estimación por afinidad, Magic Estimation, tallas de camiseta y Wideband Delphi: backlog, grupo, tiempo, resultado y pasos."
 published: 2026-12-23
 updated: 2026-12-23
@@ -73,6 +74,15 @@ Wideband Delphi estima tareas en horas a lo largo de varias rondas anónimas con
 
 Es preferible al planning poker cuando un proyecto necesita un desglose y un rango antes de aprobarse y las personas influyentes no deben dirigir la cifra. Obtienes una lista de tareas, supuestos y un rango en horas: la media es el caso previsto, el valor más bajo el mejor y el más alto el peor. Sirve para hasta varias decenas de tareas. El coste son varias reuniones más la preparación.
 
+## Otras técnicas
+
+Siguen la [lista de Parabol](https://www.parabol.co/blog/agile-estimation-techniques/).
+
+- **Estimación de tres puntos.** Pide un valor optimista (O), uno más probable (M) y uno pesimista (P). La media triangular es (O + M + P) / 3; la media beta, (O + 4M + P) / 6.
+- **Votación por puntos.** Cada persona pone puntos en las historias, más puntos para más esfuerzo. Oculta los votos hasta que todos terminen, o los primeros puntos anclarán al resto.
+- **Sistema de cubos.** Un backlog grande se ordena en cubos de tamaño parecido.
+- **#NoEstimates.** Prescinde de las tallas y prevé a partir del trabajo terminado: [¿por qué seguir estimando?](/blog/why-still-estimate)
+
 ## Cuándo conviene el planning poker
 
 En el planning poker cada persona elige una carta en secreto, todas se muestran a la vez y el equipo solo discute los desacuerdos. [James Grenning lo describió en 2002](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf): la mayoría de las historias llevaban un minuto más o menos, y sin discusión, advirtió Grenning, las estimaciones pueden perder su sentido.
@@ -88,6 +98,7 @@ Leídas el 2026-12-23.
 - [Mountain Goat Software: Estimating with Tee Shirt Sizes](https://www.mountaingoatsoftware.com/agile/estimating-with-tee-shirt-sizes)
 - [TeamRetro: T-shirt sizing](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)
 - [borisgloger: Dynamic Magic Estimation (en alemán)](https://www.borisgloger.com/blog/dynamic-magic-estimation-funktionalitaet-schaetzen-3-0)
+- [Parabol: 12 agile estimation techniques](https://www.parabol.co/blog/agile-estimation-techniques/) (consultado el 24-12-2026)
 - [David Campey: Magic Estimation](https://campey.blogspot.com/2010/09/magic-estimation.html)
 - [Karl Wiegers: Wideband Delphi Team Estimation, Part 1](https://www.projecttimes.com/articles/stop-promising-miracles-wideband-delphi-team-estimation-part-1/)
 - [Karl Wiegers: Wideband Delphi Team Estimation, Part 2](https://www.projecttimes.com/articles/stop-promising-miracles-wideband-delphi-team-estimation-part-2/)

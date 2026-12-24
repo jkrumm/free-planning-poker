@@ -1,6 +1,6 @@
 ---
-title: "Planning poker: the complete guide"
-heading: "Planning poker guide"
+title: Planning poker rules and how to play
+heading: "Planning poker: rules and how to play"
 description: "How planning poker works, in eight short chapters: try a round, see why the cards stay hidden, choose a deck and take a sheet into your first session."
 published: 2026-11-22
 updated: 2026-12-22
@@ -11,6 +11,8 @@ questions:
     answer: "The gaps grow with the size of the work, as the uncertainty does. Nobody has to choose between a 6 and a 7."
   - question: What should we do when the votes are far apart?
     answer: "Ask the lowest and the highest card to explain, then vote again. After three rounds, clarify the story or split it."
+  - question: Who votes in planning poker?
+    answer: "The people who do the work vote. The Scrum Master votes only when doing part of that work; the product owner explains the story and answers questions."
   - question: When is a story too big to estimate?
     answer: "When nobody can say what done looks like, or it does not fit into one sprint. Split it and estimate the parts."
   - question: Does everyone need an account to estimate?

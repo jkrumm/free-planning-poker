@@ -1,6 +1,6 @@
 ---
-title: "Cartes de planning poker à imprimer : quel PDF choisir ?"
-heading: "Cartes de planning poker à imprimer"
+title: Cartes de planning poker à imprimer
+heading: Cartes de planning poker à imprimer
 description: "Planches PDF gratuites avec cartes Fibonacci ou tailles de t-shirt, en A4 et US Letter, avec carte ?, carte café et traits de coupe."
 published: 2026-12-23
 figure: result

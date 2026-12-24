@@ -1,6 +1,6 @@
 ---
-title: "Alternative à The Planning Poker : comparatif"
-heading: "The Planning Poker ou Free Planning Poker ?"
+title: Alternative à The Planning Poker | Free Planning Poker
+heading: The Planning Poker ou Free Planning Poker ?
 description: "Free Planning Poker et The Planning Poker : joueurs, tours, compte et cookies, avec des faits datés et liés à leur source."
 published: 2026-12-11
 updated: 2026-12-22

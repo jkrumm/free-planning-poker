@@ -1,6 +1,6 @@
 ---
-title: "Cartes planning poker : quel jeu choisir ?"
-heading: "Quelles cartes de planning poker choisir ?"
+title: "Cartes planning poker : quel jeu ?"
+heading: Quelles cartes de planning poker choisir ?
 description: "Fibonacci, Fibonacci modifiée, tailles de T-shirt, puissances de deux ou vos propres valeurs : à quoi sert chaque jeu de cartes et comment les comparer."
 published: 2026-11-22
 figure: result

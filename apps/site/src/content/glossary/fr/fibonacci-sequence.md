@@ -1,7 +1,7 @@
 ---
-title: "Suite de Fibonacci en agile : pourquoi ?"
+title: Suite de Fibonacci en agile
 term: "Suite de Fibonacci"
-heading: "La suite de Fibonacci dans l’estimation agile"
+heading: La suite de Fibonacci dans l’estimation agile
 description: "La suite de Fibonacci est l’échelle habituelle des cartes de planning poker : 1, 2, 3, 5, 8, 13, 21, avec des écarts qui grandissent avec l’incertitude."
 published: 2026-11-22
 figure: result

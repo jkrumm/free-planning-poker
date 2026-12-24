@@ -1,5 +1,6 @@
 ---
-title: "Planning poker ou autre méthode d’estimation : laquelle ?"
+title: Planning poker ou autre estimation ?
+heading: "Planning poker ou autre méthode d’estimation : laquelle ?"
 description: "Planning poker, estimation par affinité, Magic Estimation, tailles de T-shirt et Wideband Delphi : backlog, groupe, temps, résultat et étapes."
 published: 2026-12-23
 updated: 2026-12-23
@@ -73,6 +74,15 @@ Wideband Delphi estime des tâches en heures au fil de plusieurs tours anonymes 
 
 Préférez-la au planning poker quand un projet a besoin d’une liste de tâches et d’une fourchette avant validation, et que les personnes influentes ne doivent pas orienter le chiffre. Vous obtenez une liste de tâches, des hypothèses et une fourchette en heures : la moyenne est le cas prévu, la valeur basse le meilleur et la haute le pire. Elle convient jusqu’à plusieurs dizaines de tâches. Le prix : plusieurs réunions et de la préparation.
 
+## D’autres techniques
+
+Elles suivent la [liste de Parabol](https://www.parabol.co/blog/agile-estimation-techniques/).
+
+- **Estimation à trois points.** Demandez une valeur optimiste (O), la plus probable (M) et une pessimiste (P). La moyenne triangulaire vaut (O + M + P) / 3, la moyenne bêta (O + 4M + P) / 6.
+- **Vote par gommettes.** Chacun pose des points sur les stories, plus de points pour plus d’effort. Gardez les votes cachés jusqu’à la fin, sinon les premiers points ancrent les autres.
+- **Système de seaux.** Un grand backlog est trié en seaux de taille proche.
+- **#NoEstimates.** Renoncez aux tailles et prévoyez à partir du travail terminé : [pourquoi estimer encore ?](/blog/why-still-estimate)
+
 ## Quand choisir le planning poker
 
 Au planning poker, chacun choisit une carte en secret, tout le monde la révèle en même temps et l’équipe ne discute que des désaccords. [James Grenning l’a décrit en 2002](https://wingman-sw.com/papers/PlanningPoker-v1.1.pdf) : la plupart des stories prenaient environ une minute et, sans discussion, prévenait Grenning, les estimations peuvent perdre leur sens.
@@ -88,6 +98,7 @@ Sources consultées le 2026-12-23.
 - [Mountain Goat Software: Estimating with Tee Shirt Sizes](https://www.mountaingoatsoftware.com/agile/estimating-with-tee-shirt-sizes)
 - [TeamRetro: T-shirt sizing](https://www.teamretro.com/guides/agile-estimation-guide/t-shirt-sizing/)
 - [borisgloger: Dynamic Magic Estimation (en allemand)](https://www.borisgloger.com/blog/dynamic-magic-estimation-funktionalitaet-schaetzen-3-0)
+- [Parabol: 12 agile estimation techniques](https://www.parabol.co/blog/agile-estimation-techniques/) (consulté le 24 décembre 2026)
 - [David Campey: Magic Estimation](https://campey.blogspot.com/2010/09/magic-estimation.html)
 - [Karl Wiegers: Wideband Delphi Team Estimation, Part 1](https://www.projecttimes.com/articles/stop-promising-miracles-wideband-delphi-team-estimation-part-1/)
 - [Karl Wiegers: Wideband Delphi Team Estimation, Part 2](https://www.projecttimes.com/articles/stop-promising-miracles-wideband-delphi-team-estimation-part-2/)

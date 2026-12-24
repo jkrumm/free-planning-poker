@@ -1,5 +1,6 @@
 ---
-title: Sprint planning
+title: What is sprint planning in Scrum?
+heading: Sprint planning
 description: "Sprint planning is the Scrum event that starts a sprint by laying out the work to be done in it, planned by the whole team."
 published: 2026-11-22
 figure: agreement

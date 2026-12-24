@@ -24,7 +24,7 @@ const pages = [
   {
     path: '/guide',
     file: 'guide.html',
-    title: 'Planning poker: the complete guide' + suffix,
+    title: 'Planning poker rules and how to play' + suffix,
     ids: ['master-the-art-of-planning-poker'],
   },
   { path: '/analytics', file: 'analytics.html', title: 'Analytics' + suffix, ids: [] },
