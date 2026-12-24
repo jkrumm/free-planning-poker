@@ -106,6 +106,7 @@ describe.each(realOutputs)('documentation, build %s', (output) => {
       expect(index).toContain(`href="/docs/${slug}"`)
       const html = await readText(root, `docs/${slug}.html`)
       expect(html).toContain('aria-label="More pages"')
+      expect(html).toContain('data-slot="pager"')
     }
   })
 
