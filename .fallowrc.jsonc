@@ -42,6 +42,6 @@
     "packages/table/scripts/sounds.ts",
   ],
   // Not imported by name, on purpose: effect-tsgo runs from the Makefile (bunx), social-image.ts resolves
-  // @fontsource/inter with createRequire, and docs/v9/TABLE-BRIEF.md installs motion for arena entries.
-  "ignoreDependencies": ["@effect/tsgo", "@fontsource/inter", "motion"],
+  // @fontsource/inter and @fontsource/noto-sans-sc with createRequire, and docs/v9/TABLE-BRIEF.md installs motion for arena entries.
+  "ignoreDependencies": ["@effect/tsgo", "@fontsource/inter", "@fontsource/noto-sans-sc", "motion"],
 }
