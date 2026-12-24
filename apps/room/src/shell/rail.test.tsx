@@ -48,8 +48,10 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     ])
     expect(shown(ann)).toEqual([])
     // The strip is the one landmark of the rail, drawn by basalt-ui.
-    const landmarks = ann.container.querySelectorAll('nav[aria-label="Panels"]')
-    expect([...landmarks].map((nav) => nav.getAttribute('data-slot'))).toEqual(['panel-rail-strip'])
+    const named = [...ann.container.querySelectorAll('nav')].filter(
+      (nav) => nav.getAttribute('aria-label') === 'Panels',
+    )
+    expect(named.map((nav) => nav.getAttribute('data-slot'))).toEqual(['panel-rail-strip'])
     // The people list is a panel now: nothing of it stands beside or under the table.
     expect(ann.maybeById('seats')).toBeNull()
     expect(marked(ann)).toEqual([])
