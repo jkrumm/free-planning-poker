@@ -1,0 +1,29 @@
+title: "What a room address is, is written once: the join field of the site and of the room share one parser"
+kind: chore
+after:
+  - sw-fpp-slop-core
+  - sw-fpp-slop-landing
+paths:
+  - "packages/room-core/src/values.ts"
+  - "packages/room-core/test/values.test.ts"
+  - "apps/site/src/components/landing/ways.ts"
+  - "apps/site/src/components/landing/ways.test.ts"
+  - "apps/room/src/features/home/address.ts"
+  - "apps/room/src/features/home/address.test.ts"
+facts:
+  why: |-
+    ways.ts:16-61 and address.ts:1-41 hold the same parser with the same regular expressions and reserved words. A change of the address rule has to be made twice.
+  what: |-
+    packages/room-core/src/values.ts, packages/room-core/test/values.test.ts, apps/site/src/components/landing/ways.ts, apps/site/src/components/landing/ways.test.ts, apps/room/src/features/home/address.ts, apps/room/src/features/home/address.test.ts.
+  change: |-
+    Move parseJoin and its type to room-core's values.ts (exported by /types) on RESERVED_NAMES, and merge both test tables; they differ (localhost with a query, a bad percent escape, /summary), so keep every case. Both apps import it. joinHref and recentRooms stay in the site.
+  acceptance: |-
+    - Every case of both old tables is in the new one and passes.
+    - packages/room-core/test/bundle.test.ts: /types stays free of Zod. `make size-room` and `make site` stay within their budgets, figures quoted.
+    - `make check-fast` passes.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    The unreachable second reserved-word check goes: the sweep's.
+  not: |-
+    Which addresses are valid.

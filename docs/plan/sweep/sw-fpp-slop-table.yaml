@@ -1,0 +1,44 @@
+title: "The table loses the result figures, styles and handlers nothing reads, and its result panel stops re-rendering for nothing"
+kind: chore
+after:
+  - sw-fpp-slop-core
+paths:
+  - "packages/table/src/result.ts"
+  - "packages/table/src/voters.tsx"
+  - "packages/table/src/table.tsx"
+  - "packages/table/src/motion.ts"
+  - "packages/table/src/contract.ts"
+  - "packages/table/src/celebration.tsx"
+  - "packages/table/src/table.module.css"
+  - "packages/table/src/table.test.tsx"
+  - "packages/table/src/table-floor.test.tsx"
+  - "packages/table/src/feel.test.tsx"
+  - "packages/table/src/result-card.test.tsx"
+  - "packages/table/AGENTS.md"
+  - "packages/room-core/src/summarize.ts"
+  - "packages/room-core/src/view.entry.ts"
+  - "packages/room-core/test/summarize.test.ts"
+facts:
+  why: |-
+    onDecide is passed to the result panel and compared by its memo (table.tsx:142), but nothing reads it. Its identity changes with every publish, so the comparison always fails and the panel renders again on each event after a reveal. Around it lie about 120 lines of figures and rules without a reader. The cost of a render is not measured.
+  what: |-
+    packages/table/src/result.ts, packages/table/src/voters.tsx, packages/table/src/table.tsx, packages/table/src/motion.ts, packages/table/src/contract.ts, packages/table/src/celebration.tsx, packages/table/src/table.module.css, packages/table/src/table.test.tsx, packages/table/src/table-floor.test.tsx, packages/table/src/feel.test.tsx, packages/table/src/result-card.test.tsx, packages/table/AGENTS.md, packages/room-core/src/summarize.ts, packages/room-core/src/view.entry.ts, packages/room-core/test/summarize.test.ts.
+  change: |-
+    - Delete onDecide from PanelProps, the comparator, the JSX sites and the three callbacks (290, 335, 1062). The Decide buttons call onIntent directly and stay.
+    - result.ts:38-43, 76, 90-104, 250-260 and voters.tsx:31-79: leadOf, either, percent, spreadOf and the unread fields. Keep toneOf, markOf and Group.talk, lowest, highest, suggested.
+    - summarize.ts: RoundFigures becomes apart, the one field that is read.
+    - contract.ts:60-73: INTENT_TYPES; keep the type.
+    - table.module.css: .atEnd, .riseIn and its keyframes.
+    - celebration.tsx:47: catch the confetti chunk's promise at once; today a fast failure is an unhandled rejection for 900 ms.
+    - table-floor.test.tsx:11-21 and table.test.tsx:579-586: two source greps that lint covers. Add one test that a new onIntent identity does not render the panel again.
+  acceptance: |-
+    - The new render test is red on master.
+    - No screenshot changes: the pull request's ui job is green without a new baseline.
+    - The arena still builds (`make arena`).
+    - `make check-fast` passes; lines removed and added are quoted.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    The words of the contract that only the arena reads stay until the owner decides on the arena: the sweep's.
+  not: |-
+    arena/entries, the table's own timer and a split of table.tsx.

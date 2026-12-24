@@ -1,0 +1,44 @@
+title: "The room app loses a second theme field, unread summary parts and four packages nothing imports"
+kind: chore
+after:
+  - sw-fpp-room-state-bugs
+  - sw-fpp-slop-core
+  - sw-fpp-ci-jobs
+paths:
+  - "apps/room/src/prefs.ts"
+  - "apps/room/src/features/settings/prefs-fields.ts"
+  - "apps/room/src/features/theme/theme-section.tsx"
+  - "apps/room/src/features/summary/summary-api.ts"
+  - "apps/room/src/features/summary/use-summary.ts"
+  - "apps/room/src/shell/use-rail.tsx"
+  - "apps/room/src/shell/people-rail.tsx"
+  - "apps/room/src/shell/room-context.tsx"
+  - "apps/room/src/shell/table-stage.tsx"
+  - "apps/room/src/shell/rail.test.tsx"
+  - "apps/room/src/features/settings/settings.test.tsx"
+  - "apps/room/test/harness.tsx"
+  - "apps/room/package.json"
+  - "packages/i18n/package.json"
+  - "bun.lock"
+  - "docs/development.md"
+facts:
+  why: |-
+    Parts without a reader, found by search over the whole workspace; about 90 lines and four packages.
+  what: |-
+    apps/room/src/prefs.ts, apps/room/src/features/settings/prefs-fields.ts, apps/room/src/features/theme/theme-section.tsx, apps/room/src/features/summary/summary-api.ts, apps/room/src/features/summary/use-summary.ts, apps/room/src/shell/use-rail.tsx, apps/room/src/shell/people-rail.tsx, apps/room/src/shell/room-context.tsx, apps/room/src/shell/table-stage.tsx, apps/room/src/shell/rail.test.tsx, apps/room/src/features/settings/settings.test.tsx, apps/room/test/harness.tsx, apps/room/package.json, packages/i18n/package.json, bun.lock, docs/development.md.
+  change: |-
+    - prefs.ts:53-69: themeField repeats prefField; add theme to the generic field and delete it.
+    - summary-api.ts:18-23, 66-71, use-summary.ts:12: reason, totals and read have no reader.
+    - use-rail.tsx:46: the returned open; people-rail.tsx:45: a prop with one value; room-context.tsx:10-16: FeltSteps.next is written and never read, and its comment describes a felt that is gone.
+    - settings.test.tsx:63, 209, 286 and rail.test.tsx:205-209 assert that removed features are absent. Keep the clicks around rail.test.tsx:204 and :210, which later steps need.
+    - apps/room: motion (only the harness imports it), @babel/plugin-transform-runtime and @babel/runtime (read only with runtimeVersion, which is not set). packages/i18n: esbuild. Move the two rolldown 1.3.4 pins to the version vite resolves, or drop them if the lockfile then holds one rolldown. Correct docs/development.md:43.
+  acceptance: |-
+    - `make size-room` before and after: no figure grows.
+    - A build and `bun run i18n` give the same catalogues; the component tests pass with no new animation wait.
+    - bun.lock changes hold only what these removals cause (Bun at the pinned version); `make check` is green in CI.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    Every package goes in a commit of its own: the sweep's.
+  not: |-
+    arena/package.json keeps its own motion.

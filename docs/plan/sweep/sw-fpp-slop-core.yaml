@@ -1,0 +1,46 @@
+title: "room-core and room-client lose exports, limits and tests that are written twice"
+kind: chore
+after:
+  - sw-fpp-round-rules
+  - sw-fpp-client-seat
+  - sw-fpp-room-state-bugs
+paths:
+  - "packages/room-core/src/paste.ts"
+  - "packages/room-core/src/csv.ts"
+  - "packages/room-core/src/view.ts"
+  - "packages/room-core/src/protocol/names.ts"
+  - "packages/room-core/src/protocol/types.ts"
+  - "packages/room-core/src/protocol/schema.ts"
+  - "packages/room-core/src/check.ts"
+  - "packages/room-core/src/sim/simulate.ts"
+  - "packages/room-core/src/sim/sim.entry.ts"
+  - "packages/room-core/test"
+  - "packages/room-core/src/decks.test.ts"
+  - "packages/room-core/src/keys.test.ts"
+  - "packages/room-client/src/client.ts"
+  - "packages/room-client/test"
+  - "apps/room/src/features/topics/topic-editor.tsx"
+  - "apps/room/src/features/round/title-field.tsx"
+  - "apps/room/src/features/settings/room-settings.tsx"
+facts:
+  why: |-
+    Small copies and dead parts around a core that is otherwise sound: about 150 lines.
+  what: |-
+    packages/room-core/src/paste.ts, packages/room-core/src/csv.ts, packages/room-core/src/view.ts, packages/room-core/src/protocol/names.ts, packages/room-core/src/protocol/types.ts, packages/room-core/src/protocol/schema.ts, packages/room-core/src/check.ts, packages/room-core/src/sim/simulate.ts, packages/room-core/src/sim/sim.entry.ts, packages/room-core/test, packages/room-core/src/decks.test.ts, packages/room-core/src/keys.test.ts, packages/room-client/src/client.ts, packages/room-client/test, apps/room/src/features/topics/topic-editor.tsx, apps/room/src/features/round/title-field.tsx, apps/room/src/features/settings/room-settings.tsx.
+  change: |-
+    - paste.ts:131-138: parseTopicLines is called by its test only.
+    - view.ts:93-156: roundStatus computes phase and canNext for one test; delete both and phaseOf.
+    - LIMITS in protocol/names.ts holds the title and URL caps once (today paste.ts, schema.ts and two forms) and TIMER_SECONDS once (today types.ts:16, schema.ts:61, check.ts:11, room-settings.tsx:11). names.ts stays free of Zod; sim/bots.ts keeps its own list, or seeds replay differently.
+    - simulate.ts:249: the probe's hello sends PROTOCOL_VERSION, not 1. The old-tab bot at :182 stays one ahead.
+    - sim.entry.ts: drop network, checker and the export of foreignCards.
+    - client.ts: the build field of the client's state and options, which nobody reads; hello keeps sending a constant, the wire schema stays.
+    - Tests that restate a constant or a check made at import: decks.test.ts:16-25, keys.test.ts:68, notices.test.ts:128 and :137, names.test.ts:82 and :128, the doubled type list in protocol.test.ts:115-137, the second hold test in runtime.test.ts:493 (keep the holdMs - 1 boundary), storage.test.ts:138-140 and its three titles that name a removed width; the five unused options of sim-harness.ts and one join() helper for sim.test.ts.
+  acceptance: |-
+    - No wire value, fixture or protocol version changes; the seeds of `bun run sim --seeds 500` replay as before (compare one trace).
+    - `make size-room` does not grow; `make check-fast` passes; lines removed and added are quoted.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    Bundled by package, one commit per point: the sweep's.
+  not: |-
+    RoundFigures: row sw-fpp-slop-table. The storage migrations of the preferences.

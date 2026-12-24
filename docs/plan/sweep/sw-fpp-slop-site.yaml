@@ -1,0 +1,45 @@
+title: "The site's modules and tests lose exports without a caller and checks that repeat another named test"
+kind: chore
+after:
+  - sw-fpp-site-search
+  - sw-fpp-slop-landing
+paths:
+  - "apps/site/src/lib/figures.ts"
+  - "apps/site/src/lib/sitemap.ts"
+  - "apps/site/src/lib/entries.ts"
+  - "apps/site/src/lib/content-root.ts"
+  - "apps/site/src/lib/contact.test.ts"
+  - "apps/site/src/lib/guide-figures.test.ts"
+  - "apps/site/src/lib/translations.ts"
+  - "apps/site/src/lib/translations.test.ts"
+  - "apps/site/src/components/stats/live.ts"
+  - "apps/site/src/components/stats/contract.ts"
+  - "apps/site/src/strings.en.ts"
+  - "apps/site/src/strings.frame.ts"
+  - "apps/site/test/favicon.site.test.ts"
+  - "apps/site/test/schema.site.test.ts"
+  - "apps/site/test/i18n.site.test.ts"
+  - "apps/site/test/data-page.site.test.ts"
+  - "apps/site/test/seo.ts"
+  - "apps/site/test/output.ts"
+facts:
+  why: |-
+    About 250 lines. Each test below is implied by the test named beside it.
+  what: |-
+    The files under paths, the five strings.frame.<language>.ts files, and the site tests that take a shared helper.
+  change: |-
+    - Dead: figureCover (figures.ts:19), the pairing sitemap.ts:58-86 builds and throws away, translatedPillar's own draft rule (entries.ts:84), the splitId re-export (translations.ts:16), the word moreGuides in seven files.
+    - live.ts and contract.ts: one fetch-and-parse helper; declare it before its first use at module level.
+    - Tests: favicon.site.test.ts (head.site.test.ts holds link and file); the types test of schema.site.test.ts:31 and schemaProblems in i18n.site.test.ts:250 and data-page.site.test.ts:29 (schema.site.test.ts:22 checks every page, seo-audit.site.test.ts the types); og:locale:alternate in i18n.site.test.ts:158 (hreflangProblems in seo.ts); contact.test.ts:45-52 (legal.site.test.ts:150); translations.test.ts:323-345 (landing.test.ts:47-73); guide-figures.test.ts:27-30, which pins this month's dates (figures.site.test.ts prints the period).
+    - data-page.site.test.ts:19-25 compares the positions of id="agreement" and id="method"; today it cannot fail on the order.
+    - Site tests use prefixOf, translatedLocales, landingFile and jsonLdBlocks from output.ts and schema.ts instead of their own copies.
+  acceptance: |-
+    - The built sitemaps are identical by checksum before and after.
+    - For each deleted test the pull request names the covering test and shows it red on one planted fault.
+    - `make site` and `make check-fast` pass; lines removed and added are quoted.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    The roadmap script test and the guide index test stay, because each went red for a real fault: the sweep's.
+  not: |-
+    The story page, the legal pages and page.module.css.

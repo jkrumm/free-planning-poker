@@ -1,0 +1,54 @@
+title: "Repo tools and documents: a missed directory, a check that runs twice, and sentences that are no longer true"
+kind: chore
+after:
+  - sw-fpp-unit-isolate
+  - sw-fpp-ci-lanes
+  - sw-fpp-signals
+  - sw-fpp-site-search
+  - sw-fpp-slop-room
+paths:
+  - "Makefile"
+  - "project.yaml"
+  - "boundaries.toml"
+  - "scripts/boundaries.ts"
+  - "scripts/boundaries.test.ts"
+  - "scripts/release-notes.ts"
+  - "scripts/release-notes.test.ts"
+  - "scripts/render-tests.test.ts"
+  - "apps/site/scripts/bot-probe.ts"
+  - "apps/site/scripts/bot-probe.test.ts"
+  - "e2e/suite/cap.ts"
+  - "e2e/suite/cap.test.ts"
+  - "load/run.ts"
+  - "load/report.ts"
+  - "packages/i18n/scripts/messages.ts"
+  - ".dockerignore"
+  - "AGENTS.md"
+  - "docs/README.md"
+  - "docs/site-facts.md"
+  - "docs/development.md"
+  - "docs/v9/ARCHITECTURE.md"
+facts:
+  why: |-
+    An agent acts on these files. About 180 lines go, most of them the crawler probe.
+  what: |-
+    Makefile, project.yaml, boundaries.toml, scripts/boundaries.ts, scripts/boundaries.test.ts, scripts/release-notes.ts, scripts/release-notes.test.ts, scripts/render-tests.test.ts, apps/site/scripts/bot-probe.ts, apps/site/scripts/bot-probe.test.ts, e2e/suite/cap.ts, e2e/suite/cap.test.ts, load/run.ts, load/report.ts, packages/i18n/scripts/messages.ts, .dockerignore, AGENTS.md, docs/README.md, docs/site-facts.md, docs/development.md, docs/v9/ARCHITECTURE.md.
+  change: |-
+    - boundaries.ts:228 never reads load/, though boundaries.toml lists it. Add it with one planted case.
+    - The journey cap runs twice in check-fast (Makefile:148 and cap.test.ts), and so do the release fragments (Makefile:151 and release-notes.test.ts:59). Keep the tests; a failure prints the same lines.
+    - release-notes.test.ts:59 writes into the checkout: run it on a temporary copy that keeps the pending fragments. render-tests.test.ts:143 pins a flag that is gone: delete it.
+    - bot-probe.ts and its test (138 lines) become a curl loop in the target site-bot-probe: three user agents, status exactly 200. The target's name, URL= and its last line stay, because docs/v9/CUTOVER.md quotes them.
+    - messages.ts:114: the check removes catalogue files that only its own extraction made. load/run.ts:396: a leftover directory listing.
+    - .dockerignore: the 30 MB of baselines under apps/room/test/ui.
+    - False sentences: Makefile:45 and project.yaml:46 (coverage), project.yaml:42 (a cluster per test: it is one per run), load/report.ts:1, AGENTS.md (commit scopes: only JK-<issue> passes commitlint), ARCHITECTURE.md:465 (15 screenshots the suite does not take). docs/README.md names docs/design and the plans launch, analytics and sweep.
+  acceptance: |-
+    - A planted import in load/ and a planted 13th journey turn `make check-fast` red, quoted; then removed.
+    - `make site-bot-probe` prints its known last line.
+    - The image build's asset names are the same with the new .dockerignore.
+    - AGENTS.md stays under 12,000 bytes; `make check-fast` passes.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    ARCHITECTURE changes in one table cell, no invariant: the sweep's.
+  not: |-
+    scripts/public-scan.ts and scripts/ci-proven.ts, copies a package may own one day.

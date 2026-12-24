@@ -1,0 +1,43 @@
+title: "The landing page stops building two demo rooms, two stage sizes and a deal nobody sees"
+kind: chore
+after:
+  - sw-fpp-site-search
+paths:
+  - "apps/site/src/components/landing/frames.ts"
+  - "apps/site/src/components/landing/scripts.ts"
+  - "apps/site/src/components/landing/scripts.test.ts"
+  - "apps/site/src/components/landing/dealer.test.ts"
+  - "apps/site/src/components/landing/stage.tsx"
+  - "apps/site/src/components/landing/stage.module.css"
+  - "apps/site/src/components/landing/shot.tsx"
+  - "apps/site/src/components/landing/shot.module.css"
+  - "apps/site/src/components/landing/page.astro"
+  - "apps/site/src/strings.landing.en.ts"
+  - "apps/site/src/strings.landing.de.ts"
+  - "apps/site/src/strings.landing.es.ts"
+  - "apps/site/src/strings.landing.fr.ts"
+  - "apps/site/src/strings.landing.pt-br.ts"
+  - "apps/site/src/strings.landing.zh.ts"
+  - "apps/site/src/components/chip-nav.astro"
+  - "apps/site/src/components/schema/questions.astro"
+  - "docs/landing-build.md"
+facts:
+  why: |-
+    Earlier versions of the page left their data behind: every landing build in six languages still plays a reveal and a phone room (scripts.ts:36-64, 170-189, frames.ts:21-38) that no section reads. About 280 lines.
+  what: |-
+    apps/site/src/components/landing/frames.ts, apps/site/src/components/landing/scripts.ts, apps/site/src/components/landing/scripts.test.ts, apps/site/src/components/landing/dealer.test.ts, apps/site/src/components/landing/stage.tsx, apps/site/src/components/landing/stage.module.css, apps/site/src/components/landing/shot.tsx, apps/site/src/components/landing/shot.module.css, apps/site/src/components/landing/page.astro, apps/site/src/strings.landing.en.ts, apps/site/src/strings.landing.de.ts, apps/site/src/strings.landing.es.ts, apps/site/src/strings.landing.fr.ts, apps/site/src/strings.landing.pt-br.ts, apps/site/src/strings.landing.zh.ts, apps/site/src/components/chip-nav.astro, apps/site/src/components/schema/questions.astro, docs/landing-build.md.
+  change: |-
+    - demoFrames returns the result frames alone; delete roundScript, ROUND_AT, phoneScript and the words demo.topic and demo.topics.phone in all six files. Keep the seed of resultScript, demo.queue and demo.game.
+    - Delete PLAYS (scripts.ts:108-132) and both defaults. dealer.test.ts proves NEAR_PLAYS instead, the deal the page ships; its first topic has no consensus in round one, so the consensus and refused-move cases reach it by a revote.
+    - Stage and Shot keep the sizes story and card; the sizes felt, lying and phone, the phone frame and onIntent have no caller. Keep LAPTOP, data-size and data-playing.
+    - chip-nav.astro and questions.astro keep the variant that is used.
+    - Delete scripts.test.ts, which repeats the literals of scripts.ts.
+  acceptance: |-
+    - The built HTML and CSS of the six landing pages and /guide, before and after: only the removed data differs; quote the bytes.
+    - e2e/site/landing.e2e.ts and guide.e2e.ts pass unchanged; `make site` and `make site-browser` pass.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    The replay pace is no longer pinned by a test: the sweep's.
+  not: |-
+    The stylesheet of the page (page.module.css), its words and its look.

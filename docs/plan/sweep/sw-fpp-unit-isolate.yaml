@@ -1,0 +1,23 @@
+title: "The unit tier keeps compiled code between test files, if a measurement shows it pays"
+kind: chore
+seat: { tier: opus, effort: medium, why: "Seat: opus because it is a performance change that must be judged on noisy timings" }
+prio: 30
+paths:
+  - "Makefile"
+  - ".claude/rules/tests.md"
+facts:
+  why: |-
+    bun test --parallel gives every file a new global, so the room's 37 render files compile the same code again; the first tests of 38 room files once cost 11.4 s above the median together (docs/archive/2026-12-maturation/audit-tests.md, Q2). Bun 1.5.0 has --isolate=modules: fresh modules, preloads and window per file, compiled code kept. What it saves here is not measured.
+  what: |-
+    Makefile, .claude/rules/tests.md.
+  change: |-
+    Measure first, on one Linux step host: the unit step with and without --isolate=modules, three alternating runs each: wall, user CPU, peak memory per worker. Then three passes with --randomize. Ship the flag only when user CPU falls by 15 % or more, no run is red and a worker stays under the 2048 MiB guard. Otherwise close the row with the figures.
+  acceptance: |-
+    - The table of the six runs is in the pull request or the Issue's closing note.
+    - If shipped: `make check-fast` and CI's check job are green, and tests.md says in one line what the mode keeps between files.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    15 % is the sweep's line. UNIT_WORKERS and UNIT_HEAP stay.
+  not: |-
+    The server tier, and merging test files.
