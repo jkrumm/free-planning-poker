@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import manifest from '../data/page-dates.json'
 import { readContentIndex, readEntryDate } from './content-index.ts'
 import { changedUrls } from './indexnow.ts'
-import { hubDates, pageLastmods, restamp, type PageDates } from './page-dates.ts'
+import { hubDates, pageLastmods, restamp, roadmapLead, type PageDates } from './page-dates.ts'
 import { pageSources } from './page-sources.ts'
 import { sitemapOptions } from './sitemap.ts'
 import { siteOrigin } from './site.ts'
@@ -26,9 +26,11 @@ function lastmodOf(dates: PageDates, path: string): string | undefined {
 
 describe('the dates of the pages without a content entry', () => {
   test('the manifest is current: run bun apps/site/scripts/page-dates.ts after changing a page', async () => {
-    const stamped = restamp(manifest, await pageSources(), later)
-    const moved = Object.keys(stamped).filter(
-      (path) => stamped[path]?.hash !== (manifest as PageDates)[path]?.hash,
+    const stored = manifest as PageDates
+    const stamped = restamp(stored, await pageSources(), later)
+    // A release consumes the lead with no restamp; its own date is newer than the entry it leaves.
+    const moved = Object.keys({ ...stored, ...stamped }).filter(
+      (path) => path !== roadmapLead && stamped[path]?.hash !== stored[path]?.hash,
     )
     expect(moved).toEqual([])
   })
