@@ -101,6 +101,11 @@ const landingChunks = [
   'menu',
   'frame-regions',
   'button',
+  // The confirm step of a card's menu, a lazy chunk since basalt-ui 3.56, and the dialog parts it shares.
+  'confirm-dialog',
+  'dialog',
+  'useScrollLock',
+  'visuallyHidden',
 ].map((name) => ({
   match: `_astro/${name}.`,
   reason: `v9-site-landing: a file of the landing page's product shots (${name}), imported when a visitor first reaches one.`,

@@ -490,7 +490,7 @@
 }
 
 /* The pause control: small, under the bento, at its end (v18: never prominent). */
-/* basalt's pause control, in the lower corner of the tiles. Without a script it does nothing, so it does not show. */
+/* basalt's pause control, in the lower corner of the tiles. */
 .tiles {
   position: relative;
 }
@@ -499,10 +499,6 @@
   position: absolute;
   inset-block-end: var(--basalt-space);
   inset-inline-end: var(--basalt-space);
-
-  @media (scripting: none) {
-    display: none;
-  }
 }
 
 /* A section: a centred head over its cards. */

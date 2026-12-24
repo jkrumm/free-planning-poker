@@ -90,6 +90,10 @@ test('every allowlist entry names its page and gives a reason', () => {
       'menu',
       'frame-regions',
       'button',
+      'confirm-dialog',
+      'dialog',
+      'useScrollLock',
+      'visuallyHidden',
       // basalt-ui's words, one pack per translated landing page.
       'de',
       'es',
