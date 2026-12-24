@@ -4,10 +4,24 @@
  * API is asked what it stored for this session. It creates one room and two Umami sessions on the
  * host; the second one is the joiner's.
  */
-import { expect, test } from '@playwright/test'
-import { countSteps, sessionActivity, STEPS, type Step } from './umami.ts'
+import { type BrowserContext, expect, test } from '@playwright/test'
+import {
+  countSteps,
+  markParityRequest,
+  PARITY_HOST,
+  sessionActivity,
+  STEPS,
+  type Step,
+} from './umami.ts'
 
 const between = (low: number, high: number) => low + Math.floor(Math.random() * (high - low))
+
+/** Every tracker request of the context leaves marked as the funnel's (umami.ts, markParityRequest). */
+const markParity = (context: BrowserContext) =>
+  context.route('**/api/u/api/**', (route) => {
+    const body = route.request().postData()
+    return route.continue(body === null ? {} : { postData: markParityRequest(body) })
+  })
 
 type Sent = { readonly type?: string; readonly payload?: { name?: string; url?: string } }
 
@@ -26,6 +40,7 @@ test('the funnel of one session is in Umami', async ({ browser }) => {
     viewport: { width: 1280, height: 800 },
     permissions: ['clipboard-read', 'clipboard-write'],
   })
+  await markParity(context)
   const page = await context.newPage()
   const sent: string[] = []
   const dropped: string[] = []
@@ -61,11 +76,13 @@ test('the funnel of one session is in Umami', async ({ browser }) => {
   await page.keyboard.press('Escape')
 
   // The joiner: without a user agent of its own Umami would drop it as a headless bot.
+  const joinerScreen = { width: between(1100, 1290), height: between(700, 840) }
   const second = await browser.newContext({
     userAgent: `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.${between(1000, 9999)}.${between(1, 999)} Safari/537.36`,
-    screen: { width: between(1100, 1290), height: between(700, 840) },
+    screen: joinerScreen,
     viewport: { width: 1280, height: 800 },
   })
+  await markParity(second)
   const joiner = await second.newPage()
   await joiner.goto(new URL(page.url()).pathname)
   await joiner.getByTestId('name-input').fill('Parity two')
@@ -103,6 +120,21 @@ test('the funnel of one session is in Umami', async ({ browser }) => {
       { message: 'steps Umami has not stored for the session', timeout: 45_000, intervals: [3000] },
     )
     .toEqual([])
+  // The marking is what keeps these visits out of the beta host and the traffic figures: every row Umami stored for
+  // either session must carry the parity host, so a route that did not apply fails here.
+  const joinerSize = `${joinerScreen.width}x${joinerScreen.height}`
+  const markedOn = async (sessionSize: string) => {
+    const activity = await sessionActivity(umami, sessionSize, startAt)
+    return activity.length > 0 && activity.every((entry) => entry.hostname === PARITY_HOST)
+  }
+  for (const sessionSize of [size, joinerSize])
+    await expect
+      .poll(() => markedOn(sessionSize), {
+        message: `visits of ${sessionSize} stored under ${PARITY_HOST}`,
+        timeout: 45_000,
+        intervals: [3000],
+      })
+      .toBe(true)
   console.log('funnel: what Umami stored for this session')
   for (const step of STEPS) console.log(`  ${step}: ${counts[step]}`)
 })
