@@ -25,6 +25,21 @@
     "packages/i18n/lingui.config.ts",
     // Content fixture read by the site build's glob loader
     "apps/site/test/fixtures/content/docs/mdx-doc.mdx",
+    // Make targets: data-figures, spec, ui-run (the room's interface harness), parity, budgets and the size budgets
+    "apps/api/scripts/data-figures.ts",
+    "apps/api/scripts/spec.ts",
+    "apps/room/test/ui/run.ts",
+    "e2e/parity/run.ts",
+    "scripts/budgets/lighthouse.ts",
+    "scripts/budgets/size.ts",
+    // Loaded by an HTML page or a tool's config by path: the interface harness's page, the link-preview page, oxfmt
+    "apps/room/test/ui/main.tsx",
+    "apps/room/scripts/link-preview/page.tsx",
+    "oxfmt.config.ts",
+    // Run by hand (the file header or AGENTS.md says how): the link-preview picture, the page dates, the sound samples
+    "apps/room/scripts/link-preview/draw.ts",
+    "apps/site/scripts/page-dates.ts",
+    "packages/table/scripts/sounds.ts",
   ],
   // Not imported by name, on purpose: effect-tsgo runs from the Makefile (bunx), social-image.ts resolves
   // @fontsource/inter with createRequire, and docs/v9/TABLE-BRIEF.md installs motion for arena entries.
