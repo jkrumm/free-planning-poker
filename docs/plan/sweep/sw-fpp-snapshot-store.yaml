@@ -1,0 +1,32 @@
+title: "A live room keeps its round when its snapshot row is gone, and a release is one statement"
+kind: bug
+seat: { tier: opus, effort: medium, why: "Seat: opus because it changes the ownership fence every room write goes through" }
+prio: 20
+paths:
+  - "apps/api/src/db/rooms.ts"
+  - "apps/api/src/db/store.ts"
+  - "apps/api/test/db/store.server.test.ts"
+  - "apps/api/src/db/AGENTS.md"
+  - "docs/v9/ARCHITECTURE.md"
+facts:
+  why: |-
+    fpp.room_snapshot is UNLOGGED on purpose. Two ordinary events delete the row under a room a process still holds: an unclean restart of Postgres truncates the table, and the hourly sweep (rooms.ts:138-145) deletes the row of a room with people connected and no event for 6 hours. writeSnapshot then matches no row and answers `lost`, which reads as "another process owns it": the command was already acknowledged, every socket closes with 4002, tokens are refused, and seats and hidden votes are gone. The comment at rooms.ts:72 records the second case.
+    A release sends two fenced UPDATEs on the same row in a transaction (store.ts:124-133).
+  what: |-
+    apps/api/src/db/rooms.ts, apps/api/src/db/store.ts, apps/api/test/db/store.server.test.ts, apps/api/src/db/AGENTS.md, docs/v9/ARCHITECTURE.md.
+  change: |-
+    1. When the fenced UPDATE matches nothing, insert the row with this epoch and owner, ON CONFLICT DO NOTHING: `owned` when inserted, else `lost`. One mechanism for both cases; the sweep stays as it is.
+    2. writeSnapshot takes a release flag that sets owner = NULL in the same statement; delete releaseRoom and the transact branch of persist.
+    3. Correct the comments, db/AGENTS.md and the one sentence in ARCHITECTURE (Ownership and handoff). Invariant 12 is unchanged.
+    Red test first: delete the row under a held room, the next write answers owned and a reload restores the state.
+  acceptance: |-
+    - A row held by another owner or a newer epoch, and a released row (owner NULL) for the old writer, still answer lost: tests named in the pull request.
+    - An expired snapshot is still not restored by a claim; the table is still UNLOGGED (its test stays).
+    - apps/api/test/processes.server.test.ts and handoff.server.test.ts pass unchanged.
+    - `factory slot run -- make test-server` and `make check-fast` pass.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    Re-insert over a sweep that skips held rooms, because it also covers the truncated table: the sweep's.
+  not: |-
+    Who may claim a room while its owner is alive (a deploy with both containers up): an open question to the owner in the sweep's report.

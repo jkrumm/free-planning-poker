@@ -1,0 +1,40 @@
+title: "A test, a document or the site's own suite no longer builds the image or rolls the beta host"
+kind: chore
+prio: 30
+after:
+  - sw-fpp-ci-jobs
+paths:
+  - ".github/lanes"
+  - ".github/workflows/deploy-next.yml"
+  - ".github/workflows/publish-image.yml"
+  - ".github/workflows/deploy-site.yml"
+  - ".github/workflows/nightly.yml"
+  - "scripts/render-tests.ts"
+  - "scripts/render-tests.test.ts"
+  - "apps/site/scripts/indexnow.ts"
+  - "docs/shipping.md"
+facts:
+  why: |-
+    - Lane app lists all of e2e and scripts/budgets, so a change of e2e/site, e2e/parity, an AGENTS.md or a Lighthouse script starts image, e2e, polish and ui, which read none of them.
+    - deploy-next.yml has no negations: of 127 pushes since 2026-12-20 that matched its paths, 11 changed only tests or Markdown and still rebuilt and replaced the beta container (135 s each at the median).
+    - The site's browser test of the room's language (e2e/site/language.e2e.ts) builds apps/room, but no lane or nightly job runs it when the room changes.
+    - A failed IndexNow ping skips make verify-next after a site deploy (deploy-site.yml:128-135).
+  what: |-
+    .github/lanes, .github/workflows/deploy-next.yml, .github/workflows/publish-image.yml, .github/workflows/deploy-site.yml, .github/workflows/nightly.yml, scripts/render-tests.ts, scripts/render-tests.test.ts, apps/site/scripts/indexnow.ts, docs/shipping.md.
+  change: |-
+    1. Lane app leaves out e2e/site, e2e/parity, scripts/budgets, **/AGENTS.md and e2e/TESTIDS.md, and takes apps/site/public/favicon.ico. e2e/arena stays: polish imports it. Lane site leaves out **/AGENTS.md and the lighthouse, edge and calibration scripts, and keeps size.ts.
+    2. deploy-next.yml: the same shape, plus negations for Markdown, *.test.ts(x), apps/*/test/**, packages/*/test/** and e2e/**, then e2e/package.json again (the Dockerfile copies it), plus the favicons. publish-image.yml: '!apps/room/test/**'.
+    3. nightly.yml: one job runs make site and make site-browser.
+    4. deploy-site.yml: the IndexNow step runs last and only after a successful deploy, whatever the probes said; its POST gets a 30 s timeout.
+    5. scripts/render-tests.ts ignores *.md and apps/room/test/ui/**.
+  acceptance: |-
+    - `make lanes` on a planted change of e2e/site, an AGENTS.md and apps/room/src prints the lanes expected; quote the three.
+    - publish-image.test.ts and render-tests.test.ts pass, with a red case for point 5.
+    - docs/shipping.md names the new path rule (lanes and deploy-next change together).
+    - The nightly's new job is green in one dispatched run.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    A changed smoke test is proven on the beta at the next app deploy: accepted, the sweep's.
+  not: |-
+    The Makefile in both lanes stays (commits a6da7b30b and 173b19178 decided it).

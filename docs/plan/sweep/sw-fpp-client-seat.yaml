@@ -1,0 +1,27 @@
+title: "A second tab does not erase the seat another tab just took, and a remade room is remembered with its own date"
+kind: bug
+prio: 20
+paths:
+  - "packages/room-client/src/client.ts"
+  - "packages/room-client/test/client.test.ts"
+  - "packages/room-client/test/bundle.test.ts"
+facts:
+  why: |-
+    - forgetSeat (client.ts:380-389) clears the stored token of the slug without looking at it. When two tabs share a seat whose token is refused, the later tab erases the token the first one just stored and takes a second seat.
+    - knownCreatedAt is never reset: after 4004 to no-room, rejoin() makes a new room and remember() (client.ts:391) stores the dead room's date, so the next visit shows its own maker "this address leads to a different room".
+    - The bundle test "holds none of the room's rules" searches a minified bundle for function names, so it cannot fail.
+  what: |-
+    packages/room-client/src/client.ts, packages/room-client/test/client.test.ts, packages/room-client/test/bundle.test.ts.
+  change: |-
+    1. Remember the token being forgotten and clear each stored key only while it still equals that token.
+    2. rejoin() sets knownCreatedAt to null when the status is no-room; kicked and gone keep it.
+    3. Build that one bundle test unminified, as packages/room-core/test/bundle.test.ts does, and match `function decidePoker`, `function project(`, `function step(` and `createRoomRuntime`; the size and Zod test stays on the minified build.
+  acceptance: |-
+    - A red-then-green client test for 1 (two clients, one memoryStorage, a lock port: the second hello carries the new token) and for 2 (the stored createdAt is null after the rejoin).
+    - A refused new token is still cleared and joins again; kick, own leave and 4005 still clear.
+    - The bundle test is seen red once with a rules import, quoted.
+    - `make check-fast` passes.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    Browsers without navigator.locks stay as they are: the sweep's.

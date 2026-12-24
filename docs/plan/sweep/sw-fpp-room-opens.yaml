@@ -1,0 +1,34 @@
+title: "The room opens where it fails today: over plain HTTP, after a failed first chunk, and with an invite link pasted into the locked screen"
+kind: bug
+prio: 20
+paths:
+  - "apps/room/src/main.tsx"
+  - "apps/room/src/app-env.tsx"
+  - "apps/room/src/features/access/locked-screen.tsx"
+  - "apps/room/src/features/access/access.test.tsx"
+  - "apps/room/src/shell/room-parts.ts"
+  - "apps/room/test/harness.tsx"
+  - "apps/room/test/ui/fixtures.ts"
+facts:
+  why: |-
+    - newAvatar uses crypto.randomUUID (main.tsx:163), which does not exist on a page served over plain HTTP from another machine, a setup deploy/.env.example allows. Join throws before the seat is asked for, so nobody can enter such a self-hosted room.
+    - The await before createRoot (main.tsx:174-182) has no catch: when the language catalogue or the room's frame fails to load once, the wordless frame stays for ever.
+    - On the locked screen, pasting the invite link of the same room into the address bar only changes the fragment, which nobody reads again, although the screen says to open the invite link.
+    - The route error screen is a lazy chunk that nothing fetches ahead, so it is missing when the network is.
+  what: |-
+    apps/room/src/main.tsx, apps/room/src/app-env.tsx, apps/room/src/features/access/locked-screen.tsx, apps/room/src/features/access/access.test.tsx, apps/room/src/shell/room-parts.ts, apps/room/test/harness.tsx, apps/room/test/ui/fixtures.ts.
+  change: |-
+    1. Build the 8 hex characters of the avatar from randomFloat (getRandomValues).
+    2. A failed loadRoom falls through to render, where the route's error page answers; a failed catalogue reloads the page once, guarded by a session flag. Never reload a mounted room.
+    3. The locked screen reacts to a changed fragment through a subscription in AppEnv, decodes it as codeOf does and calls room.submitCode; not while the pause countdown runs.
+    4. Fetch the route error module with the other deferred parts (room-parts.ts) by a plain import whose rejection is caught; not through lazyRouteComponent's preload().
+  acceptance: |-
+    - A test runs newAvatar with crypto.randomUUID removed; access.test.tsx covers 3 (red first); a test covers one failed catalogue load (one reload, no loop).
+    - `make size-room`: no budget is passed; quote the three figures before and after.
+    - `make check-fast` passes; a changie Fixed fragment for 1 to 3.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    No new visible string: the sweep's.
+  not: |-
+    The look of the frame or of any screen. Only main.tsx touches window.

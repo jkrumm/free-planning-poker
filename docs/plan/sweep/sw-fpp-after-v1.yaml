@@ -1,0 +1,31 @@
+title: "The v1 importer and the cutover's scripts leave the repository once v1 is gone"
+kind: chore
+needs:
+  - v9-v1-remove
+paths:
+  - "apps/api/src/core/import-v1"
+  - "apps/api/src/jobs/import-v1"
+  - "apps/api/scripts/import-v1.ts"
+  - "apps/api/test/import"
+  - "scripts/v1-addresses.sh"
+  - "scripts/v1-addresses.ts"
+  - "scripts/v1-addresses.test.ts"
+  - "scripts/v1-mariadb.sh"
+  - "apps/api/Dockerfile"
+facts:
+  why: |-
+    After the cutover, its rollback window and v9-v1-remove nothing runs these 21 files (3,607 lines); about 1,800 of them are bundled into the image as import-v1.js. No open row deletes them.
+  what: |-
+    The files under paths; the Makefile targets import-v1, v1-addresses, v1-mariadb and beta-refresh; the entries in .fallowrc.jsonc and .gitignore; the pointer in apps/api/src/jobs/data-figures/AGENTS.md.
+  change: |-
+    1. Check first that apps/api/test/import holds the only cover of nothing that stays: import-v1-addresses.server.test.ts:108 is the one test found where booking a name again does not shorten a longer hold. Move that case to the store tests.
+    2. Delete the files, targets, Dockerfile lines and entries.
+  acceptance: |-
+    - rg finds import-v1, v1-addresses, v1-mariadb and beta-refresh only under docs/plan, docs/archive and docs/v9/evidence.
+    - The image builds without import-v1.js; `make check` passes.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    Old room links keep working: parseV1Address and the v1 name hold stay, as do imported rows, migrations and metric names. The sweep's.
+  not: |-
+    Anything before v9-v1-remove has shipped: a second cutover attempt needs the importer.

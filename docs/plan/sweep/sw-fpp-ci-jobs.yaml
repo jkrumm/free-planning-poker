@@ -1,0 +1,40 @@
+title: "CI builds the image once without the overflowing cache, runs its end-to-end suite in the same job and gives polish its two workers back"
+kind: chore
+seat: { tier: opus, effort: medium, why: "Seat: opus because it changes the job graph behind the one required check" }
+prio: 30
+paths:
+  - ".github/workflows/ci.yml"
+  - ".github/workflows/publish-image.yml"
+  - ".github/workflows/selfhost.yml"
+  - ".github/workflows/nightly.yml"
+  - ".github/gate.sh"
+  - "scripts/gate.test.ts"
+  - "scripts/publish-image.test.ts"
+  - "e2e/suite/AGENTS.md"
+  - ".gitignore"
+  - "docs/development.md"
+facts:
+  why: |-
+    Measured on 10 green pull-request runs since 2026-12-23: image 176 s, then e2e 133 s behind it; polish rest 280 s and thumb 271 s; a run takes 523 s at the median and about 300 to 380 s when no job waits for a runner. A run starts 11 jobs against an account limit of 20.
+    - Commit 303714627 moved polish to native mode and with it from two workers to one (e2e/suite/run.ts:32), against the comment above that line.
+    - The BuildKit cache of scope fpp-api (ci.yml:220-221, publish-image.yml:110-112, selfhost.yml:93) fills the 10 GB repository cache (11.16 GB, about 10.9 of it BuildKit). In run 51631392567 its export took 47.9 s and three steps were cached.
+    - e2e is the only reader of the image artifact and repeats about 30 s of setup after a second wait for a runner.
+  what: |-
+    .github/workflows/ci.yml, .github/workflows/publish-image.yml, .github/workflows/selfhost.yml, .github/workflows/nightly.yml, .github/gate.sh, scripts/gate.test.ts, scripts/publish-image.test.ts, e2e/suite/AGENTS.md, .gitignore, docs/development.md.
+  change: |-
+    Three commits, each revertable:
+    1. polish gets E2E_WORKERS: '2'. Its upload names e2e/polish/test-results and e2e/polish/playwright-report instead of blob-report, which nothing writes (ci.yml:342-350, nightly.yml:130-138, .gitignore:29).
+    2. Delete cache-from and cache-to in the three workflows; edit publish-image.test.ts:49-55 with it and delete its repeated icon test (30-33). publish-image gets `queue: max` in its concurrency block and tags latest only on master or with a version.
+    3. One job builds the image (load), runs v9-image-perms and the smoke, then bun e2e/suite/run.ts with E2E_MODE=image. No tar, no v9-size in CI. Update lane_of in gate.sh, gate.test.ts and docs/development.md.
+    Also: docker-mirror.sh in nightly's load and polish jobs; selfhost.yml loses its first-publication step (94-98); the comments at ci.yml:20 and :86 say what is true.
+  acceptance: |-
+    - gate.test.ts passes, and a skipped or failed job still turns the gate red.
+    - Job medians of at least 5 runs before and after, with run ids: polish at most 200 s, image plus e2e at most 260 s from the start of the build to the end of the suite. A missed figure is reported, not hidden.
+    - 5 polish runs in a row without a retry; otherwise the workers go back to 1.
+    - The nightly is dispatched once and its load and polish jobs start their containers.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    Two workers, not four: 4 is unmeasured and the thumb cases are timing-sensitive. The sweep's.
+  not: |-
+    More ui shards and parallel site builds: measure after this. Path filters: row sw-fpp-ci-lanes.

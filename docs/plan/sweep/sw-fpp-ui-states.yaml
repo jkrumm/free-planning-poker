@@ -1,0 +1,26 @@
+title: "make ui-test STATES=... runs only the states it names"
+kind: chore
+prio: 30
+paths:
+  - "apps/room/test/ui/playwright.config.ts"
+  - "apps/room/test/ui/result.ui.ts"
+  - "apps/room/test/ui/room.ui.ts"
+  - "apps/room/test/ui/cases.ts"
+  - "apps/room/test/ui/cases.test.ts"
+facts:
+  why: |-
+    With STATES set, and in shots mode, only checks.ui.ts is left out (playwright.config.ts:33-34). The layout, keyboard, phone, tablet, wide, rail and contrast files still run: about 85 tests by count, though the Makefile says the named cases run alone. result.ui.ts:41 matches by substring only, so a glob selects none of its cases, and room.ui.ts:343 fails the run when only result.ui.ts holds the name.
+  what: |-
+    apps/room/test/ui/playwright.config.ts, apps/room/test/ui/result.ui.ts, apps/room/test/ui/room.ui.ts, apps/room/test/ui/cases.ts, apps/room/test/ui/cases.test.ts.
+  change: |-
+    1. With STATES set or in shots mode, testMatch is room.ui.ts and result.ui.ts.
+    2. result.ui.ts uses the matcher of cases.ts; the run fails only when neither file knows the name.
+    3. Correct the header of result.ui.ts (six CHECKED cases run no axe) and move expectOneScreen above the sweep comment it splits.
+  acceptance: |-
+    - Tests and seconds of `make ui-test STATES=result--9-split` before and after (before: fails or runs the other files).
+    - A name nobody has still fails; a run without STATES lists the same tests as before (`--list`, counts quoted). No baseline changes.
+    - `make check-fast` passes.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    CI and the nightly run without STATES and stay as they are: the sweep's.

@@ -1,0 +1,24 @@
+title: "The site draws each social image once instead of once per build target"
+kind: chore
+seat: { tier: opus, effort: medium, why: "Seat: opus because a wrong cache key would ship a stale image" }
+prio: 30
+paths:
+  - "apps/site/src/integrations/social-images.ts"
+  - "apps/site/src/integrations/social-images.test.ts"
+facts:
+  why: |-
+    Production and beta each draw the same kind of 1,259 PNG files with satori and resvg (social-images.ts:82); in three CI logs (jobs 51641065552, 51631392567, 51613354410) that took 21 to 29 s per target, about two thirds of the site build. make site runs both, a lead runs it again and again, and Deploy site builds both a second time.
+  what: |-
+    apps/site/src/integrations/social-images.ts, apps/site/src/integrations/social-images.test.ts.
+  change: |-
+    Keep each PNG in a cache folder under apps/site/node_modules/.cache, keyed by a hash of everything the drawing reads: the site name, title, description and size, the bytes of src/lib/social-image.ts and its tokens file, and the versions of satori, resvg and both font packages. A hit is copied. The written count and every failure for a missing title or image stay as they are.
+  acceptance: |-
+    - A test: two targets with one title draw once; a changed title, template or font version draws again.
+    - The PNGs of a cached and an uncached build are identical by checksum.
+    - The build step of make site before and after, once cold and once warm, from `factory slot run -- make site`.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    No cache across CI runners, because a fresh runner starts empty: the sweep's.
+  not: |-
+    Dropping the three crops per article: a change of what search engines get, asked in the sweep's report.

@@ -1,0 +1,41 @@
+title: "Small state faults in the room: a second tab's settings, keys behind a question, a lost join answer, a stale summary"
+kind: bug
+prio: 20
+after:
+  - sw-fpp-room-opens
+paths:
+  - "apps/room/src/prefs.ts"
+  - "apps/room/src/shell/palette.tsx"
+  - "apps/room/src/features/round/feature.tsx"
+  - "apps/room/src/shell/use-door.ts"
+  - "apps/room/src/features/home/recent-rooms.ts"
+  - "apps/room/src/features/home/created.ts"
+  - "apps/room/src/features/summary/use-summary.ts"
+  - "apps/room/src/shell/room-shell.tsx"
+  - "apps/room/src/shell/layout.ts"
+  - "packages/i18n/src/activate.ts"
+facts:
+  why: |-
+    Each fault was traced through the code; none needs a new screen or word.
+  what: |-
+    The ten files under paths and the component tests beside them.
+  change: |-
+    Each with its red test first:
+    1. prefs.ts:30: writePrefs merges onto store.prefs.get(), not onto the snapshot of this tab's start, which puts back what another tab changed. The cached snapshot stays for useSyncExternalStore.
+    2. palette.tsx:47-101, round/feature.tsx:99-124: single keys (R, N, X, digits) act behind an open confirm question. They rest while focus is inside role=alertdialog, not inside role=dialog. File the gap on basalt-ui with factory signal file and name it at the seam.
+    3. use-door.ts:38-61: one failed poll replaces a good answer for the same slug with silent, so a locked room's code field vanishes. Keep the last good answer; a failed first answer still becomes silent.
+    4. use-door.ts, recent-rooms.ts:44-61: stop polling while the tab is hidden, ask again on visible; a tab opened in the background still gets its first answer.
+    5. created.ts: forget the remembered room and seat of the slug where the room is made (after the 201), so its maker does not see the changed-hands screen.
+    6. use-summary.ts:27-42: keep a loaded summary when a later read fails, apply only the newest read, and add title and url to the key.
+    7. layout.ts:35-52, room-shell.tsx:134: the main element's width is measured once and lost after a room switch or a phone-to-wide change. Make the measurement follow the element.
+    8. activate.ts:19: of two quick language switches the last one wins; a superseded call still resolves.
+  acceptance: |-
+    - One test per point, named in the pull request, red on master.
+    - The first-answer tests of features/lobby/lobby.test.tsx and the first-read tests of summary.test.tsx pass unchanged.
+    - `make size-room` stays within its budgets; `make check-fast` passes; one changie Fixed fragment.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    Keys keep working with the rail and the phone sheets open: the sweep's.
+  not: |-
+    main.tsx and the locked screen: row sw-fpp-room-opens.

@@ -1,0 +1,32 @@
+title: "A room whose active topic is already decided keeps its seats and votes over a restart, and text Postgres cannot store is refused at the door"
+kind: bug
+seat: { tier: opus, effort: medium, why: "Seat: opus because the snapshot check decides whether a live room is kept or thrown away" }
+prio: 20
+paths:
+  - "packages/room-core/src/check.ts"
+  - "packages/room-core/src/poker/poker.decide.ts"
+  - "packages/room-core/src/protocol/schema.ts"
+  - "packages/room-core/test/runtime.test.ts"
+  - "packages/room-core/test/protocol.test.ts"
+  - "packages/room-core/test/snapshot-fixture.json"
+facts:
+  why: |-
+    A room started again from the database keeps a decided active topic (room.ts:67-73 keeps `final`) but has no revealed round for it. check() (check.ts:107) then calls every snapshot of that room invalid, so the next restart or idle unload (130 s without a socket) throws seats, votes and countdown away and everyone is seated again. Separately, title, avatar and message id are only length-checked (schema.ts:49, 51, 56): a NUL or a lone surrogate makes every snapshot write of the room fail while it is in the state. No test reads a snapshot an earlier build wrote.
+  what: |-
+    packages/room-core/src/check.ts, packages/room-core/src/poker/poker.decide.ts, packages/room-core/src/protocol/schema.ts, packages/room-core/test/runtime.test.ts, packages/room-core/test/protocol.test.ts, packages/room-core/test/snapshot-fixture.json.
+  change: |-
+    1. check(): a topic with a `final` and no round of its own in activity.rounds is a cold start, not a fault; relax the done-topic rule (line 105) the same way.
+    2. hasReveal (poker.decide.ts:34) counts a topic with a `final`, so moving on marks it done, not skipped.
+    3. The command schemas refuse NUL and unpaired surrogates in title, avatar and message id (url and ref if a test shows they let one through). The read of stored state stays as lenient as today.
+    4. Commit one synthetic mid-round snapshot (votes, topics, a lock) as a fixture; a test imports it, compares the projected view and applies a reveal.
+    Red tests first: a cold room with a decided active topic passes check() and keeps its seat token over unload and reload.
+  acceptance: |-
+    - The new tests are red on master and green here; quote both.
+    - apps/api/test/persistence.server.test.ts still shows the decided value after a cold start.
+    - `bun run sim --seeds 500` and `make check-fast` pass.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    SNAPSHOT_VERSION stays 1 and the protocol version stays (a refusal only): the sweep's.
+  not: |-
+    The reclaim and timer rules of a round: row sw-fpp-round-rules. The store's SQL: row sw-fpp-snapshot-store.

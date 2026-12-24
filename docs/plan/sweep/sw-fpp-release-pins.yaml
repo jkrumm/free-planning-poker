@@ -1,0 +1,24 @@
+title: "release.yml runs pinned actions with the one permission it uses, and stops before release-it when it cannot push"
+kind: bug
+prio: 20
+paths:
+  - ".github/workflows/release.yml"
+  - ".claude/skills/release-fpp/SKILL.md"
+facts:
+  why: |-
+    release.yml:35, 42 and 48 run three actions by tag while the job holds a write token; every other workflow here is pinned by commit, as docs/v9/ENGINEERING.md asks. It also asks for issues and pull-requests write, which .release-it.json does not use. And no RELEASE_TOKEN secret exists: the fallback token may not push to the protected master, so the next real release (plan row v9-release-9) is expected to fail half way. Not tried.
+  what: |-
+    .github/workflows/release.yml, .claude/skills/release-fpp/SKILL.md.
+  change: |-
+    1. Pin checkout and setup-bun to the commits ci.yml uses, delete the cache step (ci.yml records that it saved nothing), use ubuntu-24.04.
+    2. permissions: contents: write only.
+    3. A run that is no dry run fails in its first step with one clear sentence when RELEASE_TOKEN is empty. The skill names the secret as a precondition.
+  acceptance: |-
+    - `gh workflow run release.yml -f dry_run=true` is green; quote the run id.
+    - No `uses:` of an external action by tag is left under .github (rg quoted).
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    The checkout keeps its credentials, because release-it pushes with them: the sweep's. Whether a token is created is the owner's; it is asked in the sweep's report.
+  not: |-
+    The publish job, branch protection and the secret itself.

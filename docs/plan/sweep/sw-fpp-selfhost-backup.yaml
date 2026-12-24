@@ -1,0 +1,31 @@
+title: "The documented backup never overwrites a good one with an empty file, and the self-host check proves that a restore restores"
+kind: bug
+prio: 20
+after:
+  - sw-fpp-ci-jobs
+paths:
+  - "apps/site/src/pages/self-hosting.astro"
+  - ".github/workflows/selfhost.yml"
+  - "apps/site/src/data/page-dates.json"
+facts:
+  why: |-
+    - The page pipes pg_dump into gzip onto one file name (self-hosting.astro:66). With Postgres down the last good backup is replaced by an empty gzip and the command ends with status 0.
+    - The restore has no --single-transaction, so a damaged dump leaves half a database.
+    - The dump holds the live snapshots with hidden votes and seat-token hashes, which docs/v9/ARCHITECTURE.md says only the owning process reads.
+    - selfhost.yml:142-156 only compares the number of tables on a database that is still full, so a restore that loads nothing passes.
+  what: |-
+    apps/site/src/pages/self-hosting.astro, .github/workflows/selfhost.yml, apps/site/src/data/page-dates.json.
+  change: |-
+    1. Backup command: pg_dump with -Z 6 and --no-unlogged-table-data into a temporary name, then mv to fpp-backup.sql.gz, without a pipe. Restore: psql with --single-transaction.
+    2. selfhost.yml: insert a marker row before the backup, delete it after, and assert it is back after the restore.
+    3. Restamp page-dates.json (bun apps/site/scripts/page-dates.ts).
+  acceptance: |-
+    - selfhost.yml is dispatched and green; its log shows the marker gone and back; quote the run id.
+    - With Postgres stopped, the backup command as pasted leaves an existing fpp-backup.sql.gz as it was and exits non-zero; quote both.
+    - `make site` passes; a changie Fixed fragment.
+  evidence: |-
+    Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
+  decided: |-
+    Command blocks only, no change of prose or look; the file name stays: the sweep's.
+  not: |-
+    An upgrade test across releases: it needs the first 9.x tag.
