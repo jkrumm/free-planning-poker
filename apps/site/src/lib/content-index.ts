@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { LANDING_LANGUAGES, type LandingLocale } from '../data/landing-languages.ts'
+import { parseChangelog } from './changelog.ts'
 import { contentRoot, pillarRoot } from './content-root.ts'
 import { parseFrontmatter } from './frontmatter.ts'
 import { type Section, sections } from './sections.ts'
@@ -55,6 +57,15 @@ export function readContentIndex(root: string = contentRoot): IndexedEntry[] {
 /** The date the sitemap entry of a one-entry collection (the pillar, /data) carries: updated, else published. */
 export function readEntryDate(file: string = join(pillarRoot, 'guide.md')): Date {
   return entryDate(parseFrontmatter(readFileSync(file, 'utf8')).fields, file)
+}
+
+/** The day of the newest release in the changelog, whose headings carry it. */
+export function readReleaseDate(
+  file: string = fileURLToPath(new URL('../../../../CHANGELOG.md', import.meta.url)),
+): Date {
+  const release = parseChangelog(readFileSync(file, 'utf8'))[0]
+  if (release === undefined) throw new Error(`${file}: no release`)
+  return new Date(release.date)
 }
 
 /** The pillar guide in each language that has a file, with its draft flag and its sitemap date. */

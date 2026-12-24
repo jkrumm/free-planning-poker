@@ -7,6 +7,7 @@ The marketing site: Astro 7.4, static output, on basalt-ui's `site` profile (`.b
 - `make site` builds four outputs and runs `bun test apps/site` over them: `dist/production`, `dist/beta`, and production and beta from `test/fixtures/content` (`dist/fixture-production`, `dist/fixture-beta`), which exist to test the draft rule.
 - Astro runs on Bun: the CI job installs no Node. Tests named `*.site.test.ts` read `dist` and run in `make site` only; the other `*.test.ts` run in `make check-fast`.
 - `No files found` warnings from the glob loader are expected while a collection has no content.
+- Changed the words of a page with no content entry (landing, about, legal, roadmap and the like)? Run `bun apps/site/scripts/page-dates.ts` (`docs/site-facts.md`, Crawl files).
 - Never start `astro dev`; prove a change with the built output and its tests.
 
 ## The draft rule
