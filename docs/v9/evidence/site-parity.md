@@ -57,3 +57,7 @@ make: *** [parity] Error 1
 ## What this run found
 
 The site on the beta host carried no Umami tag: `deploy-next.yml` set the website id for the room, `deploy-site.yml` set none for the site, so the funnel could only start in the room. The site deploy builds the beta target with the tag since pull request 531.
+
+## Test visits
+
+The funnel's visits carry the hostname `parity.test` and the tag `parity` (`markParityRequest`, `e2e/parity/umami.ts`). The traffic job reads only the tag `v9`, and `make umami-visits` reads only the beta hostname, so neither counts them. To see them, filter Umami's sessions by hostname `parity.test`. The traffic job reads each day once, so days it read before this marking keep their funnel visits; they are not rewritten.

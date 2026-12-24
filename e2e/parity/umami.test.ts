@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { countSteps, originOf, sessionActivity, STEPS } from './umami.ts'
+import { countSteps, markParityRequest, originOf, sessionActivity, STEPS } from './umami.ts'
 
 const umami = { url: 'https://umami.example.com/', apiKey: 'k', websiteId: 'w' }
 
@@ -43,4 +43,42 @@ test('a refusal names the status only', async () => {
   await expect(
     sessionActivity(umami, '1x1', 0, () => Promise.resolve(new Response('', { status: 401 }))),
   ).rejects.toThrow("Umami's API answered 401")
+})
+
+test('marks a funnel request as parity traffic and changes nothing else', () => {
+  const body = JSON.stringify({
+    type: 'event',
+    payload: {
+      website: 'w',
+      hostname: 'next.example.com',
+      url: '/room/1',
+      name: 'room_created',
+      tag: 'v9',
+      screen: '1301x901',
+    },
+  })
+  expect(JSON.parse(markParityRequest(body))).toEqual({
+    type: 'event',
+    payload: {
+      website: 'w',
+      hostname: 'parity.test',
+      url: '/room/1',
+      name: 'room_created',
+      tag: 'parity',
+      screen: '1301x901',
+    },
+  })
+})
+
+test('a page view without a tag is marked too', () => {
+  const body = JSON.stringify({
+    type: 'pageview',
+    payload: { website: 'w', hostname: 'next.example.com', url: '/' },
+  })
+  expect(JSON.parse(markParityRequest(body)).payload).toEqual({
+    website: 'w',
+    hostname: 'parity.test',
+    url: '/',
+    tag: 'parity',
+  })
 })

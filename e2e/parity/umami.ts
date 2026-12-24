@@ -18,7 +18,11 @@ export const STEPS = [
 
 export type Step = (typeof STEPS)[number]
 
-export type Activity = { readonly urlPath?: string; readonly eventName?: string | null }
+export type Activity = {
+  readonly hostname?: string | null
+  readonly urlPath?: string
+  readonly eventName?: string | null
+}
 
 export function countSteps(activity: readonly Activity[]): Record<Step, number> {
   const names = activity.map((entry) =>
@@ -32,6 +36,19 @@ export function countSteps(activity: readonly Activity[]): Record<Step, number> 
 /** Umami's address as an origin: 1Password holds it as a bare host. */
 export const originOf = (address: string): string =>
   (/^https?:\/\//.test(address) ? address : `https://${address}`).replace(/\/$/, '')
+
+/** The host and tag the funnel's visits carry: `visits.ts` reads by host and the traffic job by tag `v9`, so both leave them out. */
+export const PARITY_HOST = 'parity.test'
+export const PARITY_TAG = 'parity'
+
+/** A tracker request of the funnel with its host and tag replaced; the event, page and website stay as sent. */
+export function markParityRequest(body: string): string {
+  const request = JSON.parse(body) as { readonly payload: Record<string, unknown> }
+  return JSON.stringify({
+    ...request,
+    payload: { ...request.payload, hostname: PARITY_HOST, tag: PARITY_TAG },
+  })
+}
 
 export type Umami = { readonly url: string; readonly apiKey: string; readonly websiteId: string }
 
