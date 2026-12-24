@@ -36,6 +36,17 @@ export function overflowFindings(
       return canvas.measureText(text).width
     }
 
+    const forTheReader = (element: Element): boolean => {
+      for (let holder = element.parentElement; holder !== null; holder = holder.parentElement)
+        if (
+          holder.clientWidth <= 1 &&
+          holder.clientHeight <= 1 &&
+          clips(getComputedStyle(holder).overflowX)
+        )
+          return true
+      return false
+    }
+
     // A cut name that is said and shown whole elsewhere: hidden from a reader, inside the accessible name of what
     // holds it, and a name of the people list, which from 700 px is the rail's People panel.
     const railNames = new Set(
@@ -75,6 +86,8 @@ export function overflowFindings(
       if (style.visibility === 'hidden' || box.width <= 1 || box.height <= 1) continue
       // The table is drawn with `zoom` on a wall screen, which grows a hidden one-pixel box of its own past the line above.
       if (element.clientWidth <= 1 && element.clientHeight <= 1) continue
+      // Text for a screen reader alone also has a box of its own inside that one pixel (a hidden label's span).
+      if (forTheReader(element)) continue
       if (cutPlates === 'allowed' && (standsWhole(element, style) || oneLine(element, style)))
         continue
       // basalt-ui's PanelRail stands a count off its button's corner, into the strip's own margin: nothing is cut.
