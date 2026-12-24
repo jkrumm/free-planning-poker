@@ -18,7 +18,7 @@ Run the local bin, `./node_modules/.bin/basalt-ui` or a package script; in a wor
 | `tokens:css`, `fonts:css` | Emit the `--basalt-*` sheet and the font stacks as plain CSS; `--check` is the CI gate.                                                                                                |
 | `migrate`                 | List the migration rows an app needs from a version, read-only (`--json` for data); see [migrate](references/migrate.md).                                                              |
 | `eject`                   | Take ownership of one primitive, with `--reason`; see [eject](node_modules/basalt-ui/docs/eject.md).                                                                                   |
-| `docs`                    | `docs <Name>` prints one part's doc (`recipes/<name>` a recipe).                                                                                                                       |
+| `docs`                    | `docs <Name>` prints one part's doc, or a type a signature names (`recipes/<name>` a recipe).                                                                                          |
 | `parts`                   | `parts --json` lists every part with use when, never when, instead and import.                                                                                                         |
 | `shot`                    | Render routes to an out dir for the reviewer; see `/basalt-design`.                                                                                                                    |
 

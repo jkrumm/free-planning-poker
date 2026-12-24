@@ -146,6 +146,8 @@ test.describe('without JavaScript', () => {
     await joinLink(page).click()
     await expect(page.getByLabel('Link, number or name')).toBeVisible()
     await expect(page.locator('[data-back]')).toBeHidden()
+    // With no script the pause control could do nothing.
+    await expect(page.locator('[data-basalt-motion]')).toBeHidden()
     // The game's table stands in the HTML as the round opens.
     await expect(game(page)).toHaveAttribute('data-step', 'voting')
     await expect(card(page, '5')).toBeVisible()
@@ -250,23 +252,22 @@ test.describe('pause motion', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await serve(page, away)
     await page.goto(`${origin}/`)
-    const toggle = page.locator('[data-motion-toggle]')
+    const toggle = page.locator('[data-basalt-motion]')
     const loop = page.locator('[data-tile="topics"] li').first()
     await heroHydrated(page)
     await expect(game(page)).toHaveAttribute('data-auto', '')
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await expect(toggle).toHaveAccessibleName('Pause motion')
     await expect(loop).not.toHaveCSS('animation-name', 'none')
     await toggle.click()
     await expect(page.locator('main')).toHaveAttribute('data-motion', 'reduced')
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-    await expect(toggle).toHaveText('Resume motion')
+    await expect(toggle).toHaveAccessibleName('Resume motion')
     // basalt's data-motion="reduced" sets every duration to zero: the loops end on their resting frame.
     await expect(loop).toHaveCSS('animation-name', 'none')
     // The demo stops running by itself.
     await expect(game(page)).not.toHaveAttribute('data-auto', '')
     await toggle.click()
     await expect(page.locator('main')).not.toHaveAttribute('data-motion', 'reduced')
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await expect(toggle).toHaveAccessibleName('Pause motion')
     await expect(loop).not.toHaveCSS('animation-name', 'none')
     // The pause handed the demo over, as a reach does: it waits for the visitor's card from now on.
     await expect(game(page)).not.toHaveAttribute('data-auto', '')
@@ -277,8 +278,27 @@ test.describe('pause motion', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await serve(page, away)
     await page.goto(`${origin}/`)
-    await expect(page.locator('[data-motion-toggle]')).toBeHidden()
+    await expect(page.locator('[data-basalt-motion]')).toBeHidden()
   })
+})
+
+test('every language link of the close is at least 24 px high', async ({ page }) => {
+  await serve(page, away)
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await page.goto(`${origin}/`)
+    const links = page.locator('nav[data-languages] a')
+    await links.first().scrollIntoViewIfNeeded()
+    const heights = await links.evaluateAll((all) =>
+      all.map((link) => link.getBoundingClientRect().height),
+    )
+    // The fixture build publishes English and German only.
+    expect(heights.length).toBeGreaterThan(1)
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(24)
+  }
 })
 
 test.describe('Join a room', () => {

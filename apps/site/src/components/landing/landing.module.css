@@ -15,7 +15,10 @@
 
 /* A link is underlined at rest, not told apart by its colour alone. */
 .table a,
+/* A tap height of 24 px or more; the negative margin gives the padding back, so the text stays where it was. */
 .languages a {
+  padding-block-end: calc(var(--basalt-space) * 1.5);
+  margin-block-end: calc(var(--basalt-space) * -1.5);
   color: var(--basalt-ink);
   text-decoration-line: underline;
   text-decoration-color: var(--basalt-ink-faint);

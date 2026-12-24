@@ -31,7 +31,7 @@ not guarded:
 - Shell extensions are typed data, never a node; a second nav column is an item's `sections`, a top nav is `layout="top"`. [type:GlobalAction] [type:RailBlock] [type:ColumnFooter]
 - A route's page returns `Page` as its root, or `SplitPage` with `list` and `detail` as render functions; `Page` owns the gutter and the top inset, so a page sets no padding or gap of its own. [lint:page-root] [type:SplitPageProps]
 - A page is named once: by its nav label, or by `PageBar` `title` where there is no shell. A record page with a subtitle or tags gives `PageBar` an `identity`, else only `title`, and no `EntityTitle` below; properties edited in place are `PropertyList`, else `Facts`. [lint:primitive-bypass] [type:PageBarProps]
-- A nav or link `search` keeps the keys its route owns; the one literal is the sign-in return target `search: { redirect }`. [lint:router-search]
+- A nav or link `search` keeps the keys its route owns; the literals that pass are the sign-in return target `search: { redirect }` and spreads with `...keepShotState(location.search)`. [lint:router-search]
 
 ## Controls
 
