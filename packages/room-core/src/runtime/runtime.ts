@@ -745,11 +745,12 @@ export function createRoomRuntime(ports: RuntimePorts, options: RuntimeOptions):
           !room.seated.has(candidate.index)),
     )
     if (lost !== undefined) {
-      if (!back(room, lost.index)) return refuse(conn, SOCKET_CLOSE.tryLater)
-      const token = mint(room, lost.index, room.secrets.get(lost.index)?.votedOn ?? null)
+      // Before the seat is active again: its return can complete the vote and reveal the round at once.
       const round = roundOf(room.state.activity, room.state.activity.current)
       if (round?.state === 'voting' && round.votes.some((vote) => vote.seat === lost.index))
         seatStep(room, lost.index, { type: 'poker.clearVote', payload: { round: round.id } })
+      if (!back(room, lost.index)) return refuse(conn, SOCKET_CLOSE.tryLater)
+      const token = mint(room, lost.index, room.secrets.get(lost.index)?.votedOn ?? null)
       return welcomeSeat(room, conn, lost.index, token)
     }
 
