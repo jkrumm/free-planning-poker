@@ -7,11 +7,11 @@ import { join } from 'node:path'
 
 const LIMIT = 12 * 1024
 
-async function built(entry: string) {
+async function built(entry: string, minify = true) {
   const result = await Bun.build({
     entrypoints: [join(import.meta.dir, '..', 'src', entry)],
     target: 'browser',
-    minify: true,
+    minify,
   })
   if (!result.success) throw new AggregateError(result.logs, 'bundle failed')
   const text = (await Promise.all(result.outputs.map((output) => output.text()))).join('\n')
@@ -28,7 +28,13 @@ test('the entry is at most 12 kB gzipped and contains no zod', async () => {
 })
 
 test("the entry holds none of the room's rules", async () => {
-  const { text } = await built('index.ts')
-  for (const name of ['createRoomRuntime', 'decidePoker', 'project('])
+  // Unminified: a minifier renames the functions this looks for.
+  const { text } = await built('index.ts', false)
+  for (const name of [
+    'function decidePoker',
+    'function project(',
+    'function step(',
+    'createRoomRuntime',
+  ])
     expect(text).not.toContain(name)
 })

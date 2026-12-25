@@ -795,7 +795,7 @@ describe('the password a tab holds', () => {
   })
 
   test('a changed password: the next hello carries it and the stored one survives', () => {
-    const t = start({ storage: deviceWith('OLDONE') })
+    const t = start({ storage: deviceWith('OLDONE'), room: table(['Ada'], { code: 'OLDONE' }) })
     t.join(1)
     t.sockets.last.serve(locked(2, 'NEWONE'))
     expect(expire(t)).toMatchObject({ code: 'NEWONE' })
@@ -830,7 +830,7 @@ describe('the password a tab holds', () => {
   })
 
   test('a tab that missed a change sends the newer password and leaves it stored', () => {
-    const t = start({ storage: deviceWith('OLDONE') })
+    const t = start({ storage: deviceWith('OLDONE'), room: table(['Ada'], { code: 'OLDONE' }) })
     t.join(1)
     // Another tab of this device saw the change.
     t.storage.items.set('fpp:v9:recent', deviceWith('NEWONE').items.get('fpp:v9:recent')!)
