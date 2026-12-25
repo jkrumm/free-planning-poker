@@ -19,15 +19,15 @@ facts:
   why: |-
     Each fault was traced through the code; none needs a new screen or word.
   what: |-
-    The eleven files under paths and the component tests beside them.
+    The eleven files under paths and the component tests beside them. test/harness.tsx hands NO_SIGNALS: give it a signals option for point 4. Like main.tsx, onHidden calls its listener at once on subscribe in a hidden tab.
   change: |-
     Each with its red test first:
     1. prefs.ts:30: writePrefs merges onto store.prefs.get(), not onto the snapshot of this tab's start, which puts back what another tab changed. The cached snapshot stays for useSyncExternalStore.
-    2. palette.tsx:47-101, round/feature.tsx:99-124: single keys (R, N, X, digits) act behind an open confirm question. They rest while focus is inside role=alertdialog, not inside role=dialog. File the gap on basalt-ui with factory signal file and name it at the seam.
+    2. palette.tsx:47-101, round/feature.tsx:99-124: single keys act behind an open confirm question. All of them rest while focus is inside role=alertdialog, not inside role=dialog: every command with a one-character chord (R, N, X, Q, C, W, E, P, T, I, S, backslash) and the digits; Enter and Escape stay as they are. basalt-ui plans its own command chords already (its docs/plan/sweep-b/sw-buib-dialog-keys): file no signal for those and name that row at the seam. It leaves out an app's useHotkey keys (the digits): file that gap with factory signal file.
     3. use-door.ts:38-61: one failed poll replaces a good answer for the same slug with silent, so a locked room's code field vanishes. Keep the last good answer; a failed first answer still becomes silent.
     4. use-door.ts, recent-rooms.ts:44-61: stop polling while the tab is hidden, ask again on visible; a tab opened in the background still gets its first answer.
     5. created.ts: forget the remembered room and seat of the slug where the room is made (after the 201), so its maker does not see the changed-hands screen.
-    6. use-summary.ts:27-42: keep a loaded summary when a later read fails, apply only the newest read, and add title and url to the key. Skip the immediate read when a summary is already shown (30 reads a minute per seat are shared with the export). A Refresh the person pressed that fails still says so with the existing alert of panel.tsx, above the summary that stays.
+    6. use-summary.ts:27-42: keep a loaded summary when a later read fails, apply only the newest read, and add title and url to the key. When a summary is already shown, a change of the room skips the immediate read (30 reads a minute per seat are shared with the export); a Refresh still reads at once. A Refresh the person pressed that fails still says so with the existing alert of panel.tsx, above the summary that stays.
     7. layout.ts:35-52, room-shell.tsx:134: the main element's width is measured once and lost after a room switch or a phone-to-wide change. Make the measurement follow the element.
     8. activate.ts:19: of two quick language switches the last one wins; a superseded call still resolves.
   acceptance: |-
