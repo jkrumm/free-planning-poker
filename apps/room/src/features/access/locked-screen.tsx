@@ -6,10 +6,12 @@ import { Alert } from 'basalt-ui/ui/alert'
 import { Button } from 'basalt-ui/ui/button'
 import { Input } from 'basalt-ui/ui/input'
 import { Lock } from 'lucide-react'
+import { useEffect } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { StatusCard } from '../../shell/status-screens.tsx'
 import { useRoomClock } from '../../shell/use-room-clock.ts'
+import { codeOf } from '../../shell/use-room.ts'
 
 /** The whole seconds until `until`, counted down once a second while there are any. */
 function useSecondsUntil(until: number): number {
@@ -24,10 +26,23 @@ function useSecondsUntil(until: number): number {
  */
 export function LockedScreen() {
   const { t } = useLingui()
+  const env = useAppEnv()
   const { state, room } = useRoomContext()
   const passwordControl = useLocalControl(() => '')
   const [password] = useControl(passwordControl)
   const seconds = useSecondsUntil(state.pausedUntil ?? 0)
+
+  // A pasted invite link of this room changes only the fragment, so nothing loads again: it is read here.
+  const { submitCode } = room
+  const pausedUntil = state.pausedUntil ?? 0
+  useEffect(
+    () =>
+      env.watchHash(() => {
+        const code = codeOf(env.hash())
+        if (code !== undefined && env.ports.timers.now() >= pausedUntil) submitCode(code)
+      }),
+    [env, submitCode, pausedUntil],
+  )
 
   return (
     <StatusCard icon={Lock} title={t`This room is locked`}>

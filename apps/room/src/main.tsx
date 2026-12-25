@@ -14,6 +14,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppEnvProvider, type AppEnv } from './app-env.tsx'
 import { BasaltRoot } from './basalt-root.tsx'
+import { activateOrReload, newAvatar } from './boot.ts'
 import { openDeviceStorage } from './device-storage.ts'
 import { captureGlobalErrors, routeErrorRecorder } from './features/errors/capture.ts'
 import './index.css'
@@ -126,6 +127,10 @@ const env: AppEnv = {
   origin,
   fetch: (url, init) => window.fetch(url, init),
   hash: () => window.location.hash.slice(1),
+  watchHash: (listener) => {
+    window.addEventListener('hashchange', listener)
+    return () => window.removeEventListener('hashchange', listener)
+  },
   download: ({ name, type, text }) => {
     const url = URL.createObjectURL(new Blob([text], { type }))
     const link = document.createElement('a')
@@ -160,7 +165,7 @@ const env: AppEnv = {
     }
   },
   tabs,
-  newAvatar: () => crypto.randomUUID().slice(0, 8),
+  newAvatar: () => newAvatar(randomFloat),
   reload: () => window.location.reload(),
   telemetry,
 }
@@ -172,7 +177,14 @@ setScheme(schemeOf(store.prefs.get().theme))
 // a message never flashes in the wrong one. A device with a name goes straight into the room, so it waits for that too.
 const atRoom = /^\/room\/./.test(window.location.pathname)
 await Promise.all([
-  env.activate(pickLanguage({ stored: store.prefs.get().language, browser: navigator.languages })),
+  activateOrReload({
+    activate: () =>
+      env.activate(
+        pickLanguage({ stored: store.prefs.get().language, browser: navigator.languages }),
+      ),
+    storage: () => window.sessionStorage,
+    reload: env.reload,
+  }),
   router.load(),
   atRoom && store.profile.get() !== null ? loadRoom() : null,
 ])
