@@ -153,7 +153,7 @@ Test files are exempt from the class rules, not from the arrows. `scripts/bounda
 | 7739 | the room app (Vite) |
 | 7740 | the API; `bun run dev` starts it with `--watch` |
 
-The API serves the built room app from `apps/room/dist` (`ROOM_APP_DIR` names another directory, as the image will) under `/room`, `/room/*` and `/_room/*`: the shell is never cached, a hashed file is cached as immutable. Without a build `/room` answers 404 and `src/main.ts` says so on start.
+The API serves the built room app from `apps/room/dist` (`ROOM_APP_DIR` names another directory, as the image will) under `/room`, `/room/*` and `/_room/*`: the shell is never cached, a hashed file is cached as immutable. A rollout renames only the files that changed: the shell alone names the commit (`fpp-build`), and its import map holds the hashes of the chunks (`build.chunkImportMap`), so no chunk names another's hash. Without a build `/room` answers 404 and `src/main.ts` says so on start.
 
 Agents never start these servers. The API opens a room socket only for an `Origin` in `ALLOWED_ORIGINS` (comma-separated; unset, it allows `https://fpp-next.test`, `http://localhost:7739` and its own port). Behind a proxy, `CLIENT_IP_HEADER` names the single-valued header the edge overwrites with the client's address (`cf-connecting-ip` behind Cloudflare, never `x-forwarded-for`), so the per-client limits count clients; without it a proxy on a private or loopback address is no client and only the overall caps apply. `POST /api/contact` and `POST /api/feedback` need the same `Origin` list and send through `EMAIL_GATEWAY_URL` with `EMAIL_GATEWAY_SECRET_KEY`, and `FACTORY_FEEDBACK_URL` with `FACTORY_FEEDBACK_TOKEN`; a route whose two variables are not both set answers 503 (`apps/api/.env.tpl`).
 
