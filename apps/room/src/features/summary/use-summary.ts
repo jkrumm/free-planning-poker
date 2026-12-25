@@ -16,8 +16,8 @@ export type SummaryState =
  * The room's summary from the API. It is read when a topic's state, final value, title or link, or the number of
  * revealed rounds, changes in the room's view, and again at each of `REREAD_MS`, because the round is stored behind the
  * event the view comes from. With a summary shown, a change waits for those later reads: the seat's reads per minute are
- * shared with the export. `reload` (the panel's Refresh) reads at once. Only the read started last is applied, and a
- * summary once shown stays when a later read fails.
+ * shared with the export. `reload` (the panel's Refresh) reads at once. A summary is shown unless one of a later read
+ * already is; a failure counts only from the read started last, and a summary once shown stays when a later read fails.
  */
 export function useSummary(): { readonly state: SummaryState; readonly reload: () => void } {
   const env = useAppEnv()
@@ -25,9 +25,11 @@ export function useSummary(): { readonly state: SummaryState; readonly reload: (
   const [state, setState] = useState<SummaryState>({ phase: 'loading' })
   const [again, setAgain] = useState(0)
   const latest = useRef(0)
+  /** The newest read whose summary was applied. */
+  const applied = useRef(0)
   const answered = useRef(again)
-  /** A Refresh whose answer is still to come. */
-  const pressed = useRef(false)
+  /** The read of a Refresh that no summary of it or of a later read has answered yet. */
+  const pressed = useRef<number | null>(null)
   const shown = useRef(false)
   const room = view?.room.slug ?? null
   const changes =
@@ -47,24 +49,32 @@ export function useSummary(): { readonly state: SummaryState; readonly reload: (
     if (room === null || changes === '') return
     const refresh = again !== answered.current
     answered.current = again
-    if (refresh) pressed.current = true
-    const load = async () => {
+    const load = async (asked = false) => {
       latest.current += 1
       const mine = latest.current
+      if (asked) pressed.current = mine
       const outcome = await getSummary(env, { opened: slug, slug: room })
-      if (mine !== latest.current) return
-      const asked = pressed.current
-      pressed.current = false
       if (outcome.ok) {
+        if (mine < applied.current) return
+        applied.current = mine
         shown.current = true
-        setState({ phase: 'ready', summary: outcome.body, failed: false })
+        // An answer older than the Refresh leaves it open, and its notice as it is.
+        const open = pressed.current !== null && mine < pressed.current
+        if (!open) pressed.current = null
+        setState((last) => ({
+          phase: 'ready',
+          summary: outcome.body,
+          failed: open && last.phase === 'ready' && last.failed,
+        }))
         return
       }
+      if (mine !== latest.current) return
+      const missed = pressed.current !== null
       setState((last) =>
-        last.phase === 'ready' ? { ...last, failed: last.failed || asked } : { phase: 'failed' },
+        last.phase === 'ready' ? { ...last, failed: last.failed || missed } : { phase: 'failed' },
       )
     }
-    if (refresh || !shown.current) void load()
+    if (refresh || !shown.current) void load(refresh)
     const later = REREAD_MS.map((ms) => env.ports.timers.setTimeout(() => void load(), ms))
     return () => {
       for (const handle of later) env.ports.timers.clearTimeout(handle)

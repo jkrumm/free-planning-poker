@@ -15,15 +15,15 @@ const OPEN_INSIGHTS = msg`Open insights`
 const CLOSE_PANEL = msg`Close the panel`
 
 /**
- * Whether a question has the focus: a confirm is `role="alertdialog"`; a sheet, the rail or a dialog is not. Single keys
- * rest behind it, so whoever answers it acts on nothing else.
+ * Whether a question is open: a confirm is `role="alertdialog"`; a sheet, the rail or a dialog is not. Single keys rest
+ * behind it, wherever the focus is (a click beside it leaves it open), so whoever answers it acts on nothing else.
  */
-const asking = () => document.activeElement?.closest('[role="alertdialog"]') != null
+const asking = () => document.querySelector('[role="alertdialog"][data-open]') !== null
 
 type Run = { readonly chord?: string; readonly run: () => void }
 
 /**
- * A command on a single key rests while a question has the focus. basalt-ui does this for command chords from its row
+ * A command on a single key rests while a question is open. basalt-ui does this for command chords from its row
  * sw-buib-dialog-keys (docs/plan/sweep-b); this goes once that is released.
  */
 const resting = <Command extends Run>(command: Command): Command => {

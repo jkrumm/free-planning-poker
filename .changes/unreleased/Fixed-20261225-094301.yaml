@@ -1,0 +1,3 @@
+kind: Fixed
+body: The session summary now appears as soon as a slow connection delivers it, and single keys no longer reset the round or vote while a confirmation question is open behind the page.
+time: 2026-12-25T09:43:01+01:00
