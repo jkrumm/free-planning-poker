@@ -7,23 +7,26 @@ paths:
   - "apps/site/test/script-allowlist.ts"
   - "apps/site/test/scripts.ts"
   - "apps/site/test/legal.site.test.ts"
+  - "apps/site/test/budget.site.test.ts"
   - "apps/site/test/roadmap.site.test.ts"
   - "apps/site/test/scripts.site.test.ts"
   - "apps/site/test/scripts.test.ts"
   - "apps/site/test/stats.site.test.ts"
   - "docs/site-facts.md"
   - "docs/site-content.md"
+  - "docs/v9/evidence/budgets.md"
 facts:
   why: |-
     61 of the 62 built HTML pages hydrate the SiteSearch island with client:idle (base.astro:126) and so fetch React and the palette (about 228 kB raw) although nobody searched. Commit 1b91fc45a chose the island because the shortcut lived inside the part. basalt-ui has shipped SiteSearch.astro since 3.33 (upstream issue_7723): a static button that loads React on a click, Cmd or Ctrl K, or "/".
     scripts.site.test.ts:20-137 also repeats the whole script allowlist by hand, so every chunk change is written twice.
   what: |-
-    apps/site/src/layouts/base.astro, apps/site/test/script-allowlist.ts, apps/site/test/scripts.site.test.ts, apps/site/test/scripts.test.ts, apps/site/test/stats.site.test.ts, apps/site/test/scripts.ts, apps/site/test/legal.site.test.ts, apps/site/test/roadmap.site.test.ts, docs/site-facts.md, docs/site-content.md.
+    apps/site/src/layouts/base.astro, apps/site/test/script-allowlist.ts, apps/site/test/scripts.site.test.ts, apps/site/test/scripts.test.ts, apps/site/test/stats.site.test.ts, apps/site/test/scripts.ts, apps/site/test/legal.site.test.ts, apps/site/test/roadmap.site.test.ts, apps/site/test/budget.site.test.ts, docs/site-facts.md, docs/site-content.md, docs/v9/evidence/budgets.md.
   change: |-
     1. base.astro imports SiteSearch from basalt-ui/astro/SiteSearch.astro, without a client directive.
-    2. In the allowlist drop `_astro/index.` and add the part's script file, its script tag and its lazy chunks, read from a build's failure list, each with its reason. The island element, idle directive and Pagefind entries stay (the landing hero is `client:idle`, components/landing/page.astro:197; other pages have islands); rewrite the reasons that name the search island. `isSearchIsland` (test/scripts.ts:21) lets the search through in legal.site.test.ts:202 and roadmap.site.test.ts:81: make it match the new script tag instead, else both fail `make site`. Drop the dead filter in stats.site.test.ts:138-143.
+    2. In the allowlist drop `_astro/index.` and add the part's script file, its script tag and its lazy chunks, read from a build's failure list, each with its reason. The island element, idle directive and Pagefind entries stay (the landing hero and other pages have islands); rewrite the reasons that name the search island. `isSearchIsland` (test/scripts.ts:21) lets the search through in legal.site.test.ts:202 and roadmap.site.test.ts:81: make it match the new script tag instead, else both fail `make site`. Drop the dead filter in stats.site.test.ts:138-143.
     3. Delete the copied literal in scripts.site.test.ts and the repeated reason check in scripts.test.ts:52-54; keep the entry-shape check and the build test. Add one test that every allowlist entry matches something in one of the four builds, and drop what it names.
     4. Update the two document lines.
+    5. The part writes its words into each button (bar and menu): about 0.5 kB gzip more HTML on a guide page, and zh/guide.html had under 0.2 kB of room on 2026-12-23. If the 21 kB page test (test/budget.site.test.ts) turns red, set pageBudgetBytes to 22 * 1024 (this plan's), correct its comment, docs/site-facts.md and docs/v9/evidence/budgets.md, and cut no page text.
   acceptance: |-
     - Script bytes requested without interaction on /guide and one post, before and after, from the built site: React is gone from both.
     - e2e/site/docs.e2e.ts and search.site.test.ts pass unchanged; `make site` and `make site-browser` pass.
