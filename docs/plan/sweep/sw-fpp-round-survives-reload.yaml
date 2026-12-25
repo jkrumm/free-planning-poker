@@ -12,6 +12,7 @@ paths:
   - "packages/room-core/src/decks.ts"
   - "packages/room-core/src/decks.test.ts"
   - "packages/room-core/src/values.ts"
+  - "packages/room-core/test/values.test.ts"
   - "docs/v9/protocol.md"
 facts:
   why: |-
@@ -21,11 +22,11 @@ facts:
   change: |-
     1. check(): a topic with a `final` whose round (`final.round`) is not in activity.rounds is a cold start, not a fault. It does have a round: a cold start gives it a new voting one (room.ts:95-110). Line 107 fails only when that round is present and no round of the topic is revealed; line 105 (done) is relaxed by the same condition. A done topic without a `final` and without a reveal stays a fault.
     2. hasReveal (poker.decide.ts:34) counts a topic with a `final`, so moving on marks it done, not skipped.
-    3. Commands and `hello` refuse NUL and unpaired surrogates in title, avatar, message id, the parts of a tracker reference (values.ts:91-96) and the labels of a custom deck (decks.ts:37-45), and in url if a test shows it lets one through. TopicInputSchema, avatar and messageId are shared with what the server sends and stores: give the commands schemas of their own, so the read of stored state stays as lenient as today. Say it in docs/v9/protocol.md.
+    3. Commands and `hello` refuse NUL and unpaired surrogates in title, avatar, message id, the parts of a tracker reference (values.ts:91-96), a room's password (parseAccessCode, values.ts:114: an unpaired surrogate passes it today and lands in the snapshot; the parser itself refuses it) and the labels of a custom deck (decks.ts:37-45), and in url if a test shows it lets one through. TopicInputSchema, avatar and messageId are shared with what the server sends and stores: give the commands schemas of their own, so the read of stored state stays as lenient as today. Say it in docs/v9/protocol.md.
     4. Commit one synthetic mid-round snapshot (votes, topics, a lock) as a fixture; a test imports it, compares the projected view and applies a reveal.
     Red tests first: a cold room with a decided active topic passes check() and keeps its seat token over unload and reload.
   acceptance: |-
-    - The new tests are red on master and green here; quote both.
+    - The new tests of steps 1 to 3 are red on master and green here; quote both. The fixture test of step 4 pins today's format, so it is green on master too.
     - apps/api/test/persistence.server.test.ts still shows the decided value after a cold start.
     - `bun run sim --seeds 500` and `make check-fast` pass.
   evidence: |-

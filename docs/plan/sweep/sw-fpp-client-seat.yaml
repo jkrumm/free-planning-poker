@@ -16,11 +16,11 @@ facts:
   change: |-
     1. Remember the token being forgotten and clear each stored key only while it still equals that token.
     2. rejoin() from no-room forgets the dead room's date in both places: knownCreatedAt = null and store.recent.update(slug, { createdAt: null }), because remember() falls back to the stored entry's date. kicked and gone keep both.
-    3. In remember(): when a locked room's view shows a password, take it over for this client (code, codeSource 'recent'); an open room clears it. A password from the link that is refused without a seat gives way once to a different remembered one. After a seat, 4005 still clears the password (docs/v9/protocol.md).
+    3. In remember(): when a locked room's view shows a password, take it over for this client (code, codeSource 'recent'); an open room clears it. When a link's or a remembered password is refused without a seat and without a pause, compare it with the one the device holds now: a different one is taken over and tried once instead, and only an equal one is deleted (today any refused remembered one is, client.ts:631-649). After a seat, 4005 still clears the password (docs/v9/protocol.md).
     4. Build that one bundle test unminified, as packages/room-core/test/bundle.test.ts does, and match `function decidePoker`, `function project(`, `function step(` and `createRoomRuntime`; the size and Zod test stays on the minified build.
   acceptance: |-
     - A red-then-green client test for 1 (two clients, one memoryStorage, a lock port: the second hello carries the new token) and for 2 (the device's entry already holds the old room's date; no-room, rejoin, welcome: the stored createdAt is null).
-    - Red-then-green client tests for 3: join an open room, serve room.accessChanged, end with 4004: the second hello carries the password; the same after a changed password: the stored one survives; a stale password in the link gives way to the remembered one, once.
+    - Red-then-green client tests for 3: join an open room, serve room.accessChanged, end with 4004: the second hello carries the password; the same after a changed password: the stored one survives; a stale password in the link gives way to the remembered one, once; a tab that missed the change (the device's entry holds a newer password than the tab, then 4004 and 4005) sends the newer one and leaves it stored. The commit carries `Changelog: none` (never released).
     - A refused new token is still cleared and joins again; kick, own leave and 4005 still clear.
     - The bundle test is seen red once with a rules import, quoted.
     - `make check-fast` passes.
