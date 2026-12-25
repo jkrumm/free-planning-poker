@@ -61,7 +61,7 @@ gh workflow run release.yml                       # auto-bump per conventional c
 gh workflow run release.yml -f dry_run=true       # version and notes, publishes nothing; any branch (--ref)
 gh workflow run release.yml -f allow_major=true   # required for a major bump
 ```
-Runs on a fresh runner using `RELEASE_TOKEN` (PAT) to push past branch protection; falls back to `GITHUB_TOKEN`.
+Runs on a fresh runner. A real run needs the secret `RELEASE_TOKEN` (a PAT) to push past branch protection and fails in its first step without it; only a dry run falls back to `GITHUB_TOKEN`.
 
 **Two owners.** release-it computes the version from the commits, commits, tags and creates the `v<version>` GitHub release. The text comes from changie fragments, never from commit subjects (the `repo-standards` skill, `release.md`):
 
