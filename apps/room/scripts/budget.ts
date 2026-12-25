@@ -23,7 +23,6 @@ const FIRST_SEAT_ROOTS = [
   'src/routes/room.$slug.index.tsx?tsr-split=component',
   'src/shell/room-shell.tsx',
   'src/shell/table-stage.tsx',
-  '../../packages/table/src/entry.tsx',
 ]
 
 /** What is asked for on the way to the name field of a room's link: the entry and the two route chunks of the address. */

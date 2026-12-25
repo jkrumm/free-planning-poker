@@ -1,0 +1,3 @@
+kind: Fixed
+body: The first table is drawn without waiting for its own chunk.
+time: 2026-12-25T11:35:07.000000+01:00
