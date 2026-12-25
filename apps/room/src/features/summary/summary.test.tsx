@@ -245,6 +245,56 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
     await ann.unmount()
   })
 
+  /** A seat whose reads wait to be answered once `holding` is set, with the number of topics to list or a failure. */
+  const held = async (ip: string, holding: boolean) => {
+    const world = createWorld()
+    const waiting: PromiseWithResolvers<number | null>[] = []
+    const hold = { on: holding }
+    const ann = await openSeat(world, {
+      panel: 'topics',
+      path,
+      ip,
+      profile: 'Ann',
+      fetch: async () => {
+        let count: number | null = 3
+        if (hold.on) {
+          const answer = Promise.withResolvers<number | null>()
+          waiting.push(answer)
+          count = await answer.promise
+        }
+        if (count === null) return { status: 500, json: async () => ({}) }
+        const body = { ...BODY, topics: BODY.topics.slice(0, count) }
+        return { status: 200, json: async () => body }
+      },
+    })
+    const answer = (read: number, count: number | null) =>
+      flush(async () => waiting[read]!.resolve(count))
+    return { world, ann, hold, waiting, answer }
+  }
+
+  test('a slow answer is shown when it arrives, with the later reads still pending', async () => {
+    const { world, ann, waiting, answer } = await held('192.0.2.87', true)
+    await world.advance(2_000)
+    expect(waiting).toHaveLength(2)
+    await answer(0, 2)
+    await world.advance(100)
+    expect(ann.allById('summary-topic')).toHaveLength(2)
+    await ann.unmount()
+  })
+
+  test('a Refresh whose last read fails still says so when an older answer arrives after it', async () => {
+    const { ann, hold, answer } = await held('192.0.2.88', false)
+    hold.on = true
+    await ann.click(ann.byId('summary-refresh'))
+    await ann.click(ann.byId('summary-refresh'))
+    await answer(1, null)
+    await answer(0, 2)
+    await world.advance(100)
+    expect(ann.allById('summary-topic')).toHaveLength(2)
+    expect(ann.maybeById('summary-failed')).not.toBeNull()
+    await ann.unmount()
+  })
+
   test('with a summary shown, a change of the room reads a moment later, a new title included', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {
