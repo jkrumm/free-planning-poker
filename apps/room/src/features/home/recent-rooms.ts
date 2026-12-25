@@ -19,7 +19,7 @@ async function inParallel<T>(items: readonly T[], run: (item: T) => Promise<void
 
 /**
  * The rooms this device remembers, pinned first and then by last visit, each with what its address answers now. Asked
- * when the list appears, every `REFRESH_MS` after, and when the page is seen or online again.
+ * when the list appears, every `REFRESH_MS` while the page is seen, and when it is seen or online again.
  */
 export function useRecentRooms() {
   const env = useAppEnv()
@@ -30,6 +30,7 @@ export function useRecentRooms() {
     const { timers, signals } = env.ports
     let stopped = false
     let running = false
+    let hidden = false
     let timer: unknown = null
     const ask = async (room: RecentRoom) => {
       const answer = await lookUp(env, room.slug)
@@ -47,14 +48,23 @@ export function useRecentRooms() {
       if (timer !== null) timers.clearTimeout(timer)
       await inParallel(env.store.recent.list(), ask)
       running = false
-      if (!stopped) timer = timers.setTimeout(() => void round(), REFRESH_MS)
+      if (!stopped && !hidden) timer = timers.setTimeout(() => void round(), REFRESH_MS)
     }
     const again = () => void round()
+    // Before the first round: a tab opened in the background asks once and then waits to be seen.
+    const offHidden = signals.onHidden(() => {
+      hidden = true
+      if (timer !== null) timers.clearTimeout(timer)
+    })
+    const offVisible = signals.onVisible(() => {
+      hidden = false
+      again()
+    })
     again()
-    const offVisible = signals.onVisible(again)
     const offOnline = signals.onOnline(again)
     return () => {
       stopped = true
+      offHidden()
       offVisible()
       offOnline()
       if (timer !== null) timers.clearTimeout(timer)

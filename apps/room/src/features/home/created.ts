@@ -12,6 +12,12 @@ export function takeCopied(env: AppEnv, slug: string): boolean {
   return true
 }
 
+/** A room made at an address this device remembers is another room: what it kept of the one before goes. */
+export function forgetAddress(env: AppEnv, slug: string): void {
+  env.store.recent.remove(slug)
+  env.store.seat.clear(slug)
+}
+
 /** The room this page made last: its maker is the first one there, and the press on "Take a seat" copies its link. */
 const made = new WeakMap<AppEnv, string>()
 

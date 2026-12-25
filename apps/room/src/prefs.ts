@@ -28,7 +28,8 @@ const snapshotOf = (store: LocalStore): Prefs => {
 
 export function writePrefs(store: LocalStore, change: Partial<Prefs>): void {
   const next = { ...snapshotOf(store), ...change }
-  store.prefs.set(next)
+  // Stored onto what is there now, so another tab's change stays; this tab's copy takes its own change alone.
+  store.prefs.set({ ...store.prefs.get(), ...change })
   snapshots.set(store, next)
   for (const listener of listenersOf(store)) listener()
 }
