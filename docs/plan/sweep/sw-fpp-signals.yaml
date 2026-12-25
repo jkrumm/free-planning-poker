@@ -12,22 +12,25 @@ paths:
   - "packages/telemetry/src/facade.reporter.ts"
   - "packages/telemetry/src/facade.server.ts"
   - "packages/telemetry/src/scrub.ts"
+  - "packages/telemetry/src/otlp.ts"
+  - "apps/api/src/app/compose.ts"
+  - "apps/api/test/telemetry/content.test.ts"
   - "packages/telemetry/test/browser.test.ts"
   - "docs/v9/ARCHITECTURE.md"
 facts:
   why: |-
     Seven days to 2026-12-24 on the beta (ClickStack): nearly all of fpp-api's 150 warnings are "drain: step listener took about 7000 ms", which is the planned wait. 14 of 20 browser error records had no stack frame, among them all 8 "route render failed", so a missing chunk and a dropped network look the same. Five "umami read failed" do not say whether the answer failed or its shape did.
   what: |-
-    apps/api/src/main.ts, apps/api/src/jobs/umami.ts, apps/api/src/jobs/job.ts, apps/api/src/app/rooms.ts, packages/telemetry/src/names.ts, packages/telemetry/src/facade.reporter.ts, packages/telemetry/src/facade.server.ts, packages/telemetry/src/scrub.ts, packages/telemetry/test/browser.test.ts, docs/v9/ARCHITECTURE.md.
+    The files under paths.
   change: |-
     1. main.ts:22-69: the listener step declares expectedMs = drainLingerMs + 500 (basalt-server 4.5.0 has the option). The startup line names the allowed origins, because a wrong ALLOWED_ORIGINS refuses every socket without a log line.
-    2. facade.reporter.ts:126: when no frame is left, add one attribute from a closed set (chunk, network, other), matched on fixed browser message prefixes and declared in names.ts. Never the message, never a URL.
-    3. scrub.ts:39: cut the header only where it is V8's (text before the match is "Name: ", or the match is at index 0 and followed by a line end); a message that occurs inside a Firefox stack no longer cuts frames.
+    2. facade.reporter.ts:126: when no frame is left, add one attribute from a closed set (chunk, network, other), matched on fixed browser message prefixes and declared in names.ts. Never the message, never a URL. List it in BROWSER_ATTRS and, with its closed set, in CLOSED (otlp.ts), or /api/otel drops it.
+    3. scrub.ts:39: cut the header only where it is V8's (the text before the match is one header line ending in ": " with no @, whatever the class, never compared with error.name: dropErrorMessages passes 'Error', and a class named after super() keeps the old header; or the match is at index 0 and followed by a line end); a message that occurs inside a Firefox stack no longer cuts frames.
     4. umami.ts:79: a second tagged error for an answer that does not decode.
-    5. rooms.ts:244: no free room number is recorded as an error; delete the counter fpp.room.numbers_exhausted, which nothing reads, with its line in ARCHITECTURE.
+    5. No free room number (rooms.ts:244) is recorded as an error: compose.ts:108 wires `exhausted` to server.recordError of an error named RoomNumbersExhausted (component rooms, action create, high). Delete the counter fpp.room.numbers_exhausted, which nothing reads: names.ts, the counter and numbersExhausted() in facade.server.ts, its line in ARCHITECTURE, and the comment and call at content.test.ts:76-77 (recording there, outside a span, would fail that file's trace-id test).
     6. job.ts:23: pass interruptible: true to jobLayer and drop the hand-made Effect.interruptible, which counts a drained run as failed.
   acceptance: |-
-    - A red-then-green test for 2, 3 and 6; content.test.ts (nothing private leaves) passes unchanged.
+    - A red-then-green test for 2, 3 and 6; content.test.ts (nothing private leaves) passes with only those two lines removed.
     - A drain in handoff.server.test.ts writes no warning.
     - `bun run --filter '@fpp/room' build && make size-room` within its budgets, figures quoted; `make check-fast` and `factory slot run -- make test-server` pass.
   evidence: |-

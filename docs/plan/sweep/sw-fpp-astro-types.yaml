@@ -7,13 +7,14 @@ after:
   - sw-fpp-selfhost-backup
 paths:
   - "Makefile"
+  - "apps/site/tsconfig.check.json"
 facts:
   why: |-
     The six projects of `bun check` (Makefile:129) cover .ts and .tsx only. 61 .astro files (about 4,000 lines) reach the build unchecked, although apps/site declares @astrojs/check and keeps an older TypeScript for `astro check` alone (docs/development.md:36). Nothing calls it. Two later rows delete props and exports these files use.
   what: |-
     The site-run target of the Makefile, and the .astro files under apps/site/src that the check reports.
   change: |-
-    1. Run `astro check` in apps/site once and quote its errors and its time.
+    1. apps/site has no tsconfig.json, so a bare `astro check` walks up to the root one, which is for the API and the scripts. Add apps/site/tsconfig.check.json (extends ../../tsconfig.dom.json, jsxImportSource react, include .astro/types.d.ts and src; no new rule, the build never reads it), run `astro check --tsconfig tsconfig.check.json` there once and quote its errors and time. The step in point 2 uses the same flag.
     2. Fix what it reports and add it as a step of site-run, before the build. With more than about 20 errors, land the step for errors in new files only if the tool allows it; otherwise report the list and stop.
   acceptance: |-
     - A planted wrong prop in one .astro file turns `make site` red, quoted, then removed.
