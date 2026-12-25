@@ -343,9 +343,9 @@ if (sweep !== '' && sweep !== 'full') throw new Error(`UI_SWEEP=${sweep}: unset 
 const full = sweep === 'full' || Boolean(process.env['STATES']) || MODE !== 'test'
 const selected = selectCases(full ? ALL_CASES : pullRequestCases(ALL_CASES), process.env['STATES'])
 // A name result.ui.ts runs in this mode is its file's to select: the run fails only when neither file holds it.
-const inResults = resultNames(MODE === 'shots').some((name) =>
-  matchesStates(name, process.env['STATES'] ?? ''),
-)
+const pattern = process.env['STATES'] ?? ''
+const inResults =
+  pattern !== '' && resultNames(MODE === 'shots').some((name) => matchesStates(name, pattern))
 if (selected.length === 0 && !inResults)
   throw new Error('STATES=' + process.env['STATES'] + ' matches no case of this run')
 
