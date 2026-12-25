@@ -17,7 +17,7 @@ facts:
   what: |-
     scripts/public-scan.ts (121 lines), scripts/public-scan.test.ts (137 lines), docs/development.md:130-133, package.json (basalt-config).
   change: |-
-    Take the basalt-config release that ships the scan. scripts/public-scan.ts becomes a few lines that call its main: the Makefile step and the factory's plan check run that path. Delete the test. The document says that a false positive is fixed in basalt-config.
+    Take the basalt-config release that ships the scan: bump the pin in package.json and apps/api/package.json (2.0.0 today) and commit bun.lock; these three files are part of this row. scripts/public-scan.ts becomes a few lines that call its main: the Makefile step and the factory's plan check run that path. Delete the test. The document says that a false positive is fixed in basalt-config.
   acceptance: |-
     A planted address in a tracked file turns the step red, quoted, then removed. make check-fast passes; about 250 lines fewer.
   evidence: |-
