@@ -778,6 +778,56 @@ describe('the timer', () => {
     expect(ended.ok && ended.events).toEqual([])
   })
 
+  /** Both players voted, and the round's timer ran out while their countdown was running. */
+  function timerEndedInCountdown() {
+    const { room, players } = table(2)
+    settings(room, players[0]!, { timer: 30, autoReveal: true })
+    next(room, players[0]!)
+    vote(room, players[0]!, '5')
+    room.clock.advance(29_000)
+    vote(room, players[1]!, '5')
+    room.clock.advance(1000)
+    const ended = server(room, { type: 'poker.timerElapsed', payload: { round: current(room).id } })
+    expect(ended.ok && ended.events).toEqual([])
+    return { room, players }
+  }
+
+  test('a timer that ended during a countdown of votes takes over when that countdown stops holding', () => {
+    const { room, players } = timerEndedInCountdown()
+    const round = current(room).id
+    const cleared = send(room, players[1]!, { type: 'poker.clearVote', payload: { round } })
+    const endsAt = room.clock.now() + 3000
+    expect(cleared.ok && cleared.events).toEqual([
+      { type: 'poker.voteCleared', payload: { round, seat: players[1]! } },
+      { type: 'poker.countdownStarted', payload: { round, endsAt, cause: 'timer' } },
+    ])
+    expect(cleared.ok && cleared.effects).toEqual([
+      { type: 'schedule', timer: 'countdown', round, at: endsAt },
+    ])
+  })
+
+  test('a timer that ended during a countdown does not take over without a vote, without auto reveal or after a cancel', () => {
+    const empty = timerEndedInCountdown()
+    const round = current(empty.room).id
+    for (const by of empty.players)
+      send(empty.room, by, { type: 'poker.clearVote', payload: { round } })
+    expect(current(empty.room)).toMatchObject({ countdown: null, votes: [] })
+
+    const off = timerEndedInCountdown()
+    expect(types(settings(off.room, off.players[0]!, { autoReveal: false }))).toEqual([
+      'room.settingsChanged',
+      'poker.countdownCancelled',
+    ])
+
+    const cancelled = timerEndedInCountdown()
+    const cancel = send(cancelled.room, cancelled.players[0]!, {
+      type: 'poker.cancelReveal',
+      payload: { round: current(cancelled.room).id },
+    })
+    expect(types(cancel)).toEqual(['poker.countdownCancelled'])
+    expect(current(cancelled.room)).toMatchObject({ countdown: null, armed: false })
+  })
+
   test('a reveal cancels a running timer', () => {
     const { room, players } = table(2)
     settings(room, players[0]!, { timer: 60 })

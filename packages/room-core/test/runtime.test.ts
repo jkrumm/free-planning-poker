@@ -710,6 +710,27 @@ describe('reclaim by name', () => {
     expect(room.closes.get(await room.connect({ name: 'Cem', seatToken }))).toBe(4004)
   })
 
+  test('a reclaim that makes the seat the only active player reveals nothing, its old vote is gone', async () => {
+    const room = harness()
+    const cem = await room.connect({ name: 'Cem' })
+    const dana = await room.connect({ name: 'Dana' })
+    await room.send(dana, {
+      type: 'room.setSettings',
+      payload: { autoReveal: true, revealCountdown: 0 },
+    })
+    await room.send(cem, vote(room.current(), '3'))
+    room.runtime.closed(cem)
+    await room.advance(RUNTIME_LIMITS.graceMs)
+    await room.send(dana, {
+      type: 'seat.setRole',
+      payload: { seat: room.welcome(dana).seat, role: 'spectator' },
+    })
+    const welcome = room.welcome(await room.connect({ name: 'Cem' }))
+    expect(welcome.cleared).toBe(true)
+    expect(room.state().activity.rounds.at(-1)).toMatchObject({ state: 'voting', votes: [] })
+    expect(room.history.rounds).toHaveLength(0)
+  })
+
   test('an active seat is never taken by name: the same name gets a new seat', async () => {
     const room = harness()
     await room.connect({ name: 'Cem' })
