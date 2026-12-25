@@ -29,7 +29,7 @@ facts:
     3. nightly.yml: one job runs make site and make site-browser.
     4. deploy-site.yml: '!**/AGENTS.md' at the end of its paths, because they follow lane site (its lines 17-19). The IndexNow step runs last and only after a successful deploy, whatever the probes said; its POST gets a 30 s timeout. The header (lines 8-12) names the new order.
     5. scripts/render-tests.ts ignores *.md and apps/room/test/ui/**.
-    6. lanes.sh:17 takes digits in a lane's name, as rollhook's copy does; make lanes then prints a line for i18n.
+    6. lanes.sh:17 takes digits in a lane's name, as rollhook's copy does; make lanes then prints a line for i18n. In the same change lane i18n of .github/lanes takes apps/room/src beside packages/i18n: the planted message tests copy that folder by path and edit features/home/start-form.tsx in it, and until now they ran on every change. Correct the skip line of the Makefile and the comment in ci.yml, and quote LANE i18n=true for a change of that file alone.
   acceptance: |-
     - With the lane change committed, plant each case as a throwaway commit and run `EVENT=push BEFORE=<the lane commit> .github/lanes.sh`: e2e/site gives app=false site=true, apps/room/AGENTS.md app=false site=false, apps/room/src app=true site=false. Quote the three. (`make lanes` prints every lane as true on this branch: .github is on the every line.)
     - publish-image.test.ts and render-tests.test.ts pass, with a red case for point 5.
