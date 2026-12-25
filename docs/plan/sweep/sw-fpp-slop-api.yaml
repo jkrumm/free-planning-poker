@@ -29,7 +29,7 @@ facts:
   what: |-
     The files under paths, and the callers of the moved helpers under apps/api/test.
   change: |-
-    - store.server.test.ts:337, 376 and 666: three tests assert the merge SQL of fixtures.ts, which only tests use. First add to the writeQueue tests: the same key under another tracker site stays on both topics, and the external id wins over the key. Then delete the three tests, loadRoom and its two lines 442-443 (the test around them stays), and make both fixtures plain inserts.
+    - store.server.test.ts: "importing one tracker reference twice leaves one topic", "a topic without a tracker reference is never merged ..." and "a daily statistic is replaced by a rerun" (396, 435, 725) assert the merge SQL of fixtures.ts, which only tests use. First add to the writeQueue tests: the same key under another tracker site stays on both topics, and the external id wins over the key. Then delete these three, loadRoom and the two lines that call it (501-502; the test around them stays), and make both fixtures plain inserts.
     - reveal-capture.ts and its test have one caller. Move cardsIn and its two assertions into transport.server.test.ts "a hidden vote reaches no other seat", over every frame before the reveal; then delete both files.
     - contract/client.ts: a pending next() or join() rejects with the close code when the socket closes (today it hangs for 30 s), without unhandled rejections. Export cmd and lastSeq there and drop the five and three copies.
     - traffic.server.test.ts:77-81: the assertion that nothing asks Umami cannot fail; cover the missing key in env.test.ts instead.
