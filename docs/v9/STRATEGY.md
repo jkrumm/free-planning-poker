@@ -16,7 +16,7 @@ The detail is in four documents and the research behind them:
 - `ENGINEERING.md`: patterns, CI and the development loop
 - `UX.md`: the product, with wireframes
 - `PLAN.md`: stages and rows
-- `research/`: twenty-six cited reports from 2026-11-18 to 2026-11-21
+- `research/`: the cited reports; the index is its `README.md`
 
 ## Your comments of 2026-11-21
 
@@ -109,7 +109,7 @@ Five smaller questions were still open when the later stages were planned. Each 
 
 ## Your rulings of 2026-11-23
 
-You questioned three stage-1 decisions: Effect only in the API's I/O, Bun's socket over Elysia's, and two validators. Each row keeps the decision, states the reason that actually carries it, and names what reopens it. A trigger that fires is a row in `docs/plan.yaml`, not a side effect of another row. `research/r27` is the deep run behind the Effect rows.
+You questioned three stage-1 decisions: Effect only in the API's I/O, Bun's socket over Elysia's, and two validators. Each row keeps the decision, states the reason that actually carries it, and names what reopens it. A trigger that fires is a row under `docs/plan/`, not a side effect of another row. `research/r27` is the deep run behind the Effect rows.
 
 | Question | Decision | The reason that carries it | Revisit when |
 |-|-|-|-|
@@ -145,8 +145,6 @@ Effect 4.0 has been stable since 2026-09-30. It earns its place where code waits
 
 That is narrower than you proposed. What you want from it, stability and testability, comes here from a pure core and a simulator that replays any failure from a seed. Effect adds to it where the system touches the outside. Revisited on 2026-11-23 with a deeper run (`research/r27`): the split holds, for the reasons and with the triggers in "Your rulings of 2026-11-23".
 
-**The WebSocket path** is decided in the row that builds the transport. Bun is the runtime and Elysia 2 the HTTP framework in every case. Three candidates each implement the same port in about 150 lines: Elysia 2's `.ws`, Bun's native handler and Effect's socket server. All run the frame fixtures, the close codes, the drain, a slow consumer and a burst of 2,000 sockets. The numbers are recorded, the winner stays, the others are deleted. Elysia wins a tie, because one framework for both is what you prefer.
-
 ## Decisions
 
 **The room and its data**
@@ -161,7 +159,7 @@ That is narrower than you proposed. What you want from it, stability and testabi
 | Identity | A server-minted seat secret per room is the only credential a participant has. v1's anonymous device id stays, for counting only | low: dropping it deletes one table |
 | Access | Open by default. A lock with a typed (2 to 32 characters) or generated password that travels in the link, percent-encoded, and is remembered by the device. No owner and no key | low |
 | Addresses | Every room has a six-digit number; a team can book a name. A number is held for three months after the last visit, a name for six. One table is the namespace | low: the periods are constants |
-| Languages | A compiled message catalogue from the first screen. The room ships in five languages; the landing page is built in the same five, the rest of the site in English | high if left out: every string and layout would be touched again |
+| Languages | A compiled message catalogue from the first screen. The room and the site ship in six languages; `/roadmap`, `/data` and `/how-it-is-built` are in English only, and the legal pages are in English and German only | high if left out: every string and layout would be touched again |
 | History | Rounds and votes are never deleted by age | none |
 
 **Server**
@@ -179,7 +177,7 @@ That is narrower than you proposed. What you want from it, stability and testabi
 
 | Area | Decision | Changing it later costs |
 |-|-|-|
-| Room app | Vite SPA, served by the API container: one image, one version. A PWA, and embeddable in a frame | low |
+| Room app | Vite SPA, served by the API container: one image, one version | low |
 | The table | Decided in the arena. The floor for every entry: seats and cards are real elements, every action has a key | high below that floor: accessibility would need a parallel structure |
 | Design system | basalt-ui 3 for the chrome and charts; the table is a bespoke package on basalt's tokens. Gaps are fixed in basalt-ui | medium |
 | Marketing | Astro static on Cloudflare, with no Worker code in front; the hero and the feature tiles run the real components | low |
@@ -190,10 +188,10 @@ That is narrower than you proposed. What you want from it, stability and testabi
 | Area | Decision | Changing it later costs |
 |-|-|-|
 | Tests | Properties on the core, a deterministic simulator nightly, real sockets and Postgres for the server, fault tests with Postgres stopped, Playwright with one context per seat against the shipped image, k6 nightly | none |
-| Tooling | basalt-ui's oxlint, oxfmt and tsconfig presets; no Turborepo; fast tier under 60 s | low |
+| Tooling | basalt-ui's oxlint, oxfmt and tsconfig presets; no Turborepo; fast tier within `budgets.fast` (`../development.md`, Budgets) | low |
 | CI | One workflow, lanes chosen by changed paths, one required gate job. Target: 8 minutes median on free hosted runners | low |
 | Code rules | Module boundaries and purity enforced by a script, not by review (`ENGINEERING.md`) | low |
-| Repo | Nine modules on `master`; v1 on its branch until 14 days after the cutover | none |
+| Repo | The modules of `boundaries.toml` on `master`; v1 on its branch until 14 days after the cutover | none |
 
 The rejected options and the evidence are in `research/`:
 
@@ -265,39 +263,16 @@ Webhook delivery, when it is built:
 - The table shows at a glance who is here and who has voted.
 - The reveal turns the cards into the distribution and names the lowest and the highest voter, who should talk first. Two or more people on one estimate settle the topic by themselves, a lone vote does not; otherwise one click on the distribution sets the final value.
 - It works for six people around a table and for thirty in a grid, on a laptop first and completely on a phone.
-- It installs as an app (a PWA), and it runs inside another page as a frame: that page can hand in the topics and receives each result.
 - A room can be locked with a password. It travels in the invite link, so a colleague with the link never types it, and a device that got in once remembers it.
 - A new room gets a six-digit number. A team that comes back books a name. A number nobody uses for three months and a name nobody uses for six become free again.
-- The room speaks English, German, Spanish, French and Chinese at launch, and each person reads it in their own language.
+- The room speaks English, German, Spanish, French, Chinese and Brazilian Portuguese at launch, and each person reads it in their own language.
 - No ads, no banner, no cap on rounds or rooms, and a vote that not even the network tab shows early.
 
 `UX.md` has the flows, the layout rules, the arena and the list of what changes for a v1 user.
 
 ## How the work runs
 
-| Stage | Builds | You can test | Exit |
-|-|-|-|-|
-| 0 Gate | nothing | the reports in the factory console | your verdict on this concept |
-| 1 Spine | ground, core, server, client and proof, as the lanes below show them; beside them the arena's harness and the site's planning | a real round between two browsers on `next.free-planning-poker.com`, ugly on purpose | E2E green on the shipped image, including a server killed mid-round |
-| 2 Table | basalt-ui 3, your pick from the arena, then the whole room UI | the arena with every entry side by side, then the real room on the beta host | two verdicts of yours: the table, later the finished room |
-| 3 Site and numbers | Astro site with the landing page and its live tiles, guides and search plumbing, Umami on the new pages, edge routing on the beta host, HTTP API, rollups, v1 importer | the full site and the funnel in Umami on the beta host | every v1 URL answers on the beta host |
-| 4 Launch | budgets, polish, one rehearsal, the weekend cutover, v1 removal | the rehearsed cutover on the beta host | your go for the switch; later your yes to deleting MariaDB |
-
-![The first stages as parallel lanes with the two owner stops](diagrams/lanes.svg)
-
-A row is one factory Issue: one change that ships alone, sized for one lead session of at most a day. All four stages are written out: 78 rows, each with the seat its lead starts on (`PLAN.md`). The factory files a row when the rows it reads have shipped.
-
-- **Width before depth.** After the core, the server, the client, the arena's harness and the site need nothing from each other. Once the room's shell stands, thirteen rows of the interface follow, each in its own directory, as many at once as the host carries.
-- **No Spec on the way.** A lead decides and records its decision in the pull request. You are asked five times in the whole program; the five are under "Only you can".
-- **Stages 2 to 4 are planned ahead.** Their rows were written on 2026-11-21, before any code existed, so each stage has one correction row: it reads what was measured, fixes the facts of the rows not yet started, and changes nothing that still holds. The site does not wait for the spine: content and search work start after the setup for agents.
-- **Seats by need.** Sixteen rows start on `opus`: new hard logic, a design others build on, or production at stake. Eight small mechanical rows are filed on `light`; the factory does not move a filed seat up.
-- **Text you must read is held back, not held up.** Guides, glossary, comparison pages, the yearly data page and the translated landing pages are merged as drafts. The beta host shows them; production does not until you remove the flag. No row waits for it.
-- **The arena's entries run outside the factory.** The factory builds the harness. The entries come from sessions you start, with several directions and several labs' models, when the interface foundation stands.
-- **The setup for agents comes before features.** Once the tooling stands, one row writes what every later lead reads (`AGENTS.md`, the rules, the pull request template, the README) and proves it with an agent that starts cold. Every later row keeps it current in its own pull request.
-
-![v9 in four stages with the five owner stops](diagrams/stages.svg)
-
-Every merged row deploys to the beta host, so "what does it look like now" always has an address. Leads run a fast tier under 60 seconds locally and leave the full gate to CI on hosted runners.
+The stages and their exits: `PLAN.md`. The rows, gates and seats: `../plan/v9/plan.md`. A row is one factory Issue: one change that ships alone, sized for one lead session of at most a day.
 
 ## What can go wrong
 
@@ -305,14 +280,13 @@ Every merged row deploys to the beta host, so "what does it look like now" alway
 |-|-|
 | The rewrite grows: game feel has no natural end | The cutover bar is the table "What changes for a v1 user" in `UX.md` plus decks, the final value, the lock, the new result view and reactions. Stage 2 is twenty-two rows with a polish row that is measured, not felt, and your verdict on the finished room ends it. |
 | The arena yields five tables and no decision | Every entry is measured on the same scenarios. The pick is a gate that arrives with a scorecard and a recommendation, and it may combine pieces. Nothing but the table's look waits for it. |
-| basalt-ui 3.0.0 slips | Stage 1 and the arena's harness do not need it. The entries wait on npm. |
 | Elysia 2 is a release candidate with open WebSocket reports | One exact pin, every Elysia import in two folders, and the bake-off: if Elysia's socket path fails it, another candidate carries the rooms and Elysia keeps HTTP. |
 | Effect 4 is seven weeks old as a stable release, and models know 3.x better | Three folders behind plain ports, the unstable modules refused by lint, and the library's own version 4 guidance loaded by every lead that writes it. |
 | The handoff between two server versions loses a vote | One process owns a room, enforced by an epoch in Postgres. A CI test kills a server mid-round; the load test repeats it under 5,000 sockets. |
 | A released address sends an old bookmark to strangers | A room keeps its address until it is handed to a new room, and never-used numbers are handed out first, so a bookmark changes meaning late if ever. A device that was in the old room then shows a notice before it seats anyone. From another device the person arrives as a visible newcomer, as with any guessed link today, and a locked room lets nobody in. |
 | The edge cannot split one hostname by path as planned | Tested on the beta host in stage 3 before anything depends on it. Fallback: the Worker proxies the app paths, WebSocket included. |
 | The no-banner ruling is challenged one day | No product number depends on Umami. Removing the script is one line, and the stricter reading with its sources is on file. |
-| Your review time is the bottleneck | Five verdicts and no Spec between them; everything else you are needed for is under "Only you can". |
+| Your review time is the bottleneck | The gates of `../plan/v9/plan.md` and no Spec between them; everything else you are needed for is under "Only you can". |
 
 ## What it costs
 
@@ -320,17 +294,14 @@ No new paid service is planned.
 
 - **Site:** the Workers free tier. The pages are static assets with no Worker code, and asset requests are neither billed nor counted toward the free plan's 100,000 Worker requests a day, as measured on 2026-11-23 (`evidence/edge-routing.md`). Adding Worker code or Workers Caching would change that.
 - **Servers:** the API, Postgres, Umami and ClickStack are on the VPS already. The rewrite removes four containers (MariaDB, v1's server, the analytics service and its updater) and Vercel, and adds one.
-- **Work:** 78 rows. Sixteen start on `opus`, fifty-four on `lead`, eight on `light`. The arena's entries cost what the sessions you start for them cost.
 
 ## Only you can
 
-- Give the five verdicts: concept, table, finished room, cutover, deletion of v1's database.
+- Give the two open verdicts: cutover, deletion of v1's database.
 - Set the Vercel project's Production Branch to `v1` when the freeze row asks: one field.
-- Publish basalt-ui 3.0.0.
 - Run the arena when its time has come: start the entries, with as many directions and labs as you like. The brief and the harness are the same for all.
 - Get the product mentioned: a demo video, tool directories, launch posts, answers where teams ask. On the evidence so far, this matters more for being recommended by an assistant than anything the site itself can do.
 - Read the privacy page before the cutover: it states your ruling on measurement. The cutover gate links it.
-- Publish what is held back as a draft: the cluster guides, the glossary, the comparison pages, the yearly data page, the first blog post and the translated landing pages. German after you have read it, Spanish, French and Chinese after someone who speaks them has.
 - Try what a lead cannot: a locked room's link pasted into Teams and Outlook, a round with real colleagues, the install on your phone. The gate for the finished room lists them.
 - From your old list, what needs a person or an account: the UX review with a colleague (best timed at the arena), a Buy Me a Coffee account, Search Console and Bing Webmaster access.
 - After the cutover: check Search Console, remove the Vercel project.

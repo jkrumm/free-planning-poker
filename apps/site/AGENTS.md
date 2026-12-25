@@ -1,6 +1,6 @@
 # apps/site
 
-The marketing site: Astro 7.4, static output, on basalt-ui's `site` profile (`.basalt/manifest.json` root `apps/site/src`). Contract: `docs/v9/ARCHITECTURE.md` (Topology, Stack), `docs/v9/UX.md` (The marketing site, Languages), `docs/v9/research/r25-astro7-i18n.md`. It runs on the beta host as a Worker with static assets and no Worker code, deployed through Alchemy (`infra/alchemy.run.ts`) by `deploy-site.yml`, with a preview per pull request (`docs/shipping.md`, Site).
+The marketing site: Astro 7, static output, on basalt-ui's `site` profile (`.basalt/manifest.json` root `apps/site/src`). Contract: `docs/v9/ARCHITECTURE.md` (Topology, Stack), `docs/v9/UX.md` (The marketing site, Languages), `docs/v9/research/r25-astro7-i18n.md`. It runs on the beta host as a Worker with static assets and no Worker code, deployed through Alchemy (`infra/alchemy.run.ts`) by `deploy-site.yml`, with a preview per pull request (`docs/shipping.md`, Site).
 
 ## Commands
 

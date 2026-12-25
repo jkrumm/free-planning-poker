@@ -31,7 +31,7 @@ The history, the study, the questions and the sources are folded under Backgroun
 - The bots vote 3, 5 and 13 whatever the visitor picks, because later chapters explain that 13. On the landing page they vote near the visitor.
 - Chapter 3's switch says who spoke ("Nobody said a number", "Mara said 5"): both pictures show the cards turned, so "hidden" would name neither.
 - The three shapes stand side by side, not behind tabs: comparing them is the point.
-- The text is at most 1,700 words with the words in the pictures (`test/guide.site.test.ts`).
+- The owner's measure is 1,400 to 1,700 words in all. `test/guide.site.test.ts` holds the English text, sources apart, to 1,000 to 1,350; the stages and the questions add about 350.
 - Chapter 2 is one table that stays in view and changes with the step. Where the steps stack (reduced motion, no scroll timelines, a phone), each shows the same cards in one row on felt with the names under them (on a phone the lowest and the highest), beside its text: a whole table is unreadable at that height.
 - Friederike-Charlotte is named in full once, in chapter 1; every plate says Friederike.
 - Every language is the same page: `pillar/<locale>/guide.md` and `src/strings.guide.<locale>.ts`; its chapters and parts carry the English ids.
