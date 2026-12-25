@@ -7,6 +7,8 @@ paths:
   - "apps/site/src/pages/self-hosting.astro"
   - ".github/workflows/selfhost.yml"
   - "apps/site/src/data/page-dates.json"
+issue: 10738
+outcome: done
 facts:
   why: |-
     - The page pipes pg_dump into gzip onto one file name (self-hosting.astro:66). With Postgres down the last good backup is replaced by an empty gzip and the command ends with status 0.
