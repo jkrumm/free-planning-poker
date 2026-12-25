@@ -108,6 +108,9 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     manifest: true,
+    // A chunk names the others by a key the shell's import map resolves to their files, so one changed chunk renames
+    // itself and not every chunk that imports it. Experimental in Vite 8.4.
+    chunkImportMap: true,
     // A .map beside each file and no comment that names it: no visitor's browser loads one, and a stack's frame is
     // read against `/_room/assets/<file>.map` of the build the record names.
     sourcemap: 'hidden',

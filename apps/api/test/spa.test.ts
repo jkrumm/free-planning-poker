@@ -12,16 +12,21 @@ import { createSpa } from '../src/http/spa.ts'
 import { startServer, type Started } from './contract/harness.ts'
 
 const INLINE = 'window.frame = 1'
-const INLINE_HASH = `'sha256-${new Bun.CryptoHasher('sha256').update(INLINE).digest('base64')}'`
+const hashOf = (code: string) =>
+  `'sha256-${new Bun.CryptoHasher('sha256').update(code).digest('base64')}'`
+// The build's import map (chunkImportMap, apps/room/vite.config.ts): refused by the policy, no chunk finds another.
+const IMPORT_MAP = '{"imports":{"/_room/assets/a-Key12345.js":"/_room/assets/a-AbCd1234.js"}}'
 const POLICY = [
   "default-src 'self'",
-  `script-src 'self' ${INLINE_HASH}`,
+  `script-src 'self' ${hashOf(IMPORT_MAP)} ${hashOf(INLINE)}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "frame-ancestors 'none'",
 ].join('; ')
 const SHELL =
-  '<!doctype html><title>Free Planning Poker</title><meta property="og:title" content="Planning poker room" /><meta property="og:image" content="https://free-planning-poker.com/_room/link-preview.png" /><script type="module" src="/_room/assets/index-AbCd1234.js"></script><script>' +
+  '<!doctype html><title>Free Planning Poker</title><meta property="og:title" content="Planning poker room" /><meta property="og:image" content="https://free-planning-poker.com/_room/link-preview.png" /><script type="importmap">' +
+  IMPORT_MAP +
+  '</script><script type="module" src="/_room/assets/index-AbCd1234.js"></script><script>' +
   INLINE +
   '</script>'
 const ORIGIN = 'https://rooms.example.com'
@@ -100,7 +105,7 @@ test('nothing of a hostile address reaches the page', async () => {
     const [title, ...rest] = [...page.matchAll(/<title>([^<]*)<\/title>/g)].map((match) => match[1])
     expect(rest).toEqual([])
     expect(title).toMatch(/^(Free Planning Poker|Join [a-z0-9-]{3,30})$/)
-    expect(page.match(/<script/g)).toHaveLength(2)
+    expect(page.match(/<script/g)).toHaveLength(3)
     expect(page).not.toContain('<img')
     expect(page.length).toBeLessThan(SHELL.length + 100)
   }
