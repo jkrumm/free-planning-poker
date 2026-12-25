@@ -748,6 +748,125 @@ describe('close codes', () => {
   })
 })
 
+const storedRoom = (storage: MemoryStorage) =>
+  (
+    JSON.parse(storage.items.get('fpp:v9:recent')!) as {
+      rooms: { code: string | null; createdAt: number | null }[]
+    }
+  ).rooms[0]!
+
+const deviceWith = (code: string) =>
+  memoryStorage({
+    'fpp:v9:recent': JSON.stringify({
+      v: 1,
+      rooms: [
+        {
+          slug: SLUG,
+          name: 'Team Alpha',
+          createdAt: null,
+          code,
+          pinned: false,
+          visitedAt: 1_700_000_000_000,
+        },
+      ],
+    }),
+  })
+
+describe('the password a tab holds', () => {
+  const locked = (seq: number, code: string) => ({
+    frame: 'evt',
+    seq,
+    type: 'room.accessChanged',
+    payload: { access: 'locked', code },
+  })
+
+  /** The snapshot expired: the token is unknown, and the client sits down again. */
+  const expire = (t: ReturnType<typeof start>) => {
+    t.sockets.last.end(4004)
+    t.sockets.last.open()
+    return t.sockets.last.hello!
+  }
+
+  test('a room locked while the tab is in it: the next hello carries the password', () => {
+    const t = start()
+    t.join(1)
+    t.sockets.last.serve(locked(2, 'K7M2QX'))
+    expect(expire(t)).toMatchObject({ code: 'K7M2QX' })
+  })
+
+  test('a changed password: the next hello carries it and the stored one survives', () => {
+    const t = start({ storage: deviceWith('OLDONE') })
+    t.join(1)
+    t.sockets.last.serve(locked(2, 'NEWONE'))
+    expect(expire(t)).toMatchObject({ code: 'NEWONE' })
+    expect(storedRoom(t.storage).code).toBe('NEWONE')
+  })
+
+  test('a room opened again takes the password from the tab', () => {
+    const t = start({ code: 'K7M2QX' })
+    t.join(1)
+    t.sockets.last.serve({
+      frame: 'evt',
+      seq: 2,
+      type: 'room.accessChanged',
+      payload: { access: 'open', code: null },
+    })
+    expect(expire(t)).not.toHaveProperty('code')
+  })
+
+  test('a stale password in the link gives way to the remembered one, once', () => {
+    const t = start({ storage: deviceWith('RIGHT1'), code: 'STALE1' })
+    t.sockets.last.open()
+    t.sockets.last.end(4005)
+    expect(t.sockets.sockets).toHaveLength(2)
+    t.sockets.last.open()
+    expect(t.sockets.last.hello).toMatchObject({ code: 'RIGHT1' })
+    expect(storedRoom(t.storage).code).toBe('RIGHT1')
+    t.sockets.last.end(4005)
+    t.clock.advance(120_000)
+    expect(t.status()).toBe('locked')
+    expect(t.sockets.sockets).toHaveLength(2)
+    expect(storedRoom(t.storage).code).toBeNull()
+  })
+
+  test('a tab that missed a change sends the newer password and leaves it stored', () => {
+    const t = start({ storage: deviceWith('OLDONE') })
+    t.join(1)
+    // Another tab of this device saw the change.
+    t.storage.items.set('fpp:v9:recent', deviceWith('NEWONE').items.get('fpp:v9:recent')!)
+    expect(expire(t)).toMatchObject({ code: 'OLDONE' })
+    t.sockets.last.end(4005)
+    t.sockets.last.open()
+    expect(t.sockets.last.hello).toMatchObject({ code: 'NEWONE' })
+    expect(storedRoom(t.storage).code).toBe('NEWONE')
+  })
+})
+
+describe('a remade room', () => {
+  test('rejoin from no-room forgets the dead room’s date', async () => {
+    const t = start({ storage: remembered(1000), lookup: async () => found(1000) })
+    await flush()
+    t.join()
+    t.sockets.last.end(4004)
+    t.sockets.last.open()
+    t.sockets.last.end(4004)
+    expect(t.status()).toBe('no-room')
+    t.client.rejoin()
+    t.join(1, 'token-2')
+    expect(storedRoom(t.storage).createdAt).toBeNull()
+  })
+
+  test('a new seat after a kick keeps the date', async () => {
+    const t = start({ lookup: async () => found(1000) })
+    await flush()
+    t.join()
+    t.sockets.last.end(4003)
+    t.client.rejoin()
+    t.join(1, 'token-2')
+    expect(storedRoom(t.storage).createdAt).toBe(1000)
+  })
+})
+
 const found = (createdAt: number): RoomLookup => ({
   kind: 'room',
   createdAt,
@@ -1544,6 +1663,30 @@ describe('a first visit in two tabs', () => {
     await settle()
     b.sockets.last.open()
     expect(b.sockets.last.hello).toMatchObject({ seatToken: 'token-a' })
+  })
+
+  test('a token refused in two tabs is forgotten once: both end in the new seat', async () => {
+    const { lock } = fakeLocks()
+    const key = `fpp:v9:seat:${SLUG}`
+    const storage = memoryStorage({ [key]: JSON.stringify({ v: 1, token: 'token-0' }) })
+    const a = start({ storage, lock })
+    const b = start({ storage, lock, room: a.room })
+    a.sockets.last.open()
+    b.sockets.last.open()
+    a.sockets.last.end(4004)
+    await settle()
+    a.join(1, 'token-1')
+    await settle()
+    b.sockets.last.end(4004)
+    await settle()
+    b.sockets.last.open()
+    expect(b.sockets.last.hello).toMatchObject({ seatToken: 'token-1' })
+    // The new token refused in its turn is cleared as any other.
+    b.sockets.last.end(4004)
+    await settle()
+    b.sockets.last.open()
+    expect(b.sockets.last.hello).not.toHaveProperty('seatToken')
+    expect(storage.items.has(key)).toBe(false)
   })
 
   test('a first hello that is closed gives the lock to the next', async () => {
