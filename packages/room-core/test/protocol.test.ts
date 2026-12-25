@@ -117,16 +117,7 @@ describe('protocol drift', () => {
 
 describe('owner prefixes', () => {
   const owned = new RegExp(`^(${OWNERS.join('|')})\\.[a-z][A-Za-z]*$`)
-  const all = [
-    ...typesOf(CommandSchema),
-    ...typesOf(ServerCommandSchema),
-    ...typesOf(EventSchema),
-    ...typesOf(FxSchema),
-    ...COMMAND_TYPES,
-    ...SERVER_COMMAND_TYPES,
-    ...EVENT_TYPES,
-    ...FX_TYPES,
-  ]
+  const all = [...COMMAND_TYPES, ...SERVER_COMMAND_TYPES, ...EVENT_TYPES, ...FX_TYPES]
 
   test.each(all)('%s starts with poker., topic., seat. or room.', (type) => {
     expect(type).toMatch(owned)

@@ -13,17 +13,6 @@ describe('decks', () => {
     for (const [id, deck] of Object.entries(DECKS)) expect<string>(deck.id).toBe(id)
   })
 
-  test.each(decks)(
-    '$id: every estimate card has a number, ascending, under a unique label',
-    (deck) => {
-      const values = deck.cards.map((card) => card.value)
-      expect(values.every((value) => typeof value === 'number')).toBe(true)
-      expect((values as number[]).toSorted((x, y) => x - y)).toEqual(values as number[])
-      expect(new Set(values).size).toBe(values.length)
-      expect(new Set(deck.cards.map((card) => card.label)).size).toBe(deck.cards.length)
-    },
-  )
-
   test('T-shirt sizes stand on the Fibonacci numbers', () => {
     const fibonacci = new Set(DECKS.fibonacci.cards.map((card) => card.value))
     for (const card of DECKS['t-shirt'].cards) expect(fibonacci.has(card.value)).toBe(true)

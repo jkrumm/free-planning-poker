@@ -135,9 +135,6 @@ describe('adopting v1', () => {
     for (const v of [1, 2, 3, 4])
       expect(open(memoryStorage(stored(false, v))).prefs.get().sound).toBe(true)
     // A person who switched it off after this change chose it: the current schema keeps it.
-    const store = open(memoryStorage(stored(false, 4)))
-    store.prefs.set({ ...store.prefs.get(), sound: false })
-    expect(store.prefs.get().sound).toBe(false)
     const again = memoryStorage(stored(false, 4))
     const first = open(again)
     first.prefs.set({ ...first.prefs.get(), sound: false })
@@ -259,11 +256,11 @@ describe('what is kept', () => {
 })
 
 describe('the panel a device remembers', () => {
-  test('a new device has the rail closed and no width', () => {
+  test('a new device has the rail closed', () => {
     expect(open().prefs.get()).toMatchObject({ panel: null })
   })
 
-  test('prefs of schema 1 or 2 read with both absent', () => {
+  test('prefs of schema 1 or 2 read with no panel', () => {
     for (const v of [1, 2]) {
       const storage = memoryStorage({
         'fpp:v9:prefs': JSON.stringify({ v, sound: true, view: 'grid' }),
@@ -287,7 +284,7 @@ describe('the panel a device remembers', () => {
     expect(Object.keys(open(memoryStorage(V1)).prefs.get()).toSorted()).toEqual(kept)
   })
 
-  test('a written panel and width survive a reload', () => {
+  test('a written panel survives a reload', () => {
     const storage = memoryStorage()
     const store = open(storage)
     store.prefs.set({ ...store.prefs.get(), panel: 'topics' })

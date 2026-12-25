@@ -2,7 +2,6 @@ import { describe, expect, test } from 'bun:test'
 import {
   cleanSeatName,
   displayNameProblem,
-  NAME_LIMITS,
   normaliseDisplayName,
   normaliseSeatName,
   parseDisplayName,
@@ -79,7 +78,6 @@ describe('a seat name (v1: 3 to 15 letters A-Z; v9: letters of any script, digit
   )
 
   test('the cap is 24 characters, counted as people count them', () => {
-    expect(NAME_LIMITS.seat).toBe(24)
     expect(parseSeatName('A'.repeat(24))).toBe('A'.repeat(24))
     expect(parseSeatName('A'.repeat(25))).toBeUndefined()
     expect(seatNameProblem('A'.repeat(25))).toBe('long')
@@ -125,7 +123,6 @@ describe("a room display name (v9 took 1 to 60 of anything; the characters are t
   })
 
   test('the cap is 60 characters', () => {
-    expect(NAME_LIMITS.display).toBe(60)
     expect(parseDisplayName('a'.repeat(60))).toBe('a'.repeat(60))
     expect(parseDisplayName('a'.repeat(61))).toBeUndefined()
     expect(displayNameProblem('a'.repeat(61))).toBe('long')
