@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.dom.json",
+  "compilerOptions": {
+    "jsxImportSource": "react",
+    "noEmit": true
+  },
+  "include": [".astro/types.d.ts", "src"]
+}
