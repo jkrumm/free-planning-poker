@@ -3,7 +3,7 @@
 # (the postgres image of deploy/compose.yml, buildx's own buildkit image) do not start with an anonymous token request to
 # auth.docker.io, which timed out on hosted runners (JK-6974). The daemon asks the mirror first and only falls back to
 # Docker Hub when the mirror cannot answer. BuildKit's docker-container driver has its own config: see the
-# buildkitd-config-inline of the `image` job in ci.yml. Run before any pull, as the first step after checkout.
+# buildkitd-config-inline of the `e2e` job in ci.yml. Run before any pull, as the first step after checkout.
 set -euo pipefail
 
 config=/etc/docker/daemon.json

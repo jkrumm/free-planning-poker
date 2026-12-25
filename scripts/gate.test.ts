@@ -6,7 +6,7 @@ const gate = new URL('../.github/gate.sh', import.meta.url).pathname
 type Result = 'success' | 'failure' | 'cancelled' | 'skipped'
 type Needs = Record<string, { result: Result; outputs?: Record<string, string> }>
 
-const JOBS = ['lanes', 'check', 'site', 'ui', 'image', 'e2e', 'polish']
+const JOBS = ['lanes', 'check', 'site', 'ui', 'e2e', 'polish']
 const LANES = ['app', 'site']
 
 type Workflow = { jobs: Record<string, { needs?: string | string[]; if?: string }> }

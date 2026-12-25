@@ -19,7 +19,7 @@ result() { jq -r --arg job "$1" '.[$job].result // "missing"' <<<"$needs"; }
 lane_of() {
     case "$1" in
         site) echo "$1" ;;
-        ui | image | e2e | polish) echo app ;;
+        ui | e2e | polish) echo app ;;
     esac
 }
 

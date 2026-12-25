@@ -7,7 +7,7 @@
  *   on a private PostgreSQL (native.ts). No Docker engine, no VM.
  * - `image` (CI sets it): the stack is deploy/compose.yml, the file users self-host with, with secrets generated for the
  *   run. The image is built from the checkout unless E2E_NO_BUILD is set, and then E2E_IMAGE names an image that is
- *   already loaded (CI loads the artifact of the `image` job as `fpp-api:local`). A build is tagged for this run alone,
+ *   already loaded (CI's job `e2e` builds it as `fpp-api:local` in the steps before). A build is tagged for this run alone,
  *   so two runs on one host never overwrite each other's image. A stack that outlived its run (a killed process) is
  *   removed by the next run once it is two hours old (`make v9-sweep`).
  */
