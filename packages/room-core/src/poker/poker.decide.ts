@@ -232,6 +232,10 @@ export function followPoker(
   if (round.state !== 'voting') return []
   if (round.countdown !== null) {
     if (countdownHolds(state, round, round.countdown.cause)) return []
+    // The round's timer ran out while this countdown ran, and nothing fires it again: it takes over here.
+    const timerEnded = round.timerEndsAt !== null && ctx.now >= round.timerEndsAt
+    if (timerEnded && countdownHolds(state, round, 'timer'))
+      return startCountdown(state, round, 'timer', ctx)
     return [{ type: 'poker.countdownCancelled', payload: { round: round.id, armed: true } }]
   }
   if (countdownHolds(state, round, 'votes')) return startCountdown(state, round, 'votes', ctx)
