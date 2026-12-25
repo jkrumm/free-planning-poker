@@ -247,7 +247,7 @@ describe('the browser facade', () => {
 })
 
 describe('what the route reads of a request', () => {
-  test('only the browser attributes, each cut to its limit, whatever resource was sent', () => {
+  test('only the browser attributes, whatever resource was sent', () => {
     const body = logsPayload(
       [
         {
@@ -257,6 +257,7 @@ describe('what the route reads of a request', () => {
           attributes: {
             [ATTR.ROOM_ID]: 'zq7-slug',
             [ATTR.COMPONENT]: 'y'.repeat(500),
+            [ATTR.ACTION]: 'error',
             [ATTR.CLOSE_CODE]: 4001,
           },
         },
@@ -269,8 +270,8 @@ describe('what the route reads of a request', () => {
       {
         time: 12_000,
         severity: 'critical',
-        body: 'x'.repeat(LOG_LIMITS.text),
-        attributes: { [ATTR.COMPONENT]: 'y'.repeat(LOG_LIMITS.text), [ATTR.CLOSE_CODE]: 4001 },
+        body: 'unknown error failed',
+        attributes: { [ATTR.ACTION]: 'error', [ATTR.CLOSE_CODE]: 4001 },
         service: SERVICE.room,
       },
     ])
@@ -278,7 +279,13 @@ describe('what the route reads of a request', () => {
 
   test('a record keeps its trace id through the wire, as the log record’s own field', () => {
     const traceId = '0af7651916cd43dd8448eb211c80319c'
-    const record = { time: 1, severity: 'low', body: 'b', attributes: {}, traceId } as const
+    const record = {
+      time: 1,
+      severity: 'low',
+      body: 'unknown unknown failed',
+      attributes: {},
+      traceId,
+    } as const
     const body = logsPayload([record], {}, 'scope')
     expect(JSON.parse(body).resourceLogs[0].scopeLogs[0].logRecords[0].traceId).toBe(traceId)
     expect(readLogs(body, 0)).toEqual([{ ...record, service: SERVICE.room }])
@@ -300,7 +307,7 @@ describe('what the route reads of a request', () => {
         resourceLogs: [{ scopeLogs: [{ logRecords: [{ body: { stringValue: 'b' }, traceId }] }] }],
       })
       const [read] = readLogs(body, 0) ?? []
-      expect(read?.body).toBe('b')
+      expect(read?.body).toBe('unknown unknown failed')
       expect(read && 'traceId' in read).toBe(false)
     }
   })

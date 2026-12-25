@@ -1,12 +1,12 @@
 /**
  * The browser's log records as OTLP/HTTP JSON, written by the browser's facade and read by the API's `POST /api/otel`.
  * The route is public, so what it forwards is rebuilt from what `readLogs` returns: the attributes of
- * `BROWSER_ATTRS` only, every string cut to its limit, and a resource of the server's own.
+ * `BROWSER_ATTRS` only, each in its known shape (shapes.ts), a body made of them, and a resource of the server's own.
  */
-import { ATTR, ERROR_CAUSES, RESOURCE, SERVICE, type AttrKey, type Severity } from './names.ts'
-import { isBuild, isRoute } from './page.ts'
+import { ATTR, EVENT, RESOURCE, SERVICE, type AttrKey, type Severity } from './names.ts'
+import { SHAPES, type LogValue } from './shapes.ts'
 
-export type LogValue = string | number | boolean
+export type { LogValue }
 
 export type BrowserRecord = {
   /** Milliseconds since the epoch. */
@@ -20,38 +20,14 @@ export type BrowserRecord = {
   readonly service?: typeof SERVICE.room | typeof SERVICE.site | undefined
 }
 
-/** What a browser record may carry: no room name, no slug and no free-text key (invariant 11). */
-export const BROWSER_ATTRS: readonly AttrKey[] = [
-  ATTR.SESSION_ID,
-  ATTR.COMPONENT,
-  ATTR.ACTION,
-  ATTR.SEVERITY,
-  ATTR.EVENT_NAME,
-  ATTR.EXCEPTION_TYPE,
-  ATTR.EXCEPTION_STACKTRACE,
-  ATTR.ERROR_CAUSE,
-  ATTR.CONNECTION_FROM,
-  ATTR.CONNECTION_TO,
-  ATTR.CLOSE_CODE,
-  ATTR.SEAT_INDEX,
-  ATTR.ROUTE,
-  ATTR.BUILD,
-]
-
-/** The attributes with a closed set of values: anything else under these keys is dropped. */
-const CLOSED: Partial<Record<AttrKey, (value: string) => boolean>> = {
-  [ATTR.ROUTE]: isRoute,
-  [ATTR.BUILD]: isBuild,
-  [ATTR.ERROR_CAUSE]: (value) => ERROR_CAUSES.some((cause) => cause === value),
-}
+/** What a browser record may carry. */
+export const BROWSER_ATTRS = Object.keys(SHAPES) as readonly AttrKey[]
 
 export const LOG_LIMITS = {
   /** The largest request the route reads. */
   bytes: 32 * 1024,
   /** Records read from one request. */
   records: 20,
-  /** Characters of a body or of an attribute that is no stack. */
-  text: 200,
   stack: 4000,
 } as const
 
@@ -107,17 +83,35 @@ const isRaw = (input: unknown): input is Raw =>
   typeof input === 'object' && input !== null && !Array.isArray(input)
 const listOf = (input: unknown): Raw[] => (Array.isArray(input) ? input.filter(isRaw) : [])
 
-function attributeOf(key: AttrKey, value: unknown): LogValue | undefined {
+function valueRead(value: unknown): LogValue | undefined {
   if (!isRaw(value)) return undefined
   const { stringValue, boolValue, intValue, doubleValue } = value
-  if (typeof stringValue === 'string')
-    return stringValue.slice(
-      0,
-      key === ATTR.EXCEPTION_STACKTRACE ? LOG_LIMITS.stack : LOG_LIMITS.text,
-    )
+  if (typeof stringValue === 'string') return stringValue
   if (typeof boolValue === 'boolean') return boolValue
   const number = Number(intValue ?? doubleValue)
   return Number.isFinite(number) ? number : undefined
+}
+
+function attributeOf(key: AttrKey, value: unknown): LogValue | undefined {
+  const read = valueRead(value)
+  const shaped = read === undefined ? undefined : SHAPES[key]?.(read)
+  return key === ATTR.EXCEPTION_STACKTRACE && typeof shaped === 'string'
+    ? shaped.slice(0, LOG_LIMITS.stack)
+    : shaped
+}
+
+/** How far a sender's clock may be from the server's before its time is not believed. */
+const MAX_SKEW_MS = 10 * 60_000
+
+/** The body the client writes, made again from the values that were taken. */
+function bodyOf(attributes: BrowserRecord['attributes']): string {
+  const word = (key: AttrKey) => String(attributes[key] ?? 'unknown')
+  const connection = [ATTR.EVENT_NAME, ATTR.CONNECTION_FROM, ATTR.CONNECTION_TO].some(
+    (key) => attributes[key] !== undefined,
+  )
+  return connection
+    ? `${EVENT.CONNECTION_CHANGED} ${word(ATTR.CONNECTION_FROM)} ${word(ATTR.CONNECTION_TO)}`
+    : `${word(ATTR.COMPONENT)} ${word(ATTR.ACTION)} failed`
 }
 
 /** A W3C trace id; all zeros names no trace. The route is public, so this is the whole validation. */
@@ -134,23 +128,24 @@ function serviceOf(resource: Raw): BrowserRecord['service'] {
 }
 
 function recordOf(raw: Raw, now: number): BrowserRecord | undefined {
-  const body = isRaw(raw['body']) ? raw['body']['stringValue'] : undefined
-  if (typeof body !== 'string') return undefined
+  // A log record has a body; what it says is not taken.
+  if (!isRaw(raw['body']) || typeof raw['body']['stringValue'] !== 'string') return undefined
   const attributes: Partial<Record<AttrKey, LogValue>> = {}
   for (const { key, value } of listOf(raw['attributes'])) {
     const known = BROWSER_ATTRS.find((name) => name === key)
     if (known === undefined) continue
     const read = attributeOf(known, value)
-    if (read !== undefined && (CLOSED[known]?.(String(read)) ?? true)) attributes[known] = read
+    if (read !== undefined) attributes[known] = read
   }
   const traceId = raw['traceId']
   const nanos = raw['timeUnixNano']
-  const time =
+  const sent =
     typeof nanos === 'string' && /^\d{7,20}$/.test(nanos) ? Number(nanos.slice(0, -6)) : now
+  const time = Math.abs(sent - now) > MAX_SKEW_MS ? now : sent
   return {
     time,
     severity: severityOf(raw['severityNumber']),
-    body: body.slice(0, LOG_LIMITS.text),
+    body: bodyOf(attributes),
     attributes,
     ...(typeof traceId === 'string' && TRACE_ID.test(traceId) ? { traceId } : {}),
   }
