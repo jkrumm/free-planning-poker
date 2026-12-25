@@ -105,7 +105,12 @@ const compose = (env: Env, deps: Deps, health: Health) =>
       ids: systemIds,
       now,
       runtime: () => runtime,
-      exhausted: server.numbersExhausted,
+      exhausted: () =>
+        server.recordError(
+          Object.assign(new Error('no free room number'), { name: 'RoomNumbersExhausted' }),
+          { component: 'rooms', action: 'create' },
+          'high',
+        ),
       failed: failed('rooms', 'route'),
     })
     const tablesOpen = () => runtime?.stats().rooms ?? 0

@@ -138,7 +138,7 @@ test('the API process with no endpoint starts, answers and writes its startup li
         .map((line) => line.replace(/^\[.*?\] INFO \(#\d+\): /, '')),
     ).toEqual([
       'no Umami key: the traffic job does not run',
-      `fpp api dev (unknown) on port ${port}`,
+      `fpp api dev (unknown) on port ${port}, origins https://fpp-next.test, http://localhost:7739, http://localhost:${port}`,
     ])
     const health = await fetch(`http://127.0.0.1:${port}/api/health`)
     expect(health.status).toBe(200)

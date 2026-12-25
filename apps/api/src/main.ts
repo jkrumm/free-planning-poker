@@ -17,15 +17,19 @@ const lifecycle = createLifecycle({
  * A drain step, registered when its resource opens, so a failed boot drains what is open (basalt-server's DRAIN.md).
  * Steps run in registration order. A step that throws is recorded once.
  */
-const step = (name: string, run: () => Promise<void>) =>
-  lifecycle.onDrain(name, async () => {
-    try {
-      await run()
-    } catch (error) {
-      telemetry.server.recordError(error, { component: 'api', action: 'shutdown' }, 'high')
-      throw error
-    }
-  })
+const step = (name: string, run: () => Promise<void>, options?: { expectedMs: number }) =>
+  lifecycle.onDrain(
+    name,
+    async () => {
+      try {
+        await run()
+      } catch (error) {
+        telemetry.server.recordError(error, { component: 'api', action: 'shutdown' }, 'high')
+        throw error
+      }
+    },
+    options,
+  )
 
 const env = await lifecycle.boot('environment', () => parseEnv(process.env))
 // The providers come first: an instrument made before them stays silent.
@@ -62,11 +66,16 @@ step('sockets', async () => {
   const open = (await server?.drainSockets(left())) ?? 0
   if (open > 0) console.log(`drain: ${open} sockets still open`)
 })
-step('listener', async () => {
-  // The proxy learns of the 503 at its next health check. Closed before that, its requests dial a container that is gone.
-  if (server !== undefined) await Bun.sleep(Math.max(0, lingerUntil - Date.now()))
-  await server?.close(left())
-})
+step(
+  'listener',
+  async () => {
+    // The proxy learns of the 503 at its next health check. Closed before that, its requests dial a container that is gone.
+    if (server !== undefined) await Bun.sleep(Math.max(0, lingerUntil - Date.now()))
+    await server?.close(left())
+  },
+  // The linger is a planned wait: the step is slow only when it takes longer.
+  { expectedMs: env.drainLingerMs + 500 },
+)
 
 const api = await bootApi(lifecycle, env, {
   now: Date.now,
@@ -80,4 +89,7 @@ if (api.spa === undefined)
   console.warn(
     `no room app at ${env.roomAppDir}: /room answers 404 (build it with bun run --filter @fpp/room build)`,
   )
-console.log(`fpp api ${env.version} (${env.commit}) on port ${server.port}`)
+// The origins stand here because a wrong ALLOWED_ORIGINS refuses every socket without a line of its own.
+console.log(
+  `fpp api ${env.version} (${env.commit}) on port ${server.port}, origins ${env.origins.join(', ')}`,
+)

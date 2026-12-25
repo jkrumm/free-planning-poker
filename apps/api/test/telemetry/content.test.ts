@@ -73,8 +73,6 @@ async function playRound(): Promise<Exported> {
     graceMs: GRACE_MS,
   })
   telemetry.server.observeLoad(room.server.runtime.stats)
-  // No room is created over HTTP here; the count POST /api/rooms keeps when its draws run out is taken as it would be.
-  telemetry.server.numbersExhausted()
   room.rooms.put(slug!, {
     settings: { ...DEFAULT_SETTINGS, deck: deck!, revealCountdown: 0 },
     access: 'locked',

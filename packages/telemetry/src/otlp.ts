@@ -3,7 +3,7 @@
  * The route is public, so what it forwards is rebuilt from what `readLogs` returns: the attributes of
  * `BROWSER_ATTRS` only, every string cut to its limit, and a resource of the server's own.
  */
-import { ATTR, RESOURCE, SERVICE, type AttrKey, type Severity } from './names.ts'
+import { ATTR, ERROR_CAUSES, RESOURCE, SERVICE, type AttrKey, type Severity } from './names.ts'
 import { isBuild, isRoute } from './page.ts'
 
 export type LogValue = string | number | boolean
@@ -29,6 +29,7 @@ export const BROWSER_ATTRS: readonly AttrKey[] = [
   ATTR.EVENT_NAME,
   ATTR.EXCEPTION_TYPE,
   ATTR.EXCEPTION_STACKTRACE,
+  ATTR.ERROR_CAUSE,
   ATTR.CONNECTION_FROM,
   ATTR.CONNECTION_TO,
   ATTR.CLOSE_CODE,
@@ -41,6 +42,7 @@ export const BROWSER_ATTRS: readonly AttrKey[] = [
 const CLOSED: Partial<Record<AttrKey, (value: string) => boolean>> = {
   [ATTR.ROUTE]: isRoute,
   [ATTR.BUILD]: isBuild,
+  [ATTR.ERROR_CAUSE]: (value) => ERROR_CAUSES.some((cause) => cause === value),
 }
 
 export const LOG_LIMITS = {

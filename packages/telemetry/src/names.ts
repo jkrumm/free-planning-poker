@@ -57,12 +57,18 @@ export const ATTR = {
   CONNECTION_TO: 'fpp.connection.to',
   EXCEPTION_TYPE: 'exception.type',
   EXCEPTION_STACKTRACE: 'exception.stacktrace',
+  /** Why a browser error with no frame left failed, one of `ERROR_CAUSES`. */
+  ERROR_CAUSE: 'fpp.error.cause',
   /** A request's method, route pattern (never the path) and answer: OpenTelemetry's HTTP server attributes. */
   HTTP_METHOD: 'http.request.method',
   HTTP_ROUTE: 'http.route',
   HTTP_STATUS: 'http.response.status_code',
 } as const
 export type AttrKey = (typeof ATTR)[keyof typeof ATTR]
+
+/** A part of the app that did not load, a request that got no answer, or anything else. */
+export const ERROR_CAUSES = ['chunk', 'network', 'other'] as const
+export type ErrorCause = (typeof ERROR_CAUSES)[number]
 
 /**
  * Where an error was caught and how bad it is, the first line that fits:
@@ -179,11 +185,6 @@ export const METRIC = {
     unit: '{command}',
     description: 'Commands refused, by reason',
   },
-  NUMBERS_EXHAUSTED: {
-    name: 'fpp.room.numbers_exhausted',
-    unit: '{request}',
-    description: 'New rooms refused because no drawn number could be taken',
-  },
 } as const satisfies Record<string, MetricDef>
 
 /** What each metric may carry besides nothing: a view drops every other attribute before export. */
@@ -197,5 +198,4 @@ export const METRIC_LABELS = {
   [METRIC.WS_RESUMED.name]: [],
   [METRIC.HANDOFF_DURATION.name]: [],
   [METRIC.COMMAND_REJECTED.name]: [ATTR.NACK_REASON],
-  [METRIC.NUMBERS_EXHAUSTED.name]: [],
 } as const satisfies Record<string, readonly AttrKey[]>
