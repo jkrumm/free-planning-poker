@@ -3,11 +3,9 @@
  * a ticket key ("SHOP-123 Checkout redesign"), hold a tracker link, or be plain text. A key fills the reference's key;
  * a link of Jira, Linear, GitHub, GitLab or Azure DevOps also fills its source and site. Pure: no request is made.
  */
+import { LIMITS } from './protocol/names.ts'
 import type { TopicInput } from './protocol/types.ts'
 import { parseTopicRef, type TopicRef, type TrackerSource } from './values.ts'
-
-export const TITLE_MAX = 300
-export const URL_MAX = 2048
 
 const BULLET = /^(?:[-*•]|\d{1,3}[.)]|\[[ xX]?\])\s+/
 const LINK = /https?:\/\/[^\s<>"']+/i
@@ -108,8 +106,8 @@ export function parseTopicLine(line: string): TopicInput | undefined {
     if (key !== null && rest.startsWith(key)) rest = rest.slice(key.length).replace(EDGES, '')
     const title = rest.length > 0 ? rest : (key ?? link)
     return {
-      title: clip(title, TITLE_MAX),
-      url: link.length <= URL_MAX ? link : null,
+      title: clip(title, LIMITS.titleLength),
+      url: link.length <= LIMITS.urlLength ? link : null,
       ref: found,
     }
   }
@@ -118,11 +116,11 @@ export function parseTopicLine(line: string): TopicInput | undefined {
   if (key !== undefined) {
     const rest = text.slice(key.length).replace(EDGES, '')
     return {
-      title: clip(rest.length > 0 ? rest : key, TITLE_MAX),
+      title: clip(rest.length > 0 ? rest : key, LIMITS.titleLength),
       url: null,
       ref: ref(null, { key }),
     }
   }
 
-  return { title: clip(text, TITLE_MAX), url: null, ref: null }
+  return { title: clip(text, LIMITS.titleLength), url: null, ref: null }
 }

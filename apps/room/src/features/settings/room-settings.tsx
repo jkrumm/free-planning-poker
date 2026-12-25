@@ -1,4 +1,4 @@
-import { type Command, type TimerSeconds, type View } from '@fpp/room-core/types'
+import { type Command, TIMER_SECONDS, type TimerSeconds, type View } from '@fpp/room-core/types'
 import { currentRound } from '@fpp/room-core/view'
 import { plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
@@ -8,7 +8,6 @@ import { Switch } from 'basalt-ui/ui/switch'
 import { useRoomContext } from '../../shell/room-context.tsx'
 import { DeckField } from './deck-field.tsx'
 
-const TIMERS: readonly TimerSeconds[] = [0, 30, 60, 120]
 const COUNTDOWNS: readonly number[] = [0, 1, 3, 5, 10]
 const seconds = (count: number) => plural(count, { one: '# second', other: '# seconds' })
 
@@ -90,7 +89,7 @@ export function RoomMoreSettings() {
           <NativeSelect
             {...bind}
             data-testid="setting-timer"
-            options={TIMERS.map((count) => ({
+            options={TIMER_SECONDS.map((count) => ({
               value: String(count),
               label: count === 0 ? t`Off` : seconds(count),
             }))}

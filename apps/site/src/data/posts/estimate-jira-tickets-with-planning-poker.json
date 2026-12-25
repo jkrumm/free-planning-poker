@@ -46,7 +46,7 @@
     "source": "https://linear.app/docs/exporting-data"
   },
   "paste": {
-    "source": "packages/room-core/src/paste.ts:4 and :105-128 (parseTopicLine)",
+    "source": "packages/room-core/src/paste.ts:4 and :96-126 (parseTopicLine)",
     "lines": [
       "SHOP-123 Checkout redesign",
       "SHOP-124 Fix coupon rounding",

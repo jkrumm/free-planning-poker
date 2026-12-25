@@ -5,10 +5,10 @@
 import { findCard } from './decks.ts'
 import { activeTopic, openTopics, seatedIn } from './kernel/kernel.evolve.ts'
 import { roundOf } from './poker/poker.evolve.ts'
-import { LIMITS } from './protocol/names.ts'
+import { LIMITS, TIMER_SECONDS } from './protocol/names.ts'
 import type { RoomState } from './state.ts'
 
-const TIMERS = new Set([0, 30, 60, 120])
+const TIMERS = new Set<number>(TIMER_SECONDS)
 
 /** Whether two items share a key. A plain loop: it runs on every list of the room after every step. */
 function repeats<T>(items: readonly T[], key: (item: T) => unknown): boolean {
@@ -41,7 +41,7 @@ export function check(state: RoomState): string[] {
     settings.revealCountdown > LIMITS.revealCountdownMax
   )
     fail('reveal countdown out of range')
-  if (!TIMERS.has(settings.timer)) fail('timer not one of 0, 30, 60, 120')
+  if (!TIMERS.has(settings.timer)) fail(`timer not one of ${TIMER_SECONDS.join(', ')}`)
   if ((state.room.access === 'locked') !== (state.room.code !== null))
     fail('a locked room has a code and an open one none')
   if (state.applied.length > LIMITS.appliedLog) fail('the applied log is over its bound')

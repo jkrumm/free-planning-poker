@@ -18,7 +18,7 @@ import {
   type TopicRef,
 } from '../values.ts'
 import { parseDisplayName, parseSeatName } from '../names.ts'
-import { LIMITS, NACK_REASONS, REACTIONS } from './names.ts'
+import { LIMITS, NACK_REASONS, REACTIONS, TIMER_SECONDS } from './names.ts'
 import type * as T from './types.ts'
 
 /** A schema whose only constructor is a value object's parser. */
@@ -49,10 +49,10 @@ const displayName = valueOf<string>(parseDisplayName, 'display name')
 const storedSeatName = z.string().trim().min(1).max(32)
 const avatar = z.string().min(1).max(64)
 const roomName = z.string().trim().min(1).max(60)
-const title = z.string().trim().min(1).max(300).nullable()
+const title = z.string().trim().min(1).max(LIMITS.titleLength).nullable()
 const url = z
   .url({ protocol: /^https?$/ })
-  .max(2048)
+  .max(LIMITS.urlLength)
   .nullable()
 const messageId = z.string().min(1).max(64)
 
@@ -69,7 +69,7 @@ const sentUrl = url.refine((text) => text === null || isStorable(text), UNSTORAB
 const RoleSchema = z.enum(['player', 'spectator'])
 const PresenceSchema = z.enum(['active', 'away', 'reconnecting', 'gone'])
 const AccessSchema = z.enum(['open', 'locked'])
-const TimerSchema = z.union([z.literal(0), z.literal(30), z.literal(60), z.literal(120)])
+const TimerSchema = z.literal(TIMER_SECONDS)
 const revealCountdown = z.int().min(0).max(LIMITS.revealCountdownMax)
 
 export const SettingsSchema = z.object({
