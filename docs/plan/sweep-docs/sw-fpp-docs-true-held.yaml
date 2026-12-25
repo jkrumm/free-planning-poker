@@ -1,0 +1,33 @@
+title: "The docs agents act on match the code (pages other rows change first)"
+kind: docs
+prio: 0
+after: ["sw-fpp-site-search", "sw-fpp-slop-tools", "sw-fpp-snapshot-store", "sw-fpp-signals", "sw-fpp-after-v1", "sw-fpp-ci-lanes", "sw-fpp-ci-jobs", "sw-fpp-slop-room", "sw-fpp-ui-states", "sw-fpp-slop-landing", "sw-fpp-round-survives-reload", "sw-fpp-round-rules", "sw-fpp-slop-e2e", "sw-fpp-slop-table"]
+paths:
+  - "docs/site-facts.md"
+  - "docs/v9/ARCHITECTURE.md"
+  - "AGENTS.md"
+  - "docs/shipping.md"
+  - "docs/development.md"
+  - "docs/site-content.md"
+  - "docs/landing-build.md"
+  - "docs/v9/protocol.md"
+  - "e2e/AGENTS.md"
+  - "e2e/suite/AGENTS.md"
+  - "packages/table/AGENTS.md"
+facts:
+  why: |-
+    Agents take these pages for the truth. 40 passages are wrong, repeated or needless; 1 of them make an agent act wrongly. packages/table/AGENTS.md:9 explains the widened card by the one path the room does not use; docs/v9/ARCHITECTURE.md:57 names versions of five tools that are not installed.
+  what: |-
+    Read at 6a0ae9b65. One reader checked every checkable statement against the code, a second one tried to prove each page right; what is here is what it confirmed (25 December 2026).
+    The corrections, each with file, lines, the text that stands, what holds, the proof and the new text: ~/.local/state/plan/sweep/out/rest/corrections/sw-fpp-docs-true-held.json on the mini. Passages per page: docs/v9/ARCHITECTURE.md 11, docs/development.md 8, packages/table/AGENTS.md 6, docs/v9/protocol.md 5, docs/site-facts.md 2, docs/shipping.md 2, e2e/AGENTS.md 2, AGENTS.md 1, docs/site-content.md 1, docs/landing-build.md 1, e2e/suite/AGENTS.md 1.
+  change: |-
+    In the root of the worktree run bun ~/.local/state/plan/sweep/out/rest/apply.ts sw-fpp-docs-true-held. It puts in the plain replacements (36 when it was written) and prints the others with their proof; those are yours to work in. Read the whole diff against the sentence before and after each change. Where the code has moved since, write what holds now. A generated page is corrected in its source and then generated again, never by hand. When a page is deleted, change every pointer the correction names.
+  acceptance: |-
+    - The ship names how many corrections went in, and each one left out with its reason in a few words.
+    - Every path, command and make target in a changed line exists: checked by looking, not from the correction.
+    - make check passes, and with it the link, size and drift checks of the docs.
+    - Outside documentation only comments, generated pages and their sources change.
+  decided: |-
+    Corrections and deletions only, no new page and no new wording where a sentence is right: the sweep's.
+  not: |-
+    The words of a dated decision of the owner: the correction stands behind it, the decision keeps its text. Code behaviour: where the page is right and the code is wrong, file it. What the rows before this one change.

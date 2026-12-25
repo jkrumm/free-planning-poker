@@ -1,0 +1,42 @@
+title: "The docs agents act on match the code"
+kind: docs
+prio: 10
+paths:
+  - "docs/v9/ARENA.md"
+  - "apps/room/AGENTS.md"
+  - "apps/site/AGENTS.md"
+  - "apps/site/src/components/schema/AGENTS.md"
+  - "docs/site-look.md"
+  - "docs/design/landing.md"
+  - "docs/design/guide.md"
+  - "docs/design/analytics.md"
+  - "docs/design/verdicts.md"
+  - "docs/v9/ENGINEERING.md"
+  - "docs/v9/PLAN.md"
+  - "docs/v9/STRATEGY.md"
+  - "docs/v9/UX.md"
+  - "docs/v9/glossary-i18n.md"
+  - "infra/AGENTS.md"
+  - "load/AGENTS.md"
+  - "packages/room-client/AGENTS.md"
+  - "packages/telemetry/AGENTS.md"
+  - "packages/room-core/AGENTS.md"
+  - "docs/v9/GATE-1.md"
+  - "docs/v9/TABLE-BRIEF.md"
+facts:
+  why: |-
+    Agents take these pages for the truth. 82 passages are wrong, repeated or needless; 3 of them make an agent act wrongly. docs/v9/ARENA.md:5-77 asks for entries to an arena that closed on 7 December; docs/v9/STRATEGY.md:112 files follow-ups into a plan file that is empty; docs/v9/UX.md:47-61 describes avatars the room does not draw.
+  what: |-
+    Read at 6a0ae9b65. One reader checked every checkable statement against the code, a second one tried to prove each page right; what is here is what it confirmed (25 December 2026).
+    The corrections, each with file, lines, the text that stands, what holds, the proof and the new text: ~/.local/state/plan/sweep/out/rest/corrections/sw-fpp-docs-true.json on the mini. Passages per page: docs/v9/STRATEGY.md 16, docs/v9/UX.md 12, docs/v9/ENGINEERING.md 10, docs/design/landing.md 9, docs/design/verdicts.md 6, docs/v9/PLAN.md 4, packages/room-core/AGENTS.md 4, load/AGENTS.md 3, docs/v9/ARENA.md 2, docs/site-look.md 2, packages/room-client/AGENTS.md 2, packages/telemetry/AGENTS.md 2, docs/v9/TABLE-BRIEF.md 2, apps/room/AGENTS.md 1, apps/site/AGENTS.md 1, apps/site/src/components/schema/AGENTS.md 1, docs/design/guide.md 1, docs/design/analytics.md 1, docs/v9/glossary-i18n.md 1, infra/AGENTS.md 1, docs/v9/GATE-1.md 1.
+  change: |-
+    In the root of the worktree run bun ~/.local/state/plan/sweep/out/rest/apply.ts sw-fpp-docs-true. It puts in the plain replacements (63 when it was written) and prints the others with their proof; those are yours to work in. Read the whole diff against the sentence before and after each change. Where the code has moved since, write what holds now. A generated page is corrected in its source and then generated again, never by hand. When a page is deleted, change every pointer the correction names.
+  acceptance: |-
+    - The ship names how many corrections went in, and each one left out with its reason in a few words.
+    - Every path, command and make target in a changed line exists: checked by looking, not from the correction.
+    - make check passes, and with it the link, size and drift checks of the docs.
+    - Outside documentation only comments, generated pages and their sources change.
+  decided: |-
+    Corrections and deletions only, no new page and no new wording where a sentence is right: the sweep's.
+  not: |-
+    The words of a dated decision of the owner: the correction stands behind it, the decision keeps its text. Code behaviour: where the page is right and the code is wrong, file it.
