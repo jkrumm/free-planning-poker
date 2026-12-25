@@ -23,6 +23,8 @@ paths:
   - "apps/api/src/db/addresses.ts"
   - "apps/api/src/db/rounds.ts"
   - "apps/api/src/db/topics.ts"
+issue: 10757
+outcome: done
 facts:
   why: |-
     About 300 lines that prove or serve nothing of the server.
