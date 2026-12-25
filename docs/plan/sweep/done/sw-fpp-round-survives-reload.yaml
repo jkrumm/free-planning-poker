@@ -14,6 +14,8 @@ paths:
   - "packages/room-core/src/values.ts"
   - "packages/room-core/test/values.test.ts"
   - "docs/v9/protocol.md"
+issue: 10710
+outcome: done
 facts:
   why: |-
     A room started again from the database keeps a decided active topic (room.ts:67-73 keeps `final`) but has no revealed round for it. check() (check.ts:107) then calls every snapshot of that room invalid, so the next restart or idle unload (130 s without a socket) throws seats, votes and countdown away and everyone is seated again. Separately, title, avatar and message id are only length-checked (schema.ts:49, 51, 56): a NUL or a lone surrogate makes every snapshot write of the room fail while it is in the state. No test reads a snapshot an earlier build wrote.
