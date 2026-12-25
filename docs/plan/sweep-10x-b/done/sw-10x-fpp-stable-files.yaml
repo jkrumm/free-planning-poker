@@ -1,13 +1,15 @@
 title: "After a rollout a returning browser downloads the room files that changed, not nearly all of them"
 kind: chore
 seat: { tier: opus, effort: medium, why: "Seat: opus because it is a performance change in the room's build and its chunk groups" }
-after: [sw-fpp-room-opens]
+after: [ sw-fpp-room-opens ]
 paths:
   - "apps/room/vite.config.ts"
   - "apps/room/src/main.tsx"
   - "apps/room/src/vite-env.d.ts"
   - "apps/room/scripts/shell-html.ts"
   - "apps/room/scripts/shell-html.test.ts"
+issue: 10915
+outcome: done
 facts:
   why: |-
     Files are cached for a year by content hash, but two things change a hash without a change of the code.
