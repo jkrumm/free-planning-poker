@@ -4,6 +4,8 @@ prio: 35
 paths:
   - apps/room/src/shell/palette.tsx
   - apps/room/src/features/round/round-keys.test.tsx
+issue: 11148
+outcome: done
 facts:
   why: |-
     Since 9acc173e1 (row sw-ship-fpp-slow-summary) single keys rest behind an open question wherever the focus is. Enter does not: resting() passes every chord longer than one character. With the question "Remove X from the room?" open and a click beside it, Enter reveals the round for everyone, and a reveal cannot be taken back without a new vote.
