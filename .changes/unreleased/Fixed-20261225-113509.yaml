@@ -1,0 +1,3 @@
+kind: Fixed
+body: A room that could not load its error page shows the missing-part notice only until a later try loads it.
+time: 2026-12-25T11:35:09.000000+01:00
