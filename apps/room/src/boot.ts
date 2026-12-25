@@ -4,6 +4,16 @@
  */
 import type { StorageLike } from '@fpp/room-client'
 
+/** The meta tag of the shell that names the commit it was built from (vite.config.ts). */
+export const BUILD_META = 'fpp-build'
+
+/**
+ * The commit of this tab's build, undefined in one without. Read from the shell, never compiled in: a commit in a chunk
+ * would rename that chunk with every image, also where no room source changed.
+ */
+export const buildOf = (page: Pick<Document, 'querySelector'>): string | undefined =>
+  page.querySelector(`meta[name="${BUILD_META}"]`)?.getAttribute('content') ?? undefined
+
 /**
  * A seed of 8 hex characters for a new seat's avatar. Not `crypto.randomUUID`: a page served over plain HTTP from
  * another machine has none, and `crypto.getRandomValues`, which `random` reads, it has.

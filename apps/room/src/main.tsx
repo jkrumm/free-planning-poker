@@ -14,7 +14,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppEnvProvider, type AppEnv } from './app-env.tsx'
 import { BasaltRoot } from './basalt-root.tsx'
-import { activateOrReload, newAvatar } from './boot.ts'
+import { activateOrReload, buildOf, newAvatar } from './boot.ts'
 import { openDeviceStorage } from './device-storage.ts'
 import { captureGlobalErrors, routeErrorRecorder } from './features/errors/capture.ts'
 import './index.css'
@@ -34,8 +34,8 @@ const telemetry = createBrowserTelemetry({
   endpoint: `${origin}/api/otel`,
   automated: navigator.webdriver,
   service: SERVICE.room,
-  // The commit the image was built from (apps/api/Dockerfile); none in a local build.
-  build: import.meta.env.VITE_FPP_BUILD,
+  // The commit the image was built from; none in a local build.
+  build: buildOf(document),
   // The room's two patterns of @fpp/telemetry/page, without the site's list in the entry.
   route: () => (/^\/room\/./.test(window.location.pathname) ? '/room/:slug' : '/room'),
   fetch: (url, init) => window.fetch(url, init),

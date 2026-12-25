@@ -11,7 +11,7 @@ import { basalt } from 'basalt-ui/vite'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import { umamiScriptTags } from '@fpp/telemetry/umami-script'
-import { unblockStyles } from './scripts/shell-html.ts'
+import { buildTags, unblockStyles } from './scripts/shell-html.ts'
 
 /**
  * Umami's two tags in the shell's head, from the build's public `FPP_UMAMI_WEBSITE_ID` and `FPP_UMAMI_DOMAINS`; no tag
@@ -26,6 +26,14 @@ function umami(): Plugin {
     name: 'umami-script',
     transformIndexHtml: (html) =>
       tags === '' ? html : html.replace('</head>', () => `${tags}</head>`),
+  }
+}
+
+/** The commit the image is built from (`VITE_FPP_BUILD`, apps/api/Dockerfile), named in the shell alone. */
+function buildName(): Plugin {
+  return {
+    name: 'build-name',
+    transformIndexHtml: () => buildTags(process.env.VITE_FPP_BUILD),
   }
 }
 
@@ -81,6 +89,7 @@ export default defineConfig({
     shellForRooms(),
     marksToolbar(),
     umami(),
+    buildName(),
     unblockedStyles(),
   ],
   // basalt-ui too: Bun installs one copy per optional-peer set, and the room and packages/table can get different ones.
