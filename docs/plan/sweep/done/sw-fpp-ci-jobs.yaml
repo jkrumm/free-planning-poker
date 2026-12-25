@@ -16,6 +16,8 @@ paths:
   - ".github/docker-mirror.sh"
   - "e2e/suite/run.ts"
   - "docs/shipping.md"
+issue: 10706
+outcome: done
 facts:
   why: |-
     Measured on 10 green pull-request runs since 2026-12-23: image 176 s, then e2e 133 s behind it; polish rest 280 s and thumb 271 s; a run takes 523 s at the median and about 300 to 380 s when no job waits for a runner. A run starts 11 jobs against an account limit of 20.
