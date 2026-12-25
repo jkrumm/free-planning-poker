@@ -12,6 +12,8 @@ export default defineConfig({
   outputDir: './test-results',
   // A scenario of the full matrix is 32 screens, each with axe.
   timeout: 300_000,
+  // Outside CI a red run stops after two: five tests at this timeout are a whole 30-minute slot.
+  maxFailures: suite.maxFailures === 0 ? 0 : 2,
   // An action that finds nothing fails on its own, long before the test's time is up.
   use: { ...suite.use, actionTimeout: 15_000 },
   projects: [
