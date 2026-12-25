@@ -95,8 +95,6 @@ export type RoomClientState = {
   } | null
   /** The code of the last close, `null` before any. */
   readonly closeCode: number | null
-  /** The build the server named in its last `welcome`, `null` before any. */
-  readonly build: string | null
   /** In status `connecting`: the room has not answered for `WAITS.slowAfterMs`. */
   readonly slow: boolean
   /** In status `locked`: a code was sent and refused (as against none held). */
@@ -125,8 +123,6 @@ export type RoomClientOptions = {
   readonly origin: string
   /** The access code from the link's fragment, decoded. */
   readonly code?: string
-  /** The build, sent in `hello`. */
-  readonly build?: string
 }
 
 export type RoomClient = {
@@ -176,7 +172,6 @@ export const INITIAL: RoomClientState = {
   pending: [],
   ownVote: null,
   closeCode: null,
-  build: null,
   welcomedAt: null,
   kickedSeats: [],
   clockOffset: 0,
@@ -195,7 +190,6 @@ const isVoteKind = (command: Command): command is VoteCommand =>
 export function createRoomClient(options: RoomClientOptions): RoomClient {
   const { ports } = options
   const { timers } = ports
-  const build = options.build ?? 'dev'
   const slug: Slug | undefined = parseSlug(options.slug)
   const store = createLocalStore({ storage: ports.storage, now: timers.now, random: ports.random })
   const device = store.deviceId()
@@ -464,7 +458,7 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     return {
       frame: 'hello',
       v: PROTOCOL_VERSION,
-      build,
+      build: 'room',
       name,
       avatar,
       device,
@@ -808,7 +802,6 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
           : 0,
       slow: false,
       codeRefused: false,
-      build: typeof frame.build === 'string' ? frame.build : null,
     })
     remember(frame.view, former)
     // The token is stored: a tab waiting for the lock finds it.
