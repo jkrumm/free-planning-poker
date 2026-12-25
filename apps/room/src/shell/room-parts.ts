@@ -23,16 +23,18 @@ addPart(loadRoom)
 
 // The route's error screen (router.ts) is wanted when the network is gone, so it is fetched while there is one. Not by
 // `lazyRouteComponent`'s preload, which reloads the page on a chunk that is not there.
-/** The error page's part: a chunk that failed is a missing part until a later try loads it (`tracked`). */
+/** The error page, loaded once and tracked: the prefetch and the route's boundary share it, so a try that loads ends a missing part. */
+export const routeErrorLoad = tracked(() => import('../components/route-error.tsx'))
+
+/** The error page's part: a try that fails is a missing part until a later try loads it (`load` is tracked). */
 export const errorPagePart = (load: () => Promise<unknown>): (() => Promise<void>) => {
-  const chunk = tracked(load)
   return async () => {
     try {
-      await chunk()
+      await load()
     } catch {
       // The boundary asks again when it is drawn.
     }
   }
 }
 
-addPart(errorPagePart(() => import('../components/route-error.tsx')))
+addPart(errorPagePart(routeErrorLoad))
