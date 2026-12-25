@@ -11,6 +11,7 @@ import {
   ALL_CASES,
   HEIGHTS,
   layoutFor,
+  matchesStates,
   nameOf,
   pullRequestCases,
   ROUND_STATES,
@@ -18,6 +19,7 @@ import {
   SETTINGS_STATES,
   type Case,
 } from './cases.ts'
+import { resultNames } from './result-cases.ts'
 import { SCENARIOS } from '@fpp/table/scenarios'
 import { mount } from './mount.ts'
 import { overflowFindings } from '@fpp/test-kit/overflow'
@@ -322,10 +324,6 @@ async function waitForResultCard(page: Page, item: Case) {
   if (hasWatchers(item)) await page.getByTestId('spectators').waitFor({ state: 'attached' })
 }
 
-// Only a comparison is cut to the pull request's set: a named state wants its whole overflow sweep, the nightly asks for
-// all of it (UI_SWEEP=full), and a whole update deletes every baseline no case compared, so it must run every one (prune.ts).
-const sweep = process.env['UI_SWEEP'] ?? ''
-if (sweep !== '' && sweep !== 'full') throw new Error(`UI_SWEEP=${sweep}: unset or full`)
 /** Settings and Insights open with less than a screen of content: their panel's body does not scroll before a fold is opened. */
 async function expectOneScreen(page: Page, item: Case) {
   const { feature, name } = item.state
@@ -338,9 +336,18 @@ async function expectOneScreen(page: Page, item: Case) {
   expect(hidden, 'the part of the panel below the screen, in px').toBeLessThanOrEqual(0)
 }
 
+// Only a comparison is cut to the pull request's set: a named state wants its whole overflow sweep, the nightly asks for
+// all of it (UI_SWEEP=full), and a whole update deletes every baseline no case compared, so it must run every one (prune.ts).
+const sweep = process.env['UI_SWEEP'] ?? ''
+if (sweep !== '' && sweep !== 'full') throw new Error(`UI_SWEEP=${sweep}: unset or full`)
 const full = sweep === 'full' || Boolean(process.env['STATES']) || MODE !== 'test'
 const selected = selectCases(full ? ALL_CASES : pullRequestCases(ALL_CASES), process.env['STATES'])
-if (selected.length === 0) throw new Error(`STATES=${process.env['STATES']} matches no case`)
+// A name result.ui.ts runs in this mode is its file's to select: the run fails only when neither file holds it.
+const inResults = resultNames(MODE === 'shots').some((name) =>
+  matchesStates(name, process.env['STATES'] ?? ''),
+)
+if (selected.length === 0 && !inResults)
+  throw new Error('STATES=' + process.env['STATES'] + ' matches no case of this run')
 
 for (const item of selected) {
   const name = nameOf(item)

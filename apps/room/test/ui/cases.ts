@@ -571,15 +571,18 @@ export function pullRequestCases(all: readonly Case[]): readonly Case[] {
 }
 
 /** `STATES=<pattern>`: a part of a case's name, or a glob with `*` over the whole name. */
-export function selectCases(cases: readonly Case[], pattern: string | undefined): readonly Case[] {
-  if (pattern === undefined || pattern === '') return cases
+export function matchesStates(name: string, pattern: string): boolean {
+  if (pattern === '') return true
   const glob = new RegExp(
     `^${pattern
       .split('*')
       .map((part) => part.replaceAll(/[.+?^${}()|[\]\\]/g, '\\$&'))
       .join('.*')}$`,
   )
-  return cases.filter((item) =>
-    pattern.includes('*') ? glob.test(nameOf(item)) : nameOf(item).includes(pattern),
-  )
+  return pattern.includes('*') ? glob.test(name) : name.includes(pattern)
+}
+
+export function selectCases(cases: readonly Case[], pattern: string | undefined): readonly Case[] {
+  if (pattern === undefined || pattern === '') return cases
+  return cases.filter((item) => matchesStates(nameOf(item), pattern))
 }

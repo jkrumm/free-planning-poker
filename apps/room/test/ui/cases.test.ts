@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   ALL_CASES,
+  matchesStates,
   nameOf,
   PR_LANGUAGE_STATES,
   pullRequestCases,
@@ -15,7 +16,7 @@ import {
   STATUSES,
   SWEPT,
 } from './cases.ts'
-import { resultName, SHOTS as RESULT_SHOTS } from './result-cases.ts'
+import { resultName, resultNames, SHOTS as RESULT_SHOTS } from './result-cases.ts'
 
 const root = join(import.meta.dirname, '../../../..')
 const json = (path: string) =>
@@ -41,6 +42,15 @@ test('every state has a case, the name field and every connection status among t
 })
 
 const names = (pattern: string) => selectCases(ALL_CASES, pattern).map(nameOf)
+
+test('a result name is selected by STATES as a case is, and only in a mode that runs it', () => {
+  const light = 'result--9-split-reveal--360x640--light'
+  expect(matchesStates(light, 'result--9-split')).toBe(true)
+  expect(matchesStates(light, 'result--*--360x640--light')).toBe(true)
+  expect(resultNames(false)).toContain(light)
+  expect(resultNames(false)).not.toContain('result--2-split-reveal--360x640--dark')
+  expect(resultNames(true)).toContain('result--2-split-reveal--360x640--dark')
+})
 
 test('STATES selects by a part of the name or by a glob', () => {
   expect(names('status-gone').toSorted()).toEqual([
