@@ -83,6 +83,10 @@ export async function mount(
     const tables = [...document.querySelectorAll('[data-testid=table]')]
     return tables.length > 0 && tables.every((table) => table.childElementCount > 0)
   })
+  // The table's lazy parts (the result panel, the spectators) stand as a hidden `data-pending` until they load: a shot waits for them.
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid=table] [data-pending]') === null,
+  )
   if (item.state.feature === 'insights' && item.state.name !== 'loading')
     await page.waitForFunction(
       () => document.querySelector('[data-testid=insights][data-phase=loading]') === null,
