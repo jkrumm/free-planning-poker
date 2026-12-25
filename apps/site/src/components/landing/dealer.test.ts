@@ -19,7 +19,7 @@ import { currentRound, summarize } from '@fpp/room-core/view'
 import { landing } from '../../strings.landing.en.ts'
 import { answer, dealt, play, type Deal, type Move } from './dealer.ts'
 import { NEAR_PLAYS } from './plays.ts'
-import { COUNTDOWN_S, gameScript, PLAYS, votedFirst } from './scripts.ts'
+import { COUNTDOWN_S, gameScript, votedFirst } from './scripts.ts'
 
 const seat = (index: number): SeatIndex => {
   const parsed = parseSeatIndex(index)
@@ -39,7 +39,7 @@ function byPlace(view: View): unknown {
 /** One move at a time: the same thing as a script step for the reducer and as a move for the dealer. */
 type Turn = { readonly after: number; readonly action: ScriptAction }
 
-function both(nth: number, turns: readonly Turn[], plays = PLAYS) {
+function both(nth: number, turns: readonly Turn[], plays = NEAR_PLAYS) {
   const opening = gameScript(landing.demo, nth, plays)
   const steps: ScriptStep[] = turns.map((turn) => ({ after: turn.after, actions: [turn.action] }))
   const script: Script = { ...opening, steps: [...opening.steps, ...steps] }
@@ -88,7 +88,7 @@ function both(nth: number, turns: readonly Turn[], plays = PLAYS) {
 }
 
 /** The visitor votes, the bots follow as `plays` says (unless their cards are down already), the countdown runs out. */
-const round = (nth: number, card: string, plays = PLAYS): Turn[] => {
+const round = (nth: number, card: string, plays = NEAR_PLAYS): Turn[] => {
   let previous = 0
   const bots = (votedFirst(nth) ? [] : plays[nth]!).map((bot) => {
     const after = bot.after - previous
@@ -102,10 +102,26 @@ const round = (nth: number, card: string, plays = PLAYS): Turn[] => {
   ]
 }
 
+/** The bots' cards when the table votes again. */
+const again = (nth: number): Turn[] =>
+  NEAR_PLAYS[nth]!.map((bot) => ({
+    after: 300,
+    action: { do: 'vote', seat: bot.seat, card: bot.again } as const,
+  }))
+
+/** The first topic's bots disagree in round one, so the table agrees when it votes again. */
+const agreement: readonly Turn[] = [
+  ...round(0, '2'),
+  { after: 1500, action: { do: 'revote', seat: 0 } },
+  { after: 600, action: { do: 'vote', seat: 0, card: '2' } },
+  ...again(0),
+  { after: COUNTDOWN_S * 1000, action: { do: 'elapse' } },
+]
+
 const HAND = ['1', '2', '3', '5', '8', '13', '21', ...SPECIAL_CARDS.map((card) => card.label)]
 
 describe("the dealer plays the room's rules", () => {
-  for (const nth of PLAYS.keys())
+  for (const nth of NEAR_PLAYS.keys())
     test(`topic ${nth + 1}: every card of the hand, through the countdown to the reveal`, () => {
       for (const card of HAND) {
         const deal = both(nth, round(nth, card))
@@ -113,19 +129,10 @@ describe("the dealer plays the room's rules", () => {
       }
     })
 
-  // The landing page deals its own plays (plays.ts).
-  for (const nth of NEAR_PLAYS.keys())
-    test(`topic ${nth + 1} of the landing page's plays: every card of the hand`, () => {
-      for (const card of HAND) {
-        const deal = both(nth, round(nth, card, NEAR_PLAYS), NEAR_PLAYS)
-        expect(currentRound(deal.view).state).toBe('revealed')
-      }
-    })
-
   test('a consensus decides the topic, as the room does', () => {
-    const deal = both(0, round(0, '1'))
+    const deal = both(0, agreement)
     const topic = deal.view.topics.find((candidate) => candidate.state === 'active')
-    expect(topic?.final?.label).toBe('1')
+    expect(topic?.final?.label).toBe('2')
   })
 
   test('changing the vote, taking it back, revealing early and cancelling the countdown', () => {
@@ -149,15 +156,11 @@ describe("the dealer plays the room's rules", () => {
   })
 
   test('voting again after a split, the bots meeting on 8, and the consensus deciding the topic', () => {
-    const second = PLAYS[2]!.map((bot) => ({
-      after: 300,
-      action: { do: 'vote', seat: bot.seat, card: bot.again } as const,
-    }))
     const deal = both(2, [
       ...round(2, '3'),
       { after: 1500, action: { do: 'revote', seat: 0 } },
       { after: 600, action: { do: 'vote', seat: 0, card: '8' } },
-      ...second,
+      ...again(2),
       { after: COUNTDOWN_S * 1000, action: { do: 'elapse' } },
     ])
     const now = currentRound(deal.view)
@@ -183,7 +186,7 @@ describe("the dealer plays the room's rules", () => {
     ).toBe(deal)
     expect(play(deal, { type: 'reveal', by: seat(0) }, 0)).toBe(deal)
     // A consensus has decided the topic: no vote again on that round.
-    const agreed = both(0, round(0, '1'))
+    const agreed = both(0, agreement)
     expect(play(agreed, { type: 'revote' }, 0)).toBe(agreed)
   })
 })

@@ -5,7 +5,6 @@
  * again. With reduced motion nothing plays and the button is not shown (shot.module.css).
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { SitePhoneFrame } from 'basalt-ui/static'
 import type { ScriptFrame } from '@fpp/room-core/sim'
 import type { TablePart } from '@fpp/table/contract'
 import { BasaltWords } from './basalt-words.tsx'
@@ -55,15 +54,12 @@ export function Shot({ frames, size, part = 'all', words, locale, play }: ShotPr
   }, [start])
   const messages = tableMessages(words, locale)
   const frame = frames[at.index]!
-  const stage = (
-    <BasaltWords locale={locale}>
-      <Stage frame={frame} size={size} messages={messages} part={part} moving={at.moving} />
-    </BasaltWords>
-  )
   return (
     <div className={styles.shot}>
       <div className={styles[size]}>
-        {size === 'phone' ? <SitePhoneFrame>{stage}</SitePhoneFrame> : stage}
+        <BasaltWords locale={locale}>
+          <Stage frame={frame} size={size} messages={messages} part={part} moving={at.moving} />
+        </BasaltWords>
       </div>
       <button type="button" className={styles.play} onClick={start} disabled={at.moving}>
         <svg className={styles.glyph} viewBox="0 0 12 12" aria-hidden="true">

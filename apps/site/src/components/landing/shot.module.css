@@ -1,26 +1,14 @@
 /*
  * A product shot inside its figure (page.astro): the island's root and its stage are the figure's grid items, so the
- * table and the play button line up without a wrapper of their own. The phone's table stands in basalt-ui's
- * SitePhoneFrame.
+ * table and the play button line up without a wrapper of their own.
  */
 .shot {
   display: contents;
 }
 
-.felt,
-.card,
-.phone {
+.card {
   grid-area: shot;
   min-inline-size: 0;
-}
-
-.felt {
-  padding-block: calc(var(--basalt-space) * 4);
-}
-
-/* The frame takes its column, up to its own width. */
-.phone {
-  inline-size: 100%;
 }
 
 .play {

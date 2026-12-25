@@ -8,34 +8,11 @@ import { findCard, parseSeatIndex, type View } from '@fpp/room-core/types'
 import { currentRound } from '@fpp/room-core/view'
 import type { LandingWords } from '../../strings.landing.en.ts'
 import type { GameTopic } from './dealer.ts'
-import {
-  gameScript,
-  phoneScript,
-  PLAYS,
-  type Play,
-  resultScript,
-  ROUND_AT,
-  roundScript,
-  votedFirst,
-} from './scripts.ts'
+import { gameScript, type Play, resultScript, votedFirst } from './scripts.ts'
 
-export type DemoFrames = {
-  /** Seven votes landing face down, then the cards turning. */
-  readonly reveal: readonly ScriptFrame[]
-  /** The result section's room of nine, voting and turning its cards. */
-  readonly result: readonly ScriptFrame[]
-  /** The phone section: five votes, the viewer's among them, and the cards turned. */
-  readonly phone: readonly ScriptFrame[]
-}
-
-export function demoFrames(demo: LandingWords['demo']): DemoFrames {
-  const round = playScript(roundScript(demo))
-  return {
-    reveal: round.slice(ROUND_AT.seated, ROUND_AT.revealed + 1),
-    result: playScript(resultScript(demo)),
-    phone: playScript(phoneScript(demo)),
-  }
-}
+/** The result section's room of nine, voting and turning its cards. */
+export const demoFrames = (demo: LandingWords['demo']): readonly ScriptFrame[] =>
+  playScript(resultScript(demo))
 
 /**
  * The game's room throws no reactions: with sound on the table is not calm, and a bot's name plate would offer them.
@@ -54,7 +31,7 @@ const withoutReactions = (view: View): View => ({
  */
 export function gameTopics(
   demo: LandingWords['demo'],
-  every: readonly (readonly Play[])[] = PLAYS,
+  every: readonly (readonly Play[])[],
   picks: readonly string[] = [],
   bots?: readonly string[],
 ): GameTopic[] {

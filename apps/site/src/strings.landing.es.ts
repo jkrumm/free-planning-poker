@@ -381,11 +381,9 @@ export const landingEs: LandingWords = {
       'Exportar el informe del sprint como CSV',
       'Iniciar sesión con una cuenta de Google',
     ],
-    topic: 'Checkout: pagar con una tarjeta guardada',
     queue: ['Exportar el informe del sprint como CSV', 'Modo oscuro para la página de ajustes'],
     topics: {
       result: 'Buscar por número de cliente',
-      phone: 'Correos de bienvenida para equipos nuevos',
     },
   },
   close: {

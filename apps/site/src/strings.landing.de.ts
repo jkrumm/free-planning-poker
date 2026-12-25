@@ -389,11 +389,9 @@ export const landingDe: LandingWords = {
       'Sprintbericht als CSV exportieren',
       'Anmeldung mit einem Google-Konto',
     ],
-    topic: 'Checkout: mit gespeicherter Karte bezahlen',
     queue: ['Sprintbericht als CSV exportieren', 'Dunkelmodus für die Einstellungen'],
     topics: {
       result: 'Suche nach Kundennummer',
-      phone: 'Onboarding-E-Mails für neue Teams',
     },
   },
   close: {

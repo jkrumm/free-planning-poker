@@ -35,34 +35,6 @@ const setup = (demo: Demo, seats: number, title: string): ScriptStep => ({
   ],
 })
 
-/**
- * One round: seven people vote one by one and the cards turn on a spread of 3 to 13.
- * Frame 0 is the seated table, frames 1 to 7 the votes, 8 the reveal.
- */
-export const roundScript = (demo: Demo): Script => ({
-  seed: 9001,
-  room: demo.room,
-  steps: [
-    setup(demo, 7, demo.topic),
-    ...votes(
-      [
-        [1, '5'],
-        [3, '8'],
-        [0, '5'],
-        [2, '13'],
-        [4, '5'],
-        [5, '3'],
-        [6, '8'],
-      ],
-      700,
-    ),
-    { after: 1000, actions: [{ do: 'reveal', seat: 0 }] },
-  ],
-})
-
-/** Where the frames of `roundScript` stand: the seated table and the reveal. */
-export const ROUND_AT = { seated: 0, revealed: 8 } as const
-
 /** The result section: nine people split from 3 to 13, most of them on 8, in a room of its own (another topic). */
 export const resultScript = (demo: Demo): Script => ({
   seed: 9002,
@@ -106,31 +78,6 @@ export type Play = {
   readonly lean?: number
 }
 
-/**
- * Per topic, each bot's play (seats 1 to 3), in the order they vote. The first topic is small and the bots agree on
- * it, so a visitor who agrees sees the cards gather; the second leans to one card; the third splits, and on the vote
- * after the split the bots meet on 8. The bots vote blind: what the visitor picks changes the outcome, never their
- * cards. On the first topic their cards are down before the page loads (`gameScript`), so the table in the HTML waits
- * for the visitor's card alone; on the others, and on a vote again, they vote as the round opens.
- */
-export const PLAYS: readonly (readonly Play[])[] = [
-  [
-    { seat: 2, card: '1', again: '1', after: 450 },
-    { seat: 1, card: '1', again: '1', after: 800 },
-    { seat: 3, card: '1', again: '1', after: 1100 },
-  ],
-  [
-    { seat: 3, card: '5', again: '5', after: 400 },
-    { seat: 1, card: '3', again: '5', after: 850 },
-    { seat: 2, card: '5', again: '5', after: 1150 },
-  ],
-  [
-    { seat: 1, card: '8', again: '8', after: 500 },
-    { seat: 3, card: '5', again: '8', after: 800 },
-    { seat: 2, card: '13', again: '8', after: 1200 },
-  ],
-]
-
 /** Whether the bots' cards are down when the topic opens: on the first topic, the table in the page's HTML. */
 export const votedFirst = (nth: number): boolean => nth === 0
 
@@ -141,7 +88,7 @@ export const votedFirst = (nth: number): boolean => nth === 0
 export const gameScript = (
   demo: Demo,
   nth: number,
-  plays: readonly (readonly Play[])[] = PLAYS,
+  plays: readonly (readonly Play[])[],
   bots: readonly string[] = BOTS,
 ): Script => {
   const seated: ScriptAction[] = [demo.you, ...bots].map((name) => ({ do: 'join', name }))
@@ -166,23 +113,3 @@ export const gameScript = (
     ],
   }
 }
-
-/** The phone section: five people vote, the viewer fourth, and the cards turn; the still is the revealed table. */
-export const phoneScript = (demo: Demo): Script => ({
-  seed: 9004,
-  room: demo.room,
-  steps: [
-    setup(demo, 5, demo.topics.phone),
-    ...votes(
-      [
-        [2, '3'],
-        [1, '5'],
-        [4, '5'],
-        [0, '5'],
-        [3, '8'],
-      ],
-      600,
-    ),
-    { after: 900, actions: [{ do: 'reveal', seat: 0 }] },
-  ],
-})
