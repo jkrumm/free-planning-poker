@@ -7,12 +7,13 @@ import { join } from 'node:path'
 import { allOutputs, listFiles, outputRoot, readText, withoutLanguageLinks } from './output.ts'
 import { outsideIslands } from '../scripts/page-scripts.ts'
 
-// A page's HTML is at most 21 kB gzip, without what its islands render (a slot's content counts) and without the head's
+// A page's HTML is at most 22 kB gzip, without what its islands render (a slot's content counts) and without the head's
 // hreflang links and the language list, which every added language enlarges (withoutLanguageLinks); its JavaScript has a
 // budget of its own, 12 kB (make size-site). One number for every page and language: the earlier 13 kB, with exceptions
-// page by page, was met by cutting sentences from translations. 21 kB holds the longest page, the Chinese guide, and is under a
-// tenth of a second on a slow phone connection; speed is measured in make lab-site.
-const pageBudgetBytes = 21 * 1024
+// page by page, was met by cutting sentences from translations. 22 kB holds the longest page, the Chinese
+// guide (21.3 kB with the search's words in the button of the bar and of the menu, 2026-12-25), and is under a tenth of a
+// second on a slow phone connection; speed is measured in make lab-site.
+const pageBudgetBytes = 22 * 1024
 
 test('the language links of a page are left out of its size, nothing else', () => {
   const html = [
@@ -108,7 +109,7 @@ describe.each(allOutputs)('page budget, build %s', (output) => {
     expect(await firstPaintOver(outputRoot(output))).toEqual([])
   })
 
-  test('every page is at most 21 kB gzip', async () => {
+  test('every page is at most 22 kB gzip', async () => {
     const root = outputRoot(output)
     const over: string[] = []
     for (const rel of await listFiles(root)) {

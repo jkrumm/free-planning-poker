@@ -16,20 +16,15 @@ const islandChunks = [
   'cartesian',
   'retention',
   'cohorts',
-  // The heatmap of the rounds by weekday and hour.
-  'heatmap',
   // The retention chart's switch.
   'switch',
   // The island's words, formatting and the live figures' store.
-  'model',
   'series',
   'bars',
   'canvas',
   'client',
   'react',
   'react-dom',
-  // basalt-ui's motion chunk, pulled in by its chart islands.
-  'motion',
   // The card head's control slot (`filterSlot`), which the history's metric tabs and the retention switch are drawn
   // through: its renderers, the popups they can open and the calendar it loads lazily for a date control.
   'chart-card',
@@ -61,8 +56,6 @@ const landingChunks = [
   // The room's formatting, which the shots share with the games.
   'format',
   'table-messages',
-  'useLabelableId',
-  'types.entry',
   // The parts of the room's types that carry code, files of their own since room-core declares no side effects: names and
   // limits, and the decks, which the panes of /how-it-is-built share.
   'values',
@@ -78,19 +71,13 @@ const landingChunks = [
   'card-menu-popup',
   'rich-tooltip-popup',
   'overlay-sheet',
-  'overlay-presenter',
   'stat-card-parts',
   'stat-row',
-  'scroll-area',
-  'composite',
-  'CompositeItem',
   'common',
   'cn',
   'error-dot',
   'phase-boundary',
   'rolldown-runtime',
-  // basalt-ui's breakpoints, a file of their own since the chunk graph holds the error reporter's entry too.
-  'size-classes',
   // packages/table's celebration on a consensus (canvas-confetti), loaded with the table.
   'confetti.module',
   // The result card, which the table loads lazily: in the HTML already (warm.tsx), its code loads with the shot.
@@ -270,17 +257,28 @@ export const allowlist: readonly AllowedScript[] = [
   {
     match: `.html: ${islandElement}`,
     reason:
-      "v9-site-stats, rock-fpp-search-b: Astro's astro-island element, which hydrates one island from the props written beside it. On every page with an island: all English pages (the header's search) and the landing pages.",
+      "v9-site-stats: Astro's astro-island element, which hydrates one island from the props written beside it. On the pages with an island: the landing page, /guide, /analytics and their translations, and /how-it-is-built.",
   },
   {
     match: `.html: ${idleDirective}`,
     reason:
-      "rock-fpp-search-b: Astro's client:idle directive, inlined on every page with the header's search: it hydrates that island once the page is idle, so that the palette's shortcut works before the reader has touched the button.",
+      "v9-site-landing: Astro's client:idle directive, inlined on the landing page and its translations: the demo game loads once the page is idle.",
   },
   {
-    match: '_astro/index.',
+    match: '_astro/SiteSearch.astro_astro_type_script_index_0_lang.',
     reason:
-      "rock-fpp-search-b: the header's search palette (basalt-ui/search, SiteSearch), loaded when the page is idle. It asks for nothing of Pagefind until the reader reaches for it.",
+      "sw-fpp-site-search: the header search's listeners (basalt-ui/astro/SiteSearch.astro, 1.6 kB): a click on the button, Cmd or Ctrl K, or / loads React and the palette, and nothing before that.",
+  },
+  {
+    match:
+      '.html: <script type="module" src="/_astro/SiteSearch.astro_astro_type_script_index_0_lang.',
+    reason:
+      "sw-fpp-site-search: the tag of that script, on every page with the header's search, which is every page but the landing pages. Without it the button does nothing.",
+  },
+  {
+    match: '_astro/open.',
+    reason:
+      "sw-fpp-site-search: the search palette (basalt-ui's search/open), imported with React when a reader opens the search. It then loads Pagefind.",
   },
   ...['pagefind/pagefind.js', 'pagefind/pagefind-worker.js'].map((file) => ({
     match: `${file}: emitted JavaScript file`,

@@ -20,7 +20,7 @@ import {
   linksPage,
   prefixOf,
 } from './output.ts'
-import { executableIn, isSearchIsland } from './scripts.ts'
+import { executableIn, isSearchScript } from './scripts.ts'
 
 /** The text of /imprint's first two sections, as the page words them around the owner's values. */
 function ownerSections(address: readonly string[], email: string) {
@@ -198,8 +198,8 @@ describe.each(realOutputs)('legal pages, build %s', (output) => {
           !found.includes('basalt:scheme') &&
           // A translated page carries its language into the room (src/scripts/room-language.ts).
           !(prefixOf(page) !== undefined && found.includes('/_astro/room-language.')) &&
-          // The header search's island, on every page but the landing pages (search.site.test.ts).
-          !(!landingFile.test(page) && isSearchIsland(found)),
+          // The header search's script, on every page but the landing pages (search.site.test.ts).
+          !(!landingFile.test(page) && isSearchScript(found)),
       )
       // An article's one script counts article_cta (src/scripts/article-cta.ts), and every other page carries the
       // error listeners' (src/scripts/error-capture.ts).

@@ -15,6 +15,6 @@
 - `cohorts`: a line for each of the last three years over 1 to 12 months after the first vote (`loyalty`): the people of a year's months who voted that much later, over all of them. The running month is left out, and so is a point fewer than three months of first votes reach.
 - `when`: an hour nobody played in is no cell; the busiest one is the figure, in words.
 - **For a screen reader** every chart says its values: a `summary` (a long daily series by month, `byMonth`), a hidden table (`cohorts`) or, under the grid, the rounds per weekday.
-- **Budget.** The page has one of its own, 30 kB gzip with its islands (`test/budget.site.test.ts`): figures, charts and words are its content, and the shared 21 kB leave islands out.
+- **Budget.** The page has one of its own, 30 kB gzip with its islands (`test/budget.site.test.ts`): figures, charts and words are its content, and the shared 22 kB leave islands out.
 - A date an island prints is composed in `model.ts`: a combined `dateTime` differs between the build's ICU and the browser's and breaks hydration.
 - `make site-browser` (after `make site`; `e2e/site/stats.e2e.ts`) holds what needs a browser: no island script before it is visible, the snapshot's figures when the API fails, an empty traffic answer, each language without a hydration mismatch, and axe in both schemes. Shots: `basalt-ui shot /analytics --dist dist/beta --api /api=<beta origin> --wait networkidle` from `apps/site`.

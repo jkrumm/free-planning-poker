@@ -14,12 +14,9 @@ function describe(rel: string, what: string): string {
 export const idleDirective = '<script>(function(){let e=(e,t)=>{let n=async()=>{await(await e())()}'
 export const islandElement = '<script>(function(){function e(t){"@babel/helpers - typeof"'
 
-/**
- * Astro's two inline scripts behind the header search's `client:idle` island (layouts/base.astro): the directive and the
- * island element. The landing pages carry the same element script for islands of their own.
- */
-export const isSearchIsland = (found: string): boolean =>
-  found.includes(idleDirective) || found.includes(islandElement)
+/** The tag of the header search's script (basalt-ui's SiteSearch.astro, layouts/base.astro). */
+export const isSearchScript = (found: string): boolean =>
+  found.includes('<script type="module" src="/_astro/SiteSearch.astro_')
 
 /** Every executable script of one page: a script tag that is not data, an inline handler, a javascript: link. */
 export function executableIn(rel: string, html: string): string[] {
