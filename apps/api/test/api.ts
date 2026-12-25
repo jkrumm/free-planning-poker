@@ -59,12 +59,19 @@ export async function startApi(
   options: {
     readonly now?: () => number
     readonly env?: Readonly<Record<string, string>>
+    /** Takes what the API records as an error, in place of the facade's own. */
+    readonly recordError?: (this: void, error: unknown) => void
   } = {},
 ) {
   const env = parseEnv({ ...envFor(url, port), ...options.env })
+  const telemetry = createApiTelemetry(env)
+  const { recordError } = options
   const api = await composeApi(env, {
     now: options.now ?? Date.now,
-    telemetry: createApiTelemetry(env),
+    telemetry:
+      recordError === undefined
+        ? telemetry
+        : { ...telemetry, server: { ...telemetry.server, recordError } },
   })
   const server = await serveBun({ ...api.options, hostname: '127.0.0.1' })
   return {
@@ -92,6 +99,7 @@ export async function spawnApi(
   })
   return {
     ...endpoint(port),
+    output: () => server.output(),
     /** Sends the signal and resolves with the exit code once the process has exited. */
     kill: async (signal: 'SIGKILL' | 'SIGTERM' = 'SIGKILL') => {
       if (signal === 'SIGKILL') server.kill()

@@ -132,6 +132,9 @@ test('after SIGTERM the listener serves and answers 503 for DRAIN_LINGER_MS, so 
   const { code, after } = await exited
   expect(code).toBe(0)
   expect(after).toBeGreaterThanOrEqual(linger)
+  // The wait is planned: no step is named as slow.
+  expect(a.output().stdout).toContain('SIGTERM: draining')
+  expect(a.output().stdout + a.output().stderr).not.toContain('drain: step "')
 }, 40_000)
 
 test('on SIGKILL mid-round every vote whose snapshot window closed before the kill is there after the resume', async () => {
