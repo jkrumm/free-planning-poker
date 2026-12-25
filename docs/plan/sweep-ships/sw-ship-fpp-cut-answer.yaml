@@ -1,0 +1,23 @@
+title: "An Umami answer that breaks off is not called a changed API"
+kind: bug
+prio: 35
+paths:
+  - apps/api/src/jobs/umami.ts
+  - apps/api/src/jobs/traffic.server.test.ts
+  - docs/v9/ARCHITECTURE.md
+facts:
+  why: |-
+    1. 1d615a3f6 (row sw-fpp-signals) gives an answer that does not decode its own name, so that a changed API is seen. A connection that breaks after the headers gets the same name, although Umami is only away.
+    2. docs/v9/ARCHITECTURE.md:467 still gives a site page 21 kB; the gate is 22 kB since b24270f91.
+  what: |-
+    apps/api/src/jobs/umami.ts:42-45 and 86-95, its test; docs/v9/ARCHITECTURE.md:467, apps/site/test/budget.site.test.ts:16.
+  change: |-
+    1. Read the body first and map a failure there to UmamiUnavailable; then decode, and only that failure is UmamiUnreadable. The response keeps its text, so it is read once.
+    2. The number in the document.
+  acceptance: |-
+    - New test, red before: a socket that sends 200, a Content-Length larger than its body and closes gives UmamiUnavailable; first confirm there that the runtime rejects the short body. A body of another shape stays UmamiUnreadable.
+    - make check-fast passes.
+  decided: |-
+    The sweep's: the smallest change that closes the fault. A second reader confirmed it by walking the code. Re-check each line before acting; drop a point that no longer holds and say so.
+  not: |-
+    Retries and the time limit. Rows sw-fpp-docs-true-held and sw-fpp-slop-tools edit other lines of the document.
