@@ -1,0 +1,33 @@
+title: "After a rollout a returning browser downloads the room files that changed, not nearly all of them"
+kind: chore
+seat: { tier: opus, effort: medium, why: "Seat: opus because it is a performance change in the room's build and its chunk groups" }
+after: [sw-fpp-room-opens]
+paths:
+  - "apps/room/vite.config.ts"
+  - "apps/room/src/main.tsx"
+  - "apps/room/src/vite-env.d.ts"
+  - "apps/room/scripts/shell-html.ts"
+  - "apps/room/scripts/shell-html.test.ts"
+facts:
+  why: |-
+    Files are cached for a year by content hash, but two things change a hash without a change of the code.
+    - main.tsx:37 compiles the commit into the entry (69.6 kB gzip), so every image renames it, also when only the API changed. In 97 of 140 steps between deployed versions (18 to 24 December) no room source changed.
+    - Chunks name each other by hashed file name: one changed chunk of core, common, seat, door or table renames 32 of the 43 files of the first seat, 289 of 304 kB gzip. Mean over the deployed commits: 121 to 135 kB fetched again per rollout, where 11 to 30 kB changed.
+  what: |-
+    apps/room/vite.config.ts, apps/room/src/main.tsx, apps/room/src/vite-env.d.ts, apps/room/scripts/shell-html.ts and its test.
+  change: |-
+    1. The build writes the commit (VITE_FPP_BUILD, as the Dockerfile sets it today) as a meta tag into the shell; main.tsx reads it there before it creates the telemetry. No tag without a commit.
+    2. Then build.chunkImportMap: true. Keep it only when step 2 of the acceptance holds; else ship step 1 alone and write the figures into the pull request.
+  acceptance: |-
+    1. Two builds that differ only in VITE_FPP_BUILD give the same JavaScript file names (today the entry differs).
+    2. Two builds that differ in one line of packages/room-core rename at most 45 kB gzip of the first seat's files (today about 289 kB); quote both lists.
+    3. `make size-room` passes, and scripts/budget.ts still finds every file of the first seat. The built shell answers under the content policy of apps/api/src/http/spa.ts without a refused script: quote the browser's console.
+    4. An error report still names the tab's build, one from before the app starts included; a build without a commit works.
+  evidence: |-
+    Three hunters found it on their own on 25 December 2026 at 8ad39c8eb; three second readers computed it again from build logs and one dist, no build was run. Re-check each line before acting.
+    Argo ships both steps (apps/dashboard/vite.config.ts, argoVersion and chunkImportMap). The policy's INLINE_SCRIPT pattern matches a script of type importmap, by reading.
+  decided: |-
+    - Priority 0, the sweep's: for a visit 24 h later at the pace of 18 to 24 December the factor is only 1.1 to 1.9, because many rollouts lie between. Per single rollout it is about 7, which is what counts once releases slow down.
+    - The option is experimental in Vite 8.4.2; the map adds about 3.5 kB gzip to a shell that is never cached.
+  not: |-
+    The stylesheet (37 kB), the chunk groups, the drawn frame. A lighter result card is a question to the owner.
