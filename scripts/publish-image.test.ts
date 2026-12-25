@@ -13,11 +13,13 @@ type Workflow = {
 const publishWorkflow = await read('.github/workflows/publish-image.yml')
 const workflow = Bun.YAML.parse(publishWorkflow) as Workflow
 const paths = workflow.on.push.paths ?? []
+const rollPaths =
+  (Bun.YAML.parse(await read('.github/workflows/deploy-next.yml')) as Workflow).on.push.paths ?? []
 
 /** Whether a push that changes this file publishes: the last matching pattern decides, as GitHub reads the list. */
-function publishes(file: string): boolean {
+function publishes(file: string, patterns: string[] = paths): boolean {
   let matched = false
-  for (const pattern of paths) {
+  for (const pattern of patterns) {
     const negated = pattern.startsWith('!')
     if (new Bun.Glob(negated ? pattern.slice(1) : pattern).match(file)) matched = !negated
   }
@@ -47,7 +49,21 @@ test('a documentation or test commit publishes nothing', () => {
     'e2e/suite/round.e2e.ts',
     'CHANGELOG.md',
   ]
-  expect(others.filter(publishes)).toEqual([])
+  expect(others.filter((file) => publishes(file))).toEqual([])
+})
+
+test('the beta host rolls for what its image holds, not for a test or a document', () => {
+  const rolls = (file: string) => publishes(file, rollPaths)
+  const held = [
+    'apps/room/src/main.tsx',
+    'e2e/package.json',
+    'deploy/compose.yml',
+    'apps/site/public/favicon.ico',
+    'apps/site/public/favicon.svg',
+  ]
+  expect(held.filter((file) => !rolls(file))).toEqual([])
+  const others = ['e2e/suite/round.e2e.ts', 'apps/room/test/harness.tsx', 'apps/room/AGENTS.md']
+  expect(others.filter(rolls)).toEqual([])
 })
 
 test("a publish takes Alpine's fixed packages, because no layer cache is restored", async () => {
