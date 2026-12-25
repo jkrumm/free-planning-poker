@@ -86,6 +86,16 @@ test('the mail gateway and the factory door are on only when both of their varia
   })
 })
 
+test('the traffic job is off without the Umami read key', () => {
+  const named = { ...ENV, UMAMI_URL: 'umami.example', UMAMI_WEBSITE_ID: 'website' }
+  expect(parseEnv(named).umami).toBeUndefined()
+  expect(parseEnv({ ...named, UMAMI_API_KEY: 'key' }).umami).toEqual({
+    url: 'https://umami.example',
+    apiKey: 'key',
+    websiteId: 'website',
+  })
+})
+
 test('an upstream URL that is no http(s) URL is refused at startup', () => {
   expect(() =>
     parseEnv({ ...ENV, EMAIL_GATEWAY_URL: 'gateway.example', EMAIL_GATEWAY_SECRET_KEY: 'secret' }),

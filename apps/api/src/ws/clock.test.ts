@@ -28,3 +28,25 @@ test('a call does not run in the async context of whoever armed the timer', asyn
 
   expect(seen).toEqual([undefined, undefined])
 })
+
+test('calls run by time, then by scheduling order; a cancelled head is skipped and a throwing call is reported', async () => {
+  const failed: unknown[] = []
+  const clock = timerClock({ now: () => 10, failed: (error) => failed.push(error) })
+  const ran: string[] = []
+  const thrown = new Error('one call')
+  await new Promise<void>((resolve) => {
+    const head = clock.schedule(1, () => ran.push('cancelled'))
+    clock.schedule(5, () => {
+      ran.push('last')
+      resolve()
+    })
+    clock.schedule(3, () => ran.push('first of 3'))
+    clock.schedule(3, () => {
+      throw thrown
+    })
+    clock.schedule(3, () => ran.push('third of 3'))
+    clock.cancel(head)
+  })
+  expect(ran).toEqual(['first of 3', 'third of 3', 'last'])
+  expect(failed).toEqual([thrown])
+})

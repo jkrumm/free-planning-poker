@@ -6,7 +6,7 @@
 import type { DbClient } from './db.ts'
 import { createRoom } from '../src/db/rooms.ts'
 import { insertRound } from '../src/db/rounds.ts'
-import { upsertTopics } from './db/fixtures.ts'
+import { insertTopics } from './db/fixtures.ts'
 import { hashVisitor } from '../src/core/visitor.ts'
 import { recordEstimatingDay } from '../src/db/visitors.ts'
 
@@ -257,7 +257,7 @@ export async function seedFixture(client: DbClient): Promise<void> {
     const id = roomId[round.room]
     next[round.room] += 1
     const [topic] = await client.run(
-      upsertTopics({
+      insertTopics({
         roomId: id,
         topics: [{ id: Bun.randomUUIDv7(), position: next[round.room], title: 'x' }],
       }),

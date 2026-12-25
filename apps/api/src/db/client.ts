@@ -5,6 +5,7 @@ import {
   databaseLayer as packageDatabaseLayer,
   migrateOnStart as packageMigrate,
 } from 'basalt-server/effect/db'
+import { LOCK_ID, LOCK_NAMESPACE } from './advisory-lock.ts'
 
 export { Db } from 'basalt-server/effect/db'
 
@@ -28,10 +29,6 @@ export const databaseLayer = (options: PoolOptions) =>
     startupParameters: SERVING_LIMITS,
   })
 
-/** The two-integer key of the migration lock: this application's namespace (the rollup's), then the job. */
-const LOCK_NAMESPACE = 1_718_775_904
-const LOCK_MIGRATE = 2
-
 /**
  * Applies every migration in `migrationsFolder` that has not run yet, under an advisory lock, so two containers that
  * start together apply them one after the other and the second finds nothing left to do; the journal lives in schema
@@ -47,7 +44,7 @@ export const migrateOnStart = (options: {
     migrationsSchema: 'fpp',
     applicationName: APPLICATION_NAME,
     lockNamespace: LOCK_NAMESPACE,
-    lockKey: LOCK_MIGRATE,
+    lockKey: LOCK_ID.migrate,
   })
 
 /** `migrateOnStart` run to its end, for an entry point that holds no runtime yet (`main.ts`, `scripts/migrate.ts`). */

@@ -5,41 +5,28 @@
  */
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import * as Effect from 'effect/Effect'
-import { Transactions } from 'basalt-server/effect'
 import type { TrafficBody, TrafficDays } from '@fpp/room-core/http'
 import { Db } from './client.ts'
 import { statDaily } from './schema.ts'
-import { rowsOf } from './sql.ts'
+import { LOCK_ID, underLock } from './advisory-lock.ts'
+import { list, rowsOf } from './sql.ts'
 import { addDays, daysFrom } from '../core/stat-calendar.ts'
 import { METRIC, UMAMI_METRICS } from '../core/stat-metrics.ts'
 import { ranked } from '../core/traffic.ts'
 import type { StatRow } from './rollups.ts'
 
-const LOCK_NAMESPACE = 1_718_775_904
-/** Beside the rollup's 1 and the migrations' 2 (`client.ts`). */
-const LOCK_UMAMI = 3
-
 /** Replaces one day's Umami rows; `false` when another process holds the lock. */
 export const replaceUmamiDay = (day: string, rows: readonly StatRow[]) =>
-  Effect.gen(function* () {
-    const transactions = yield* Transactions
-    return yield* transactions.run(
-      Effect.gen(function* () {
-        const db = yield* Db
-        const [lock] = rowsOf<{ locked: boolean }>(
-          yield* db.execute(
-            sql`SELECT pg_try_advisory_xact_lock(${LOCK_NAMESPACE}, ${LOCK_UMAMI}) AS locked`,
-          ),
-        )
-        if (lock?.locked !== true) return false
-        yield* db
-          .delete(statDaily)
-          .where(and(eq(statDaily.day, day), inArray(statDaily.metric, [...UMAMI_METRICS])))
-        yield* db.insert(statDaily).values(rows.map((row) => ({ ...row, day })))
-        return true
-      }),
-    )
-  }).pipe(Effect.orDie)
+  underLock(
+    LOCK_ID.umami,
+    Effect.gen(function* () {
+      const db = yield* Db
+      yield* db
+        .delete(statDaily)
+        .where(and(eq(statDaily.day, day), inArray(statDaily.metric, [...UMAMI_METRICS])))
+      yield* db.insert(statDaily).values(rows.map((row) => ({ ...row, day })))
+    }),
+  )
 
 /** The latest day Umami was read for. */
 export const lastUmamiDay = Effect.gen(function* () {
@@ -51,12 +38,6 @@ export const lastUmamiDay = Effect.gen(function* () {
   )
   return row?.day ?? undefined
 }).pipe(Effect.orDie)
-
-const list = (values: readonly string[]) =>
-  sql.join(
-    values.map((value) => sql`${value}`),
-    sql`, `,
-  )
 
 const V1 = [
   METRIC.pageViews,

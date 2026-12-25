@@ -8,7 +8,6 @@
 import type { StatsHistoryBody } from '@fpp/room-core/http'
 import { and, eq, inArray, sql, type SQL } from 'drizzle-orm'
 import * as Effect from 'effect/Effect'
-import { Transactions } from 'basalt-server/effect'
 import { Db } from './client.ts'
 import { statDaily } from './schema.ts'
 import {
@@ -40,17 +39,14 @@ import {
   JOB_METRICS,
   METRIC,
 } from '../core/stat-metrics.ts'
-import { rowsOf } from './sql.ts'
+import { LOCK_ID, underLock } from './advisory-lock.ts'
+import { list, rowsOf } from './sql.ts'
 
 export type StatRow = {
   readonly metric: string
   readonly dimension: string
   readonly value: number
 }
-
-/** The two-integer key of the rollup's advisory lock: this application's namespace, then the job. */
-const LOCK_NAMESPACE = 1_718_775_904
-const LOCK_ROLLUP = 1
 
 /** From midnight UTC of `day` up to, not including, midnight UTC of the next: independent of the session's time zone. */
 const span = (day: string) => ({
@@ -229,31 +225,10 @@ const replaceDay = (args: { readonly day: string; readonly rows: readonly StatRo
 
 export type ComputeDay = (day: string) => Effect.Effect<StatRow[], never, Db>
 
-/**
- * Runs `work` in one transaction under the rollup's advisory lock, so that two API containers overlapping in a handoff do
- * not both work: the one that cannot take the lock returns `false` at once and does nothing.
- */
-const locked = <E, R>(work: Effect.Effect<void, E, R>) =>
-  Effect.gen(function* () {
-    const transactions = yield* Transactions
-    return yield* transactions.run(
-      Effect.gen(function* () {
-        const db = yield* Db
-        const [lock] = rowsOf<{ locked: boolean }>(
-          yield* db.execute(
-            sql`SELECT pg_try_advisory_xact_lock(${LOCK_NAMESPACE}, ${LOCK_ROLLUP}) AS locked`,
-          ),
-        )
-        if (lock?.locked !== true) return false
-        yield* work
-        return true
-      }),
-    )
-  }).pipe(Effect.orDie)
-
 /** Rolls one day. */
 export const rollupDay = (args: { readonly day: string; readonly compute?: ComputeDay }) =>
-  locked(
+  underLock(
+    LOCK_ID.rollup,
     Effect.gen(function* () {
       const rows = yield* (args.compute ?? computeDay)(args.day)
       yield* replaceDay({ day: args.day, rows })
@@ -265,7 +240,8 @@ export const rollupDay = (args: { readonly day: string; readonly compute?: Compu
  * after its day was rolled for the last time.
  */
 export const rollupActivation = (days: readonly string[]) =>
-  locked(
+  underLock(
+    LOCK_ID.rollup,
     Effect.gen(function* () {
       const db = yield* Db
       for (const day of days) {
@@ -607,10 +583,7 @@ export const readHistory = (args: { readonly today: string }) =>
     const dailyRows = yield* query(sql`
     SELECT day::text AS day, metric, value FROM fpp.stat_daily
     WHERE dimension = '' AND day >= ${from}::date AND day <= ${to}::date
-      AND metric IN (${sql.join(
-        Object.values(DAILY).map((metric) => sql`${metric}`),
-        sql`, `,
-      )})`)
+      AND metric IN (${list(Object.values(DAILY))})`)
     for (const row of dailyRows) {
       const index = indexOf.get(String(row['day']))
       const key = keyOf.get(String(row['metric']))

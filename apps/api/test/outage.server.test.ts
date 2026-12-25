@@ -15,7 +15,7 @@ import {
 } from 'basalt-server/test'
 import type { DbClient } from './db.ts'
 import { createRoom, eventOf, prepare, query, roomIdOf, startApi, storedSeq } from './api.ts'
-import { join, ORIGIN, type TestClient, upgradeStatus } from './contract/client.ts'
+import { join, ORIGIN, type TestClient, upgradeStatus, cmd, lastSeq } from './contract/client.ts'
 
 /** The tier uses a short outage; the nightly waits longer to exercise pool replacement. */
 const outageInput = Bun.env['FPP_OUTAGE_MS'] ?? '5000'
@@ -56,14 +56,6 @@ const healthEvents = () =>
     )
     .map((record) => [record.attributes[ATTR.EVENT_NAME], record.severityText])
 
-let ids = 0
-const cmd = (client: TestClient, type: string, payload: Record<string, unknown>) => {
-  const id = `o${(ids += 1)}`
-  client.send({ frame: 'cmd', id, type, payload })
-  return client.next('ack', (frame) => frame.id === id)
-}
-const lastSeq = (client: TestClient) =>
-  Math.max(...client.frames.map((frame) => ('seq' in frame ? frame.seq : 0)))
 const health = async () => ((await (await api.http('/health')).json()) as { status: string }).status
 
 test(

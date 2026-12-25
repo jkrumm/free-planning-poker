@@ -8,7 +8,7 @@ import { CLOSE_CODES } from '@fpp/room-core/types'
 import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
 import type { DbClient } from './db.ts'
 import { createRoom, prepare, roomIdOf, spawnApi, storedSeq } from './api.ts'
-import { join, type TestClient } from './contract/client.ts'
+import { join, type TestClient, cmd, lastSeq } from './contract/client.ts'
 
 let cluster: TestDatabase
 let db: DbClient
@@ -35,15 +35,6 @@ afterAll(async () => {
   await db?.close()
   await cluster?.stop()
 })
-
-let ids = 0
-const cmd = (client: TestClient, type: string, payload: Record<string, unknown>) => {
-  const id = `p${(ids += 1)}`
-  client.send({ frame: 'cmd', id, type, payload })
-  return client.next('ack', (frame) => frame.id === id)
-}
-const lastSeq = (client: TestClient) =>
-  Math.max(...client.frames.map((frame) => ('seq' in frame ? frame.seq : 0)))
 
 test("of two processes on one database, the first's next write after the second's claim is lost and closes its sockets with 4002 within 1 s", async () => {
   const first = await spawn()
