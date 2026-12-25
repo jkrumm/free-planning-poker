@@ -1,4 +1,4 @@
-import type { Topic, View } from '@fpp/room-core/types'
+import { LIMITS, type Topic, type View } from '@fpp/room-core/types'
 import { latestRound } from '@fpp/room-core/view'
 import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
@@ -83,7 +83,12 @@ function Rename(props: { readonly topic: Topic; readonly onDone: () => void }) {
       <div className="min-w-0 flex-1">
         <FormField layout="stack" label={t`Title`} control={control}>
           {(bind) => (
-            <Input {...bind} data-testid="topic-title" maxLength={300} autoComplete="off" />
+            <Input
+              {...bind}
+              data-testid="topic-title"
+              maxLength={LIMITS.titleLength}
+              autoComplete="off"
+            />
           )}
         </FormField>
       </div>

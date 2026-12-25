@@ -13,7 +13,8 @@
  * A link that names a tracker's issue (paste.ts, `refFromUrl`) gives the reference its site and fills what no column
  * holds. A row with neither title nor key is no topic. Pure: no file is opened and no request is made.
  */
-import { clip, refFromUrl, TITLE_MAX, URL_MAX } from './paste.ts'
+import { clip, refFromUrl } from './paste.ts'
+import { LIMITS } from './protocol/names.ts'
 import type { TopicInput } from './protocol/types.ts'
 import { parseTopicRef, type TrackerSource } from './values.ts'
 
@@ -107,7 +108,7 @@ const cell = (row: readonly string[], index: number): string =>
   (row[index] ?? '').replace(/\s+/g, ' ').trim()
 
 const linkOf = (text: string): string | null =>
-  /^https?:\/\/[^\s<>"']+$/i.test(text) && text.length <= URL_MAX && URL.canParse(text)
+  /^https?:\/\/[^\s<>"']+$/i.test(text) && text.length <= LIMITS.urlLength && URL.canParse(text)
     ? text
     : null
 
@@ -119,7 +120,7 @@ function topicOfRow(row: readonly string[], columns: Columns): TopicInput | unde
   const title = columns.titles.map((index) => cell(row, index)).find((text) => text !== '') ?? key
   if (title === null) return undefined
   return {
-    title: clip(title, TITLE_MAX),
+    title: clip(title, LIMITS.titleLength),
     url,
     ref:
       parseTopicRef({

@@ -1,4 +1,4 @@
-import type { Topic } from '@fpp/room-core/types'
+import { LIMITS, type Topic } from '@fpp/room-core/types'
 import { useLingui } from '@lingui/react/macro'
 import { Input } from 'basalt-ui/ui/input'
 import { useRef, useState } from 'react'
@@ -38,7 +38,7 @@ export function TitleField(props: { readonly topic: Topic; readonly onDone: () =
         aria-label={t`Topic title`}
         placeholder={t`Untitled topic`}
         defaultValue={topic.title ?? ''}
-        maxLength={300}
+        maxLength={LIMITS.titleLength}
         autoComplete="off"
         enterKeyHint="done"
         // oxlint-disable-next-line jsx-a11y/no-autofocus -- the person asked to edit this field

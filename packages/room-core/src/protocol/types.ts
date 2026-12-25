@@ -4,6 +4,7 @@
  */
 import type { Card, Deck, DeckId } from '../decks.ts'
 import type { AccessCode, SeatIndex, Slug, TopicRef, TrackerSource } from '../values.ts'
+import type { TIMER_SECONDS } from './names.ts'
 
 export type TopicId = string
 export type RoundId = string
@@ -13,7 +14,7 @@ export type Presence = 'active' | 'away' | 'reconnecting' | 'gone'
 export type Access = 'open' | 'locked'
 export type TopicState = 'queued' | 'active' | 'done' | 'skipped'
 export type RoundState = 'voting' | 'revealed'
-export type TimerSeconds = 0 | 30 | 60 | 120
+export type TimerSeconds = (typeof TIMER_SECONDS)[number]
 
 export type Settings = {
   readonly deck: Deck
