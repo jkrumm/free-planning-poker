@@ -69,7 +69,7 @@ A seat sends these in a `cmd` frame. Each type starts with its owner: `poker` (t
 
 ### `poker.clearVote`
 
-`{ round }`: take the own card back. Publishes `poker.voteCleared`; a running countdown whose condition no longer holds is cancelled. Example: [`commands/poker.clearVote.json`](../../packages/room-core/fixtures/v1/commands/poker.clearVote.json).
+`{ round }`: take the own card back. Publishes `poker.voteCleared`; a running countdown whose condition no longer holds is cancelled, or replaced where the round timer already ran out (`poker.countdownCancelled`). Example: [`commands/poker.clearVote.json`](../../packages/room-core/fixtures/v1/commands/poker.clearVote.json).
 
 ### `poker.reveal`
 
