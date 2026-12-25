@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { renderSocialImage } from '../lib/social-image.ts'
 import { siteOrigin } from '../lib/site.ts'
-import { drawingSource, socialImages } from './social-images.ts'
+import { drawingSource, installedParts, socialImages } from './social-images.ts'
 
 type Input = Parameters<typeof renderSocialImage>[0]
 
@@ -88,6 +88,30 @@ describe('the cache of drawings', () => {
       await build('production', page('Planning poker'), { source: drawingSource(change) })
       expect(drawn).toHaveLength(index + 1)
     }
+  })
+
+  test('the real parts hold the bytes of every file and the version of every package the template reads', async () => {
+    const read = (path: string) => readFile(new URL(path, import.meta.url), 'utf8')
+    const template = await read('../lib/social-image.ts')
+    const real = installedParts()
+    expect(real.template).toBe(template)
+    expect(real.tokens).toBe(await read('../tokens.json'))
+
+    const imported = [...template.matchAll(/^import .* from '([^']+)'/gm)].map(
+      ([, name = '']) => name,
+    )
+    expect(imported.filter((name) => name.startsWith('.'))).toEqual(['../tokens.json'])
+    const packages = imported.filter((name) => !/^(?:node:|\.)/.test(name))
+    const fonts = [...template.matchAll(/\bfont\('([^']+)'/g)].map(
+      ([, name]) => `@fontsource/${name}`,
+    )
+    expect(new Set(Object.keys(real.versions))).toEqual(new Set([...packages, ...fonts]))
+
+    const manifest = JSON.parse(await read('../../package.json')) as {
+      dependencies: Record<string, string>
+    }
+    for (const [name, version] of Object.entries(real.versions))
+      expect(version).toBe(manifest.dependencies[name] ?? 'not a dependency')
   })
 
   test('each size of one title is its own drawing', async () => {

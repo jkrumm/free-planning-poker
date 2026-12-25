@@ -47,19 +47,17 @@ function articleImages(
   return images
 }
 
+type SourceParts = { template: string; tokens: string; versions: Record<string, string> }
+
 /** What a drawing reads besides its input, as one hash: any change of these bytes or versions draws every picture again. */
-export function drawingSource(parts: {
-  template: string
-  tokens: string
-  versions: Record<string, string>
-}): string {
+export function drawingSource(parts: SourceParts): string {
   return createHash('sha256')
     .update(JSON.stringify([parts.template, parts.tokens, Object.entries(parts.versions)]))
     .digest('hex')
 }
 
-/** The source of the real template, read from this checkout and its installed packages. */
-function installedSource(): string {
+/** The parts of the real template, read from this checkout and its installed packages. */
+export function installedParts(): SourceParts {
   const require = createRequire(import.meta.url)
   const text = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
   const version = (name: string) =>
@@ -68,7 +66,7 @@ function installedSource(): string {
         version: string
       }
     ).version
-  return drawingSource({
+  return {
     template: text('../lib/social-image.ts'),
     tokens: text('../tokens.json'),
     versions: {
@@ -77,7 +75,7 @@ function installedSource(): string {
       '@fontsource/inter': version('@fontsource/inter'),
       '@fontsource/noto-sans-sc': version('@fontsource/noto-sans-sc'),
     },
-  })
+  }
 }
 
 type Drawing = {
@@ -120,7 +118,7 @@ async function cachedImage(
 export function socialImages(
   drawing: Drawing = {
     cache: fileURLToPath(new URL('../../node_modules/.cache/social-images', import.meta.url)),
-    source: installedSource(),
+    source: drawingSource(installedParts()),
     draw: renderSocialImage,
   },
 ): AstroIntegration {
