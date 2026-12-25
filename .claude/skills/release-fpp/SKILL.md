@@ -7,6 +7,10 @@ description: Cut a Free Planning Poker release with release.yml - dry run, the l
 
 `release.yml` is the way: it also publishes the release's image (`publish-image.yml`), which a local `bun run release` does not. release-it computes the version from the commits; the notes are the changie fragments already in `.changes/unreleased/`, written for users with each change, so nothing is summarised or edited afterwards. What a release is made of and what the run refuses: `docs/shipping.md`, section Releases. A major is the owner's call. `v1` is not released while frozen.
 
+## Precondition
+
+A real run needs the repository secret `RELEASE_TOKEN`, a token that may push to the protected `master` (`gh secret list` shows it). Without it the run fails in its first step; only the dry run works. Creating the token is the owner's.
+
 ## Steps
 
 1. **Dry run:** `gh workflow run release.yml -f dry_run=true`, adding `-f allow_major=true` when a major is intended, then `gh run watch`. The step "Resolve and gate next version" names the version, the step "Release notes" prints the notes. The step "Run release-it" also previews a list of commit subjects: release-it's log, not the notes.

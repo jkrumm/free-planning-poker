@@ -21,31 +21,35 @@ on:
 
 permissions:
   contents: write
-  issues: write
-  pull-requests: write
 
 jobs:
   release:
     name: release-it
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
       version: ${{ steps.version.outputs.next }}
     steps:
-      - uses: actions/checkout@v7
+      # release-it pushes the release commit and tag to the protected master, which GITHUB_TOKEN may not do: stop here,
+      # before anything is written, instead of half way through a release.
+      - name: Require RELEASE_TOKEN
+        if: ${{ !inputs.dry_run }}
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if [ -z "$RELEASE_TOKEN" ]; then
+            echo "::error::The RELEASE_TOKEN secret is not set: a release cannot push to the protected master, only a dry run works without it."
+            exit 1
+          fi
+
+      # Actions are pinned by commit, as in ci.yml. The checkout keeps its credentials: release-it pushes with them.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          # PAT required to push the chore commit when master is branch-protected.
-          # Falls back to GITHUB_TOKEN if RELEASE_TOKEN secret isn't set.
+          # Only a dry run can get here without RELEASE_TOKEN.
           token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
 
-      - uses: actions/cache@v6
-        with:
-          path: ~/.bun/install/cache
-          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
-          restore-keys: ${{ runner.os }}-bun-
-
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
 
