@@ -6,7 +6,7 @@ import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
 const { ADDRESS, createWorld, joinGuest, openSeat } = await import('../../../test/harness.tsx')
-const { anywhere, created, reply, within } = await import('../../../test/helpers.ts')
+const { anywhere, created, reply, tabVisibility, within } = await import('../../../test/helpers.ts')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -94,6 +94,31 @@ describe('/room, the way back (docs/v9/UX.md, Flows: coming back)', () => {
       if (index === 2) expect(listed(seat)).toEqual(['team-from-v1'])
       await seat.unmount()
     }
+  })
+
+  test('a hidden tab asks its rooms once, and again only once it is seen', async () => {
+    const world = createWorld()
+    const tab = tabVisibility('hidden')
+    let asked = 0
+    const seat = await openSeat(world, {
+      path: '/room',
+      ip: '192.0.2.83',
+      signals: tab.signals,
+      storage: remembered([{ slug: 'other-team', daysAgo: 1 }], world.clock.now()),
+      fetch: async () => {
+        asked += 1
+        return held()
+      },
+    })
+    await world.advance(30_000)
+    expect(asked).toBe(1)
+    await tab.turn('visible')
+    await world.advance(500)
+    expect(asked).toBe(2)
+    await tab.turn('hidden')
+    await world.advance(30_000)
+    expect(asked).toBe(2)
+    await seat.unmount()
   })
 
   test('an unpinned room seven months old is not listed; a pinned one is', async () => {

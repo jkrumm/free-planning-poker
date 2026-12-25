@@ -2,12 +2,13 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { act as flush } from 'react'
 import { httpLookup } from '@fpp/room-client'
+import { parseSlug } from '@fpp/room-core/types'
 import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
 const { ADDRESS, createWorld, openSeat } = await import('../../../test/harness.tsx')
-const { created, reply } = await import('../../../test/helpers.ts')
+const { created, reply, tabVisibility } = await import('../../../test/helpers.ts')
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -75,6 +76,49 @@ describe('the join screen', () => {
       expect(ann.byId('join-screen').querySelector('h1')?.textContent).toBe(`Room ${ADDRESS}`)
       await ann.unmount()
     }
+  })
+
+  test('one failed poll keeps the last answer: a locked room keeps its password field', async () => {
+    const world = createWorld({ code: 'blue sky' })
+    let down = false
+    const ann = await openSeat(world, {
+      path,
+      ip: '192.0.2.80',
+      fetch: async () =>
+        down
+          ? reply(503, { error: 'unavailable' })
+          : held({ access: 'locked', name: undefined, seats: undefined }),
+    })
+    down = true
+    await world.advance(10_500)
+    expect(ann.byId('door').dataset['state']).toBe('locked')
+    expect(ann.byId('code-input')).toBeDefined()
+    await ann.unmount()
+  })
+
+  test('a hidden tab gets its first answer and asks again only once it is seen', async () => {
+    const world = createWorld()
+    const tab = tabVisibility('hidden')
+    let asked = 0
+    const ann = await openSeat(world, {
+      path,
+      ip: '192.0.2.81',
+      signals: tab.signals,
+      fetch: async () => {
+        asked += 1
+        return held()
+      },
+    })
+    await world.advance(30_000)
+    expect(asked).toBe(1)
+    expect(ann.byId('door').dataset['state']).toBe('open')
+    await tab.turn('visible')
+    await world.advance(10_500)
+    expect(asked).toBe(3)
+    await tab.turn('hidden')
+    await world.advance(30_000)
+    expect(asked).toBe(3)
+    await ann.unmount()
   })
 
   test('the field works before the address has answered, and the answer leaves what was typed', async () => {
@@ -289,6 +333,31 @@ describe('/room/new', () => {
     await ann.submit(field)
     expect(ann.copied).toEqual([link])
     expect(ann.byId('room-notice').textContent).toContain('Invite link copied.')
+    await ann.unmount()
+  })
+
+  test('forgets what the device remembered of the address, so its maker is not told it changed hands', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      path: '/room/new',
+      ip: '192.0.2.82',
+      fetch: created,
+      lookup: async () => ({ kind: 'room', createdAt: 2_000, name: null, access: 'open' }),
+      remember: (store) => {
+        store.recent.upsert({
+          slug: parseSlug(ADDRESS)!,
+          name: 'The room before',
+          createdAt: 1_000,
+          code: null,
+          pinned: false,
+          visitedAt: world.clock.now(),
+        })
+        store.seat.set(ADDRESS, 'the-seat-before')
+      },
+    })
+    expect(ann.env.store.seat.get(ADDRESS)).toBeNull()
+    await ann.submit(ann.byId('name-input'))
+    expect(ann.byId('status').dataset['status']).toBe('live')
     await ann.unmount()
   })
 

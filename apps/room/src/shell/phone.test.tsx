@@ -179,6 +179,43 @@ describe('below 700 px the room is a bar, a strip, the table and a dock', () => 
     await phone.unmount()
   })
 
+  test('a phone turned wide measures the stage it now draws', async () => {
+    const world = createWorld()
+    const listeners = new Set<() => void>()
+    let windowWidth = 390
+    let stage = 1000
+    const measure = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'getBoundingClientRect')!
+      .value as (this: HTMLElement) => DOMRect
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      return this.tagName === 'MAIN' ? new DOMRect(0, 0, stage, 700) : measure.call(this)
+    }
+    try {
+      const seat = await openSeat(world, {
+        path,
+        ip: '198.51.100.90',
+        profile: 'Ann',
+        screen: {
+          read: () => ({ short: false, width: windowWidth }),
+          watch: (listener) => {
+            listeners.add(listener)
+            return () => void listeners.delete(listener)
+          },
+        },
+      })
+      // A stage too narrow for the round's column beside the table: the notices keep the page's margin.
+      stage = 500
+      await act(async () => {
+        windowWidth = 1280
+        for (const listener of listeners) listener()
+      })
+      await world.advance(500)
+      expect(seat.byId('notices').getAttribute('style')).toContain('--notice-end: 16px')
+      await seat.unmount()
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = measure
+    }
+  })
+
   test('people open as a sheet under the whole room name, and help holds shortcuts and feedback', async () => {
     const { world, phone, close } = await pair(21)
     expect(phone.maybeById('seats')).toBeNull()

@@ -154,6 +154,31 @@ export const key = async (
 
 export const reply = (status: number, body: unknown) => ({ status, json: async () => body })
 
+/** A tab's visibility, told as main.tsx tells it: `onHidden` calls its listener at once in a tab that is hidden already. */
+export const tabVisibility = (start: 'visible' | 'hidden') => {
+  let state = start
+  const listeners = { visible: new Set<() => void>(), hidden: new Set<() => void>() }
+  const on = (kind: 'visible' | 'hidden') => (listener: () => void) => {
+    if (kind === 'hidden' && state === 'hidden') listener()
+    listeners[kind].add(listener)
+    return () => void listeners[kind].delete(listener)
+  }
+  return {
+    signals: {
+      onOnline: () => () => {},
+      onOffline: () => () => {},
+      onVisible: on('visible'),
+      onHidden: on('hidden'),
+    },
+    turn: async (next: 'visible' | 'hidden') => {
+      state = next
+      await flush(async () => {
+        for (const listener of listeners[next]) listener()
+      })
+    },
+  }
+}
+
 export const within = (element: HTMLElement, id: string) =>
   element.querySelector<HTMLElement>(`[data-testid="${id}"]`)!
 
