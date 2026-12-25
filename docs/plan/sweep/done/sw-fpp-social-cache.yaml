@@ -5,6 +5,8 @@ prio: 30
 paths:
   - "apps/site/src/integrations/social-images.ts"
   - "apps/site/src/integrations/social-images.test.ts"
+issue: 10714
+outcome: done
 facts:
   why: |-
     Production and beta each draw the same kind of 1,259 PNG files with satori and resvg (social-images.ts:82); in three CI logs (jobs 51641065552, 51631392567, 51613354410) that took 21 to 29 s per target, about two thirds of the site build. make site runs both, a lead runs it again and again, and Deploy site builds both a second time.
