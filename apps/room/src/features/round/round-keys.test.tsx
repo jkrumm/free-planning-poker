@@ -94,6 +94,8 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     expect(stateOf(ann)).toBe('voting')
     await press(world, 'Escape')
     expect(found('kick-dialog')).toBeNull()
+    // The closed question gives its opener the focus back, and Enter on a control reveals nothing.
+    await flush(async () => (document.activeElement as HTMLElement).blur())
     await press(world, 'Enter', 1_000)
     expect(stateOf(ann)).toBe('revealed')
     await close()
