@@ -1,0 +1,21 @@
+title: "Enter reveals no cards behind an open question"
+kind: bug
+prio: 35
+paths:
+  - apps/room/src/shell/palette.tsx
+  - apps/room/src/features/round/round-keys.test.tsx
+facts:
+  why: |-
+    Since 9acc173e1 (row sw-ship-fpp-slow-summary) single keys rest behind an open question wherever the focus is. Enter does not: resting() passes every chord longer than one character. With the question "Remove X from the room?" open and a click beside it, Enter reveals the round for everyone, and a reveal cannot be taken back without a new vote.
+  what: |-
+    apps/room/src/shell/palette.tsx:17-33 (asking, resting), apps/room/src/features/round/feature.tsx:79-87, apps/room/src/features/round/round-keys.test.tsx:70-82.
+  change: |-
+    resting() lets every command with a chord rest while a question is open: only a command without a chord is returned as it is. The dialog closes itself on Escape. Correct the two comments that speak of single keys.
+  acceptance: |-
+    - New case, red before: every active player has voted, a question is open, the focus is on the page: Enter leaves the round in voting. Without a question Enter reveals as before.
+    - Escape and Enter inside the dialog still work its buttons (existing tests).
+    - make check-fast passes.
+  decided: |-
+    The sweep's: the smallest change that closes the fault. A second reader confirmed it by walking the code. Re-check each line before acting; drop a point that no longer holds and say so.
+  not: |-
+    The keys of Key() in the same file; a new basalt-ui version.
