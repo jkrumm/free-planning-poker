@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { coming, plans } from '../src/data/next.ts'
 import { leadParagraphs, parseChangelog } from '../src/lib/changelog.ts'
 import { outputRoot, readText, realOutputs, sectionsOf, visibleText } from './output.ts'
-import { executableIn, isSearchIsland } from './scripts.ts'
+import { executableIn, isSearchScript } from './scripts.ts'
 
 const newest =
   parseChangelog(readFileSync(new URL('../../../CHANGELOG.md', import.meta.url), 'utf8'))[0]
@@ -73,12 +73,12 @@ describe.each(realOutputs)('roadmap, build %s', (output) => {
   test('ships no script of its own', async () => {
     const html = await readText(outputRoot(output), 'roadmap.html')
     // On every page: the two inline scripts of basalt-ui's head (theme boot, header and switch), the header search's
-    // island and, in a build with a website id, Umami's two tags (scripts.site.test.ts).
+    // script and, in a build with a website id, Umami's two tags (scripts.site.test.ts).
     expect(
       executableIn('roadmap.html', html).filter(
         (found) =>
           !found.includes('var d=document') &&
-          !isSearchIsland(found) &&
+          !isSearchScript(found) &&
           !found.includes('/_astro/error-capture.') &&
           !found.includes(BEFORE_SEND_GLOBAL) &&
           !found.includes(UMAMI_SCRIPT_SRC),

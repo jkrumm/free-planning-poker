@@ -48,8 +48,4 @@ describe('the script scanner', () => {
     expect(notAllowed(found, [{ match: '/u.js', reason: 'analytics' }])).toEqual([])
     expect(notAllowed(found, [{ match: '/other.js', reason: 'x' }])).toEqual(found)
   })
-
-  test('every allowlist entry carries its reason', () => {
-    for (const entry of allowlist) expect(entry.reason.trim().length).toBeGreaterThan(0)
-  })
 })

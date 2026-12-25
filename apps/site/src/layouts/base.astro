@@ -1,9 +1,9 @@
 ---
-import { SiteSearch } from 'basalt-ui/search'
 import { buttonVariants } from 'basalt-ui/ui/button'
 import { Prose, SiteFooter, SiteHeader, ThemeSwitch } from 'basalt-ui/static'
 import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'
 import SiteHead from 'basalt-ui/astro/SiteHead.astro'
+import SiteSearch from 'basalt-ui/astro/SiteSearch.astro'
 import ErrorCapture from '../components/error-capture.astro'
 import RoomLanguage from '../components/room-language.astro'
 import BreadcrumbList from '../components/schema/breadcrumb-list.astro'
@@ -122,8 +122,8 @@ for (const e of document.querySelectorAll('[data-astro-source-file]')) {
       <div slot="actions" class="flex flex-wrap items-center gap-2">
         {/* Beside the search the control's full height: a small button is a third shorter than it. */}
         <a href={chrome.start.href} class={buttonVariants({ variant: 'primary', size: landing ? 'sm' : 'md' })}>{chrome.start.text}</a>
-        {/* Not on the landing pages; the index holds the English articles. Idle, not on interaction: the shortcut needs the island. */}
-        {!landing && <SiteSearch client:idle {...frameWords(locale).search} />}
+        {/* Not on the landing pages; the index holds the English articles. A static button: a click or its shortcut loads React and the palette. */}
+        {!landing && <SiteSearch {...frameWords(locale).search} />}
         <ThemeSwitch label={chrome.theme.group} labels={chrome.theme.options} />
       </div>
     </SiteHeader>
