@@ -5,6 +5,8 @@ paths:
   - "packages/room-client/src/client.ts"
   - "packages/room-client/test/client.test.ts"
   - "packages/room-client/test/bundle.test.ts"
+issue: 10707
+outcome: done
 facts:
   why: |-
     - A tab of a locked room forgets the password. The client reads it once, at its start (client.ts:264-269); when somebody locks the room or changes the password, remember() (391-406) updates the device's list only. After the snapshot expires (6 h), the server answers 4004, the tab says hello without a password or with the old one (512, 623-629) and shows "This room is locked", to the person who locked it too. With the old one, 647-651 then delete the right password from the device, and five such hellos in a minute from one address pause new seats there.
