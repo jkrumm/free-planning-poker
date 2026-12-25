@@ -4,6 +4,8 @@ prio: 35
 paths:
   - apps/room/src/features/summary/use-summary.ts
   - apps/room/src/shell/palette.tsx
+issue: 11088
+outcome: done
 facts:
   why: |-
     Two gaps of 5686df307 to 977c55edf (row sw-fpp-room-state-bugs). A second reader confirmed it by walking the code.
