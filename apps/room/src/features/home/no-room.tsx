@@ -6,6 +6,7 @@ import { MapPinned } from 'lucide-react'
 import { useAppEnv } from '../../app-env.tsx'
 import { StatusCard } from '../../shell/status-screens.tsx'
 import { isName } from '../address/name.ts'
+import { forgetAddress } from './created.ts'
 import { useCreateRoom } from './use-create-room.ts'
 
 /**
@@ -26,8 +27,7 @@ export function NoRoom(props: {
 
   const make = async () => {
     // What this device remembers of an earlier room here would read the new one as a stranger's.
-    env.store.recent.remove(free)
-    env.store.seat.clear(free)
+    forgetAddress(env, free)
     if ((await create(bookable)) === free) props.onMade()
   }
 
