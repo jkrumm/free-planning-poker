@@ -10,6 +10,8 @@ paths:
   - "apps/room/test/ui/cases.ts"
   - "apps/room/test/ui/cases.test.ts"
   - "docs/development.md"
+issue: 10716
+outcome: done
 facts:
   why: |-
     With STATES set, and in shots mode, only checks.ui.ts is left out (playwright.config.ts:33-34). The layout, keyboard, phone, tablet, wide, rail and contrast files still run: about 85 tests by count, though the Makefile says the named cases run alone. result.ui.ts:41 matches by substring only, so a glob selects none of its cases, and room.ui.ts:343 fails the run when only result.ui.ts holds the name.
