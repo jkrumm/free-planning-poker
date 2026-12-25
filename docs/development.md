@@ -104,7 +104,7 @@ Two tiers prove a screen. Behaviour (what a click does, what the room says) is `
 | Target | Does |
 |-|-|
 | `make ui-test [UI_SWEEP=full]` | the pull request's set (below), or every case: mounts the state, compares its screenshot with the baseline and runs the overflow check, with axe on the screenshot and pseudo-locale cases; then the checks of the checks (a planted overflowing label and a planted contrast violation are found) |
-| `make ui-shots [STATES=<pattern>]` | writes every case, those without a baseline too, as `<feature>--<state>--<width>--<theme>[--<locale>].png` plus `index.md` into `apps/room/ui-shots` (git-ignored); the checks of `ui-test` run too |
+| `make ui-shots [STATES=<pattern>]` | writes every case, those without a baseline too, as `<feature>--<state>--<width>--<theme>[--<locale>].png` plus `index.md` into `apps/room/ui-shots` (git-ignored); only `room.ui.ts` and `result.ui.ts` run, so the checks of `ui-test` do not |
 | `make ui-shots-update [STATES=<pattern>]` | rewrites the baselines in `apps/room/test/ui/baselines` that no longer pass their comparison and writes missing ones, in the container only; without `STATES`, a green run also deletes the baselines no case compares |
 | `make ui-image` | pulls the pinned image |
 

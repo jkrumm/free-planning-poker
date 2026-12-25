@@ -25,13 +25,12 @@ const sweepAfterShots = MODE === 'test' && !process.env['CI'] && !shard
 
 export default defineConfig({
   testDir: '.',
-  testMatch: '*.ui.ts',
+  // A pattern or the screenshot mode runs the two files that hold screenshot cases alone; the helpers' checks belong to the whole run.
+  testMatch: MODE === 'shots' || process.env['STATES'] ? ['room.ui.ts', 'result.ui.ts'] : '*.ui.ts',
   outputDir: RESULTS_DIR,
   snapshotPathTemplate: '{testDir}/baselines/{arg}{ext}',
   // 'changed' leaves a baseline that still passes its comparison as it is.
   updateSnapshots: MODE === 'update' ? 'changed' : 'none',
-  // A pattern or the screenshot mode runs the cases alone; the helpers' own tests belong to the whole run.
-  testIgnore: MODE === 'shots' || process.env['STATES'] ? 'checks.ui.ts' : [],
   workers: asked || (stepMemory < 1536 ? 1 : 2),
   projects: [
     { name: 'shots', grepInvert: /@sweep/ },

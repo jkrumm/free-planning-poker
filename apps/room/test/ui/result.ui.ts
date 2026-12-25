@@ -1,14 +1,15 @@
 /**
  * The result view at the sizes of row v9-room-result-responsive (docs/v9/evidence/room-verdict-2.md, Result view): a
- * phone's Room sheet at its opening rest, and the result card on a tablet and a laptop. Every case runs axe and the
- * overflow check; a few are screenshots with a baseline. `ui-shots STATES=result--` writes all of them.
+ * phone's Room sheet at its opening rest, and the result card on a tablet and a laptop. Every case runs the overflow check
+ * and the list scroll check; axe runs on a screenshot case only, so the checked light cases with no baseline run no axe. A few
+ * are screenshots with a baseline. `ui-shots STATES=result--` writes all of them.
  */
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { overflowFindings } from '@fpp/test-kit/overflow'
 import { expectAccessible } from './axe.ts'
-import { STATES } from './cases.ts'
-import { CHECKED, resultName, SCENARIOS, shotOf, SIZES } from './result-cases.ts'
+import { matchesStates, STATES } from './cases.ts'
+import { resultName, runsResult, SCENARIOS, shotOf, SIZES } from './result-cases.ts'
 import { mount } from './mount.ts'
 import { markBaseline, MODE, SHOTS_DIR } from './paths.ts'
 
@@ -37,8 +38,8 @@ for (const size of SIZES)
     for (const theme of ['light', 'dark'] as const) {
       const shot = shotOf(scenario, size, theme)
       const name = resultName(scenario, size.id, theme)
-      if (MODE !== 'shots' && !shot && !(CHECKED.includes(scenario) && theme === 'light')) continue
-      if (pattern !== '' && !name.includes(pattern)) continue
+      if (!runsResult(scenario, size, theme, MODE === 'shots')) continue
+      if (pattern !== '' && !matchesStates(name, pattern)) continue
       test(name, async ({ page }) => {
         const state = STATES.find((one) => one.feature === 'room' && one.name === scenario)!
         await mount(page, { state, width: size.width, height: size.height, theme, locale: 'en' })

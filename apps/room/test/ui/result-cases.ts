@@ -48,3 +48,17 @@ export const shotOf = (scenario: Scenario, size: Size, theme: Theme) =>
 /** The name of a case and of its baseline. */
 export const resultName = (scenario: Scenario, size: Size['id'], theme: Theme) =>
   `result--${scenario}--${size}--${theme}`
+
+/** What `result.ui.ts` runs in a mode: a screenshot, and in a comparison the checked light cases too. */
+export const runsResult = (scenario: Scenario, size: Size, theme: Theme, shots: boolean) =>
+  shots || shotOf(scenario, size, theme) || (CHECKED.includes(scenario) && theme === 'light')
+
+/** The names `result.ui.ts` runs in a mode, for room.ui.ts to accept a STATES pattern they hold. */
+export const resultNames = (shots: boolean): string[] =>
+  SIZES.flatMap((size) =>
+    SCENARIOS.flatMap((scenario) =>
+      (['light', 'dark'] as const)
+        .filter((theme) => runsResult(scenario, size, theme, shots))
+        .map((theme) => resultName(scenario, size.id, theme)),
+    ),
+  )
