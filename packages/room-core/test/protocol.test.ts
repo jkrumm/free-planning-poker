@@ -14,8 +14,11 @@ import {
   FRAME_SCHEMAS,
   FxFrameSchema,
   FxSchema,
+  HelloFrameSchema,
+  SeatSchema,
   ServerCommandSchema,
   ServerFrameSchema,
+  TopicSchema,
 } from '../src/protocol/schema.ts'
 import {
   CLOSE_CODES,
@@ -201,6 +204,58 @@ describe('fixtures of protocol version 1', () => {
       )
     const word = { type: 'seat.react', payload: { emoji: 'idiot', to: null } }
     expect(FxSchema.safeParse(word).success).toBe(false)
+  })
+
+  describe.each([
+    ['NUL', 'a\0b'],
+    ['a high surrogate alone', 'a\uD83Db'],
+    ['a low surrogate alone', 'a\uDE00b'],
+  ])('%s, which Postgres cannot store', (_, bad) => {
+    const good = 'a😀b'
+    const topic = { title: good, url: 'https://example.com/a', ref: null }
+    const ref = { source: null, id: '1', key: 'A-1', site: 'example.com' }
+    const topicId = '00000000-0000-7000-8000-00000000000a'
+    const accepts = (type: string, payload: object, id = 'm1') =>
+      CmdFrameSchema.safeParse({ frame: 'cmd', id, type, payload }).success
+    /** Whether both commands that carry a topic take it. */
+    const takes = (change: object) => {
+      const sent = { ...topic, ...change }
+      const [added, updated] = [
+        accepts('topic.add', { topics: [sent] }),
+        accepts('topic.update', { topic: topicId, ...sent }),
+      ]
+      expect(added).toBe(updated)
+      return added
+    }
+
+    test('is refused in a title, a link and each part of a reference', () => {
+      expect(takes({ ref })).toBe(true)
+      expect(takes({ title: bad })).toBe(false)
+      expect(takes({ url: `https://example.com/${bad}` })).toBe(false)
+      for (const part of ['id', 'key', 'site'])
+        expect(takes({ ref: { ...ref, [part]: bad } })).toBe(false)
+    })
+
+    test('is refused in a message id, an avatar and the label of a custom card', () => {
+      const round = { round: topicId }
+      expect(accepts('poker.reveal', round, good)).toBe(true)
+      expect(accepts('poker.reveal', round, bad)).toBe(false)
+      const hello = fixture('frames', 'hello') as object
+      expect(HelloFrameSchema.safeParse({ ...hello, avatar: good }).success).toBe(true)
+      expect(HelloFrameSchema.safeParse({ ...hello, avatar: bad }).success).toBe(false)
+      const deck = (label: string) => ({ deck: { id: 'custom', cards: [{ label, value: 1 }] } })
+      expect(accepts('room.setSettings', deck(good))).toBe(true)
+      expect(accepts('room.setSettings', deck(bad))).toBe(false)
+    })
+
+    test('is still read in what the server sends: a title, an avatar and the id of a nack', () => {
+      const stored = { ...topic, title: bad, id: topicId, state: 'queued', final: null }
+      expect(TopicSchema.safeParse(stored).success).toBe(true)
+      const seat = { index: 0, name: 'Ada', avatar: bad, role: 'player', presence: 'active' }
+      expect(SeatSchema.safeParse(seat).success).toBe(true)
+      const nack = { frame: 'nack', id: bad, reason: 'invalid' }
+      expect(FRAME_SCHEMAS.nack.safeParse(nack).success).toBe(true)
+    })
   })
 
   test('a vote that names no round is refused', () => {

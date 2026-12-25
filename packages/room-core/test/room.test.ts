@@ -908,5 +908,12 @@ describe('check', () => {
     expect(check(withRounds([round], { ...topic, state: 'done' }))).toContain(
       `done topic ${topic.id} has no revealed round`,
     )
+    // A decision on a round the room still holds needs its reveal; one on a round of before a cold start does not.
+    const decided = { label: '5', value: 5, decidedBy: 'agreed' as const }
+    const decidedOn = (id: typeof round.id) => ({ ...topic, final: { ...decided, round: id } })
+    expect(check(withRounds([round], decidedOn(round.id)))).toContain(
+      `topic ${topic.id} is decided without a revealed round`,
+    )
+    expect(check(withRounds([round], decidedOn(topic.id)))).toEqual([])
   })
 })

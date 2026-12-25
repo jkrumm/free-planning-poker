@@ -5,13 +5,15 @@
  */
 import { describe, expect, test } from 'bun:test'
 import { createHash } from 'node:crypto'
+import { check } from '../src/check.ts'
+import { DECKS } from '../src/decks.ts'
 import { DEFAULT_SETTINGS } from '../src/room.ts'
 import { project } from '../src/project.ts'
 import type { Command, ServerFrame, Topic, View } from '../src/protocol/types.ts'
 import { RUNTIME_LIMITS } from '../src/runtime/limits.ts'
 import type { Transport } from '../src/runtime/ports.ts'
 import { createRoomRuntime, type RuntimeOptions } from '../src/runtime/runtime.ts'
-import type { RoomSnapshot } from '../src/runtime/snapshot.ts'
+import { importSnapshot, type RoomSnapshot } from '../src/runtime/snapshot.ts'
 import {
   memoryHistory,
   memoryIds,
@@ -24,6 +26,7 @@ import {
   type MemoryStore,
 } from '../src/sim/sim.entry.ts'
 import { parseAccessCode, parseSlug, type SeatIndex } from '../src/values.ts'
+import snapshotFixture from './snapshot-fixture.json'
 
 const ROOM = '1'
 
@@ -884,6 +887,99 @@ describe('snapshots', () => {
     expect(labels(welcome.view)).toEqual([[seat, '13']])
   })
 
+  test('a snapshot an earlier build wrote mid-round is read, shown and revealed (snapshot-fixture.json)', async () => {
+    const deck = DECKS.fibonacci
+    const checkout = '00000000-0000-7000-8000-000000000001'
+    const search = '00000000-0000-7000-8000-000000000003'
+    const [first, second] = [
+      '00000000-0000-7000-8000-000000000002',
+      '00000000-0000-7000-8000-000000000007',
+    ]
+    const five = { label: '5', value: 5 }
+    const plain = { url: null, ref: null, final: null }
+    const ran = { attempt: 1, deck, timerEndsAt: null, countdown: null, armed: true }
+
+    const snapshot = importSnapshot(snapshotFixture)
+    expect(snapshot).toBeDefined()
+    const store = memoryStore()
+    store.snapshots.set(ROOM, snapshot!)
+    const room = harness({ store, code: 'k7m2qx' })
+    const ada = await room.connect({ seatToken: 'fixture-token-ada' })
+    expect(room.telemetry.failures).toEqual([])
+    expect(room.welcome(ada).view as unknown).toEqual({
+      self: 0,
+      room: {
+        slug: 'team-alpha',
+        name: 'Team Alpha',
+        access: 'locked',
+        code: 'k7m2qx',
+        settings: { deck, autoReveal: false, revealCountdown: 3, timer: 0 },
+      },
+      seats: [
+        { index: 0, name: 'Ada', avatar: 'ada', role: 'player', presence: 'active' },
+        { index: 1, name: 'Bo', avatar: 'bo', role: 'player', presence: 'active' },
+        { index: 2, name: 'Cy', avatar: 'cy', role: 'spectator', presence: 'active' },
+      ],
+      topics: [
+        {
+          id: checkout,
+          title: 'Checkout',
+          url: 'https://example.com/browse/SHOP-1',
+          ref: { source: 'jira', id: '10001', key: 'SHOP-1', site: 'example.com' },
+          state: 'done',
+          final: { ...five, decidedBy: 'agreed', round: first },
+        },
+        { ...plain, id: search, title: 'Search', state: 'active' },
+        {
+          ...plain,
+          id: '00000000-0000-7000-8000-000000000004',
+          title: 'Login',
+          state: 'queued',
+        },
+      ],
+      activity: {
+        kind: 'poker',
+        current: second,
+        rounds: [
+          {
+            ...ran,
+            id: first,
+            topic: checkout,
+            no: 1,
+            state: 'revealed',
+            startedAt: 1_800_000_001_000,
+            revealedAt: 1_800_000_009_000,
+            votes: [
+              { seat: 0, card: five },
+              { seat: 1, card: five },
+            ],
+          },
+          {
+            ...ran,
+            id: second,
+            topic: search,
+            no: 2,
+            state: 'voting',
+            startedAt: 1_800_000_010_000,
+            revealedAt: null,
+            votes: [
+              { seat: 0, card: { label: '3', value: 3 } },
+              { seat: 1, card: null },
+            ],
+          },
+        ],
+      },
+    })
+
+    const reveal: Command = { type: 'poker.reveal', payload: { round: second } }
+    expect(await room.send(ada, reveal, 'reveal')).toEqual({ frame: 'ack', id: 'reveal' })
+    expect(labels(project(room.state(), 0 as SeatIndex)) as unknown).toEqual([
+      [0, '3'],
+      [1, '8'],
+    ])
+    expect(check(room.state())).toEqual([])
+  })
+
   test('a snapshot no longer readable starts the room cold from its row, and says so once', async () => {
     const store = memoryStore()
     const room = harness({ store })
@@ -1172,6 +1268,67 @@ describe('the row and the queue written through', () => {
     })
   })
 
+  describe('a cold room whose active topic was decided', () => {
+    const TOPIC = '00000000-0000-7000-8000-00000000000d'
+    const final = {
+      label: '8',
+      value: 8,
+      decidedBy: 'agreed' as const,
+      round: '00000000-0000-7000-8000-00000000000e',
+    }
+    /** The room started from its row, with Ada seated and a card played in the topic's new round. */
+    async function decidedRoom() {
+      const store = memoryStore()
+      store.rows.set(ROOM, {
+        slug: parseSlug('482913')!,
+        name: 'Team Alpha',
+        access: 'open',
+        code: null,
+        settings: DEFAULT_SETTINGS,
+        accessEpoch: 0,
+        topics: [{ ...topicOf(TOPIC, 'Checkout', 'active'), final }],
+        rounds: { no: 1, attempt: 1 },
+      })
+      const room = harness({ store })
+      const ada = await room.connect()
+      await room.send(ada, vote(room.current(), '5'))
+      return { store, room, ada, seatToken: room.welcome(ada).seatToken }
+    }
+
+    test('is sound, and keeps its seat token over an idle unload and reload', async () => {
+      const { room, ada, seatToken } = await decidedRoom()
+      expect(room.state().topics[0]!.final).toMatchObject(final)
+      expect(check(room.state())).toEqual([])
+      room.runtime.closed(ada)
+      await room.advance(RUNTIME_LIMITS.unloadMs)
+      expect(room.runtime.inspect(ROOM)).toBeUndefined()
+      const back = await room.connect({ seatToken })
+      expect(room.closes.get(back)).toBeUndefined()
+      expect(room.welcome(back).seat).toBe(0 as SeatIndex)
+      expect(room.telemetry.failures).toEqual([])
+    })
+
+    test('keeps its seats and votes over a restart', async () => {
+      const { store, room, seatToken } = await decidedRoom()
+      await room.runtime.drain()
+      const next = harness({ store })
+      const back = await next.connect({ seatToken })
+      expect(next.closes.get(back)).toBeUndefined()
+      expect(labels(next.welcome(back).view) as unknown).toEqual([[0, '5']])
+      expect(next.telemetry.failures).toEqual([])
+    })
+
+    test('closes the topic as done when the room moves on, and stays sound', async () => {
+      const { room, ada } = await decidedRoom()
+      await room.send(ada, { type: 'topic.next', payload: { round: room.current() } })
+      expect(room.state().topics.map((topic) => [topic.title, topic.state])).toEqual([
+        ['Checkout', 'done'],
+        [null, 'active'],
+      ])
+      expect(check(room.state())).toEqual([])
+    })
+  })
+
   test('a cold room without an active topic makes its first queued one active, at its first attempt', async () => {
     const store = memoryStore()
     store.rows.set(ROOM, {
@@ -1200,6 +1357,25 @@ describe('the row and the queue written through', () => {
     ])
     const round = room.state().activity.rounds.find((entry) => entry.id === room.current())
     expect(round).toMatchObject({ no: 10, attempt: 1 })
+  })
+})
+
+describe('text the store cannot hold', () => {
+  test('is refused at the door, so no snapshot carries it', async () => {
+    const room = harness()
+    expect(room.closes.get(await room.connect({ avatar: 'a\0' }))).toBe(1008)
+    const ada = await room.connect()
+    const add: Command = {
+      type: 'topic.add',
+      payload: { topics: [{ title: 'Pay\uD800', url: null, ref: null }] },
+    }
+    expect(await room.send(ada, add)).toMatchObject({ frame: 'nack', reason: 'invalid' })
+    expect(await room.send(ada, vote(room.current()), 'm\0')).toMatchObject({
+      frame: 'nack',
+      reason: 'invalid',
+    })
+    expect(room.state().topics).toHaveLength(1)
+    expect(room.state().applied).toEqual([])
   })
 })
 
