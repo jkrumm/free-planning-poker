@@ -1,6 +1,6 @@
 /**
  * What leaves the server about a room: `project` builds one seat's view, `publish` turns an applied event into the one
- * every seat receives. These two are the only ways out (invariant 4): before the reveal, no seat sees another seat's
+ * every seat receives. These two are the only ways a view or an event leaves the server (invariant 4; the `own` frame is built in runtime.ts): before the reveal, no seat sees another seat's
  * card, and no event carries one.
  */
 import { normaliseDisplayName, normaliseSeatName } from './names.ts'
