@@ -279,6 +279,8 @@ export async function openSeat(
     readonly reducedMotion?: boolean
     /** The client's lookup before `hello`; a seat without one connects at once. */
     readonly lookup?: ClientPorts['lookup']
+    /** The page's online and visibility signals; a tab that never changes by default. */
+    readonly signals?: ClientPorts['signals']
     /** How far the device's clock is ahead of the server's, in ms. */
     readonly ahead?: number
     /** What the device remembers before the page opens. */
@@ -327,7 +329,7 @@ export async function openSeat(
     WebSocket: socketsOf(world, options.ip, sockets),
     storage,
     timers,
-    signals: NO_SIGNALS,
+    signals: options.signals ?? NO_SIGNALS,
     random: randomFloat,
     ...(options.lookup === undefined ? {} : { lookup: options.lookup }),
   }

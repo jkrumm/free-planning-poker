@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test'
+import { act as flush } from 'react'
 import { registerDom, unregisterDom } from '@fpp/test-kit/dom'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
@@ -186,6 +187,83 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
     expect(ann.copied).toEqual([])
     expect(ann.downloads).toEqual([])
     expect(exported()).toEqual([])
+    await ann.unmount()
+  })
+
+  test('a loaded summary stays when a later read fails, and a Refresh that fails says so above it', async () => {
+    const world = createWorld()
+    let down = false
+    const ann = await openSeat(world, {
+      panel: 'topics',
+      path,
+      ip: '192.0.2.84',
+      profile: 'Ann',
+      fetch: async (url) => (down ? { status: 500, json: async () => ({}) } : route()(url)),
+    })
+    down = true
+    await ann.type(ann.byId('topic-paste'), 'Second')
+    await ann.submit(ann.byId('topic-paste'))
+    await world.advance(6_000)
+    expect(ann.allById('summary-topic')).toHaveLength(3)
+    expect(ann.maybeById('summary-failed')).toBeNull()
+    await ann.click(ann.byId('summary-refresh'))
+    expect(ann.allById('summary-topic')).toHaveLength(3)
+    expect(ann.byId('summary-failed')).toBeDefined()
+    down = false
+    await ann.click(ann.byId('summary-refresh'))
+    expect(ann.maybeById('summary-failed')).toBeNull()
+    await ann.unmount()
+  })
+
+  test('only the newest read is applied, whichever answers last', async () => {
+    const world = createWorld()
+    const waiting: PromiseWithResolvers<number>[] = []
+    let holding = false
+    const ann = await openSeat(world, {
+      panel: 'topics',
+      path,
+      ip: '192.0.2.85',
+      profile: 'Ann',
+      fetch: async () => {
+        let count = 3
+        if (holding) {
+          const answer = Promise.withResolvers<number>()
+          waiting.push(answer)
+          count = await answer.promise
+        }
+        const body = { ...BODY, topics: BODY.topics.slice(0, count) }
+        return { status: 200, json: async () => body }
+      },
+    })
+    holding = true
+    await ann.click(ann.byId('summary-refresh'))
+    await ann.click(ann.byId('summary-refresh'))
+    await flush(async () => waiting[1]!.resolve(2))
+    await flush(async () => waiting[0]!.resolve(1))
+    await world.advance(100)
+    expect(ann.allById('summary-topic')).toHaveLength(2)
+    await ann.unmount()
+  })
+
+  test('with a summary shown, a change of the room reads a moment later, a new title included', async () => {
+    const world = createWorld()
+    const ann = await openSeat(world, {
+      panel: 'topics',
+      path,
+      ip: '192.0.2.86',
+      profile: 'Ann',
+      fetch: route(),
+    })
+    await ann.type(ann.byId('topic-paste'), 'Second')
+    await ann.submit(ann.byId('topic-paste'))
+    expect(ann.summaryReads).toHaveLength(1)
+    await world.advance(6_000)
+    expect(ann.summaryReads).toHaveLength(3)
+    await ann.click(ann.allById('topic-edit').at(-1)!)
+    await ann.type(ann.byId('topic-title'), 'Renamed')
+    await ann.submit(ann.byId('topic-title'))
+    await world.advance(6_000)
+    expect(ann.summaryReads).toHaveLength(5)
     await ann.unmount()
   })
 

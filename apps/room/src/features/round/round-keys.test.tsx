@@ -5,7 +5,7 @@ import type { Tab } from '../../../test/helpers.ts'
 
 // React decides what the page supports when it loads, so the app (and its harness) load after the DOM is there.
 registerDom()
-const { found, press, table, cardOf, pressed, stateOf, inSettings } =
+const { found, press, table, cardOf, pressed, stateOf, inSettings, railPanel } =
   await import('../../../test/helpers.ts')
 
 beforeAll(registerDom)
@@ -47,6 +47,23 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     expect(stateOf(ann)).toBe('revealed')
     await press(world, 'n')
     expect(stateOf(ann)).toBe('voting')
+    await close()
+  })
+
+  test('every single key rests while a question has the focus', async () => {
+    const { world, seats, close } = await table(['Ann', 'Ben'], 40)
+    const [ann] = seats as [Tab]
+    await press(world, '8')
+    await ann.click(ann.byId('kick'))
+    expect(found('kick-dialog')!.closest('[role="alertdialog"]')).not.toBeNull()
+    for (const key of ['5', 'q', 'c', 'x', 'w', 'p', 't', 'i', 's', '\\']) await press(world, key)
+    expect(pressed(ann)).toEqual(['8'])
+    expect(found('settings')).toBeNull()
+    expect(railPanel(ann).dataset['panel']).toBe('people')
+    expect(ann.byId('kick')).toBeDefined()
+    await press(world, 'Escape')
+    await press(world, 'x')
+    expect(pressed(ann)).toEqual([])
     await close()
   })
 
