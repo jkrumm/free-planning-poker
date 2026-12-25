@@ -12,13 +12,7 @@ import {
 } from '../../src/db/addresses.ts'
 import { Db, migrateOnStart } from '../../src/db/client.ts'
 import { SNAPSHOT_TTL_MS } from '../../src/core/holds.ts'
-import {
-  claimRoom,
-  createRoom,
-  releaseRoom,
-  sweepSnapshots,
-  writeSnapshot,
-} from '../../src/db/rooms.ts'
+import { claimRoom, createRoom, sweepSnapshots, writeSnapshot } from '../../src/db/rooms.ts'
 import { insertRound, roundCounters } from '../../src/db/rounds.ts'
 import { loadOpenTopics, type QueueTopic, recordDecision, writeQueue } from '../../src/db/topics.ts'
 import { transact } from '../../src/db/run.ts'
@@ -105,6 +99,10 @@ describe('migrations', () => {
   })
 })
 
+/** What the hourly sweep, or an unclean restart of Postgres, does to a room a process still holds. */
+const dropSnapshot = (roomId: number) =>
+  query(sql`DELETE FROM fpp.room_snapshot WHERE room_id = ${roomId}`)
+
 describe('room ownership', () => {
   test('two claims get different epochs and the stale one writes nothing', async () => {
     const roomId = await db.run(createRoom())
@@ -168,8 +166,9 @@ describe('room ownership', () => {
         now: T0,
       }),
     )
-    expect(await db.run(releaseRoom({ roomId, epoch: a.epoch, owner: 'b' }))).toBe('lost')
-    expect(await db.run(releaseRoom({ roomId, epoch: a.epoch, owner: 'a' }))).toBe('owned')
+    const release = { roomId, epoch: a.epoch, state: { k: 1 }, seq: 1, now: T0, release: true }
+    expect(await db.run(writeSnapshot({ ...release, owner: 'b' }))).toBe('lost')
+    expect(await db.run(writeSnapshot({ ...release, owner: 'a' }))).toBe('owned')
     expect(
       await db.run(
         writeSnapshot({ roomId, epoch: a.epoch, owner: 'a', state: {}, seq: 2, now: T0 }),
@@ -177,6 +176,59 @@ describe('room ownership', () => {
     ).toBe('lost')
     const next = await db.run(claimRoom({ roomId, owner: 'b', now: plus(T0, 1) }))
     expect(next).toEqual({ epoch: 2, seq: 1, state: { k: 1 } })
+  })
+
+  test('a held room whose row is gone writes it back, and a reload restores the state', async () => {
+    const roomId = await db.run(createRoom())
+    await db.run(claimRoom({ roomId, owner: 'a', now: T0 }))
+    const held = await db.run(claimRoom({ roomId, owner: 'b', now: T0 }))
+    await dropSnapshot(roomId)
+    const write = { roomId, epoch: held.epoch, owner: 'b', now: T0 }
+    expect(await db.run(writeSnapshot({ ...write, state: { k: 1 }, seq: 7 }))).toBe('owned')
+    expect(await db.run(writeSnapshot({ ...write, state: { k: 2 }, seq: 8 }))).toBe('owned')
+    expect(await db.run(claimRoom({ roomId, owner: 'c', now: plus(T0, 1) }))).toEqual({
+      epoch: held.epoch + 1,
+      seq: 8,
+      state: { k: 2 },
+    })
+  })
+
+  test('a release whose row is gone leaves the snapshot with no owner', async () => {
+    const roomId = await db.run(createRoom())
+    const { epoch } = await db.run(claimRoom({ roomId, owner: 'a', now: T0 }))
+    await dropSnapshot(roomId)
+    const write = { roomId, epoch, owner: 'a', state: { k: 1 }, seq: 7, now: T0 }
+    expect(await db.run(writeSnapshot({ ...write, release: true }))).toBe('owned')
+    expect(await db.run(writeSnapshot({ ...write, seq: 8 }))).toBe('lost')
+    expect(await db.run(claimRoom({ roomId, owner: 'b', now: plus(T0, 1) }))).toEqual({
+      epoch: epoch + 1,
+      seq: 7,
+      state: { k: 1 },
+    })
+  })
+
+  test('a row gone and claimed by another process, or claimed again at a newer epoch, answers lost', async () => {
+    const roomId = await db.run(createRoom())
+    const old = await db.run(claimRoom({ roomId, owner: 'a', now: T0 }))
+    await dropSnapshot(roomId)
+    const taken = await db.run(claimRoom({ roomId, owner: 'b', now: T0 }))
+    // The sweep reset the epoch, so the owner alone tells the two apart.
+    expect(taken.epoch).toBe(old.epoch)
+    const stale = { roomId, state: { v: 'stale' }, seq: 9, now: T0 }
+    expect(await db.run(writeSnapshot({ ...stale, epoch: old.epoch, owner: 'a' }))).toBe('lost')
+
+    await db.run(claimRoom({ roomId, owner: 'b', now: T0 }))
+    expect(await db.run(writeSnapshot({ ...stale, epoch: taken.epoch, owner: 'b' }))).toBe('lost')
+    expect(await db.run(claimRoom({ roomId, owner: 'c', now: T0 }))).toEqual({
+      epoch: taken.epoch + 2,
+      seq: 0,
+      state: null,
+    })
+  })
+
+  test('a room that no longer exists answers lost', async () => {
+    const write = { roomId: 2_000_000_000, epoch: 1, owner: 'a', state: {}, seq: 1, now: T0 }
+    expect(await db.run(writeSnapshot(write))).toBe('lost')
   })
 
   test('an expired snapshot is not restored, but the epoch keeps counting', async () => {
@@ -281,10 +333,17 @@ describe('what a snapshot write sends', () => {
     expect(sent()).toEqual(['UPDATE'])
   })
 
-  test('a release writes the snapshot and clears the owner in one transaction', async () => {
+  test('a write whose row is gone is an UPDATE and an INSERT, outside a transaction', async () => {
+    const { store, key, sent } = await recordedStore('600003')
+    await dropSnapshot(Number(key))
+    expect(await store.write(key, snapshot)).toBe('owned')
+    expect(sent()).toEqual(['UPDATE', 'INSERT'])
+  })
+
+  test('a release writes the snapshot and clears the owner in one UPDATE', async () => {
     const { store, key, sent } = await recordedStore('600002')
     expect(await store.release(key, snapshot)).toBe('owned')
-    expect(sent()).toEqual(['BEGIN', 'UPDATE', 'UPDATE', 'COMMIT'])
+    expect(sent()).toEqual(['UPDATE'])
   })
 })
 
