@@ -5,7 +5,7 @@
 # one its skip is red.
 #
 # One case differs: a push to master whose tree is exactly the tree of the merged pull request's green head. Its job
-# `proven` (scripts/ci-proven.ts) then outputs the id of that run and succeeds, and the matrix is skipped on purpose.
+# `proven` (basalt-server's action proven) then outputs the id of that run and succeeds, and the matrix is skipped on purpose.
 # That stands only while `proven` succeeded with a non-empty `run` and no needed job failed or was cancelled; with an
 # empty `run` (or `proven` not succeeding) the rules above hold unchanged, `proven` itself judging nothing.
 set -euo pipefail
