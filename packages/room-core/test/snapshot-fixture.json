@@ -1,0 +1,261 @@
+{
+  "v": 1,
+  "state": {
+    "room": {
+      "slug": "team-alpha",
+      "name": "Team Alpha",
+      "access": "locked",
+      "code": "k7m2qx",
+      "settings": {
+        "deck": {
+          "id": "fibonacci",
+          "cards": [
+            {
+              "label": "1",
+              "value": 1
+            },
+            {
+              "label": "2",
+              "value": 2
+            },
+            {
+              "label": "3",
+              "value": 3
+            },
+            {
+              "label": "5",
+              "value": 5
+            },
+            {
+              "label": "8",
+              "value": 8
+            },
+            {
+              "label": "13",
+              "value": 13
+            },
+            {
+              "label": "21",
+              "value": 21
+            }
+          ]
+        },
+        "autoReveal": false,
+        "revealCountdown": 3,
+        "timer": 0
+      }
+    },
+    "seats": [
+      {
+        "index": 0,
+        "name": "Ada",
+        "avatar": "ada",
+        "role": "player",
+        "presence": "active"
+      },
+      {
+        "index": 1,
+        "name": "Bo",
+        "avatar": "bo",
+        "role": "player",
+        "presence": "active"
+      },
+      {
+        "index": 2,
+        "name": "Cy",
+        "avatar": "cy",
+        "role": "spectator",
+        "presence": "active"
+      }
+    ],
+    "nextSeat": 3,
+    "topics": [
+      {
+        "id": "00000000-0000-7000-8000-000000000001",
+        "title": "Checkout",
+        "url": "https://example.com/browse/SHOP-1",
+        "ref": {
+          "source": "jira",
+          "id": "10001",
+          "key": "SHOP-1",
+          "site": "example.com"
+        },
+        "state": "done",
+        "final": {
+          "label": "5",
+          "value": 5,
+          "decidedBy": "agreed",
+          "round": "00000000-0000-7000-8000-000000000002"
+        }
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000003",
+        "title": "Search",
+        "url": null,
+        "ref": null,
+        "state": "active",
+        "final": null
+      },
+      {
+        "id": "00000000-0000-7000-8000-000000000004",
+        "title": "Login",
+        "url": null,
+        "ref": null,
+        "state": "queued",
+        "final": null
+      }
+    ],
+    "activity": {
+      "kind": "poker",
+      "no": 2,
+      "current": "00000000-0000-7000-8000-000000000007",
+      "rounds": [
+        {
+          "id": "00000000-0000-7000-8000-000000000002",
+          "topic": "00000000-0000-7000-8000-000000000001",
+          "no": 1,
+          "attempt": 1,
+          "deck": {
+            "id": "fibonacci",
+            "cards": [
+              {
+                "label": "1",
+                "value": 1
+              },
+              {
+                "label": "2",
+                "value": 2
+              },
+              {
+                "label": "3",
+                "value": 3
+              },
+              {
+                "label": "5",
+                "value": 5
+              },
+              {
+                "label": "8",
+                "value": 8
+              },
+              {
+                "label": "13",
+                "value": 13
+              },
+              {
+                "label": "21",
+                "value": 21
+              }
+            ]
+          },
+          "state": "revealed",
+          "startedAt": 1800000001000,
+          "revealedAt": 1800000009000,
+          "timerEndsAt": null,
+          "countdown": null,
+          "armed": true,
+          "votes": [
+            {
+              "seat": 0,
+              "card": {
+                "label": "5",
+                "value": 5
+              }
+            },
+            {
+              "seat": 1,
+              "card": {
+                "label": "5",
+                "value": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-7000-8000-000000000007",
+          "topic": "00000000-0000-7000-8000-000000000003",
+          "no": 2,
+          "attempt": 1,
+          "deck": {
+            "id": "fibonacci",
+            "cards": [
+              {
+                "label": "1",
+                "value": 1
+              },
+              {
+                "label": "2",
+                "value": 2
+              },
+              {
+                "label": "3",
+                "value": 3
+              },
+              {
+                "label": "5",
+                "value": 5
+              },
+              {
+                "label": "8",
+                "value": 8
+              },
+              {
+                "label": "13",
+                "value": 13
+              },
+              {
+                "label": "21",
+                "value": 21
+              }
+            ]
+          },
+          "startedAt": 1800000010000,
+          "timerEndsAt": null,
+          "state": "voting",
+          "revealedAt": null,
+          "countdown": null,
+          "armed": true,
+          "votes": [
+            {
+              "seat": 0,
+              "card": {
+                "label": "3",
+                "value": 3
+              }
+            },
+            {
+              "seat": 1,
+              "card": {
+                "label": "8",
+                "value": 8
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "applied": ["0:m1", "0:m2", "0:m3", "1:m4", "0:m5", "0:m6", "0:m7", "1:m8"]
+  },
+  "seq": 14,
+  "accessEpoch": 0,
+  "seats": [
+    {
+      "seat": 0,
+      "hash": "891c4fb090527f06df98903faa4a58e6e698ef768d4440d5f4b1e94699f364d9",
+      "epoch": 0,
+      "votedOn": "2027-01-15"
+    },
+    {
+      "seat": 1,
+      "hash": "09eeeca16496133b538cdc282470d4d894d32612487e6b84e833eb3a15fe2ec3",
+      "epoch": 0,
+      "votedOn": "2027-01-15"
+    },
+    {
+      "seat": 2,
+      "hash": "175553f22c83dc63f87aca303ce0afe7c6cf05e04be346d107ac12698165461b",
+      "epoch": 0,
+      "votedOn": null
+    }
+  ]
+}

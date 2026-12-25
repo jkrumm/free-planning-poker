@@ -86,6 +86,9 @@ describe('AccessCode', () => {
     expect(parseAccessCode('a')).toBeUndefined()
     expect(parseAccessCode('a'.repeat(33))).toBeUndefined()
     expect(parseAccessCode('ab\u0007')).toBeUndefined()
+    // An unpaired surrogate, which Postgres cannot store; a pair is a character.
+    for (const lone of ['ab\uD83D', '\uDE00ab']) expect(parseAccessCode(lone)).toBeUndefined()
+    expect(parseAccessCode('ab😀')).toBe('ab😀' as never)
   })
   test('compared after NFKC and case folding', () => {
     expect(sameAccessCode(parseAccessCode('K7M2QX')!, parseAccessCode('k7m2qx')!)).toBe(true)
