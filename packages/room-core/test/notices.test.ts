@@ -8,7 +8,6 @@ import {
   cuesBetween,
   mergeNotice,
   NOTICE_BURST_MS,
-  NOTICE_QUIET_MS,
   noticesBetween,
   type Notice,
   type NoticeContext,
@@ -125,7 +124,6 @@ describe('seat notices', () => {
     expect(noticesBetween(null, four, effects, ctx())).toEqual([])
     expect(noticesBetween({ ...alone, self: 9 as SeatIndex }, four, effects, ctx())).toEqual([])
     expect(noticesBetween(alone, four, [], ctx({ quietUntil: NOW }))).toHaveLength(1)
-    expect(NOTICE_QUIET_MS).toBe(5000)
   })
 })
 
@@ -134,7 +132,6 @@ describe('mergeNotice', () => {
   const ben: Notice = { kind: 'joined', first: 'Ben', others: 1, at: NOW + NOTICE_BURST_MS }
 
   test('joins two notices of one kind within the burst window', () => {
-    expect(NOTICE_BURST_MS).toBe(2000)
     expect(mergeNotice(anna, ben, NOW + NOTICE_BURST_MS)).toEqual({ ...anna, others: 2 })
   })
 

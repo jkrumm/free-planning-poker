@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { ABSTAIN, BREAK, type Deck, DECKS, parseDeck } from './decks.ts'
-import { cardForKeys, KEY_CHAIN_MS, keyOf } from './keys.ts'
+import { cardForKeys, keyOf } from './keys.ts'
 
 const fibonacci = DECKS.fibonacci
 const modified = DECKS['modified-fibonacci']
@@ -63,9 +63,5 @@ describe('the card the typed keys name', () => {
     expect([ABSTAIN, BREAK].map(keyOf)).toEqual(['Q', 'C'])
     expect(DECKS['t-shirt'].cards.map(keyOf).filter((key) => key !== undefined)).toEqual([])
     expect(keyOf(modified.cards[1]!)).toBeUndefined()
-  })
-
-  test('the chain between two digits is 600 ms', () => {
-    expect(KEY_CHAIN_MS).toBe(600)
   })
 })

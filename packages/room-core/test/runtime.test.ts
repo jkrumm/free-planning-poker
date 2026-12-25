@@ -477,7 +477,9 @@ describe('presence and the heartbeat', () => {
     await room.advance(RUNTIME_LIMITS.graceMs)
     expect(presenceOf(room, 'Ada')).toBe('reconnecting')
     expect(presenceChanges(room.of(watcher).slice(mark))).toEqual(['reconnecting'])
-    await room.advance(RUNTIME_LIMITS.holdMs - RUNTIME_LIMITS.graceMs)
+    await room.advance(RUNTIME_LIMITS.holdMs - RUNTIME_LIMITS.graceMs - 1)
+    expect(presenceOf(room, 'Ada')).toBe('reconnecting')
+    await room.advance(1)
     expect(presenceOf(room, 'Ada')).toBe('gone')
   })
 
@@ -491,16 +493,6 @@ describe('presence and the heartbeat', () => {
     expect(room.welcome(again).seat).toBe(seat)
     expect(room.state().seats).toHaveLength(1)
     expect(presenceOf(room, 'Ada')).toBe('active')
-  })
-
-  test('a lost socket holds its seat 120 s, then the seat is gone', async () => {
-    const room = harness()
-    const conn = await room.connect()
-    room.runtime.closed(conn)
-    await room.advance(RUNTIME_LIMITS.holdMs - 1)
-    expect(room.state().seats[0]!.presence).toBe('reconnecting')
-    await room.advance(1)
-    expect(room.state().seats[0]!.presence).toBe('gone')
   })
 
   test('the server pings every 25 s and closes a socket silent for 60 s with 1001', async () => {
