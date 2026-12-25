@@ -1,6 +1,6 @@
 /**
  * What the room's three size budgets count (docs/v9/evidence/budgets.md). The static entry is the shell's module script
- * and every chunk it preloads: a language's catalogue and a route load on demand and are not part of it. To the
+ * and every chunk it preloads: a language's catalogue, a route and a table load on demand and are not part of it. To the
  * first seat is everything a joined room asks for before it draws one: the entry, the room's route (which holds the
  * feature registry), the table's route, the table and one language's catalogues, each with the chunks it imports statically. Read by
  * apps/room/.size-limit.js; `make size-room` is the gate.
@@ -23,6 +23,7 @@ const FIRST_SEAT_ROOTS = [
   'src/routes/room.$slug.index.tsx?tsr-split=component',
   'src/shell/room-shell.tsx',
   'src/shell/table-stage.tsx',
+  '../../packages/table/src/entry.tsx',
 ]
 
 /** What is asked for on the way to the name field of a room's link: the entry and the two route chunks of the address. */
