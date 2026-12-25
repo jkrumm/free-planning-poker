@@ -15,6 +15,8 @@ paths:
   - "docs/site-facts.md"
   - "docs/site-content.md"
   - "docs/v9/evidence/budgets.md"
+issue: 10711
+outcome: done
 facts:
   why: |-
     61 of the 62 built HTML pages hydrate the SiteSearch island with client:idle (base.astro:126) and so fetch React and the palette (about 228 kB raw) although nobody searched. Commit 1b91fc45a chose the island because the shortcut lived inside the part. basalt-ui has shipped SiteSearch.astro since 3.33 (upstream issue_7723): a static button that loads React on a click, Cmd or Ctrl K, or "/".
