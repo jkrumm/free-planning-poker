@@ -338,6 +338,8 @@ jobs:
       - run: bun e2e/suite/run.ts ${{ matrix.args }}
         env:
           E2E_CONFIG: e2e/polish/playwright.config.ts
+          # run.ts gives a native run one worker, the memory budget of a slot on the mini; the runner has room for two.
+          E2E_WORKERS: '2'
           PG_BIN_DIR: /usr/lib/postgresql/18/bin
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
@@ -345,7 +347,8 @@ jobs:
           name: polish-results-${{ matrix.part }}
           path: |
             e2e/polish/results
-            e2e/polish/blob-report
+            e2e/polish/test-results
+            e2e/polish/playwright-report
           retention-days: 14
           if-no-files-found: ignore
 
