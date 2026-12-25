@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseTopicLine, parseTopicLines } from '../src/paste.ts'
+import { parseTopicLine } from '../src/paste.ts'
 import { SentTopicSchema } from '../src/protocol/schema.ts'
 
 type Case = { case: string; line: string; topic: unknown }
@@ -25,17 +25,7 @@ describe('paste parser fixtures', () => {
   })
 })
 
-describe('parseTopicLines', () => {
-  test('one topic per non-empty line, in order', () => {
-    const topics = parseTopicLines('SHOP-1 One\r\n\n  \nhttps://github.com/a/b/issues/2\nThree')
-    expect(topics.map((t) => t.title)).toEqual(['One', 'a/b#2', 'Three'])
-  })
-
-  test('at most 200 topics', () => {
-    const text = Array.from({ length: 250 }, (_, i) => `Topic ${i}`).join('\n')
-    expect(parseTopicLines(text)).toHaveLength(200)
-  })
-
+describe('parseTopicLine', () => {
   test('a title is cut at 300 UTF-16 units, the unit of the schema, never inside a character', () => {
     expect(parseTopicLine('x'.repeat(400))?.title).toHaveLength(300)
     const emoji = parseTopicLine('🎉'.repeat(200))?.title ?? ''

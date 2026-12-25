@@ -3,7 +3,6 @@
  * a ticket key ("SHOP-123 Checkout redesign"), hold a tracker link, or be plain text. A key fills the reference's key;
  * a link of Jira, Linear, GitHub, GitLab or Azure DevOps also fills its source and site. Pure: no request is made.
  */
-import { LIMITS } from './protocol/names.ts'
 import type { TopicInput } from './protocol/types.ts'
 import { parseTopicRef, type TopicRef, type TrackerSource } from './values.ts'
 
@@ -126,13 +125,4 @@ export function parseTopicLine(line: string): TopicInput | undefined {
   }
 
   return { title: clip(text, TITLE_MAX), url: null, ref: null }
-}
-
-/** Every non-empty line as a topic, at most as many as a queue holds. */
-export function parseTopicLines(text: string): TopicInput[] {
-  return text
-    .split(/\r?\n/)
-    .map(parseTopicLine)
-    .filter((topic): topic is TopicInput => topic !== undefined)
-    .slice(0, LIMITS.openTopics)
 }
