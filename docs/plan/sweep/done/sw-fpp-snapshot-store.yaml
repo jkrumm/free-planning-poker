@@ -8,6 +8,8 @@ paths:
   - "apps/api/test/db/store.server.test.ts"
   - "apps/api/src/db/AGENTS.md"
   - "docs/v9/ARCHITECTURE.md"
+issue: 10712
+outcome: done
 facts:
   why: |-
     fpp.room_snapshot is UNLOGGED on purpose. Two ordinary events delete the row under a room a process still holds: an unclean restart of Postgres truncates the table, and the hourly sweep (rooms.ts:138-145) deletes the row of a room with people connected and no event for 6 hours. writeSnapshot then matches no row and answers `lost`, which reads as "another process owns it": the command was already acknowledged, every socket closes with 4002, tokens are refused, and seats and hidden votes are gone. The comment at rooms.ts:72 records the second case.
