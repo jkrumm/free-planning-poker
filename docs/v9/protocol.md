@@ -351,7 +351,7 @@ The protocol version stays 1: the change narrows what a client may send and adds
 
 ## Text the store refuses
 
-Postgres stores neither NUL (`U+0000`) nor an unpaired surrogate, and one of them anywhere in a room fails every write of its snapshot. So a `cmd` with one in its `id`, in a topic's `title` or `url`, in a part of its `ref` or in the label of a custom card is answered `nack invalid`, and a `hello` with one in its `avatar` is closed with 1008. A password with one is no password: `hello.code` counts as a wrong one, and setting it is refused. Names never held either (see Names). What the server sends is not held to this. The protocol version stays 1: the change is a refusal only.
+Postgres stores neither NUL (`U+0000`) nor an unpaired surrogate, and one of them anywhere in a room fails every write of its snapshot. So a `cmd` with one in its `id`, in a topic's `title` or `url`, in a part of its `ref` or in the label of a custom card is answered `nack invalid`, and a `hello` with one in its `avatar` is closed with 1008. A password with one is no password: `hello.code` counts as a wrong one, and setting it is refused. Names never held either (see Names). A title, a link, an avatar and a message id are read without this check in what the server sends; a reference, a password and a card's label have one parser for both ways, and the server can hold no such text in them. The protocol version stays 1: the change is a refusal only.
 
 ## Limits
 
