@@ -13,7 +13,7 @@ import {
   type Network,
   type Profile,
 } from '@fpp/room-core/sim'
-import { startBots, type BotBehaviour, type Bots } from '../src/bots.ts'
+import { startBots, type Bots } from '../src/bots.ts'
 import type { ClientPorts, SocketConstructor, SocketLike } from '../src/ports.ts'
 import type { RoomClient } from '../src/client.ts'
 import { signalsOf } from './support.ts'
@@ -32,12 +32,6 @@ type Mutable<T> = { -readonly [K in keyof T]: T[K] }
 export type RunOptions = {
   readonly trace?: (line: string) => void
   readonly seed: number
-  readonly profile?: Profile
-  readonly bots?: number
-  readonly behaviour?: BotBehaviour
-  readonly speed?: number
-  /** How long the bots act, in simulated milliseconds. */
-  readonly durationMs?: number
 }
 
 export function world(
@@ -125,15 +119,15 @@ export type World = ReturnType<typeof world>
 
 /** Bots at a room under a hostile network, then a calm one so the last frames get through. */
 export async function playBots(options: RunOptions) {
-  const w = world(options.seed, options.profile ?? PROFILES.lossy, options.trace)
-  const count = options.bots ?? w.rng.int(3, 6)
-  const duration = options.durationMs ?? 30_000
+  const w = world(options.seed, PROFILES.lossy, options.trace)
+  const count = w.rng.int(3, 6)
+  const duration = 30_000
   const bots: Bots = startBots({
     origin: 'http://sim.test',
     room: ADDRESS,
     seats: count,
-    behaviour: options.behaviour ?? 'mixed',
-    speed: options.speed ?? w.rng.pick([2, 4]),
+    behaviour: 'mixed',
+    speed: w.rng.pick([2, 4]),
     portsFor: w.portsFor,
     random: w.rng.next,
     until: EPOCH + duration,
