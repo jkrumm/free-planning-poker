@@ -1,4 +1,7 @@
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { createHash, randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
@@ -44,12 +47,83 @@ function articleImages(
   return images
 }
 
+/** What a drawing reads besides its input, as one hash: any change of these bytes or versions draws every picture again. */
+export function drawingSource(parts: {
+  template: string
+  tokens: string
+  versions: Record<string, string>
+}): string {
+  return createHash('sha256')
+    .update(JSON.stringify([parts.template, parts.tokens, Object.entries(parts.versions)]))
+    .digest('hex')
+}
+
+/** The source of the real template, read from this checkout and its installed packages. */
+function installedSource(): string {
+  const require = createRequire(import.meta.url)
+  const text = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
+  const version = (name: string) =>
+    (
+      JSON.parse(readFileSync(require.resolve(`${name}/package.json`), 'utf8')) as {
+        version: string
+      }
+    ).version
+  return drawingSource({
+    template: text('../lib/social-image.ts'),
+    tokens: text('../tokens.json'),
+    versions: {
+      satori: version('satori'),
+      '@resvg/resvg-js': version('@resvg/resvg-js'),
+      '@fontsource/inter': version('@fontsource/inter'),
+      '@fontsource/noto-sans-sc': version('@fontsource/noto-sans-sc'),
+    },
+  })
+}
+
+type Drawing = {
+  /** The folder that keeps each picture under the hash of what it was drawn from. */
+  cache: string
+  source: string
+  draw: typeof renderSocialImage
+}
+
+/** The picture of one input: from the cache, or drawn and kept there. */
+async function cachedImage(
+  { cache, source, draw }: Drawing,
+  input: Parameters<typeof renderSocialImage>[0],
+): Promise<Uint8Array> {
+  const { siteName, title, description, size } = input
+  const key = createHash('sha256')
+    .update(JSON.stringify([source, siteName, title, description, size.width, size.height]))
+    .digest('hex')
+  const file = join(cache, `${key}.png`)
+  try {
+    return await readFile(file)
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+  }
+  const png = await draw(input)
+  await mkdir(cache, { recursive: true })
+  // Renamed into place, so a build that is killed or runs beside another never leaves half a picture under a key.
+  const partial = join(cache, `${key}.${randomUUID()}.tmp`)
+  await writeFile(partial, png)
+  await rename(partial, file)
+  return png
+}
+
 /**
  * One social image per built page, written where the page's og:image names it, from the page's own og:title and
  * og:description: the page stays the one source of both. It runs at the end of the build and nothing runs at request
- * time. A page with no og:image is a bug of the layout, so it fails the build.
+ * time. A page with no og:image is a bug of the layout, so it fails the build. The targets are built one after the other
+ * and share most titles, so each picture is drawn once and copied from the cache after that; tests pass their own drawing.
  */
-export function socialImages(): AstroIntegration {
+export function socialImages(
+  drawing: Drawing = {
+    cache: fileURLToPath(new URL('../../node_modules/.cache/social-images', import.meta.url)),
+    source: installedSource(),
+    draw: renderSocialImage,
+  },
+): AstroIntegration {
   return {
     name: 'fpp-social-images',
     hooks: {
@@ -79,7 +153,7 @@ export function socialImages(): AstroIntegration {
             await mkdir(dirname(target), { recursive: true })
             await writeFile(
               target,
-              await renderSocialImage({
+              await cachedImage(drawing, {
                 siteName: strings.siteName,
                 title: drawn,
                 description,
