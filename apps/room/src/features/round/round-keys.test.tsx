@@ -81,6 +81,24 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     await close()
   })
 
+  test('Enter reveals nothing behind a question left open, and reveals without one', async () => {
+    const { world, seats, close } = await table(['Ann', 'Ben'], 42)
+    const [ann] = seats as [Tab]
+    // Both seats of the document take the digit: every active player has voted.
+    await press(world, '8')
+    await ann.click(ann.byId('kick'))
+    await flush(async () => (document.activeElement as HTMLElement).blur())
+    expect(document.activeElement).toBe(document.body)
+    expect(found('kick-dialog')).not.toBeNull()
+    await press(world, 'Enter', 1_000)
+    expect(stateOf(ann)).toBe('voting')
+    await press(world, 'Escape')
+    expect(found('kick-dialog')).toBeNull()
+    await press(world, 'Enter', 1_000)
+    expect(stateOf(ann)).toBe('revealed')
+    await close()
+  })
+
   test('a second digit within 600 ms completes the value; a lone digit votes once 600 ms pass', async () => {
     const { world, seats, close } = await table(['Ann'], 6)
     const [ann] = seats as [Tab]
