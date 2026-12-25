@@ -23,6 +23,8 @@ paths:
   - "apps/room/src/features/round/title-field.tsx"
   - "apps/room/src/features/settings/room-settings.tsx"
   - "apps/site/src/data/posts/estimate-jira-tickets-with-planning-poker.json"
+issue: 10758
+outcome: done
 facts:
   why: |-
     Small copies and dead parts around a core that is otherwise sound: about 150 lines.
