@@ -33,8 +33,8 @@ import { plural, t } from '@lingui/core/macro'
 export type { TableProps }
 export { Table }
 
-// The picked table, drawn by the stage (table-stage.tsx), which is the chunk that holds it: the stage loads before the
-// first seat, so the table does too (scripts/budget.ts).
+// The picked table, drawn by the room's stage (table-stage.tsx). That stage's chunk is loaded before the first seat, so
+// the table counts toward it (scripts/budget.ts).
 
 /** What a poke looks like on a table that draws effects as emoji. */
 const POKE = '👉'

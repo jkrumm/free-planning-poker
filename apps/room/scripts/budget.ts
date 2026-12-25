@@ -1,6 +1,6 @@
 /**
  * What the room's three size budgets count (docs/v9/evidence/budgets.md). The static entry is the shell's module script
- * and every chunk it preloads: a language's catalogue, a route and a table load on demand and are not part of it. To the
+ * and every chunk it preloads: a language's catalogue and a route load on demand and are not part of it. To the
  * first seat is everything a joined room asks for before it draws one: the entry, the room's route (which holds the
  * feature registry), the table's route, the table and one language's catalogues, each with the chunks it imports statically. Read by
  * apps/room/.size-limit.js; `make size-room` is the gate.
