@@ -3,7 +3,7 @@ import * as fc from 'fast-check'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseCsv, topicsFromCsv } from '../src/csv.ts'
-import { TopicInputSchema } from '../src/protocol/schema.ts'
+import { SentTopicSchema } from '../src/protocol/schema.ts'
 
 const fixture = (name: string) =>
   readFileSync(join(import.meta.dir, '..', 'fixtures', 'csv', name), 'utf8')
@@ -11,7 +11,7 @@ const fixture = (name: string) =>
 function topicsOf(text: string) {
   const read = topicsFromCsv(text)
   if (!read.ok) throw new Error(read.reason)
-  for (const topic of read.topics) expect(TopicInputSchema.safeParse(topic).success).toBe(true)
+  for (const topic of read.topics) expect(SentTopicSchema.safeParse(topic).success).toBe(true)
   return read.topics.map((topic) => [
     topic.title,
     topic.ref?.source ?? null,

@@ -86,13 +86,19 @@ export function parseSeatIndex(input: unknown): SeatIndex | undefined {
     : undefined
 }
 
+const LONE_SURROGATE = /\p{Cs}/u
+
+/** Whether Postgres can store a text: it refuses NUL and an unpaired surrogate, and with it the room's whole snapshot. */
+export const isStorable = (text: string): boolean =>
+  !text.includes('\0') && !LONE_SURROGATE.test(text)
+
 const REF_PART_MAX = 200
 
 const refPart = (input: unknown): string | null | undefined => {
   if (input === null) return null
   if (typeof input !== 'string') return undefined
   const part = input.trim()
-  return part.length > 0 && part.length <= REF_PART_MAX ? part : undefined
+  return part.length > 0 && part.length <= REF_PART_MAX && isStorable(part) ? part : undefined
 }
 
 /** A tracker reference; at least its stable id or its key is known. */
@@ -110,13 +116,15 @@ export function parseTopicRef(input: unknown): TopicRef | undefined {
 
 const CONTROL = /\p{Cc}/u
 
-/** A typed password: trimmed, then 2 to 32 characters, none of them a control character. */
+/** A typed password: trimmed, then 2 to 32 characters, none of them a control character or an unpaired surrogate. */
 export function parseAccessCode(input: unknown): AccessCode | undefined {
   if (typeof input !== 'string') return undefined
   const code = input.trim()
   // oxlint-disable-next-line typescript/no-misused-spread -- a code is counted in code points, as people count characters
   const length = [...code].length
-  return length >= 2 && length <= 32 && !CONTROL.test(code) ? (code as AccessCode) : undefined
+  return length >= 2 && length <= 32 && !CONTROL.test(code) && isStorable(code)
+    ? (code as AccessCode)
+    : undefined
 }
 
 /**

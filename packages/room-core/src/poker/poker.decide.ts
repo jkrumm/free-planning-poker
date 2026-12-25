@@ -31,7 +31,9 @@ const topicOf = (state: RoomState, id: TopicId): Topic => {
   return topic
 }
 
+/** Whether a topic had a reveal. A decided one had: after a cold start its value is all that is left of the round. */
 export const hasReveal = (state: RoomState, topic: TopicId): boolean =>
+  state.topics.some((candidate) => candidate.id === topic && candidate.final !== null) ||
   state.activity.rounds.some((round) => round.topic === topic && round.state === 'revealed')
 
 export const isPokerCommand = (command: { readonly type: string }): command is PokerCommand =>

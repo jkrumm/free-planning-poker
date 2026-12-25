@@ -4,7 +4,7 @@
  * on one scale. Card and Deck are value objects: `parseCard` and `parseDeck` are their only constructors, the
  * built-in decks included.
  */
-import { isRecord, type Brand } from './values.ts'
+import { isRecord, isStorable, type Brand } from './values.ts'
 
 export type Card = Brand<
   {
@@ -33,13 +33,13 @@ export type Deck = Brand<
   'Deck'
 >
 
-/** A label of 1 to 8 UTF-16 units and a finite number or `null`. */
+/** A label of 1 to 8 UTF-16 units that Postgres can store, and a finite number or `null`. */
 export function parseCard(input: unknown): Card | undefined {
   if (!isRecord(input)) return undefined
   const { label, value } = input
   if (typeof label !== 'string' || label.trim() !== label) return undefined
   // UTF-16 units, as the protocol schemas count them.
-  if (label.length < 1 || label.length > 8) return undefined
+  if (label.length < 1 || label.length > 8 || !isStorable(label)) return undefined
   if (value !== null && (typeof value !== 'number' || !Number.isFinite(value))) return undefined
   return { label, value } as Card
 }
