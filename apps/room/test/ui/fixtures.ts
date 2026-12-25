@@ -601,6 +601,7 @@ export function fixtureOf(state: State, activate: AppEnv['activate']): Fixture {
                     ? Promise.resolve({ status: 429, json: async () => ({}), text: async () => '' })
                     : new Promise(() => {}),
     hash: () => '',
+    watchHash: () => () => {},
     copy: () => Promise.resolve(true),
     download: () => {},
     share: () => Promise.resolve(),
