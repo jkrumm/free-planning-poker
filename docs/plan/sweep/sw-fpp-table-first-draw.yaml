@@ -5,18 +5,14 @@ paths:
   - "apps/room/src/table-entry.ts"
   - "apps/room/scripts/budget.ts"
   - "apps/room/scripts/budget.test.ts"
-  - "apps/room/src/shell/room-parts.ts"
 facts:
   why: |-
     table-entry.ts:39 wraps Table in React.lazy. Its chunk is a 0.06 kB facade over code the stage has loaded already, but the first draw after the welcome asks for it and suspends, and React 19 holds a retry until 300 ms after the fallback. The delay itself is not measured.
   what: |-
     apps/room/src/table-entry.ts, apps/room/scripts/budget.ts, apps/room/scripts/budget.test.ts.
   change: |-
-    Import Table from @fpp/table statically in table-entry.ts, which only lazy modules reach. Drop packages/table/src/entry.tsx from the first-seat roots in budget.ts:26 and from the test's fixture; the missing-root test and the static-import test stay and use src/shell/table-stage.tsx. Fix the comment.
-    Beside it, from 854a4308f: apps/room/src/shell/room-parts.ts:26 imports route-error.tsx without tracked(). When that prefetch fails once, "Part of the room did not load" stands until a reload, also after a later fetch worked. Load it as `tracked(() => import(...))` and await it in the try that is there.
-  acceptance: |-
+    Import Table from @fpp/table statically in table-entry.ts, which only lazy modules reach. Drop packages/table/src/entry.tsx from the first-seat roots in budget.ts:26 and from the test's fixture; the missing-root test and the static-import test stay and use src/shell/table-stage.tsx. Fix the comment.  acceptance: |-
     - `bun run --filter '@fpp/room' build && make size-room` before and after: the first seat does not grow (300.75 of 305 kB on 2026-12-24) and the name field does not gain the table. Otherwise do not ship; say so.
-    - A test on the part registered in room-parts.ts, red before: its first load fails, a second succeeds, and the notice is gone.
     - apps/room/dist/.vite/manifest.json names ../../packages/table/src/entry.tsx in a build of master and not after the change; the room's table tests and `make check-fast` pass.
   evidence: |-
     Read at commit 572a68bc4 on 2026-12-24 by one agent and judged by a second (verdict: confirmed); static reading, nothing was run. Re-check each line before acting; drop a step whose line no longer holds and say so.
