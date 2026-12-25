@@ -85,7 +85,7 @@ jobs:
 
   # make check: check-fast, the server tests against one private PostgreSQL 18 cluster per `bun test` run and a database
   # per file, the build with the room's entry-size budget (make size-room). A pull request without lane app skips
-  # Postgres, the server tests and the render tests, one without lane i18n the planted message tests (Makefile,
+  # Postgres, the server tests and the render tests, one without lane i18n (packages/i18n, apps/room/src) the planted message tests (Makefile,
   # LANE_APP); nightly.yml runs the whole `make check`.
   # The lanes are read in this job, so it does not wait for job `lanes`; a master push runs everything.
   # No dependency cache: a restored cache did not make bun install --frozen-lockfile faster (docs/development.md, CI).

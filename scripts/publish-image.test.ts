@@ -42,6 +42,7 @@ test('a documentation or test commit publishes nothing', () => {
     'apps/api/AGENTS.md',
     'packages/table/AGENTS.md',
     'packages/room-core/src/kernel.test.ts',
+    'apps/room/test/harness.tsx',
     'apps/site/src/pages/index.astro',
     'e2e/suite/round.e2e.ts',
     'CHANGELOG.md',

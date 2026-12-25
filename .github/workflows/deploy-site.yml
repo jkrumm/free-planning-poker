@@ -6,8 +6,9 @@ name: Deploy site
 #   push to master, dispatch on master  -> stage prod: the beta host, https://next.free-planning-poker.com, with the
 #                                          routes with no Worker for /room*, /_room/* and /api/*; then stage apex: the
 #                                          production Worker, with no route until the repository variable
-#                                          SITE_APEX_ROUTES is on; then make indexnow (skips until that variable is on),
-#                                          make verify-next and make site-bot-probe
+#                                          SITE_APEX_ROUTES is on; then make verify-next and make site-bot-probe; last,
+#                                          once the deploy succeeded and whatever those said, make indexnow (skips until
+#                                          that variable is on)
 #   pull request                        -> stage pr-<n>: a preview on workers.dev, its URL posted as a comment
 #   pull request closed                 -> that stage is destroyed
 #
@@ -41,6 +42,7 @@ on:
       - bunfig.toml
       - tsconfig.base.json
       - .github/workflows/deploy-site.yml
+      - '!**/AGENTS.md'
   pull_request:
     types: [opened, reopened, synchronize, closed]
     paths: *paths
@@ -118,6 +120,7 @@ jobs:
           FPP_SITE_TARGET: ${{ vars.SITE_APEX_ROUTES == 'on' && 'production' || 'beta' }}
         run: make indexnow SNAPSHOT="$RUNNER_TEMP/live-sitemap.xml"
       - name: Deploy
+        id: deploy
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -125,11 +128,6 @@ jobs:
           # The cutover's switch (docs/shipping.md, Site): on creates the apex's routes, anything else deletes them.
           SITE_APEX_ROUTES: ${{ vars.SITE_APEX_ROUTES }}
         run: make site-deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"
-      - run: make indexnow SINCE="$RUNNER_TEMP/live-sitemap.xml"
-        if: github.event_name != 'pull_request'
-        env:
-          # Nothing is submitted while the apex still serves v1.
-          FPP_SITE_TARGET: ${{ vars.SITE_APEX_ROUTES == 'on' && 'production' || 'beta' }}
       - run: make verify-next
         if: github.event_name != 'pull_request'
       - name: Probe /guide as the crawlers
@@ -150,6 +148,12 @@ jobs:
           grep -qi '^x-robots-tag: *noindex' <<<"$headers"
           gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none \
             --body "Preview of apps/site: $url (commit ${SHA:0:7}). It has no API. Destroyed when this pull request closes."
+      # Last, so a ping that fails skips no probe; a failed probe does not hold the ping back.
+      - run: make indexnow SINCE="$RUNNER_TEMP/live-sitemap.xml"
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && steps.deploy.outcome == 'success' }}
+        env:
+          # Nothing is submitted while the apex still serves v1.
+          FPP_SITE_TARGET: ${{ vars.SITE_APEX_ROUTES == 'on' && 'production' || 'beta' }}
 
   destroy-preview:
     name: Destroy the preview

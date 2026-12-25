@@ -24,10 +24,16 @@ const INPUTS = [
   'Makefile',
 ]
 
+/** What those tests never read, under an input or not: prose, and the browser harness (`make ui-test`). */
+const UNREAD = ['**/*.md', 'apps/room/test/ui/**'].map((pattern) => new Bun.Glob(pattern))
+
 /** Whether a change of `files` leaves the render tests out; `null` is "git could not say". */
 export function leaveOut(files: readonly string[] | null): boolean {
   if (files === null || files.length === 0) return false
-  return !files.some((file) => INPUTS.some((input) => file.startsWith(input)))
+  return !files.some(
+    (file) =>
+      INPUTS.some((input) => file.startsWith(input)) && !UNREAD.some((glob) => glob.match(file)),
+  )
 }
 
 /** The files that differ from where the branch left `origin/master`: committed, edited and new. `null` where git fails. */

@@ -155,7 +155,7 @@ check-fast-steps:
 # CI runs the interface harness in its own job (ui, on arm64), so its check job sets SKIP_UI=1.
 check: check-fast ## The full gate: check-fast, the server tests against Postgres, the build, the interface harness (Docker)
 	@$(call step,release-notes gate test,bash scripts/check-fragment.test.sh)
-	$(if $(SKIP_I18N),@echo "==> i18n planted tests skipped: no change to packages/i18n",@$(call step,i18n planted tests,bun test packages/i18n/scripts/messages.planted.test.ts --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,i18n-planted)))
+	$(if $(SKIP_I18N),@echo "==> i18n planted tests skipped: no change to packages/i18n or apps/room/src",@$(call step,i18n planted tests,bun test packages/i18n/scripts/messages.planted.test.ts --timeout=$(UNIT_TIMEOUT_MS) $(call JUNIT,i18n-planted)))
 	@$(call step,basalt-ui doctor,bunx --no-install basalt-ui doctor >/dev/null)
 	$(if $(SKIP_APP),@echo "==> server tests skipped: no change to lane app",@$(call step,server tests,$(call slot,test-server) $(MAKE) --no-print-directory test-server))
 	@$(call step,build,$(MAKE) --no-print-directory build)

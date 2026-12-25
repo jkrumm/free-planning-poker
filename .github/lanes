@@ -2,13 +2,15 @@
 # Read by .github/lanes.sh: CI's `lanes` job and `make lanes`. A job of a lane runs only when one of its inputs changed.
 # `every` is not a lane: a change to one of its paths runs every lane, because the toolchain or the pipeline moved.
 every: .github bun.lock package.json bunfig.toml tsconfig.base.json
-# i18n: no job of its own; the check job runs the planted message tests only where it changed.
-i18n: packages/i18n
-# app: the core, the API, the client, the table, the room app, the end-to-end suite that drives them, the budget scripts and the
-# Makefile, which holds how each of them is tested.
-app: apps/site/public/favicon.svg scripts/budgets packages/room-core packages/room-client packages/table packages/telemetry packages/test-kit packages/i18n apps/api apps/room e2e deploy .dockerignore Makefile
+# i18n: no job of its own; the check job runs the planted message tests only where it changed. They copy apps/room/src and
+# edit a file of it.
+i18n: packages/i18n apps/room/src
+# app: the core, the API, the client, the table, the room app, the end-to-end suite that drives them and the Makefile, which
+# holds how each of them is tested. Not what only lane site or nobody reads: e2e/site, e2e/parity, the test ids' list and
+# the AGENTS.md files. e2e/arena stays, the polish suite imports it.
+app: apps/site/public/favicon.svg apps/site/public/favicon.ico packages/room-core packages/room-client packages/table packages/telemetry packages/test-kit packages/i18n apps/api apps/room e2e deploy .dockerignore Makefile :(exclude)e2e/site :(exclude)e2e/parity :(exclude)e2e/TESTIDS.md :(exclude,glob)**/AGENTS.md
 # site: the marketing site, its content, the changelog that /roadmap reads at build time, and the packages its pages are
 # built from (the landing page's tables and their words), because the site's budgets are measured on them; project.yaml
 # and the Makefile, because the site reads the one and is built, tested and deployed by the other, and deploy-site.yml
 # trusts a green ci.yml run to have tested it.
-site: scripts/budgets project.yaml Makefile apps/site infra e2e/site e2e/parity CHANGELOG.md .changes/unreleased/lead.md packages/table packages/room-core packages/telemetry packages/i18n/locales
+site: scripts/budgets project.yaml Makefile apps/site infra e2e/site e2e/parity CHANGELOG.md .changes/unreleased/lead.md packages/table packages/room-core packages/telemetry packages/i18n/locales :(exclude,glob)**/AGENTS.md :(exclude,glob)scripts/budgets/lighthouse* :(exclude,glob)scripts/budgets/edge* :(exclude,glob)scripts/budgets/calibration*

@@ -14,7 +14,7 @@ dir=$(cd "$(dirname "$0")" && pwd)
 out=${GITHUB_OUTPUT:-/dev/stdout}
 event=${EVENT:?EVENT is the github.event_name, or local}
 
-lanes() { sed -n 's/^\([a-z][a-z-]*\):.*/\1/p' "$dir/lanes" | grep -vx every; }
+lanes() { sed -n 's/^\([a-z][a-z0-9-]*\):.*/\1/p' "$dir/lanes" | grep -vx every; }
 inputs() { sed -n "s/^$1:[[:space:]]*//p" "$dir/lanes"; }
 
 every_lane() {
