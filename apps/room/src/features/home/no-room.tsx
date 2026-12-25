@@ -3,10 +3,8 @@ import { Link } from '@tanstack/react-router'
 import { Alert } from 'basalt-ui/ui/alert'
 import { Button } from 'basalt-ui/ui/button'
 import { MapPinned } from 'lucide-react'
-import { useAppEnv } from '../../app-env.tsx'
 import { StatusCard } from '../../shell/status-screens.tsx'
 import { isName } from '../address/name.ts'
-import { forgetAddress } from './created.ts'
 import { useCreateRoom } from './use-create-room.ts'
 
 /**
@@ -19,15 +17,12 @@ export function NoRoom(props: {
   readonly level?: 1 | 2
   readonly onMade: () => void
 }) {
-  const env = useAppEnv()
   const { t } = useLingui()
   const { slug: free } = props
   const { create, creating, failure } = useCreateRoom()
   const bookable = isName(free) ? free : undefined
 
   const make = async () => {
-    // What this device remembers of an earlier room here would read the new one as a stranger's.
-    forgetAddress(env, free)
     if ((await create(bookable)) === free) props.onMade()
   }
 
