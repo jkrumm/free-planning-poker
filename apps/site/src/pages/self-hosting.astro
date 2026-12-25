@@ -63,12 +63,12 @@ docker compose up -d --wait</code></pre>
     <h2 id="backup">{words.backup.heading}</h2>
     <p set:html={html(words.backup.text)} />
     <div data-wide>
-      <pre data-commands="backup"><code>docker compose exec -T postgres pg_dump -U fpp --clean --if-exists fpp | gzip > fpp-backup.sql.gz</code></pre>
+      <pre data-commands="backup"><code>docker compose exec -T postgres pg_dump -U fpp --clean --if-exists --no-unlogged-table-data -Z 6 fpp > fpp-backup.sql.gz.tmp && mv fpp-backup.sql.gz.tmp fpp-backup.sql.gz</code></pre>
     </div>
     <p set:html={html(words.backup.restore)} />
     <div data-wide>
       <pre data-commands="restore"><code>docker compose stop api
-gunzip -c fpp-backup.sql.gz | docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U fpp -d fpp
+gzip -t fpp-backup.sql.gz && gunzip -c fpp-backup.sql.gz | docker compose exec -T postgres psql -v ON_ERROR_STOP=1 --single-transaction -U fpp -d fpp -f -
 docker compose up -d --wait</code></pre>
     </div>
 

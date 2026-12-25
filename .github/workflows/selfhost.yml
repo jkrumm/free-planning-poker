@@ -140,14 +140,39 @@ jobs:
         working-directory: ${{ runner.temp }}/site/free-planning-poker
         run: |
           tables() { docker compose exec -T postgres psql -U fpp -d fpp -tAc "select count(*) from information_schema.tables where table_schema = 'fpp'"; }
+          sql() { docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U fpp -d fpp -tAc "$1"; }
+          markers() { sql 'select count(*) from public.selfhost_marker'; }
           before=$(tables)
           test "$before" -gt 0
+          # A restore that loads nothing leaves a full database as it was: only a row taken away and brought back proves it.
+          sql 'create table public.selfhost_marker (id int); insert into public.selfhost_marker values (1)'
           bash -euo pipefail "$RUNNER_TEMP/blocks/backup.sh"
           gzip -t fpp-backup.sql.gz
           test "$(gunzip -c fpp-backup.sql.gz | grep -c 'CREATE TABLE')" -gt 0
+          # The live rooms' table is unlogged: it holds hidden votes and seat-token hashes, and its rows stay out of the dump.
+          if gunzip -c fpp-backup.sql.gz | grep -q '^COPY fpp.room_snapshot '; then echo '::error::the dump holds live rooms'; exit 1; fi
+          sql 'delete from public.selfhost_marker'
+          gone=$(markers)
+          echo "marker rows before the restore: $gone"
+          test "$gone" = 0
           bash -euo pipefail "$RUNNER_TEMP/blocks/restore.sh"
+          back=$(markers)
+          echo "marker rows after the restore: $back"
+          test "$back" = 1
           test "$(tables)" = "$before"
           curl -fsS --retry 30 --retry-delay 2 --retry-connrefused http://localhost:7740/api/health
+      - name: A backup with PostgreSQL stopped fails and keeps the last one
+        working-directory: ${{ runner.temp }}/site/free-planning-poker
+        run: |
+          set -euo pipefail
+          sha256sum fpp-backup.sql.gz | tee "$RUNNER_TEMP/backup.sha256"
+          docker compose stop postgres
+          status=0
+          bash -euo pipefail "$RUNNER_TEMP/blocks/backup.sh" || status=$?
+          echo "backup with postgres stopped: exit $status"
+          test "$status" -ne 0
+          sha256sum -c "$RUNNER_TEMP/backup.sha256"
+          docker compose up -d --wait
       - name: Update, as the page says
         # On a pull request the published tag may not exist yet, and pulling it would replace the image built above.
         if: github.event_name != 'pull_request'
