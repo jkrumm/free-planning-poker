@@ -1,5 +1,6 @@
 ---
 import { Card, CardLink } from 'basalt-ui/ui/card'
+import type { LinkHref } from 'basalt-ui'
 
 export type LinkCard = {
   href: string
@@ -25,7 +26,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3'
     cards.map((card) => (
       <li class="flex">
         <Card flush className="w-full">
-          <CardLink href={card.href} label={card.title} />
+          <CardLink href={card.href as LinkHref} label={card.title} />
           <div class="flex flex-1 flex-col gap-2 p-5">
             {card.eyebrow && <p class="text-xs text-faint">{card.eyebrow}</p>}
             <Heading class="font-head text-md font-semibold text-balance text-foreground">{card.title}</Heading>
