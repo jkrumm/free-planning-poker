@@ -25,12 +25,12 @@ facts:
     packages/table/src/result.ts, packages/table/src/voters.tsx, packages/table/src/table.tsx, packages/table/src/motion.ts, packages/table/src/contract.ts, packages/table/src/celebration.tsx, packages/table/src/table.module.css, packages/table/src/table.test.tsx, packages/table/src/table-floor.test.tsx, packages/table/src/feel.test.tsx, packages/table/src/result-card.test.tsx, packages/table/AGENTS.md, packages/room-core/src/summarize.ts, packages/room-core/src/view.entry.ts, packages/room-core/test/summarize.test.ts.
   change: |-
     - Delete onDecide from PanelProps, the comparator, the JSX sites and the three callbacks (290, 335, 1062). The Decide buttons call onIntent directly and stay.
-    - result.ts:38-43, 76, 90-104, 250-260 and voters.tsx:31-79: leadOf, either, percent, spreadOf and the unread fields. Keep toneOf, markOf and Group.talk, lowest, highest, suggested.
-    - summarize.ts: RoundFigures becomes apart, the one field that is read.
+    - result.ts and voters.tsx: delete leadOf, spreadOf, useFormats' either and percent, Group's card, share and seats, and Result's voters, low, high, top, median, figures and suggested. Result.outcome (with its low and high), average, candidates and deck are read and stay. Keep toneOf, markOf and Group.talk, lowest, highest, suggested.
+    - summarize.ts: delete figures and the type RoundFigures whole (with its re-export at view.entry.ts:22, the local most and the figures test at summarize.test.ts:65-68): spreadOf was the only reader of apart. RoundInput.no loses its reader too; drop it together with the no at table.tsx:567.
     - contract.ts:60-73: INTENT_TYPES; keep the type.
     - table.module.css: .atEnd, .riseIn and its keyframes.
     - celebration.tsx:47: catch the confetti chunk's promise at once; today a fast failure is an unhandled rejection for 900 ms.
-    - table-floor.test.tsx:11-21 and table.test.tsx:579-586: two source greps that lint covers. Add one test that a new onIntent identity does not render the panel again.
+    - table-floor.test.tsx:11-21: delete the colour grep, which lint covers. table.test.tsx:579-586 stays: no lint rule holds the one consensus rule. Add one test in result-card.test.tsx that a new onIntent identity does not render the panel again (pass no pokes, they change with onIntent).
   acceptance: |-
     - The new render test is red on master.
     - No screenshot changes: the pull request's ui job is green without a new baseline.
