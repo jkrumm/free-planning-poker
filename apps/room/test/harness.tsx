@@ -183,6 +183,8 @@ export type Seat = {
   readonly copied: string[]
   /** The reads of `GET /api/rooms/:slug/summary`: the panel makes one at every join, which no other test counts. */
   readonly summaryReads: Seat['requests']
+  /** Pastes an invite link of this room into the address bar: only the fragment changes. */
+  readonly pasteLink: (fragment: string) => Promise<void>
   /** The files the app handed the browser to save, in order. */
   readonly downloads: { readonly name: string; readonly type: string; readonly text: string }[]
   /** Everything the app's storage holds, keys and values. */
@@ -312,6 +314,8 @@ export async function openSeat(
   const copied: Seat['copied'] = []
   const downloads: Seat['downloads'] = []
   const summaryReads: Seat['requests'] = []
+  let fragment = options.hash ?? ''
+  const fragmentWatchers = new Set<() => void>()
   for (const [key, value] of Object.entries(options.storage ?? {})) storage.setItem(key, value)
   const timers = {
     now: () => world.clock.now() + (options.ahead ?? 0),
@@ -381,7 +385,11 @@ export async function openSeat(
               text: () => response.text?.() ?? Promise.resolve(''),
             }
           },
-    hash: () => options.hash ?? '',
+    hash: () => fragment,
+    watchHash: (listener) => {
+      fragmentWatchers.add(listener)
+      return () => void fragmentWatchers.delete(listener)
+    },
     copy: async (text) => {
       copied.push(text)
       return true
@@ -446,6 +454,13 @@ export async function openSeat(
     sent,
     sockets,
     copied,
+    pasteLink: async (pasted) => {
+      fragment = pasted
+      await act(async () => {
+        for (const watcher of fragmentWatchers) watcher()
+      })
+      await world.advance(500)
+    },
     downloads,
     summaryReads,
     stored: () => JSON.stringify([...storage.items]),

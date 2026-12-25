@@ -77,6 +77,25 @@ test('after five wrong passwords the locked screen says when to try again', asyn
   await ann.unmount()
 })
 
+test('an invite link pasted into the locked screen is read, but not while new passwords pause', async () => {
+  const world = createWorld({ code: 'blue sky' })
+  const ann = await openSeat(world, {
+    path: `/room/${ADDRESS}`,
+    ip: '192.0.2.54',
+    profile: 'Ann',
+  })
+  await ann.pasteLink('nope')
+  expect(ann.byId('code-refused')).toBeDefined()
+  for (let attempt = 2; attempt <= 5; attempt += 1) await ann.pasteLink(`wrong%20${attempt}`)
+  expect(ann.byId('code-paused')).toBeDefined()
+  await ann.pasteLink('blue%20sky')
+  expect(ann.byId('status').dataset['status']).toBe('locked')
+  for (let second = 0; second < 61; second += 1) await world.advance(1_000)
+  await ann.pasteLink('blue%20sky')
+  expect(ann.byId('status').dataset['status']).toBe('live')
+  await ann.unmount()
+})
+
 test('Invite copies the link at once and says so; alone, the invitation is at the centre of the table', async () => {
   const world = createWorld()
   const shared: string[] = []
