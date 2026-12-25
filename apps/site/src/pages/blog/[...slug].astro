@@ -1,10 +1,10 @@
 ---
-import { render } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
 import IndexFrame from '../../components/index-frame.astro'
 import { SitePostList, siteMdxComponents } from 'basalt-ui/static'
 import Post from '../../layouts/post.astro'
 import Base from '../../layouts/base.astro'
+import { renderEntry } from '../../lib/entries.ts'
 import { blogPaths } from '../../lib/section-paths.ts'
 import { localePath } from '../../lib/translations.ts'
 import { strings as english } from '../../strings.en.ts'
@@ -19,7 +19,7 @@ const { locale, entry, entries } = Astro.props
 const strings = frameWords(locale)
 // A translated index is a draft while every post it lists is one; an English one never carries the line.
 const listDraft = locale !== 'en' && entries.every((item) => item.data.draft)
-const rendered = entry ? await render(entry) : undefined
+const rendered = entry ? await renderEntry(entry) : undefined
 // Newest first, a row per post: its title, the one claim it makes (the description) and its day, no picture; a draft says so (beta only).
 const posts = entries.map((item) => ({
   href: localePath(locale, `/blog/${item.slug}`),

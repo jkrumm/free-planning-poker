@@ -1,5 +1,5 @@
 ---
-import { render, type CollectionEntry } from 'astro:content'
+import type { CollectionEntry } from 'astro:content'
 import type { GetStaticPaths } from 'astro'
 import ArticleFrame from '../../components/article-frame.astro'
 import ArticleVerdict from '../../components/article-verdict.astro'
@@ -16,7 +16,7 @@ import ComparisonTable from '../../components/comparison-table.astro'
 import Questions from '../../components/schema/questions.astro'
 import type { GlossaryData, VsData } from '../../lib/entry-schema.ts'
 import { breadcrumbs } from '../../lib/breadcrumbs.ts'
-import { linkedPillar } from '../../lib/entries.ts'
+import { linkedPillar, renderEntry } from '../../lib/entries.ts'
 import { relatedPosts } from '../../lib/related-posts.ts'
 import { sectionPaths } from '../../lib/section-paths.ts'
 import { target } from '../../lib/target.ts'
@@ -33,7 +33,7 @@ const strings = frameWords(locale)
 const glossaryIndex = strings.glossaryIndex
 // A translated index is a draft while every entry it lists is one (the page index's rule); an English one never carries the line.
 const listDraft = locale !== 'en' && entries.every((item) => item.data.draft)
-const rendered = entry ? await render(entry) : undefined
+const rendered = entry ? await renderEntry(entry) : undefined
 const isoDay = (date: Date) => date.toISOString().slice(0, 10)
 // A language without its own pillar guide links the English one, under its English title (section-nav.astro).
 const pillar = await linkedPillar(locale)
@@ -142,7 +142,7 @@ const readBody = [entry?.body ?? '', ...(vs?.facts.flatMap((fact) => [fact.claim
   ) : (
     <Base title={strings.vs.indexTitle} description={strings.vs.indexDescription} draft={listDraft} locale={locale} article>
       <IndexFrame title={strings.article.vsHeading} lead={strings.vs.indexDescription}>
-        <ComparisonIndex locale={locale} entries={entries as CollectionEntry<'vs'>[]} />
+        <ComparisonIndex locale={locale} entries={entries as unknown as CollectionEntry<'vs'>[]} />
       </IndexFrame>
     </Base>
   )

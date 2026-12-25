@@ -1,6 +1,5 @@
 ---
 import { DECKS, SPECIAL_CARDS, type BuiltInDeckId } from '@fpp/room-core/types'
-import { render } from 'astro:content'
 import { SiteDataTable } from 'basalt-ui/static'
 import type { GetStaticPaths } from 'astro'
 import PageFrame from '../components/page-frame.astro'
@@ -9,7 +8,7 @@ import Dataset from '../components/schema/dataset.astro'
 import { format, percent } from '../components/stats/model.ts'
 import Base from '../layouts/base.astro'
 import { cellOf, durationText, figureOf, figures, totalOf, type Figure } from '../lib/data-figures.ts'
-import { reportEntry } from '../lib/entries.ts'
+import { renderEntry, reportEntry } from '../lib/entries.ts'
 import { modifiedOn } from '../lib/modified-on.ts'
 import { dataStrings as words } from '../strings.data.en.ts'
 import { statsStrings } from '../strings.stats.en.ts'
@@ -21,7 +20,7 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths
 
 const { entry } = Astro.props
-const { Content, headings: contentHeadings } = await render(entry)
+const { Content, headings: contentHeadings } = await renderEntry(entry)
 const { title, description, published, updated, draft } = entry.data
 const modified = modifiedOn(updated ?? published, figures.generatedOn)
 

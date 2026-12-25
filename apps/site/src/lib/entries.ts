@@ -1,4 +1,4 @@
-import { getCollection, getEntry } from 'astro:content'
+import { getCollection, getEntry, render } from 'astro:content'
 import type { LandingLocale } from '../data/landing-languages.ts'
 import type { Visible } from './chrome.ts'
 import { visibleEntries } from './drafts.ts'
@@ -9,6 +9,12 @@ import { contentDraft, entriesIn } from './translations.ts'
 
 export { sections } from './sections.ts'
 export type { Section } from './sections.ts'
+
+/**
+ * Astro's `render` takes its own entry type, which no one section type here matches. The entries are Astro's at runtime,
+ * so this is the one place that narrows them for it.
+ */
+export const renderEntry = (entry: { id: string; body?: string }) => render(entry as never)
 
 type SectionData = {
   guides: EntryData
