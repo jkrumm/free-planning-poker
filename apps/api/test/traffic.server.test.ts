@@ -91,6 +91,31 @@ test('without a key nothing asks Umami and the route answers v1 figures', async 
   }
 })
 
+test('an answer that does not decode is recorded apart from no answer', async () => {
+  const odd = Bun.serve({
+    port: await freePort(),
+    hostname: '127.0.0.1',
+    fetch: () => Response.json({ pageviews: 'many' }),
+  })
+  const recorded: unknown[] = []
+  const api = await startApi(cluster.url, await freePort(), {
+    now: () => NOW,
+    env: {
+      UMAMI_URL: `http://127.0.0.1:${odd.port}`,
+      UMAMI_API_KEY: KEY,
+      UMAMI_WEBSITE_ID: 'site',
+    },
+    recordError: (error) => recorded.push(error),
+  })
+  try {
+    await until(() => Promise.resolve(recorded.length > 0), 'the failed read', 20_000)
+    expect((recorded[0] as Error).name).toBe('UmamiUnreadable')
+  } finally {
+    await api.stop()
+    await odd.stop(true)
+  }
+}, 30_000)
+
 test('with a key the missing days are read and both counters join at the seam', async () => {
   const api = await startApi(cluster.url, await freePort(), {
     now: () => NOW,

@@ -62,6 +62,27 @@ describe('the frames of a browser error', () => {
     )
   })
 
+  test('a message that stands inside a Firefox stack cuts no frame', () => {
+    const stack = [
+      'render@https://h.test/_room/assets/index-a1.js:10:20',
+      'load@https://h.test/_room/assets/index-a1.js:30:40',
+    ].join('\n')
+    const both = [
+      'at render (/_room/assets/index-a1.js:10:20)',
+      'at load (/_room/assets/index-a1.js:30:40)',
+    ].join('\n')
+    expect(framesOf(thrown(stack, 'render'))).toBe(both)
+    expect(framesOf(thrown(stack, 'load'))).toBe(both)
+    expect(framesOf(thrown(stack, 'a1.js'))).toBe(both)
+  })
+
+  test('a V8 header is cut whatever name it carries, and so is a message with none', () => {
+    const message = 'vote\n    at Zq7Name:1:1'
+    const frame = '\n    at https://h.test/_room/assets/index-a1.js:10:20'
+    for (const header of [`Error: ${message}`, `RenamedAfterSuper: ${message}`, message])
+      expect(framesOf(thrown(header + frame, message))).toBe('at /_room/assets/index-a1.js:10:20')
+  })
+
   test('a thrown value is named by its type, an odd name by Error', () => {
     expect(typeOf('Zq7Name')).toBe('string')
     expect(typeOf(Object.assign(new Error('x'), { name: 'a room name' }))).toBe('Error')
@@ -127,6 +148,48 @@ describe('the browser facade', () => {
     const [first, second] = records()
     expect(first?.traceId).toBe(traceId)
     expect(second && 'traceId' in second).toBe(false)
+  })
+
+  test('an error with no frame left says which kind of failure it was, from a closed set', () => {
+    const { telemetry, tick, records } = start()
+    const messages = [
+      'Failed to fetch dynamically imported module: https://h.test/_room/assets/a.js',
+      'error loading dynamically imported module: https://h.test/_room/assets/a.js',
+      'Importing a module script failed.',
+      'Unable to preload CSS for /_room/assets/a.css',
+      'Failed to fetch',
+      'NetworkError when attempting to fetch resource.',
+      'Load failed',
+      'vote of Zq7Name',
+    ]
+    for (const message of messages) telemetry.recordError(thrown('', message), at, 'high')
+    telemetry.recordError('Zq7Name', at, 'high')
+    telemetry.flush()
+    tick()
+    const causes = records().map((record) => record.attributes[ATTR.ERROR_CAUSE])
+    expect(causes).toEqual([
+      ...Array<string>(4).fill('chunk'),
+      ...Array<string>(3).fill('network'),
+      'other',
+      'other',
+    ])
+  })
+
+  test('an error with frames carries no cause, and the API keeps none outside the set', () => {
+    const { telemetry, tick, records } = start()
+    telemetry.recordError(
+      thrown('TypeError: Load failed\n    at https://h.test/a.js:1:1', 'Load failed'),
+      at,
+      'high',
+    )
+    tick()
+    expect(records()[0]?.attributes[ATTR.ERROR_CAUSE]).toBeUndefined()
+    const forged = logsPayload(
+      [{ time: 0, severity: 'low', body: 'x', attributes: { [ATTR.ERROR_CAUSE]: 'Zq7Name' } }],
+      { 'service.name': SERVICE.room },
+      SERVICE.room,
+    )
+    expect(readLogs(forged, 0)?.[0]?.attributes[ATTR.ERROR_CAUSE]).toBeUndefined()
   })
 
   test('one error object is recorded once, a loop is capped, and a request stays under the limit', () => {

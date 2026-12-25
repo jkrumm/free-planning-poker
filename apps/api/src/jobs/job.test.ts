@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import { recordingTelemetry } from 'basalt-server/test'
 import { testRuntime } from 'basalt-server/test/effect'
 import * as Effect from 'effect/Effect'
 import { scheduledJob } from './job.ts'
@@ -51,4 +52,16 @@ test('closing ends a run that is still waiting, and reports nothing', async () =
   await job.runtime.dispose()
   expect(ended).toBe(true)
   expect(job.reported).toEqual([])
+})
+
+test('a run that a drain ends is not counted as a failed one', async () => {
+  const recording = recordingTelemetry()
+  try {
+    const job = await start(Effect.never)
+    await job.runtime.dispose()
+    const counted = (await recording.metrics()).filter((point) => point.name === 'basalt.job.runs')
+    expect(counted).toEqual([])
+  } finally {
+    recording.stop()
+  }
 })
