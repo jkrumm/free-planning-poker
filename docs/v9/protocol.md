@@ -165,7 +165,7 @@ The server issues these to the reducer itself; they never arrive in a `cmd` fram
 
 ### `poker.timerElapsed`
 
-`{ round }` when the round timer runs out: with auto reveal on and armed and one vote cast, starts the countdown (cause `timer`); otherwise nothing happens. Example: [`server-commands/poker.timerElapsed.json`](../../packages/room-core/fixtures/v1/server-commands/poker.timerElapsed.json).
+`{ round }` when the round timer runs out: with auto reveal on and armed and one vote cast, starts the countdown (cause `timer`); otherwise nothing happens. While a countdown of cause `votes` runs it changes nothing either, but where that countdown then stops holding, one of cause `timer` takes its place if auto reveal is still on and armed and a vote is left. Nothing else starts a timer that ran out again. Example: [`server-commands/poker.timerElapsed.json`](../../packages/room-core/fixtures/v1/server-commands/poker.timerElapsed.json).
 
 ## Events
 
@@ -189,7 +189,7 @@ Published in an `evt` frame, the same for every seat.
 
 ### `poker.countdownCancelled`
 
-`{ round, armed }`: `armed: false` when a seat cancelled it, so auto reveal stays off for the round; `true` when its condition stopped holding. Example: [`events/poker.countdownCancelled.json`](../../packages/room-core/fixtures/v1/events/poker.countdownCancelled.json).
+`{ round, armed }`: `armed: false` when a seat cancelled it, so auto reveal stays off for the round; `true` when its condition stopped holding. A countdown of cause `votes` that stops holding after the round timer ran out is not cancelled while auto reveal is on and armed and a vote is left: `poker.countdownStarted` with cause `timer` replaces it (or the reveal at once with a countdown of 0). Example: [`events/poker.countdownCancelled.json`](../../packages/room-core/fixtures/v1/events/poker.countdownCancelled.json).
 
 ### `poker.revealed`
 
