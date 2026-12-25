@@ -295,6 +295,17 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
     await ann.unmount()
   })
 
+  test('a Refresh that fails before any summary still says so when the older read answers', async () => {
+    const { world, ann, answer } = await held('192.0.2.89', true)
+    await ann.click(ann.byId('summary-refresh'))
+    await answer(1, null)
+    await answer(0, 2)
+    await world.advance(100)
+    expect(ann.allById('summary-topic')).toHaveLength(2)
+    expect(ann.maybeById('summary-failed')).not.toBeNull()
+    await ann.unmount()
+  })
+
   test('with a summary shown, a change of the room reads a moment later, a new title included', async () => {
     const world = createWorld()
     const ann = await openSeat(world, {

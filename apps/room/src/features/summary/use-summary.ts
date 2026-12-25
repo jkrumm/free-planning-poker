@@ -64,7 +64,7 @@ export function useSummary(): { readonly state: SummaryState; readonly reload: (
         setState((last) => ({
           phase: 'ready',
           summary: outcome.body,
-          failed: open && last.phase === 'ready' && last.failed,
+          failed: open && (last.phase === 'failed' || (last.phase === 'ready' && last.failed)),
         }))
         return
       }
