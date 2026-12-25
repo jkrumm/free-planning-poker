@@ -12,6 +12,8 @@ paths:
   - "apps/room/src/shell/room-parts.ts"
   - "apps/room/test/harness.tsx"
   - "apps/room/test/ui/fixtures.ts"
+issue: 10709
+outcome: done
 facts:
   why: |-
     - newAvatar uses crypto.randomUUID (main.tsx:163), which does not exist on a page served over plain HTTP from another machine, a setup deploy/.env.example allows. Join throws before the seat is asked for, so nobody can enter such a self-hosted room.
