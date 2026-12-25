@@ -133,29 +133,16 @@ describe('what a round waits for', () => {
     expect(roundStatus(watching, 1_000).everyoneVoted).toBe(false)
   })
 
-  test('a revealed round can be voted again or moved on from, unless its topic is decided on it', () => {
+  test('a revealed round can be voted again, unless its topic is decided on it', () => {
     const open = roundStatus(revealed(), 2_000)
     expect(open.canRevote).toBe(true)
-    expect(open.canNext).toBe(true)
     const decided = roundStatus(
       viewOf(roundOf({ state: 'revealed', revealedAt: 2_000 }), table, 'r'),
       2_000,
     )
     expect(decided.canRevote).toBe(false)
-    expect(decided.canNext).toBe(true)
     const voting = roundStatus(meeting(), 1_000)
     expect(voting.canRevote).toBe(false)
-    expect(voting.canNext).toBe(false)
-  })
-
-  test('a round counts down while an automatic reveal is armed', () => {
-    const countdown = roundOf({
-      votes: [vote(1)],
-      countdown: { cause: 'votes', endsAt: 5_000 } as unknown as RoundView['countdown'],
-    })
-    expect(roundStatus(viewOf(countdown, table), 1_000).phase).toBe('countdown')
-    expect(roundStatus(meeting(), 1_000).phase).toBe('voting')
-    expect(roundStatus(revealed(), 2_000).phase).toBe('revealed')
   })
 })
 

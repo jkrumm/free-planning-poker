@@ -91,7 +91,6 @@ export type SeatState = {
 }
 
 export type RoundStatus = {
-  readonly phase: 'voting' | 'countdown' | 'revealed'
   /** Who the meter counts: every player at the table, a gone one only while their card is in; never a spectator. */
   readonly voters: readonly Voter[]
   readonly voted: number
@@ -104,7 +103,6 @@ export type RoundStatus = {
   readonly canReveal: boolean
   /** A decision on the round wins over voting again: the room refuses it (docs/v9/ARCHITECTURE.md, Races). */
   readonly canRevote: boolean
-  readonly canNext: boolean
 }
 
 /**
@@ -120,7 +118,6 @@ export function roundStatus(view: View, now: number): RoundStatus {
   const voted = voters.filter((voter) => voter.voted).length
   const topic = activeTopicOf(view)
   return {
-    phase: phaseOf(round),
     voters,
     voted,
     thinking: voters.filter((voter) => !voter.voted && voter.seat.presence === 'active').length,
@@ -132,7 +129,6 @@ export function roundStatus(view: View, now: number): RoundStatus {
       voted < voters.length,
     canReveal: round.state === 'voting' && voted > 0,
     canRevote: round.state === 'revealed' && topic?.final?.round !== round.id,
-    canNext: round.state === 'revealed',
   }
 }
 
@@ -149,11 +145,6 @@ export function seatStatus(view: View, seat: Seat): SeatState {
 
 const votedIn = (round: RoundView, seat: Seat): boolean =>
   round.votes.some((vote) => vote.seat === seat.index)
-
-const phaseOf = (round: RoundView): RoundStatus['phase'] => {
-  if (round.state === 'revealed') return 'revealed'
-  return round.countdown === null ? 'voting' : 'countdown'
-}
 
 function statusOf(round: RoundView, seat: Seat, voted: boolean): SeatStatus {
   if (seat.role === 'spectator') return 'spectator'
