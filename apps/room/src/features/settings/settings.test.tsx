@@ -76,7 +76,7 @@ describe('the settings', () => {
     })
     type Fiber = {
       readonly type: unknown
-      /** The lazy wrapper for a component loaded on demand, as the table is. */
+      /** The component the element names, as React sees it. */
       readonly elementType: unknown
       readonly memoizedProps: { readonly preferences?: unknown }
       readonly child: Fiber | null
