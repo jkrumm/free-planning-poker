@@ -25,6 +25,15 @@ const SEEDS = Number(Bun.env['CLIENT_SIM_SEEDS'] || 100)
 // A hang guard, not a budget: the nightly's seeds on a loaded runner take minutes.
 const HANG_GUARD_MS = 600_000
 
+const join = (name: string, ports: ClientPorts, code?: string) =>
+  createRoomClient({
+    slug: ADDRESS,
+    profile: { name, avatar: name },
+    origin: 'http://sim.test',
+    ports,
+    ...(code === undefined ? {} : { code }),
+  })
+
 describe('the client on the simulator', () => {
   test(
     `${SEEDS} seeds of connect, vote, drop and resume end with the view equal to the projection`,
@@ -175,16 +184,9 @@ describe('a command reaches the screen whole', () => {
 describe('effects through the runtime', () => {
   test('a poke reaches every seat with its sender, is dropped after a while, and one per 2 s leaves', async () => {
     const w = world(12, PROFILES.calm)
-    const ask = (n: number, name: string) =>
-      createRoomClient({
-        slug: ADDRESS,
-        profile: { name, avatar: name },
-        origin: 'http://sim.test',
-        ports: w.portsFor(n),
-      })
-    const ada = ask(0, 'Ada')
+    const ada = join('Ada', w.portsFor(0))
     await w.advance(500)
-    const bo = ask(1, 'Bo')
+    const bo = join('Bo', w.portsFor(1))
     w.watched.push(ada, bo)
     await w.advance(1000)
     const to = bo.state.getSnapshot().view!.self
@@ -212,15 +214,8 @@ describe('effects through the runtime', () => {
 describe('a round through the runtime', () => {
   test('two seats vote, reveal and settle, each seeing the other only after the reveal', async () => {
     const w = world(11, PROFILES.calm)
-    const ask = (n: number, name: string) =>
-      createRoomClient({
-        slug: ADDRESS,
-        profile: { name, avatar: name },
-        origin: 'http://sim.test',
-        ports: w.portsFor(n),
-      })
-    const ada = ask(0, 'Ada')
-    const bo = ask(1, 'Bo')
+    const ada = join('Ada', w.portsFor(0))
+    const bo = join('Bo', w.portsFor(1))
     w.watched.push(ada, bo)
     await w.advance(1000)
     expect(ada.state.getSnapshot().status).toBe('live')
@@ -275,12 +270,7 @@ describe('a round through the runtime', () => {
 
   test('a seat that loses its connection comes back to the same seat with its vote', async () => {
     const w = world(12, PROFILES.calm)
-    const ada = createRoomClient({
-      slug: ADDRESS,
-      profile: { name: 'Ada', avatar: 'ada' },
-      origin: 'http://sim.test',
-      ports: w.portsFor(0),
-    })
+    const ada = join('Ada', w.portsFor(0))
     w.watched.push(ada)
     await w.advance(1000)
     const seat = ada.state.getSnapshot().view!.self
@@ -357,16 +347,9 @@ describe('a vote on a cut line', () => {
     for (let seed = 1; seed <= SEEDS_CUT; seed += 1) {
       const w = world(seed, PROFILES.calm)
       const line = cuttable(w.portsFor(0))
-      const ask = (ports: ClientPorts, name: string) =>
-        createRoomClient({
-          slug: ADDRESS,
-          profile: { name, avatar: name },
-          origin: 'http://sim.test',
-          ports,
-        })
-      const ada = ask(line.ports, 'Ada')
-      const bo = ask(w.portsFor(1), 'Bo')
-      const cy = ask(w.portsFor(2), 'Cy')
+      const ada = join('Ada', line.ports)
+      const bo = join('Bo', w.portsFor(1))
+      const cy = join('Cy', w.portsFor(2))
       await w.advance(1000)
       const round = bo.state.getSnapshot().view!.activity.current
       void bo.send({ type: 'poker.vote', payload: { round, card: '5' } })
@@ -400,15 +383,6 @@ describe('a vote on a cut line', () => {
   })
 })
 
-const withCode = (name: string, ports: ClientPorts, code: string) =>
-  createRoomClient({
-    slug: ADDRESS,
-    profile: { name, avatar: name },
-    origin: 'http://sim.test',
-    ports,
-    code,
-  })
-
 describe('the pause after wrong passwords', () => {
   test('a pause other devices started holds for the right password too, which is not refused', async () => {
     const w = world(14, PROFILES.calm)
@@ -425,7 +399,7 @@ describe('the pause after wrong passwords', () => {
     }
     await w.advance(500)
 
-    const cleo = withCode('Cleo', w.portsFor(2), 'blue-sky')
+    const cleo = join('Cleo', w.portsFor(2), 'blue-sky')
     await w.advance(500)
     const state = cleo.state.getSnapshot()
     expect(state).toMatchObject({ status: 'locked', codeRefused: false, view: null })
@@ -473,9 +447,9 @@ describe('everyone enters again', () => {
       }
     } as unknown as typeof Socket
     /* oxlint-enable unicorn/prefer-add-event-listener */
-    const ada = withCode('Ada', w.portsFor(0), 'old-word')
+    const ada = join('Ada', w.portsFor(0), 'old-word')
     await w.advance(500)
-    const bo = withCode('Bo', { ...bosPorts, WebSocket: tapped }, 'old-word')
+    const bo = join('Bo', { ...bosPorts, WebSocket: tapped }, 'old-word')
     await w.advance(1000)
     expect(bo.state.getSnapshot().status).toBe('live')
     const sentBefore = traffic.sent.length
