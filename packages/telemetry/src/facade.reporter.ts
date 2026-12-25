@@ -6,7 +6,7 @@
  */
 import { ATTR, EVENT, NAMESPACE, RESOURCE, type SERVICE, type Severity } from './names.ts'
 import { type BrowserRecord, logsPayload } from './otlp.ts'
-import { framesOf, typeOf } from './scrub.ts'
+import { causeOf, framesOf, typeOf } from './scrub.ts'
 
 /** How long a record waits for company. */
 const BATCH_AFTER_MS = 2000
@@ -137,7 +137,9 @@ export function createBrowserTelemetry(options: BrowserTelemetryOptions): Browse
           [ATTR.ACTION]: at.action,
           [ATTR.SEVERITY]: severity,
           [ATTR.EXCEPTION_TYPE]: typeOf(error),
-          ...(frames === '' ? {} : { [ATTR.EXCEPTION_STACKTRACE]: frames }),
+          ...(frames === ''
+            ? { [ATTR.ERROR_CAUSE]: causeOf(error) }
+            : { [ATTR.EXCEPTION_STACKTRACE]: frames }),
         })
       } catch {
         // Measurement never breaks the product.

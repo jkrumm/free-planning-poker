@@ -34,9 +34,14 @@ const EVERY = '1 hour'
 const BACKFILL_DAYS = 30
 const TIMEOUT = '20 seconds'
 
-/** Umami did not answer, or not with what was asked; the status is all it says. */
+/** Umami did not answer, or not with success; the status is all it says. */
 class UmamiUnavailable extends Data.TaggedError('UmamiUnavailable')<{
   readonly status?: number
+}> {}
+
+/** Umami answered, and not with what was asked: its API changed, or something else stands at its address. */
+class UmamiUnreadable extends Data.TaggedError('UmamiUnreadable')<{
+  readonly status: number
 }> {}
 
 // Umami sums on Postgres into a numeric, which its API writes as a string; a count of its own stays a number.
@@ -79,12 +84,14 @@ const readDay = (umami: Umami, day: string) =>
         )
         .pipe(
           Effect.mapError(() => new UmamiUnavailable({})),
+          Effect.filterOrFail(
+            (response) => response.status === 200,
+            (response) => new UmamiUnavailable({ status: response.status }),
+          ),
           Effect.flatMap((response) =>
-            response.status === 200
-              ? HttpClientResponse.schemaBodyJson(schema)(response).pipe(
-                  Effect.mapError(() => new UmamiUnavailable({ status: response.status })),
-                )
-              : Effect.fail(new UmamiUnavailable({ status: response.status })),
+            HttpClientResponse.schemaBodyJson(schema)(response).pipe(
+              Effect.mapError(() => new UmamiUnreadable({ status: response.status })),
+            ),
           ),
           Effect.timeoutOrElse({
             duration: TIMEOUT,

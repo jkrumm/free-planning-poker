@@ -1,7 +1,8 @@
 /**
  * How a job of the API runs: basalt-server's job runner, at once and then once a period, each run a span `job.<name>`
- * of its own trace. The runner makes a run uninterruptible; these are interruptible again, because a run waits out an
- * outage (`retryWhileDown`) and would otherwise hold the drain until Postgres is back.
+ * of its own trace. The runner makes a run uninterruptible; these are `interruptible`, because a run waits out an
+ * outage (`retryWhileDown`) and would otherwise hold the drain until Postgres is back. A run a drain ends is neither
+ * reported nor counted.
  */
 import { jobLayer } from 'basalt-server/effect'
 import * as Cause from 'effect/Cause'
@@ -20,10 +21,7 @@ export const scheduledJob = <E, R>(job: {
     name: job.name,
     schedule: Schedule.fixed(job.every),
     immediate: true,
-    run: Effect.interruptible(job.run),
-    report: (cause) =>
-      Effect.sync(() => {
-        // A drain that ends a run is no failure.
-        if (!Cause.hasInterruptsOnly(cause)) job.failed(Cause.squash(cause))
-      }),
+    run: job.run,
+    interruptible: true,
+    report: (cause) => Effect.sync(() => job.failed(Cause.squash(cause))),
   })

@@ -3,6 +3,7 @@
  * person typed. A frame keeps its function and the path, line and column of its script: no origin, no query and no
  * fragment (an access code rides there), and a room's path is `/room/:slug`.
  */
+import type { ErrorCause } from './names.ts'
 import { LOG_LIMITS } from './otlp.ts'
 
 const MAX_FRAMES = 30
@@ -32,14 +33,38 @@ function frameOf(line: string): string | undefined {
   return name === '' || name === 'at' ? `at ${place}` : `at ${name.slice(0, 100)} (${place})`
 }
 
+// V8's header: one line that ends in ": " before the message. A Gecko or WebKit frame holds an @.
+const V8_HEADER = /^[^@\n]*: $/
+
+/** The stack without V8's header, which holds the message; Firefox and Safari stacks have none. */
+function withoutHeader(stack: string, message: string): string {
+  const at = message === '' ? -1 : stack.indexOf(message)
+  if (at === -1) return stack
+  const rest = stack.slice(at + message.length)
+  const header = at === 0 ? /^(\r?\n|$)/.test(rest) : V8_HEADER.test(stack.slice(0, at))
+  return header ? rest : stack
+}
+
+// What the browsers and Vite put first in their messages. A chunk's comes first: Chrome's also begins "Failed to fetch".
+const CAUSES: readonly (readonly [ErrorCause, readonly string[]])[] = [
+  [
+    'chunk',
+    [
+      'Failed to fetch dynamically imported module',
+      'error loading dynamically imported module',
+      'Importing a module script failed',
+      'Unable to preload CSS',
+    ],
+  ],
+  ['network', ['Failed to fetch', 'NetworkError when attempting to fetch', 'Load failed']],
+]
+
 /** The error's frames as one string, empty where it has none. */
 export function framesOf(error: Error): string {
-  let stack = typeof error.stack === 'string' ? error.stack : ''
+  const stack = typeof error.stack === 'string' ? error.stack : ''
   // Chrome's stack opens with the message, which may span lines that look like frames.
   const message = typeof error.message === 'string' ? error.message : ''
-  const at = message === '' ? -1 : stack.indexOf(message)
-  if (at !== -1) stack = stack.slice(at + message.length)
-  const lines = stack.split('\n')
+  const lines = withoutHeader(stack, message).split('\n')
   const chrome = lines.filter((line) => /^\s+at /.test(line))
   const frames = chrome.length > 0 ? chrome : lines.filter((line) => line.includes('@'))
   return frames
@@ -53,4 +78,11 @@ export function framesOf(error: Error): string {
 export function typeOf(error: unknown): string {
   if (!(error instanceof Error)) return typeof error
   return /^[A-Za-z0-9_$.]{1,64}$/.test(error.name) ? error.name : 'Error'
+}
+
+/** Why an error that left no frame failed, from the start of its message; the message itself is never sent. */
+export function causeOf(error: unknown): ErrorCause {
+  const message = error instanceof Error && typeof error.message === 'string' ? error.message : ''
+  const found = CAUSES.find(([, starts]) => starts.some((start) => message.startsWith(start)))
+  return found?.[0] ?? 'other'
 }
