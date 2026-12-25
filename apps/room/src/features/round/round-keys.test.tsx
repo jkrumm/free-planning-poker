@@ -50,7 +50,7 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     await close()
   })
 
-  test('every single key rests while a question has the focus', async () => {
+  test('every single key rests while a question is open', async () => {
     const { world, seats, close } = await table(['Ann', 'Ben'], 40)
     const [ann] = seats as [Tab]
     await press(world, '8')
@@ -64,6 +64,20 @@ describe('the round bar and the keys (docs/v9/UX.md, Flows, A round; Accessibili
     await press(world, 'Escape')
     await press(world, 'x')
     expect(pressed(ann)).toEqual([])
+    await close()
+  })
+
+  test('a question left open rests the keys with the focus on the page', async () => {
+    const { world, seats, close } = await table(['Ann', 'Ben'], 41)
+    const [ann] = seats as [Tab]
+    await press(world, '8')
+    await ann.click(ann.byId('kick'))
+    // A click beside the question moves the focus to the page and leaves the question open.
+    await flush(async () => (document.activeElement as HTMLElement).blur())
+    expect(document.activeElement).toBe(document.body)
+    expect(found('kick-dialog')).not.toBeNull()
+    for (const key of ['r', 'x', '5']) await press(world, key, 1_000)
+    expect(pressed(ann)).toEqual(['8'])
     await close()
   })
 
