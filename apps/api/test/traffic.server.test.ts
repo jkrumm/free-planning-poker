@@ -116,6 +116,41 @@ test('an answer that does not decode is recorded apart from no answer', async ()
   }
 }, 30_000)
 
+test('an answer that breaks off is recorded as no answer', async () => {
+  const cut = Bun.listen({
+    port: await freePort(),
+    hostname: '127.0.0.1',
+    socket: {
+      data(socket) {
+        socket.end(
+          'HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: 100\r\nconnection: close\r\n\r\n{"pageviews":',
+        )
+      },
+    },
+  })
+  const recorded: unknown[] = []
+  const api = await startApi(cluster.url, await freePort(), {
+    now: () => NOW,
+    env: {
+      UMAMI_URL: `http://127.0.0.1:${cut.port}`,
+      UMAMI_API_KEY: KEY,
+      UMAMI_WEBSITE_ID: 'site',
+    },
+    recordError: (error) => recorded.push(error),
+  })
+  try {
+    // The runtime refuses the short body, so the read fails there and not in the decoding.
+    const short = await fetch(`http://127.0.0.1:${cut.port}`)
+    expect(short.status).toBe(200)
+    await expect(short.text()).rejects.toThrow()
+    await until(() => Promise.resolve(recorded.length > 0), 'the failed read', 20_000)
+    expect((recorded[0] as Error).name).toBe('UmamiUnavailable')
+  } finally {
+    await api.stop()
+    cut.stop(true)
+  }
+}, 30_000)
+
 test('with a key the missing days are read and both counters join at the seam', async () => {
   const api = await startApi(cluster.url, await freePort(), {
     now: () => NOW,
