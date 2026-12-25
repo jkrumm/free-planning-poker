@@ -248,7 +248,7 @@ export async function simulate(options: SimOptions): Promise<SimResult> {
       )
       net.send(link, {
         frame: 'hello',
-        v: 1,
+        v: PROTOCOL_VERSION,
         build: 'probe',
         name: bot.name,
         avatar: bot.name,
