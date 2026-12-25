@@ -6,6 +6,9 @@ after:
 paths:
   - ".github/lanes"
   - ".github/lanes.sh"
+  - ".github/workflows/ci.yml"
+  - "Makefile"
+  - "scripts/publish-image.test.ts"
   - ".github/workflows/deploy-next.yml"
   - ".github/workflows/publish-image.yml"
   - ".github/workflows/deploy-site.yml"
@@ -24,7 +27,7 @@ facts:
     - Lane i18n is never judged: lanes.sh:17 accepts names of letters and dashes only, so LANE_I18N (ci.yml:117) is always empty, which means run, and the planted message tests run on every change.
     - A failed IndexNow ping skips make verify-next after a site deploy (deploy-site.yml:128-135).
   what: |-
-    .github/lanes, .github/lanes.sh, .github/workflows/deploy-next.yml, .github/workflows/publish-image.yml, .github/workflows/deploy-site.yml, .github/workflows/nightly.yml, scripts/render-tests.ts, scripts/render-tests.test.ts, apps/site/scripts/indexnow.ts, docs/shipping.md.
+    .github/lanes, .github/lanes.sh, .github/workflows/deploy-next.yml, .github/workflows/publish-image.yml, .github/workflows/deploy-site.yml, .github/workflows/nightly.yml, scripts/render-tests.ts, scripts/render-tests.test.ts, apps/site/scripts/indexnow.ts, docs/shipping.md, scripts/publish-image.test.ts; the i18n words in ci.yml and the Makefile.
   change: |-
     1. Lane app leaves out e2e/site, e2e/parity, scripts/budgets, **/AGENTS.md and e2e/TESTIDS.md, and takes apps/site/public/favicon.ico. e2e/arena stays: polish imports it. Lane site leaves out **/AGENTS.md and the lighthouse, edge and calibration scripts, and keeps size.ts.
     2. deploy-next.yml: the same shape, plus negations for Markdown, *.test.ts(x), apps/*/test/**, packages/*/test/** and e2e/**, then e2e/package.json again (the Dockerfile copies it), plus the favicons. publish-image.yml: '!apps/room/test/**'.
@@ -34,7 +37,8 @@ facts:
     6. lanes.sh:17 takes digits in a lane's name, as rollhook's copy does; make lanes then prints a line for i18n. In the same change lane i18n of .github/lanes takes apps/room/src beside packages/i18n: the planted message tests copy that folder by path and edit features/home/start-form.tsx in it, and until now they ran on every change. Correct the skip line of the Makefile and the comment in ci.yml, and quote LANE i18n=true for a change of that file alone.
   acceptance: |-
     - With the lane change committed, plant each case as a throwaway commit and run `EVENT=push BEFORE=<the lane commit> .github/lanes.sh`: e2e/site gives app=false site=true, apps/room/AGENTS.md app=false site=false, apps/room/src app=true site=false. Quote the three. (`make lanes` prints every lane as true on this branch: .github is on the every line.)
-    - publish-image.test.ts and render-tests.test.ts pass, with a red case for point 5.
+    - render-tests.test.ts passes, with a red case for point 5.
+    - publish-image.test.ts runs publishes() over deploy-next.yml's paths too, red before point 2: e2e/suite/round.e2e.ts, apps/room/test/harness.tsx and apps/room/AGENTS.md roll nothing; apps/room/src/main.tsx, e2e/package.json, deploy/compose.yml and both favicons roll. For publish-image.yml, harness.tsx publishes nothing.
     - docs/shipping.md names the new path rule (lanes and deploy-next change together).
     - The nightly's new job is green in one dispatched run.
   evidence: |-
