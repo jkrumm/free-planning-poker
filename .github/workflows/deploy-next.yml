@@ -7,9 +7,9 @@ name: Deploy next
 # Auth: GitHub OIDC; RollHook reads rollhook.allowed_repos and rollhook.allowed_refs off the running fpp-api container
 # (vps apps/fpp/compose.yml), which allows this repository's master only. No secrets in CI.
 #
-# The paths are lane app of .github/lanes plus the files the image is built from outside it: a path filter cannot read
-# that file, so a change to the lane goes here too (but scripts/budgets, which no deployed artefact holds). No required
-# check lives in this workflow, so a filter is safe.
+# The paths are lane app of .github/lanes plus the files the image is built from outside it, less what no image holds:
+# Markdown, tests and e2e (but its manifest, which the Dockerfile copies). A path filter cannot read that file, so a change
+# to the lane goes here too. No required check lives in this workflow, so a filter is safe.
 on:
   push:
     branches: [master]
@@ -22,15 +22,23 @@ on:
       - packages/i18n/**
       - apps/api/**
       - apps/room/**
-      - e2e/**
       - deploy/**
       - .dockerignore
+      - apps/site/public/favicon.ico
+      - apps/site/public/favicon.svg
       - bun.lock
       - package.json
       - bunfig.toml
       - tsconfig.base.json
       - .github/workflows/deploy-next.yml
       - Makefile
+      - '!**/*.md'
+      - '!**/*.test.ts'
+      - '!**/*.test.tsx'
+      - '!apps/*/test/**'
+      - '!packages/*/test/**'
+      # After the negations: the last matching pattern decides.
+      - e2e/package.json
   workflow_dispatch:
 
 permissions:

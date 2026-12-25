@@ -48,6 +48,17 @@ describe('what the render tests are left out for', () => {
     ).toBe(true)
   })
 
+  test('a change of Markdown or of the browser harness, even under an input', () => {
+    expect(
+      leaveOut([
+        'apps/room/AGENTS.md',
+        'packages/table/AGENTS.md',
+        'apps/room/test/ui/cases.ts',
+        'apps/room/test/ui/shots/a.png',
+      ]),
+    ).toBe(true)
+  })
+
   test.each([
     'apps/room/src/shell/a.tsx',
     'apps/room/test/harness.tsx',

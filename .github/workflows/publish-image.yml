@@ -32,6 +32,7 @@ on:
       - '!**/*.md'
       - '!**/*.test.ts'
       - '!**/*.test.tsx'
+      - '!apps/room/test/**'
   workflow_call:
     inputs:
       ref:

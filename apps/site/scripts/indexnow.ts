@@ -81,6 +81,7 @@ for (const batch of batches(urls, indexNowBatchSize)) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
     body: indexNowBody(batch),
+    signal: AbortSignal.timeout(30_000),
   })
   if (!response.ok) fail(`IndexNow answered ${response.status} for ${batch.length} URLs`)
   console.log(`indexnow: sent ${batch.length} URLs, answered ${response.status}`)
