@@ -14,6 +14,8 @@ paths:
   - "scripts/render-tests.test.ts"
   - "apps/site/scripts/indexnow.ts"
   - "docs/shipping.md"
+issue: 10735
+outcome: done
 facts:
   why: |-
     - Lane app lists all of e2e and scripts/budgets, so a change of e2e/site, e2e/parity, an AGENTS.md or a Lighthouse script starts image, e2e, polish and ui, which read none of them.
