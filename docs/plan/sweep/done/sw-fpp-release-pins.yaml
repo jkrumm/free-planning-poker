@@ -5,6 +5,8 @@ paths:
   - ".github/workflows/release.yml"
   - ".claude/skills/release-fpp/SKILL.md"
   - "docs/shipping.md"
+issue: 10708
+outcome: done
 facts:
   why: |-
     release.yml:35, 42 and 48 run three actions by tag while the job holds a write token; every other workflow here is pinned by commit, as docs/v9/ENGINEERING.md asks. It also asks for issues and pull-requests write, which .release-it.json does not use. And no RELEASE_TOKEN secret exists: the fallback token may not push to the protected master, so the next real release (plan row v9-release-9) is expected to fail half way. Not tried.
