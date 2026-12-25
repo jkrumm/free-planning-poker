@@ -68,7 +68,7 @@ Each step prints `==> <step> (<seconds> s)` when it ends; a failure prints `==> 
 
 **The static checks.** `make check-fast-static` runs first, outside the test slot, so a type or lint error shows at once. The Effect lint runs on 2 threads (`LINT_THREADS`): with three or more it fails to spawn its type checker in the amd64 step container on the MacBook. `bun check` caches nothing.
 
-**What the unit tier leaves out.** The arena's entries render in `make arena`, which no CI job runs since the arena closed. The planted-fault tests of the message check, each of which spawns lingui, run in `make check` (on a pull request only where `packages/i18n` changed); `make check-fast` runs the check itself once.
+**What the unit tier leaves out.** The arena's entries render in `make arena`, which no CI job runs since the arena closed. The planted-fault tests of the message check, each of which spawns lingui, run in `make check` (on a pull request only where `packages/i18n` or `apps/room/src` changed); `make check-fast` runs the check itself once.
 
 **No test file over its limit, gated in CI.** A file's limit is 40 ms for each of its tests, and 3 s where that is more (Budgets). `scripts/unit-times.ts` reads the unit step's JUnit file: in CI it runs a file over its limit once more alone and fails when it is over again (the limit ×3 on the slower runner); on the mini it prints the five slowest files and exits 0, so host load cannot red `make check-fast`. A file over its limit that stays in the tier has a ceiling in the script's `EXEMPT` table, which only goes down. On a step host (`FACTORY_STEP_CORES`) the script is skipped.
 
