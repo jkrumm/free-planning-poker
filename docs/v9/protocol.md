@@ -109,7 +109,7 @@ A seat sends these in a `cmd` frame. Each type starts with its owner: `poker` (t
 
 ### `topic.next`
 
-`{ round, to? }`: move on from the current round's topic to `to` (a queued topic), or to the first queued one, or to a new untitled topic when the queue is empty. Publishes `topic.closed` (`done` if the topic had a reveal, else `skipped`), `topic.added` for an untitled one, `topic.activated` and `poker.roundStarted`, then `topic.removed` for each topic that leaves the room: the closed one if it has no title, link or reference and no reveal, and the closed topics past 500, those standing first in the queue. Example: [`commands/topic.next.json`](../../packages/room-core/fixtures/v1/commands/topic.next.json).
+`{ round, to? }`: move on from the current round's topic to `to` (a queued topic), or to the first queued one, or to a new untitled topic when the queue is empty. Publishes `topic.closed` (`done` if the topic had a reveal or holds a final value, else `skipped`), `topic.added` for an untitled one, `topic.activated` and `poker.roundStarted`, then `topic.removed` for each topic that leaves the room: the closed one if it has no title, link or reference and no reveal, and the closed topics past 500, those standing first in the queue. Example: [`commands/topic.next.json`](../../packages/room-core/fixtures/v1/commands/topic.next.json).
 
 ### `seat.rename`
 
@@ -348,6 +348,10 @@ A seat name (`hello.name`, `seat.rename`) and a display name (`room.setTitle`) a
 - Names the room stored before these rules are never refused: the view (`welcome`'s `view`) shows them tidied, with the characters above removed and a capital first letter on a seat, and a `hello` takes a lost seat back by that form. Events and results carry names as the room holds them.
 
 The protocol version stays 1: the change narrows what a client may send and adds no field, and a client that sends a refused name is told so by the close or the `nack` it already handles.
+
+## Text the store refuses
+
+Postgres stores neither NUL (`U+0000`) nor an unpaired surrogate, and one of them anywhere in a room fails every write of its snapshot. So a `cmd` with one in its `id`, in a topic's `title` or `url`, in a part of its `ref` or in the label of a custom card is answered `nack invalid`, and a `hello` with one in its `avatar` is closed with 1008. A password with one is no password: `hello.code` counts as a wrong one, and setting it is refused. Names never held either (see Names). What the server sends is not held to this. The protocol version stays 1: the change is a refusal only.
 
 ## Limits
 

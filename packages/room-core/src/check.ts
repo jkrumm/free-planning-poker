@@ -102,10 +102,12 @@ export function check(state: RoomState): string[] {
     if (topic.state === 'queued' && revealedOn.has(topic.id))
       fail(`queued topic ${topic.id} has a round`)
     if (topic.state === 'skipped' && revealed > 0) fail(`skipped topic ${topic.id} had a reveal`)
-    if (topic.state === 'done' && revealed === 0)
-      fail(`done topic ${topic.id} has no revealed round`)
-    if (topic.final !== null && revealed === 0)
-      fail(`topic ${topic.id} is decided without a revealed round`)
+    // A decision on a round the room does not hold dates from before a cold start, which keeps the value alone.
+    const { final } = topic
+    if (revealed > 0 || (final !== null && !rounds.some((round) => round.id === final.round)))
+      continue
+    if (topic.state === 'done') fail(`done topic ${topic.id} has no revealed round`)
+    if (final !== null) fail(`topic ${topic.id} is decided without a revealed round`)
   }
 
   return problems

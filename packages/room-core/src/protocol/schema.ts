@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { type Card, type Deck, parseCard, parseDeck } from '../decks.ts'
 import {
   type AccessCode,
+  isStorable,
   parseAccessCode,
   parseSeatIndex,
   parseSlug,
@@ -55,6 +56,16 @@ const url = z
   .nullable()
 const messageId = z.string().min(1).max(64)
 
+/**
+ * The same texts as a client sends them. Commands and `hello` refuse what Postgres cannot store; what the server sends
+ * and stored is read with the schemas above, which do not ask.
+ */
+const UNSTORABLE = 'text with NUL or an unpaired surrogate'
+const sentAvatar = avatar.refine(isStorable, UNSTORABLE)
+const sentMessageId = messageId.refine(isStorable, UNSTORABLE)
+const sentTitle = title.refine((text) => text === null || isStorable(text), UNSTORABLE)
+const sentUrl = url.refine((text) => text === null || isStorable(text), UNSTORABLE)
+
 const RoleSchema = z.enum(['player', 'spectator'])
 const PresenceSchema = z.enum(['active', 'away', 'reconnecting', 'gone'])
 const AccessSchema = z.enum(['open', 'locked'])
@@ -80,6 +91,9 @@ export const SeatSchema = z.object({
 const DecidedBySchema = z.enum(['agreed', 'settled'])
 
 export const TopicInputSchema = z.object({ title, url, ref: TopicRefSchema.nullable() })
+
+/** A topic as `topic.add` takes it. */
+export const SentTopicSchema = TopicInputSchema.extend({ title: sentTitle, url: sentUrl })
 
 export const TopicSchema = TopicInputSchema.extend({
   id,
@@ -178,8 +192,8 @@ export const CommandSchema = z.discriminatedUnion('type', [
   def('poker.revote', round),
   def('poker.reset', round),
   def('poker.settle', z.object({ round: id, card: label })),
-  def('topic.add', z.object({ topics: z.array(TopicInputSchema).min(1).max(LIMITS.openTopics) })),
-  def('topic.update', z.object({ topic: id, title, url, ref: TopicRefSchema.nullable() })),
+  def('topic.add', z.object({ topics: z.array(SentTopicSchema).min(1).max(LIMITS.openTopics) })),
+  def('topic.update', SentTopicSchema.extend({ topic: id })),
   def('topic.move', z.object({ topic: id, index: z.int().nonnegative() })),
   def('topic.remove', z.object({ topic: id })),
   def('topic.next', z.object({ round: id, to: id.exactOptional() })),
@@ -283,7 +297,7 @@ export const HelloFrameSchema = z.object({
   v: z.int().positive(),
   build: z.string().min(1).max(64),
   name: seatName,
-  avatar,
+  avatar: sentAvatar,
   seatToken: z.string().min(1).max(256).exactOptional(),
   lastSeq: z.int().nonnegative().exactOptional(),
   code: z.string().min(1).max(256).exactOptional(),
@@ -306,7 +320,7 @@ export const WelcomeFrameSchema = z.object({
 export const CmdFrameSchema = z.intersection(
   z.object({
     frame: z.literal('cmd'),
-    id: messageId,
+    id: sentMessageId,
     traceparent: z.string().max(64).exactOptional(),
   }),
   CommandSchema,
