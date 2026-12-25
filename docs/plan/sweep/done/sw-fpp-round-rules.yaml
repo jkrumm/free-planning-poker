@@ -10,6 +10,8 @@ paths:
   - "packages/room-core/test/runtime.test.ts"
   - "packages/room-core/test/room.test.ts"
   - "docs/v9/protocol.md"
+issue: 10737
+outcome: done
 facts:
   why: |-
     Two rules break when commands cross.
