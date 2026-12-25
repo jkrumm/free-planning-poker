@@ -22,6 +22,8 @@ paths:
   - "apps/site/src/components/chip-nav.astro"
   - "apps/site/src/components/schema/questions.astro"
   - "docs/landing-build.md"
+issue: 10759
+outcome: done
 facts:
   why: |-
     Earlier versions of the page left their data behind: every landing build in six languages still plays a reveal and a phone room (scripts.ts:36-64, 170-189, frames.ts:21-38) that no section reads. About 280 lines.
