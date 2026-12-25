@@ -10,6 +10,8 @@ after:
   - "sw-fpp-ci-lanes"
 needs:
   - "basalt-server:sw-pkg-proven-action"
+issue: 10868
+outcome: done
 facts:
   why: |-
     scripts/ci-proven.ts and its test are byte-identical in two repos (272 and 127 lines). Both read gh's answer through a buffer that ends at 1 MiB: once the run list grows past it, every master push runs the whole gate again.
