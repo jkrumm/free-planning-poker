@@ -5,6 +5,7 @@
  */
 import type { ErrorCause } from './names.ts'
 import { LOG_LIMITS } from './otlp.ts'
+import { TYPE_NAME } from './shapes.ts'
 
 const MAX_FRAMES = 30
 
@@ -77,7 +78,7 @@ export function framesOf(error: Error): string {
 /** The error's class name, or the type of what was thrown instead of an error. */
 export function typeOf(error: unknown): string {
   if (!(error instanceof Error)) return typeof error
-  return /^[A-Za-z0-9_$.]{1,64}$/.test(error.name) ? error.name : 'Error'
+  return TYPE_NAME.test(error.name) ? error.name : 'Error'
 }
 
 /** Why an error that left no frame failed, from the start of its message; the message itself is never sent. */
