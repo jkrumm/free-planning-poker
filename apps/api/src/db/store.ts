@@ -26,7 +26,7 @@ import { serialQueue } from '../core/serial-queue.ts'
 import { primaryAddress } from './addresses.ts'
 import { guarded, retryBriefly, retryWhileDown } from './resilience.ts'
 import { type Run, transact } from './run.ts'
-import { claimRoom, findRoom, type RoomRow, releaseRoom, writeSnapshot } from './rooms.ts'
+import { claimRoom, findRoom, type RoomRow, writeSnapshot } from './rooms.ts'
 import { roundCounters } from './rounds.ts'
 import { loadOpenTopics, type TopicRow } from './topics.ts'
 
@@ -118,19 +118,18 @@ export function postgresStore(deps: {
     const epoch = epochs.get(key)
     if (epoch === undefined) return Effect.succeed<Ownership>('lost')
     const roomId = Number(key)
-    const args = { roomId, epoch, owner }
-    // Suspended, so a retry stamps the time it runs at. One fenced statement is atomic by itself; only a release
-    // sends a second one and needs a transaction.
-    const save = Effect.suspend(() =>
-      writeSnapshot({ ...args, state: snapshot, seq: snapshot.seq, now: now() }),
+    // Suspended, so a retry stamps the time it runs at. Each statement decides by itself, so no transaction.
+    const write = Effect.suspend(() =>
+      writeSnapshot({
+        roomId,
+        epoch,
+        owner,
+        state: snapshot,
+        seq: snapshot.seq,
+        now: now(),
+        release,
+      }),
     )
-    const write = release
-      ? transact(
-          Effect.tap(save, (ownership) =>
-            ownership === 'owned' ? releaseRoom(args) : Effect.void,
-          ),
-        )
-      : save
     return retryWhileDown(guarded(write)).pipe(
       Effect.tap((ownership) =>
         Effect.sync(() => {
