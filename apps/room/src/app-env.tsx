@@ -34,6 +34,8 @@ export type AppEnv = {
   ) => Promise<HttpResponse>
   /** The address bar's fragment, without the `#`: where an invite link carries the password. */
   readonly hash: () => string
+  /** Calls the listener when the fragment alone changes, as when an invite link is pasted; returns the unsubscribe. */
+  readonly watchHash: (listener: () => void) => () => void
   /** Hands the browser a text as a file to save; the person's browser decides where it goes. */
   readonly download: (file: {
     readonly name: string

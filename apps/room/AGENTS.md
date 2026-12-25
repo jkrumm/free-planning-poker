@@ -6,7 +6,7 @@ The room app: a Vite SPA, client only, served by the API under `/room` and `/_ro
 
 | Path | Holds |
 |-|-|
-| `src/main.tsx` | reads the window once into an `AppEnv`, applies the stored scheme, mounts the router in `BasaltRoot` once a screen is ready (until then: the frame `index.html` draws) |
+| `src/main.tsx` | reads the window once into an `AppEnv` (testable parts: `boot.ts`), applies the stored scheme, mounts the router in `BasaltRoot` once a screen is ready (until then: the frame `index.html` draws) |
 | `src/app-env.tsx`, `src/prefs.ts` | `AppEnv` (ports, storage, fetch, clipboard, scheme, motion); the device's preferences |
 | `src/routes/`, `src/routeTree.gen.ts` | `/room`, `/room/$slug` (the shell, a layout; `/room/new` is this page too) and its table; `vite build` writes the tree, committed |
 | `src/shell/` | the frame; `feature.ts` (what a feature may contribute), `registry.ts`, `use-room.ts` (the one hook that binds `@fpp/room-client`), `funnel.ts` (Umami events), `room-door.tsx` and `join.tsx` (the way in: UX.md, Before the seat), `room-parts.ts` (frame and table as chunks) |

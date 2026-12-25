@@ -20,3 +20,13 @@ export const loadRoom = async (): Promise<void> => {
 }
 
 addPart(loadRoom)
+
+// The route's error screen (router.ts) is wanted when the network is gone, so it is fetched while there is one. Not by
+// `lazyRouteComponent`'s preload, which reloads the page on a chunk that is not there.
+addPart(async () => {
+  try {
+    await import('../components/route-error.tsx')
+  } catch {
+    // The boundary asks again when it is drawn.
+  }
+})

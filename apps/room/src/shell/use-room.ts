@@ -24,7 +24,7 @@ export type UseRoom = {
 }
 
 /** The password after `#`, written with `encodeURIComponent`; a broken escape is no password. */
-function codeOf(fragment: string): string | undefined {
+export function codeOf(fragment: string): string | undefined {
   if (fragment === '') return undefined
   try {
     return decodeURIComponent(fragment)
