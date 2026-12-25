@@ -283,7 +283,7 @@ describe('the session summary (docs/v9/UX.md, Flows: Ending a session)', () => {
   })
 
   test('a Refresh whose last read fails still says so when an older answer arrives after it', async () => {
-    const { ann, hold, answer } = await held('192.0.2.88', false)
+    const { world, ann, hold, answer } = await held('192.0.2.88', false)
     hold.on = true
     await ann.click(ann.byId('summary-refresh'))
     await ann.click(ann.byId('summary-refresh'))
