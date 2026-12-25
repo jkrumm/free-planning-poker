@@ -1,8 +1,8 @@
 # The table brief
 
-You are building one entry in the table arena of Free Planning Poker, an open-source planning poker app: a team opens a room, everyone picks a card in secret, the cards are revealed together. Your entry is the table: the surface where the seats sit, the cards are played and the reveal happens. Entries are built against this same brief and the owner picks the pieces he keeps. This file is everything you need; you do not have to read anything else in the repository.
+You are building one entry in the table arena of Free Planning Poker, an open-source planning poker app: a team opens a room, everyone picks a card in secret, the cards are revealed together. Your entry is the table: the surface where the seats sit, the cards are played and the reveal happens. Every entry is built against this same brief. This file is everything you need; you do not have to read anything else in the repository.
 
-**This is round 2.** Round 1 built eight directions (grid, list, board game, paper and more) and the owner kept none: most were not a poker table at all, the cards were blank boxes, and nothing showed at a glance who voted what. Round 2 builds one thing, as well as it can be built: **a poker table that feels like a real card game.** The table is Free Planning Poker's signature. An entry that is not recognisably a poker table is out, however good it is otherwise. Name your take on it in one line in the manifest's `direction`.
+**The arena closed on 2026-12-07.** The owner picked `table-fable`; it is built into `packages/table` and listed as the entry `table` (`docs/v9/evidence/table-pick.md`). Every entry stays in the gallery, and this brief still binds a new or changed one. It builds one thing: **a poker table that feels like a real card game.** An entry that is not recognisably a poker table is out, however good it is otherwise. Name your take on it in one line in the manifest's `direction`.
 
 ## The goal
 
@@ -168,11 +168,3 @@ If you cannot watch a browser, read the screenshots under `arena/scores/<name>/s
 - The pull request says your direction in its first line, then the floor table from your scorecard and the frame times, and attaches three screenshots: `laptop-light/30-split-reveal.png`, `phone-dark/9-voting.png` and `wall-light/5-unanimous-reveal.png`.
 - No CI job scores an entry since the arena closed (2026-12-07): run the scorecard yourself.
 - Commit messages follow `<type>: <subject>`, at most 80 characters, with no scope: for example `feat: a felt table under a lamp`.
-
-## How entries are judged
-
-1. The floor, by machine: an entry that fails it is out.
-2. The scorecard's numbers, read side by side: frame times, bytes, accessibility findings.
-3. The owner, in the gallery and on his phone. Does it feel like a round of cards? Does it read at 30 seats? Does it hold on a phone? Does the reveal land?
-
-The pick may take the table from one entry and the reveal from another, so a strong piece in an entry that is weak elsewhere still counts. Make one thing excellent rather than everything adequate.

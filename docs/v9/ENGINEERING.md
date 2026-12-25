@@ -78,7 +78,7 @@ Protocol frames are Zod schemas in `packages/room-core`: the package depends on 
 - Named exports only. `type` for data, `interface` for ports.
 - A package exposes what its `exports` map lists and nothing else. No other barrel file.
 - A test sits beside its code as `*.test.ts`. Playwright files end in `*.e2e.ts`, so `bun test` never picks them up.
-- Each app parses its environment once in `env.ts` and passes values down.
+- The API parses its environment once in `apps/api/src/env.ts` and passes values down.
 
 ### Migrations
 
@@ -97,7 +97,7 @@ A rule that can be checked is a check, not a sentence. All of these run in `make
 | Check | Enforces |
 |-|-|
 | `scripts/boundaries.ts` over `boundaries.toml` | the dependency arrows of the repo map, `exports` maps, a class per module (`pure`, `adapter`, `shell`), and the 8,000-byte budget of each nested AGENTS.md; each rule: `../development.md`, Boundaries. The pattern is software-factory's `scripts/boundaries.ts` and weatherorb's `class-lint` |
-| oxlint | restricted imports (OpenTelemetry APIs outside `packages/telemetry`, `@fpp/room-client` inside `packages/table`, `elysia` and `@elysia/*` outside `apps/api/src/http` and `apps/api/src/ws`, `effect` and `@effect/*` outside `apps/api/src/app`, `src/db`, `src/jobs` and `infra`, anything under `effect/unstable`), no explicit `any`, the React hook rules, type-only imports, unused code; a second pass over `apps/api` with basalt-server's preset (no `console` outside `src/main.ts` and `scripts/`, no `mock.module`) |
+| oxlint | restricted imports (OpenTelemetry APIs outside `packages/telemetry`, `@fpp/room-client` inside `packages/table`, `elysia` and `@elysia/*` outside `apps/api/src/http` and `apps/api/src/ws`, `effect` and `@effect/*` outside `apps/api/src/app`, `src/db`, `src/jobs`, `apps/api/test` and `infra`, anything under `effect/unstable`), no explicit `any`, the React hook rules, type-only imports, unused code; a second pass over `apps/api` with basalt-server's preset (no `console` outside `src/main.ts` and `scripts/`, no `mock.module`) |
 | `basalt-server doctor` over `apps/api` | no signal handling, OpenTelemetry setup or test helper of its own, `startTelemetry` and the lifecycle in the entry file, Elysia at the version of basalt-server's `versions.json`; an exception is named with its reason in `apps/api/package.json` |
 | Effect lint (`effect-tsgo oxlint`) | Effect's type-aware rules (`effecttsgo/*`: floating effects, missing context, v3 APIs in a v4 program) from `apps/api` over `src/app`, `src/db`, `src/jobs` and `src/core` |
 | Type check | strict mode; the protocol types shared by server and client |
@@ -105,11 +105,11 @@ A rule that can be checked is a check, not a sentence. All of these run in `make
 | Telemetry content test | no display name, slug or vote value in any exported span, log or metric |
 | Protocol drift test | schemas, fixtures and `protocol.md` name the same frames |
 | Transport contract suite | frames, close codes, the drain and a slow consumer against the transport adapter; it decided the bake-off and runs on every version bump (server tier, in `make check`) |
-| Message check | no literal text in JSX, and no message key missing in a shipped language |
+| Message check (`packages/i18n/scripts/messages.ts`) | catalogues match the code, no translation missing, no literal in a visible attribute, no word the glossary rules out; literal text between JSX tags is `react/jsx-no-literals` in `basalt-ui lint` |
 | size-limit (CI only) | the bundle budgets |
 | `factory plan check`, `factory project check` | the plan and project files |
 
-`pure`: `packages/room-core`, the names in `packages/telemetry`, the layout function in `packages/table`. `adapter`: `apps/api/src/ws`, `apps/api/src/db`, `apps/api/src/app`, `apps/api/src/jobs`, `packages/room-client`, the facades in `packages/telemetry`. `shell`: the entry files of the three apps.
+Which files have which class: `boundaries.toml`, `[classes]`.
 
 ## CI
 
@@ -117,12 +117,12 @@ One workflow, `ci.yml`, on pull requests and on pushes to `master`. Hosted runne
 
 The decisions behind the pipeline, each with its reason:
 
-- **Lanes by a file and a script, not by `paths:` on the workflow.** A workflow that a path filter skips leaves its required check pending forever; a job skipped by a condition counts as passed. `.github/lanes` holds one line per lane with its path specs (`app`: the core, the API, the client, the table and the room app; `site`: the marketing site and its content), `.github/lanes.sh` diffs against the base, and the Makefile reads the same file, so local and CI agree on what a change touches. A change under `.github/`, to `bun.lock` or to the root `package.json` runs every lane. This is weatherorb's mechanism.
+- **Lanes by a file and a script, not by `paths:` on the workflow.** A workflow that a path filter skips leaves its required check pending forever; a job skipped by a condition counts as passed. `.github/lanes` holds one line per lane with its path specs (`app`: the core, the API, the client, the table and the room app; `site`: the marketing site and its content), `.github/lanes.sh` diffs against the base, and the Makefile reads the same file, so local and CI agree on what a change touches. A change to a path of the `every` line in `.github/lanes` (`.github`, `bun.lock`, `package.json`, `bunfig.toml`, `tsconfig.base.json`) runs every lane. This is weatherorb's mechanism.
 - **One gate job.** Branch protection names `ci` and nothing else, so adding or renaming a job never blocks merges. The gate passes a skipped lane only when `lanes` said to skip it.
 - **Cancel superseded runs on pull requests only.** The concurrency group is the workflow plus the pull request number; pushes to `master` always finish, because they deploy.
-- **No dependency cache beyond the Bun binary, unless measurement says otherwise.** Bun's own benchmark puts a frozen install of a 220-package app at about one second without a cache and 0.2 s with one, so a restore step has under a second to win. The foundation row measured both on a hosted runner on 2026-11-21: 0.7 to 2.6 s without a cache, 3.1 s plus a 1 s restore with one, so CI keeps none. It is revisited if the install passes 15 s.
+- **No dependency cache beyond the Bun binary, the Playwright browser and the image's build layers, unless measurement says otherwise.** Bun's own benchmark puts a frozen install of a 220-package app at about one second without a cache and 0.2 s with one, so a restore step has under a second to win. The foundation row measured both on a hosted runner on 2026-11-21: 0.7 to 2.6 s without a cache, 3.1 s plus a 1 s restore with one, so CI keeps none. It is revisited if the install passes 15 s.
 - **The suite tests the compose file users self-host with.** It runs on the runner itself, not in a container, because one test replaces the API container mid-round and needs Docker. Chromium only on pull requests keeps the browser install small.
-- **Actions are pinned** by commit, the tag in a comment, Bun to one exact version from a file every workflow reads (`packageManager` in `package.json`, which the factory's step image reads too), runners to `ubuntu-24.04`.
+- **Actions are pinned** by commit, the tag in a comment, Bun to one exact version from a file every workflow reads (`packageManager` in `package.json`, which the factory's step image reads too), runners to `ubuntu-24.04` (`ubuntu-24.04-arm` for the job `ui`; `release.yml` still takes `ubuntu-latest`).
 
 `nightly.yml` starts at a minute that is not on the hour and runs:
 
@@ -137,7 +137,7 @@ The decisions behind the pipeline, each with its reason:
 
 A scheduled run is best effort on GitHub, so nothing depends on it having run. A red nightly is a signal to the factory, not a merge blocker.
 
-Deploys are separate workflows: `deploy-next.yml` rolls the API image to the beta host on pushes that touch lane `app` outside its Markdown, tests and `e2e/` (but `e2e/package.json`), and the site deploys through Alchemy (`deploy-site.yml`), with a preview per pull request. Path filters are safe there because no required check lives in them. v1's workflows live on its own branch. SonarCloud keeps running outside the gate.
+Deploys are separate workflows: `deploy-next.yml` rolls the API image to the beta host on pushes that touch lane `app` outside its Markdown, tests and `e2e/` (but `e2e/package.json`), and the site deploys through Alchemy (`deploy-site.yml`), with a preview per pull request. Path filters are safe there because no required check lives in them. v1's workflows live on its own branch. SonarCloud runs on the branch `v1` only.
 
 ## Built for the factory
 
@@ -149,9 +149,9 @@ Rows are built by leads that run side by side, each in its own worktree, with no
 | Many leads on one host | No test listens on a fixed port: ports come from the operating system. Each test run starts its own Postgres cluster from the binaries in `PG_BIN_DIR`, in a temporary directory. No test touches the shared database |
 | Heavy steps off the mini | `project.yaml` declares the server and fault tests as steps with `remote: true`, so the factory may run them on its Linux step host. That host's image has PostgreSQL 16 and production runs 18: the schema uses nothing newer than 16, and CI proves it on 18 |
 | Checks while a lead works | The fast and the full gate are declared in `project.yaml`, and a lead runs the fast one before a pull request exists. `check-fast` is declared `remote: true`, so it may run on the factory's step host (`../development.md`, Check tiers). CI repeats the gate on GitHub's runners for the pull request (owner ruling of 2026-11-20) |
-| Steps that need Docker | The end-to-end suite and the load test run in a slot on the mini and, on every pull request, in CI. A lane `browser: 2` caps how many leads run Playwright suites at once, and a lane `ui: 2` how many run the room's component tests and screenshots (`make ui-test`, measured at 1.0 GiB a run by `v9-room-ui-tests`) |
+| Steps that need Docker | The load test needs Docker: it runs nightly in CI, and by hand with `make load`. The end-to-end suite needs Docker only in image mode, which CI runs on a pull request that touches lane `app`; `make e2e` runs it natively. A lane `browser: 2` caps how many leads run Playwright suites at once, and a lane `ui: 2` how many run the room's component tests and screenshots (`make ui-test`, measured at 1.0 GiB a run by `v9-room-ui-tests`) |
 | A lead that knows when it is done | Every acceptance line is a command with an expected output or a number. A row for the interface attaches the arena's screenshots of the states it touched |
-| No waiting on the owner | No row carries a Spec. The plan has five gates, each a product verdict: concept, table, finished room, cutover, v1's data. Everything else a lead decides and records in its pull request |
+| No waiting on the owner | No row carries a Spec. The gates are listed in `../plan/v9/plan.md`; each is a product verdict. Everything else a lead decides and records in its pull request |
 | The right seat for each row | Every row names the seat its lead starts on. The strongest seat goes to new hard logic and to a design other rows build on, with the reason in the row. A small mechanical row that a check proves is filed on the `light` seat with `moveUp: true`: it starts light, and a lead that struggles there (a second stall, a second refused ship, a regression on its first watch, or its own word that the work is beyond the seat) is moved up to the lead row. It is still chosen with care: no production change, no secret, nothing others build on. Leaving the seat out does not work as a softer form: the factory's own rule keeps a row off `light` as soon as its text names a password, a secret or a migration, even in passing |
 | Text the owner must read | A page with an opinion or a claim about others is merged with `draft: true`. The beta host builds drafts; the production build, the sitemap and `llms.txt` leave them out. No row waits for the reading |
 | A red run that explains itself | Every test target writes JUnit where the factory asks. A failing simulator seed prints the command that replays it |

@@ -46,7 +46,6 @@ Address: German `du`, Spanish `tú` (neutral, no `vosotros`), French `vous`, Chi
 |reaction, poke|Reaktion, anstupsen|reacción, dar un toque|réaction, faire signe|表情回应, 戳一下|reação, cutucar||
 |calm mode|Ruhemodus|modo tranquilo|mode calme|安静模式|modo calmo||
 |feedback|Feedback|comentarios|avis|反馈|feedback|German and Brazilian Portuguese keep the English word|
-|beta|Beta|beta|bêta|测试版|beta|a language no native speaker has read|
 |CSV export, Markdown|CSV-Export, Markdown|exportación CSV, Markdown|export CSV, Markdown|CSV 导出文件, Markdown|exportação CSV, Markdown|"Title" and "Summary" are the column names a tracker writes and stay in English|
 
 ## Spanish search words

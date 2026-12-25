@@ -1,6 +1,6 @@
 # v9 product and UX concept
 
-What the rewritten product does and how it feels. The three figures are wireframes drawn from the planned seat geometry: they show structure and states, not the final look, which the table arena settles. `ARCHITECTURE.md` says how it is built and `PLAN.md` in which order; where they disagree with this file on behaviour, this file wins. Competitor facts and platform limits are from `research/r07-ux-competitive.md`, `r06-rendering-motion.md` and `r04-spa-stack.md`.
+What the rewritten product does and how it feels. The three figures are wireframes drawn from the planned seat geometry: they show structure and states, not the final look, which is `packages/table`. `ARCHITECTURE.md` says how it is built and `PLAN.md` in which order; where they disagree with this file on behaviour, this file wins. Competitor facts and platform limits are from `research/r07-ux-competitive.md`, `r06-rendering-motion.md` and `r04-spa-stack.md`.
 
 ## Position
 
@@ -27,7 +27,7 @@ Beyond the five claims, the result view is where v9 differs in use. Estimation p
 
 1. **The table is the interface.** Who is here, who has voted and who everyone is waiting for are readable at a glance, without opening a panel.
 2. **The spread is the product.** Results show agreement and outliers first.
-3. **The fast path is never slower than v1.** Every animation is short and skippable, every action has a key.
+3. **The fast path is never slower than v1.** Every animation is short, every action has a key.
 4. **Play is optional and earned.** Celebration happens on consensus, not on every click. One switch turns the game feel off.
 5. **Desktop first, phone complete.** No action is missing on a 360 px screen.
 6. **Quiet by default.** Sound is on, as in v1, and starts after the first tap on the page, which a browser requires; the settings switch it off; nothing loops; nothing moves while the user reads.
@@ -44,7 +44,7 @@ What a team estimates is a **topic**: typed, pasted as a list, or left unnamed. 
 
 | Seat state | Shown as |
 |-|-|
-| thinking | avatar, empty card slot |
+| thinking | name plate, empty card spot |
 | voted | a face-down card slides into the slot |
 | away (tab hidden 30 s) | dimmed; does not block auto reveal |
 | reconnecting | outline pulse, after 3 s of lost connection; your own page says so at once when the device goes offline |
@@ -58,7 +58,7 @@ Presence, vote and role combine: an away seat that has voted keeps its face-down
 
 ![The table at 6, 12, 20 and 30 players, with the seat states](img/table-sizes.svg)
 
-Avatars are generated from a random seed in a few shapes and token colours, re-rolled in settings. No uploads, no photos.
+No avatar is drawn: a seat is a name plate. The seed in `hello.avatar` is sent and not shown. No uploads, no photos.
 
 ## Flows
 
@@ -70,7 +70,7 @@ Avatars are generated from a random seed in a few shapes and token colours, re-r
 
 **A round.** The topic sits in the round bar and is editable in place. Players choose a card with a click, with the arrow keys and Enter, or by typing its value: `5` votes the 5, `1` then `3` within 600 ms votes the 13, `q` votes `?` and `c` the break card. A deck of letters has no value keys. `X` takes the vote back, `R` resets the round (after the reveal: vote again), `N` goes to the next topic, `E` edits the topic and `Esc` cancels the countdown. The bar shows "7 of 9 voted" as a segmented meter, and it repeats no step the table holds: it offers Reveal, Vote again and Next topic only where the table on screen does not (from 700 px after the reveal, where the felt says how the round came out, and the invitation to a person alone). On a phone it is the other way round: the dock and its menu hold Reveal and Reset, and the felt draws neither; after the reveal the dock holds Results under Decide, which opens the Room sheet at Result as the strip's outcome does. After 20 seconds anyone at the table, a spectator included, can poke whoever is missing: from 700 px in the Votes card, which names them from the start, on a phone in the People sheet, which lists them from then on. Reveal with the button or Enter; with auto reveal on, a three-second ring starts when the last active player votes, and anyone at the table can cancel it.
 
-**Agreement.** When every card is the same, that value is the topic's final value at once, and the room celebrates. Nobody clicks anything.
+**Agreement.** When two or more people voted and every card is the same estimate, that value is the topic's final value at once, and the room celebrates. Nobody clicks anything.
 
 **Disagreement.** The result card counts the votes per card, marks the lowest and the highest and names who played what. "Decide" under the table offers up to three cards between the median and the average, the highest of them marked as the suggestion, and "Other…" beside them opens every other card of the deck with a number; one click settles the final value. Until then the other action is a re-vote, which keeps the topic and clears the cards. The final value shows in the topic list and can be corrected there.
 
@@ -123,7 +123,7 @@ Seats are spaced by arc length around the table edge, with the viewer always at 
 
 ## The frame and its look
 
-The room is one screen and draws itself as a game, so its frame is one bar above the table: the room's name, which opens your other rooms, Invite and a `?` button holding Shortcuts, Documentation and Send feedback (a menu with the panels in its place under 700 px). Resting on one of them, or reaching it by keyboard, shows a tip with its name, a line of what it does and its key. There is no app shell with a sidebar or a tab bar. Panels open from the rail or as sheets by the rules above; settings are the rail's Settings panel (a sheet under 700 px), so they change mid-round without leaving the table.
+The room is one screen and draws itself as a game, so its frame is one bar above the table: Home (your rooms), the room's name, which opens your other rooms from 700 px, Invite, the connection and a `?` button holding Shortcuts, Documentation and Send feedback. Under 700 px the panels are in the menu of the bottom dock. Resting on one of them, or reaching it by keyboard, shows a tip with its name, a line of what it does and its key. There is no app shell with a sidebar or a tab bar. Panels open from the rail or as sheets by the rules above; settings are the rail's Settings panel (a sheet under 700 px), so they change mid-round without leaving the table.
 
 The look is basalt-ui's, held to a high bar: the room should be beautiful, not merely tidy. Its tokens, type, motion and primitives are used everywhere, and its shipped parts where they fit. Where the game needs something no shipped part does, the room builds its own part from those primitives, or draws it as a bespoke surface the way the table is drawn. A gap that another app would want too goes back into basalt-ui.
 
@@ -133,18 +133,18 @@ The reveal is the only choreographed sequence. It takes at most 1.6 seconds:
 
 ![The reveal as first drawn, in four frames: voting, flip, sort, result. The built table does not sort the cards.](img/reveal.svg)
 
-1. Cards flip in seat order, 320 ms each, the stagger scaled so that 30 seats finish as fast as 6.
+1. Cards flip in seat order, 500 ms each; the starts stay within 360 ms however many seats there are.
 2. The cards stay at their seats, face up. The distribution is a bar per card in the result card beside the table, with who played what; it rises once every value it draws has turned, so no result stands before its card. The own card turns at its seat like every other.
 3. The middle of the table shows the average for numeric decks. The spread is announced to screen readers.
 4. On consensus the cards gather into one stack and confetti fires once.
 
 A decision is the second moment: the chosen card rises into the middle of the table in 400 ms with "Decided" under it and one low, quiet tone, no confetti. So a decided round and a consensus end in the same picture, one card over one line; the average leaves the table with it. After a second vote on a topic the result also names what the round before ran from and to.
 
-Enter, Space or a click on the table skips to the end state. With reduced motion the cards swap faces without movement and the histogram simply appears. Distance between cards is measured in deck positions, so the rules work for T-shirt sizes as well as numbers.
+With reduced motion the cards swap faces without movement and the histogram simply appears. Distance between cards is measured in deck positions, so the rules work for T-shirt sizes as well as numbers.
 
 ## Motion, sound, touch
 
-- **Motion** runs on transform and opacity, with durations and easings from basalt-ui's motion tokens: 150 ms and 250 ms today, a slow step and spring presets on the list for basalt-ui 3. Whether CSS alone carries the table or the `motion` library basalt-ui already depends on, the arena decides. Nothing animates in a loop.
+- **Motion** runs on transform and opacity, with durations and easings from basalt-ui's motion tokens: 150 ms and 250 ms, a slow step and the spring presets. The table moves in CSS alone (`packages/table/src/motion.ts`). Nothing animates in a loop.
 - **Sound** is eight short samples: card placed, somebody else's vote, everyone has voted, reveal, consensus, a decision, poke, someone joined. On for new users as in v1, starting after the first tap on the page, one toggle, remembered on the device. Users who had sound off in v1 keep it off. A leave plays the joined sample lower. Somebody else's vote is quieter than one's own card and sounds at most once a second; "everyone has voted" sounds once per round, in place of the last vote. What is seen with them is already there and moves no layout: the card on its seat, the count on the felt, the reveal button emphasised (owner, third room verdict). Every sample plays at half its recorded level (owner, third room verdict).
 - **Haptics** are a 10 ms tick on Android when a card lands. iOS offers none to web pages; nothing depends on it.
 - **Reactions** are emoji thrown at a seat: an arc, a small bounce, gone. One every two seconds per person, never stored. The same mechanism carries the poke. A competitor's operator calls throwing things their most loved feature; it costs one ephemeral message type.
@@ -159,20 +159,7 @@ A tool opened every day must not perform every day. The rules:
 
 ## The table arena
 
-The table's look is picked from competing entries, not designed once on paper. Several entries build the same table against the same harness, by different models and from different briefs, and the owner picks the pieces. The reason: the table decides whether the product feels like a round of cards or like a form, and no concept settles that in words.
-
-**Fixed for every entry**
-
-- **The contract.** An entry is one component. It takes a seat's view, the container's size and the person's preferences, and reports intents. It knows no socket and no store, so the same entry runs in the arena, in the room and on the landing page.
-- **The scenarios.** The simulator plays one script for everyone, over these dimensions:
-
-| Dimension | Values |
-|-|-|
-| Seats | 2, 5, 9, 16, 30 |
-| Phase | voting, countdown, unanimous reveal, split reveal, second vote, settled |
-| People | someone away, someone reconnecting, spectators |
-| Container | a 360 px phone, a laptop, a wall screen |
-| Preferences | light and dark, reduced motion on and off |
+The table was picked from the arena's entries (`evidence/table-pick.md`). The brief with the contract and the scenarios is `TABLE-BRIEF.md`, the runbook `ARENA.md`.
 
 - **The floor**, each line with what it protects:
 
@@ -184,12 +171,6 @@ The table's look is picked from competing entries, not designed once on paper. S
 | At 30 seats the reveal keeps a median frame under 20 ms in Chrome with the CPU slowed four times | a phone in a large room |
 | At most 60 kB gzip of the entry's own code | the room's load time |
 | Colours and type come from basalt-ui's tokens | light and dark, and one look across table and chrome |
-
-**Free for every entry:** everything else. The shape of the table, the cards, how a card travels, what the reveal does with them, light, depth, sound, haptics, a canvas layer under the elements. The sections "Layout by size" and "The reveal" describe the starting point, not a rule. An entry may replace either, as long as the result still leads with the spread and the reveal ends within 1.6 seconds. Each entry names its direction in one line ("a felt table under a lamp", "paper and ink", "arcade"), so the entries explore the space and do not converge.
-
-**Judging.** The arena runs on the beta host, so it opens on any device. It shows two entries side by side on the same scenario, in step. A scorecard per entry holds what a machine can measure: frame times during the reveal, bytes, accessibility findings, screenshots of every scenario, a recording of the reveal. The rest is judged by the owner. Does it feel like a round of cards? Does it read at 30 seats? Does it hold on a phone? The pick may take the table from one entry and the reveal from another; the row `v9-table-pick` then builds `packages/table` from the pieces.
-
-**Who enters, and where it runs.** The factory builds the arena itself: the contract, the scenarios, the gallery and the scorecard are ordinary engineering. The entries are not factory work. They are made in sessions the owner starts when the room's interface foundation stands: several directions, several models from several labs through his launchers, as many rounds as the result needs. The brief is one file, the harness one command, an entry one directory and one pull request, so any coding agent can enter without knowing the rest of the repository.
 
 ## Decks and facilitation
 
@@ -231,7 +212,7 @@ Retrospective boards are not on the list. They need anonymous free text, groupin
 
 ## Insights
 
-- **In the room:** v1's figures (rounds, time, votes and spectators per round), the share of rounds with consensus, the typical spread, the time to reveal, how often each card wins, and the room's rounds over its history. Built from basalt-ui's chart kinds: bars, a line, sparklines in stat cards. One panel, not a dashboard: half of v1's sessions play three rounds or fewer, while rooms used on five or more days carry 60 % of its rounds. A session is the rounds revealed on one calendar day in the viewer's time zone; "typical" is a median; the spread is measured in deck positions, and a round of a custom deck against the room's current custom deck, since a round does not store its cards. The panel reads `GET /rooms/:slug/topics` and builds every figure on the client.
+- **In the room:** v1's figures (rounds, time, votes and spectators per round), the share of rounds with consensus, the typical spread, the time to reveal, how often each card wins, and the room's rounds over its history. Built from basalt-ui's chart kinds: bars, a line, sparklines in stat cards. One panel, not a dashboard: half of v1's sessions play three rounds or fewer, while rooms used on five or more days carry 60 % of its rounds. A session is the rounds revealed on one calendar day in the viewer's time zone; "typical" is a median; the spread is measured in deck positions, and a round of a custom deck against the room's current custom deck, since a round does not store its cards. The panel reads `GET /api/rooms/:slug/topics` and builds every figure on the client.
 - **As it opens** (Settings and Insights alike): less than one screen at 1280 by 800, holding what is needed often; the rest stands behind one step whose label names what it holds, closed again when the panel closes. Insights opens with the share of rounds with consensus, the typical spread, the time to reveal and the rounds played; behind the step are the winning cards, the rounds per session, who took part per round and the time spent in all. Settings stands in three groups by whom a change reaches: **the room** (open: deck and automatic reveal; behind: countdown, timer, reactions, lock, address and display name), **the profile** (the name) and **this device** (open: sound; behind: colour scheme, language, calm mode, vibration, notices, reset). The list with each question: `evidence/room-panels.md`.
 - **Public statistics page** at `/analytics`, as today but honest: totals, card popularity, consensus rate, when the world estimates, tables open right now. v1 shows invented fallback numbers when its database is down; v9 shows the last known figures with their date.
 
@@ -265,7 +246,7 @@ The room speaks its visitor's language from the first release: English, German, 
 - No language is marked "beta" (the owner, 2026-12-22): each is read through by independent readers before 9.0.0 (`docs/v9/evidence/search-words/`, the rows la-words-*). The settings link to the files, so somebody who spots a wrong word can correct it.
 - The landing page exists in all six languages, each a whole page at its own address under a language prefix (`/de/`, `/es/`, `/fr/`, `/zh/` and one for Portuguese), each listing the others for search engines. All of them go live with 9.0.0 (the owner, 2026-12-22, in place of "when a speaker has read it"). Nothing redirects by browser language: the page offers the other languages as links.
 - Every page of the site that exists in more than one language lists them in the header, each under its own name: a menu under the current language's code (EN, DE), part of the phone menu on a small screen. A page in one language shows no menu.
-- Guides, the glossary, the comparisons, the blog and the documentation are to be translated into the five languages (the owner's expectation, 2026-12-16) and go live with them, one switch per language in the code. An article is translated whole or not at all, and a missing translation is a missing page, never an English page under a translated address (`research/r25`).
+- Guides, the glossary, the comparisons, the blog and the documentation are translated into the five languages and go live with them, one switch per language in the code. An article is translated whole or not at all, and a missing translation is a missing page, never an English page under a translated address (`research/r25`).
 
 ## The marketing site
 
@@ -296,7 +277,7 @@ Static pages whose JavaScript is the 4 kB analytics script and a few small scrip
 | `/self-hosting` | one compose file |
 | `/privacy`, `/imprint`, `/contact` | what is measured and how, in plain words; the imprint as it stands |
 
-Every existing URL keeps its path. A page that states an opinion or makes a claim about another product (the cluster guides, the glossary, the comparison pages, `/data`, blog posts) is merged as a draft: the beta host shows it, production does not until the owner has read it and removes the flag. Each page gets its own title, description, canonical link, social image and structured data, none of which v1 has. Room pages stay out of every index.
+Every existing URL keeps its path, except `/en` and everything under it, which redirect to the same page without `/en`. A page that states an opinion or makes a claim about another product (the cluster guides, the glossary, the comparison pages, `/data`, blog posts) is merged as a draft: the beta host shows it, production does not until the owner has read it and removes the flag. Each page gets its own title, description, canonical link, social image and structured data, none of which v1 has. Room pages stay out of every index.
 
 ### Being found
 

@@ -10,7 +10,7 @@ The room app: a Vite SPA, client only, served by the API under `/room` and `/_ro
 | `src/app-env.tsx`, `src/prefs.ts` | `AppEnv` (ports, storage, fetch, clipboard, scheme, motion); the device's preferences |
 | `src/routes/`, `src/routeTree.gen.ts` | `/room`, `/room/$slug` (the shell, a layout; `/room/new` is this page too) and its table; `vite build` writes the tree, committed |
 | `src/shell/` | the frame; `feature.ts` (what a feature may contribute), `registry.ts`, `use-room.ts` (the one hook that binds `@fpp/room-client`), `funnel.ts` (Umami events), `room-door.tsx` and `join.tsx` (the way in: UX.md, Before the seat), `room-parts.ts` (frame and table as chunks) |
-| `src/table-entry.ts` | the one module that imports a table: messages, preferences and each intent's command |
+| `src/table-entry.ts` | the module that loads the table: messages, preferences and each intent's command |
 | `src/own-view.ts` | the own card as the person sees it |
 | `src/features/<name>/` | one feature per directory; `feature.tsx` exports `feature`. `home` also holds `/room`; `lobby` (`use-new-room.ts`, not-found) is no feature |
 | `test/`, `test/ui/` | the happy-dom harness and helpers; the interface harness in Chromium |
