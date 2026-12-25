@@ -24,6 +24,8 @@ paths:
   - "docs/v9/GATE-1.md"
   - "docs/v9/TABLE-BRIEF.md"
   - "docs/README.md"
+issue: 10894
+outcome: done
 facts:
   why: |-
     Agents take these pages for the truth. 82 passages are wrong, repeated or needless; 3 of them make an agent act wrongly. docs/v9/ARENA.md:5-77 asks for entries to an arena that closed on 7 December; docs/v9/STRATEGY.md:112 files follow-ups into a plan file that is empty; docs/v9/UX.md:47-61 describes avatars the room does not draw.
