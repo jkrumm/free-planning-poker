@@ -381,11 +381,9 @@ export const landingFr: LandingWords = {
       'Exporter le rapport de sprint en CSV',
       'Se connecter avec un compte Google',
     ],
-    topic: 'Paiement\u00a0: payer avec une carte enregistrée',
     queue: ['Exporter le rapport de sprint en CSV', 'Mode sombre pour la page des réglages'],
     topics: {
       result: 'Recherche par numéro de client',
-      phone: 'E-mails d’accueil pour les nouvelles équipes',
     },
   },
   close: {

@@ -55,12 +55,12 @@ const { chrome, landing: words } = landingStrings[locale]
 const tag = language.tag
 const format = createFormat({ locale: tag, timeZone: 'UTC' })
 const app = landingMessages(language.catalogue).app
-const frames = demoFrames(words.demo)
+const result = demoFrames(words.demo)
 // The bots answer near the visitor's card (plays.ts, NEAR_PLAYS); the demo plays NEAR_PICKS while it runs by itself.
 const topics = gameTopics(words.demo, NEAR_PLAYS, NEAR_PICKS)
 // Before any island renders: the result card's code has loaded, so the server draws it into the HTML (warm.tsx).
 await loadBasaltWords(tag)
-await warmTable(frames.result.at(-1)!, tableMessages(app, tag))
+await warmTable(result.at(-1)!, tableMessages(app, tag))
 const { hero, proof, join, back, live, features: f, deck, devices, tickets, open, guide, contact, compare, close } = words
 const shot = { words: app, locale: tag, play: words.play }
 /**
@@ -206,7 +206,7 @@ const ROUND = ['3', '5', '8', '?', '21'] as const
         <div class={p.bento} data-basalt-follow>
           <article class="border-light" data-tile="result">
             <div class={p.picture} data-shot="result">
-              <Shot client:interaction frames={frames.result} size="card" part="card" {...shot} />
+              <Shot client:interaction frames={result} size="card" part="card" {...shot} />
             </div>
             <h3>{f.result.title}</h3>
             <p>{f.result.text}</p>

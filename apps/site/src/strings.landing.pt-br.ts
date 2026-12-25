@@ -378,11 +378,9 @@ export const landingPtBr: LandingWords = {
       'Exportar o relatório da sprint em CSV',
       'Entrar com uma conta Google',
     ],
-    topic: 'Checkout: pagar com um cartão salvo',
     queue: ['Exportar o relatório da sprint em CSV', 'Modo escuro na página de configurações'],
     topics: {
       result: 'Busca pelo número do cliente',
-      phone: 'E-mails de boas-vindas para novos times',
     },
   },
   close: {

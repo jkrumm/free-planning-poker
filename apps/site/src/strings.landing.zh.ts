@@ -353,11 +353,9 @@ export const landingZh: LandingWords = {
     room: '阿尔法团队',
     you: '你',
     game: ['修正欢迎邮件里的错别字', '把冲刺报告导出为 CSV', '用 Google 账号登录'],
-    topic: '结账：使用已保存的银行卡付款',
     queue: ['把冲刺报告导出为 CSV', '设置页面的深色模式'],
     topics: {
       result: '按客户编号搜索',
-      phone: '面向新团队的入门邮件',
     },
   },
   close: {

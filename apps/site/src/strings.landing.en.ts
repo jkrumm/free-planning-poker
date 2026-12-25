@@ -286,12 +286,10 @@ export const landing = {
       'Export the sprint report as CSV',
       'Sign in with a Google account',
     ],
-    topic: 'Checkout: pay with a saved card',
     queue: ['Export the sprint report as CSV', 'Dark mode for the settings page'],
-    // The result and the phone sections show rooms of their own, each on a topic of its own.
+    // The result section shows a room of its own, on a topic of its own.
     topics: {
       result: 'Search by customer number',
-      phone: 'Onboarding emails for new teams',
     },
   },
   // The hero again, simpler (v43); the line is the owner's (v34), not the subtitle word for word.

@@ -9,11 +9,8 @@
   justify-content: center;
 }
 
-.felt,
-.lying,
 .story,
-.card,
-.phone {
+.card {
   overflow: hidden;
   flex: none;
   zoom: 1;
@@ -22,16 +19,6 @@
 /* The result card's box is its own height: its shadow stands outside it. */
 .card {
   overflow: visible;
-}
-
-.felt {
-  inline-size: 420px;
-  block-size: 560px;
-}
-
-.lying {
-  inline-size: 640px;
-  block-size: 400px;
 }
 
 /* The guide's table is drawn small and zoomed up, so that its names and cards are read beside the text. */
@@ -52,35 +39,11 @@
   }
 }
 
-@container (width < 640px) {
-  .lying {
-    zoom: 0.9;
-  }
-}
-
-@container (width < 576px) {
-  .lying {
-    zoom: 0.8;
-  }
-}
-
 /* The result card, drawn as narrow as a phone holds it and zoomed up where there is room: it is the section's subject,
    and its axis labels grow with it. */
 .card {
   inline-size: 336px;
   block-size: 420px;
-}
-
-/* The phone at its own size, and at 0.8 in a box too narrow for it; the frame around it follows. */
-.phone {
-  inline-size: 380px;
-  block-size: 760px;
-}
-
-@container (width < 380px) {
-  .phone {
-    zoom: 0.8;
-  }
 }
 
 @container (width >= 420px) {
@@ -113,29 +76,7 @@
   }
 }
 
-@container (width < 420px) {
-  .felt {
-    zoom: 0.9;
-  }
-}
-
-@container (width < 380px) {
-  .felt {
-    zoom: 0.85;
-  }
-}
-
-@container (width < 340px) {
-  .felt {
-    zoom: 0.78;
-  }
-}
-
 @container (width < 300px) {
-  .felt {
-    zoom: 0.7;
-  }
-
   .card {
     zoom: 0.8;
   }
