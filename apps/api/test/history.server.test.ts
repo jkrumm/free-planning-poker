@@ -14,7 +14,7 @@ import { type Run, transact } from '../src/db/run.ts'
 import { writeQueue } from '../src/db/topics.ts'
 import { SUMMARY_CSV_COLUMNS, TOPICS_CSV_COLUMNS } from '../src/http/history.format.ts'
 import { createRoom, prepare, query, roomIdOf, startApi } from './api.ts'
-import { join, type TestClient } from './contract/client.ts'
+import { join, type TestClient, cmd } from './contract/client.ts'
 
 let cluster: TestDatabase
 let db: DbClient
@@ -43,13 +43,6 @@ afterAll(async () => {
 const track = <T extends { client: TestClient }>(joined: T) => {
   open.push(joined.client)
   return joined
-}
-
-let ids = 0
-const cmd = (client: TestClient, type: string, payload: Record<string, unknown>) => {
-  const id = `c${(ids += 1)}`
-  client.send({ frame: 'cmd', id, type, payload })
-  return client.next('ack', (frame) => frame.id === id)
 }
 
 /** Runs a command that starts a round and returns the new round's id. */

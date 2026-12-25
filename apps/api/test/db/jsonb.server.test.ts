@@ -6,7 +6,7 @@ import { Db } from '../../src/db/client.ts'
 import { createRoom, findRoom, updateRoom } from '../../src/db/rooms.ts'
 import { insertRound } from '../../src/db/rounds.ts'
 import { rowsOf } from '../../src/db/sql.ts'
-import { listTopics, upsertTopics } from './fixtures.ts'
+import { listTopics, insertTopics } from './fixtures.ts'
 import { type TestDb, startDb } from '../db.ts'
 
 let db: TestDb
@@ -50,7 +50,7 @@ const typesOf = async (roomId: number): Promise<Types> => {
 
 async function seedRound(roomId: number, no: number): Promise<string> {
   const [topic] = await db.run(
-    upsertTopics({
+    insertTopics({
       roomId,
       topics: [{ id: Bun.randomUUIDv7(), position: no, title: 'x' }],
     }),

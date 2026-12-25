@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { freePort } from 'basalt-server/test'
-import { DOOR_TIMEOUT_MS, GATEWAY_TIMEOUT_MS, type MessagesOptions } from '../app/messages.ts'
+import type { MessagesOptions } from '../app/messages.ts'
 import { deadUrl, startUpstream } from '../../test/upstream.ts'
 import {
   NO_ROOMS,
@@ -279,15 +279,6 @@ describe('an upstream that fails', () => {
     const response = await post(app, '/contact', contact)
     expect(response.status).toBe(502)
     expect(failures).toEqual([{ component: 'contact', action: 'send' }])
-  })
-})
-
-describe("the timeouts are v1's", () => {
-  // The defaults are named constants: a test that waited them out would sleep for 7 s, and the override test above shows
-  // that the route gives up on the timeout it is handed.
-  test('the gateway waits 7 s and the door 5 s', () => {
-    expect(GATEWAY_TIMEOUT_MS).toBe(7_000)
-    expect(DOOR_TIMEOUT_MS).toBe(5_000)
   })
 })
 

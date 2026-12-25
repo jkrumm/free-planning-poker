@@ -15,7 +15,7 @@ import { createRoom } from '../src/db/rooms.ts'
 import { insertRound } from '../src/db/rounds.ts'
 import { deleteEstimatingDaysBefore, recordEstimatingDays } from '../src/db/visitors.ts'
 import type { DbClient } from './db.ts'
-import { upsertTopics } from './db/fixtures.ts'
+import { insertTopics } from './db/fixtures.ts'
 
 export const RETENTION_FIRST_DAY = '2026-03-30'
 export const RETENTION_DAYS = daysFrom(RETENTION_FIRST_DAY, addDays(RETENTION_FIRST_DAY, 69))
@@ -129,7 +129,7 @@ export async function seedRetention(client: DbClient): Promise<{ readonly delete
       no += 1
       const revealedAt = new Date(at.includes('T') ? `${at}Z` : `${at}T10:00:00Z`)
       const [topic] = await client.run(
-        upsertTopics({
+        insertTopics({
           roomId,
           topics: [{ id: Bun.randomUUIDv7(), position: no, title: 'x' }],
         }),

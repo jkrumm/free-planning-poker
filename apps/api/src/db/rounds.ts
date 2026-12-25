@@ -3,7 +3,7 @@ import * as Effect from 'effect/Effect'
 import { Transactions } from 'basalt-server/effect'
 import { Db } from './client.ts'
 import { round, roundVote, topic } from './schema.ts'
-import { rowsOf } from './sql.ts'
+import { list, rowsOf } from './sql.ts'
 import type { TopicRow } from './topics.ts'
 
 export type RoundRow = typeof round.$inferSelect
@@ -50,14 +50,10 @@ export const roundCounters = (args: {
     )
     const latest = new Map<string, { id: string; attempt: number }>()
     if (args.topicIds.length > 0) {
-      const ids = sql.join(
-        args.topicIds.map((id) => sql`${id}`),
-        sql`, `,
-      )
       const rows = rowsOf<{ topic_id: string; id: string; attempt: number | string }>(
         yield* db.execute(sql`
         SELECT DISTINCT ON (topic_id) topic_id, id, attempt FROM fpp.round
-        WHERE room_id = ${args.roomId} AND topic_id IN (${ids})
+        WHERE room_id = ${args.roomId} AND topic_id IN (${list(args.topicIds)})
         ORDER BY topic_id, attempt DESC`),
       )
       for (const row of rows) latest.set(row.topic_id, { id: row.id, attempt: Number(row.attempt) })

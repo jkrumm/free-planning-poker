@@ -8,7 +8,7 @@ import { sql } from 'drizzle-orm'
 import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-server/test'
 import type { DbClient } from './db.ts'
 import { createRoom, eventOf, prepare, query, roomIdOf, startApi, storedSeq } from './api.ts'
-import { hello, join, TestClient } from './contract/client.ts'
+import { hello, join, TestClient, cmd } from './contract/client.ts'
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -40,12 +40,6 @@ afterAll(async () => {
   await cluster?.stop()
 })
 
-let ids = 0
-const cmd = (client: TestClient, type: string, payload: Record<string, unknown>) => {
-  const id = `c${(ids += 1)}`
-  client.send({ frame: 'cmd', id, type, payload })
-  return client.next('ack', (frame) => frame.id === id)
-}
 const event = eventOf
 const count = async (statement: ReturnType<typeof sql>) =>
   Number((await query<{ n: string }>(db, statement))[0]?.n ?? 0)

@@ -30,6 +30,14 @@ const fixtures = (dir: string) =>
 const from = (ip: string) => ({ 'cf-connecting-ip': ip })
 const frameFixture = (name: string) =>
   fixtures('frames').find((entry) => entry.name === name)?.frame
+/** Every non-null `card` anywhere in a frame. */
+function cardsIn(value: unknown): unknown[] {
+  if (Array.isArray(value)) return value.flatMap(cardsIn)
+  if (typeof value !== 'object' || value === null) return []
+  return Object.entries(value).flatMap(([key, held]) =>
+    key === 'card' && held !== null ? [held] : cardsIn(held),
+  )
+}
 const slug = (text: string) => {
   const parsed = parseSlug(text)
   if (parsed === undefined) throw new Error(`not a slug: ${text}`)
@@ -77,6 +85,9 @@ describe.each(Object.keys(ADAPTERS) as AdapterName[])('transport contract: %s', 
     alice.client.send({ frame: 'cmd', id: 'r1', type: 'poker.reveal', payload: { round } })
     const revealed = await bob.client.next('evt', (frame) => frame.type === 'poker.revealed')
     expect(JSON.stringify(revealed).split(JSON.stringify(SETTINGS.deck)).join('')).toContain('XXL')
+    const before = bob.client.frames.slice(0, bob.client.frames.indexOf(revealed))
+    expect(before.flatMap(cardsIn)).toEqual([])
+    expect(cardsIn(revealed).length).toBeGreaterThanOrEqual(1)
   })
 
   test('a hello with an unsupported version is closed with 4001', async () => {

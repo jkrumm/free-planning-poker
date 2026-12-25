@@ -3,27 +3,10 @@ import * as Effect from 'effect/Effect'
 import { historyOrder } from '../core/history-order.ts'
 import { Db } from './client.ts'
 import { topic } from './schema.ts'
-import { rowsOf } from './sql.ts'
+import { list, rowsOf } from './sql.ts'
 
 export type TopicRow = typeof topic.$inferSelect
 export type TopicState = TopicRow['state']
-
-/**
- * One topic of a queue. The id is a UUID v7 minted by the application. A field left out keeps its stored value on an
- * update and is empty on an insert; `null` clears it.
- */
-export type TopicInput = {
-  readonly id: string
-  readonly position: number
-  readonly title?: string
-  readonly url?: string | null
-  /** The tracker reference: provider, the tracker's stable id, the display key, and the site or workspace. */
-  readonly source?: string | null
-  readonly externalId?: string | null
-  readonly externalKey?: string | null
-  readonly externalSite?: string | null
-  readonly state?: TopicState
-}
 
 /** One topic of a live room's queue, written through as it is now. */
 export type QueueTopic = {
@@ -96,11 +79,6 @@ export const writeQueue = (args: {
               state = EXCLUDED.state
           WHERE fpp.topic.room_id = EXCLUDED.room_id`)
     }
-    const list = (ids: readonly string[]) =>
-      sql.join(
-        ids.map((id) => sql`${id}`),
-        sql`, `,
-      )
     const gone = [
       ...(args.removed.length === 0 ? [] : [sql`t.id IN (${list(args.removed)})`]),
       ...(args.whole === true && args.topics.length > 0

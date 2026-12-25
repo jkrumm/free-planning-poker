@@ -14,8 +14,6 @@ type Entry = {
 }
 
 export type TimerClock = Clock & {
-  /** Scheduled calls still waiting. */
-  readonly pending: () => number
   /** Drops every waiting call and disarms the timer. */
   readonly stop: () => void
 }
@@ -39,7 +37,6 @@ export function timerClock(deps: {
 }): TimerClock {
   const heap: Entry[] = []
   let order = 0
-  let live = 0
   let armed: ReturnType<typeof setTimeout> | null = null
   let armedAt = Infinity
 
@@ -107,7 +104,6 @@ export function timerClock(deps: {
     for (prune(); heap.length > 0 && heap[0]!.at <= now; prune()) {
       const entry = pop()!
       entry.live = false
-      live -= 1
       try {
         entry.run()
       } catch (error) {
@@ -123,7 +119,6 @@ export function timerClock(deps: {
       const entry: Entry = { at, order: order++, run, live: true }
       heap.push(entry)
       up(heap.length - 1)
-      live += 1
       arm()
       return entry satisfies TimerHandle
     },
@@ -131,14 +126,11 @@ export function timerClock(deps: {
       const entry = handle as Entry
       if (!entry.live) return
       entry.live = false
-      live -= 1
       if (heap[0] === entry) arm()
     },
-    pending: () => live,
     stop() {
       for (const entry of heap) entry.live = false
       heap.length = 0
-      live = 0
       arm()
     },
   }

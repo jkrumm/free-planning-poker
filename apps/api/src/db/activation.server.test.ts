@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
 import { sql } from 'drizzle-orm'
 import { startDb, type TestDb } from '../../test/db.ts'
-import { upsertTopics } from '../../test/db/fixtures.ts'
+import { insertTopics } from '../../test/db/fixtures.ts'
 import { METRIC } from '../core/stat-metrics.ts'
 import { rollupTick } from '../jobs/rollup.ts'
 import { readStats } from './rollups.ts'
@@ -25,7 +25,7 @@ const room = (createdAt: string, origin: 'v9' | 'v1' = 'v9') =>
 /** One revealed round: `voters` cards in v9's distribution, or v1's summary of the same number. */
 const reveal = async (roomId: number, at: string, voters: number, from: 'v9' | 'v1' = 'v9') => {
   const [topic] = await client.run(
-    upsertTopics({ roomId, topics: [{ id: Bun.randomUUIDv7(), position: 1, title: '' }] }),
+    insertTopics({ roomId, topics: [{ id: Bun.randomUUIDv7(), position: 1, title: '' }] }),
   )
   const revealedAt = new Date(at)
   await client.run(

@@ -18,7 +18,7 @@ import { loadOpenTopics, type QueueTopic, recordDecision, writeQueue } from '../
 import { transact } from '../../src/db/run.ts'
 import { hashVisitor, utcDay } from '../../src/core/visitor.ts'
 import { deleteEstimatingDaysBefore, recordEstimatingDay } from '../../src/db/visitors.ts'
-import { listTopics, loadRoom, upsertDailyStat, upsertTopics } from './fixtures.ts'
+import { insertTopics, listTopics } from './fixtures.ts'
 import { rowsOf } from '../../src/db/sql.ts'
 import { postgresStore } from '../../src/db/store.ts'
 import { type TestDb, startDb } from '../db.ts'
@@ -287,14 +287,6 @@ const roundOf = (roomId: number, topicId: string, no: number, attempt = 1) => ({
   autoReveal: false,
 })
 
-const paste = (site: string | null) => ({
-  id: Bun.randomUUIDv7(),
-  position: 1,
-  title: 'x',
-  externalKey: 'SHOP-1',
-  externalSite: site,
-})
-
 describe('what a snapshot write sends', () => {
   /** A store whose every span is recorded: `effect/sql` opens one per statement, BEGIN and COMMIT included. */
   async function recordedStore(slug: string) {
@@ -351,7 +343,7 @@ describe('topics and rounds', () => {
   test('a round and its votes are inserted together or not at all', async () => {
     const roomId = await db.run(createRoom())
     const [stored] = await db.run(
-      upsertTopics({
+      insertTopics({
         roomId,
         topics: [{ id: Bun.randomUUIDv7(), position: 0, title: 'Checkout' }],
       }),
@@ -393,70 +385,11 @@ describe('topics and rounds', () => {
     ])
   })
 
-  test('importing one tracker reference twice leaves one topic', async () => {
-    const roomId = await db.run(createRoom())
-    const ref = {
-      source: 'jira',
-      externalId: '10042',
-      externalKey: 'SHOP-123',
-      externalSite: 'site-1',
-    }
-    const [first] = await db.run(
-      upsertTopics({
-        roomId,
-        topics: [{ id: Bun.randomUUIDv7(), position: 0, title: 'Checkout redesign', ...ref }],
-      }),
-    )
-    // The issue moved: a new key, the same stable id.
-    const [second] = await db.run(
-      upsertTopics({
-        roomId,
-        topics: [
-          {
-            id: Bun.randomUUIDv7(),
-            position: 7,
-            title: 'Checkout redesign',
-            ...ref,
-            externalKey: 'PAY-9',
-          },
-        ],
-      }),
-    )
-    expect(second?.id).toBe(first?.id)
-    const topics = await db.run(listTopics({ roomId }))
-    expect(topics).toHaveLength(1)
-    expect(topics[0]).toMatchObject({ position: 0, externalKey: 'PAY-9', externalId: '10042' })
-
-    // A pasted line has a key and no id; the same key in another site is another topic.
-    await db.run(upsertTopics({ roomId, topics: [paste(null), paste(null), paste('other')] }))
-    expect(await db.run(listTopics({ roomId }))).toHaveLength(3)
-  })
-
-  test('a topic without a tracker reference is never merged, and its id updates it', async () => {
-    const roomId = await db.run(createRoom())
-    const id = Bun.randomUUIDv7()
-    await db.run(
-      upsertTopics({
-        roomId,
-        topics: [
-          { id, position: 0, title: 'a' },
-          { id: Bun.randomUUIDv7(), position: 1, title: 'a' },
-        ],
-      }),
-    )
-    await db.run(upsertTopics({ roomId, topics: [{ id, position: 5, state: 'active' }] }))
-    const topics = await db.run(listTopics({ roomId }))
-    expect(topics.map((t) => [t.title, t.position, t.state])).toEqual([
-      ['a', 1, 'queued'],
-      ['a', 5, 'active'],
-    ])
-  })
-
   test('a decision and the open topics', async () => {
     const roomId = await db.run(createRoom())
     const [a, b, c] = [Bun.randomUUIDv7(), Bun.randomUUIDv7(), Bun.randomUUIDv7()]
     await db.run(
-      upsertTopics({
+      insertTopics({
         roomId,
         topics: [
           { id: a, position: 0, title: 'done one', state: 'done' },
@@ -498,8 +431,6 @@ describe('topics and rounds', () => {
       decidedBy: 'agreed',
       decidedAt,
     })
-    const cold = await db.run(loadRoom(roomId))
-    expect(cold?.openTopics).toHaveLength(2)
   })
 })
 
@@ -530,7 +461,7 @@ describe('addresses', () => {
     expect((await db.run(resolveAddress({ slug, now: plus(T0, 89 * DAY) })))?.roomId).toBe(a)
 
     const [stored] = await db.run(
-      upsertTopics({
+      insertTopics({
         roomId: a,
         topics: [{ id: Bun.randomUUIDv7(), position: 0 }],
       }),
@@ -721,26 +652,6 @@ describe('estimating days and rollups', () => {
     )
     expect(days.map((d) => d.day)).toEqual(['2025-10-22', '2026-11-21'])
   })
-
-  test('a daily statistic is replaced by a rerun', async () => {
-    await db.run(upsertDailyStat({ day: '2026-01-01', metric: 'rounds', value: 3 }))
-    await db.run(upsertDailyStat({ day: '2026-01-01', metric: 'rounds', value: 5 }))
-    await db.run(
-      upsertDailyStat({
-        day: '2026-01-01',
-        metric: 'rounds',
-        dimension: 'fibonacci',
-        value: 2,
-      }),
-    )
-    const rows = await query<{ dimension: string; value: number }>(
-      sql`SELECT dimension, value FROM fpp.stat_daily WHERE metric = 'rounds' ORDER BY dimension`,
-    )
-    expect(rows).toEqual([
-      { dimension: '', value: 5 },
-      { dimension: 'fibonacci', value: 2 },
-    ])
-  })
 })
 
 const queued = (id: string, position: number, extra: Partial<QueueTopic> = {}): QueueTopic => ({
@@ -809,6 +720,33 @@ describe('the live queue written through', () => {
       { id: first, external_key: 'SHOP-1' },
       { id: second, external_key: null },
     ])
+  })
+
+  test('the same key under another tracker site stays on both topics, and the external id wins over the key', async () => {
+    const roomId = await db.run(createRoom())
+    const jira = { source: 'jira', externalSite: 'acme' }
+    const ids = Array.from({ length: 4 }, () => Bun.randomUUIDv7())
+    const refs = [
+      { ...jira, externalKey: 'SHOP-1', externalId: '1' },
+      // The same id under a new key is the same issue: stored without the reference.
+      { ...jira, externalKey: 'PAY-9', externalId: '1' },
+      // The old key with another id is another issue.
+      { ...jira, externalKey: 'SHOP-1', externalId: '2' },
+      { ...jira, externalSite: 'other', externalKey: 'SHOP-1', externalId: '1' },
+    ]
+    await db.run(
+      transact(
+        writeQueue({
+          roomId,
+          topics: refs.map((ref, position) => queued(ids[position]!, position, ref)),
+          removed: [],
+        }),
+      ),
+    )
+    const rows = await query<{ external_key: string | null }>(
+      sql`SELECT external_key FROM fpp.topic WHERE room_id = ${roomId} ORDER BY position`,
+    )
+    expect(rows.map((row) => row.external_key)).toEqual(['SHOP-1', null, 'SHOP-1', 'SHOP-1'])
   })
 
   test("the round counters name the highest number and each topic's latest round; a repeated round is stored once", async () => {

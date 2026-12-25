@@ -10,7 +10,7 @@ import { freePort, startTestDatabase, type TestDatabase, until } from 'basalt-se
 import type { DbClient } from '../db.ts'
 import { DRAIN_DEADLINE_MS } from '../../src/ws/edge.ts'
 import { createRoom, eventOf, prepare, roomIdOf, spawnApi, storedSeq } from '../api.ts'
-import { join, type TestClient } from '../contract/client.ts'
+import { join, type TestClient, cmd, lastSeq } from '../contract/client.ts'
 
 /** The longest pause a client may see between losing A and its welcome on B. */
 const MAX_GAP_MS = 5_000
@@ -40,15 +40,6 @@ afterAll(async () => {
   await db?.close()
   await cluster?.stop()
 })
-
-let ids = 0
-const cmd = (client: TestClient, type: string, payload: Record<string, unknown>) => {
-  const id = `h${(ids += 1)}`
-  client.send({ frame: 'cmd', id, type, payload })
-  return client.next('ack', (frame) => frame.id === id)
-}
-const lastSeq = (client: TestClient) =>
-  Math.max(...client.frames.map((frame) => ('seq' in frame ? frame.seq : 0)))
 
 const NAMES = ['Ann', 'Ben', 'Cid']
 const CARDS = ['1', '5', '13']

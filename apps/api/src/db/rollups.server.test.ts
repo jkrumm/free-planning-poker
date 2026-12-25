@@ -18,7 +18,7 @@ import { rowsOf } from './sql.ts'
 import { createRoom } from './rooms.ts'
 import { insertRound } from './rounds.ts'
 import { METRIC } from '../core/stat-metrics.ts'
-import { upsertDailyStat, upsertTopics } from '../../test/db/fixtures.ts'
+import { insertDailyStat, insertTopics } from '../../test/db/fixtures.ts'
 import { addDays } from '../core/stat-calendar.ts'
 import { EXPECTED, FIXTURE_DAYS, seedFixture, type DayFigures } from '../../test/stat-fixture.ts'
 import {
@@ -125,7 +125,7 @@ describe('the daily rollup', () => {
 
   test("replacing a day leaves the importer's rows and drops a dimension that is gone", async () => {
     await client.run(
-      upsertDailyStat({
+      insertDailyStat({
         day: '2026-06-01',
         metric: METRIC.pageViews,
         dimension: '/',
@@ -133,7 +133,7 @@ describe('the daily rollup', () => {
       }),
     )
     await client.run(
-      upsertDailyStat({
+      insertDailyStat({
         day: '2026-06-01',
         metric: METRIC.cardVotes,
         dimension: 'fibonacci/99',
@@ -334,11 +334,11 @@ describe('the public figures', () => {
     expect(after).toBeGreaterThan(0)
     expect(await newDevices('1970-01-01')).toBeGreaterThan(after)
 
-    await client.run(upsertDailyStat({ day: '2026-06-03', metric: METRIC.v1Users, value: 20_000 }))
+    await client.run(insertDailyStat({ day: '2026-06-03', metric: METRIC.v1Users, value: 20_000 }))
     expect(await users()).toBe(20_000 + after)
 
     // A later import counts again: the latest day's count stands, and only the days after it are added.
-    await client.run(upsertDailyStat({ day: '2026-06-09', metric: METRIC.v1Users, value: 20_100 }))
+    await client.run(insertDailyStat({ day: '2026-06-09', metric: METRIC.v1Users, value: 20_100 }))
     expect(await users()).toBe(20_100 + (await newDevices('2026-06-09')))
 
     await client.db.execute(sql`DELETE FROM fpp.stat_daily WHERE metric = ${METRIC.v1Users}`)
@@ -497,7 +497,7 @@ describe('the day that closed', () => {
     await client.db.execute(sql`DELETE FROM fpp.stat_daily`)
     // One row to start from; every tick then rolls the days up to its own through `compute`.
     const [first = ''] = Object.keys(days)
-    await client.run(upsertDailyStat({ day: first, metric: METRIC.rounds, value: 0 }))
+    await client.run(insertDailyStat({ day: first, metric: METRIC.rounds, value: 0 }))
     const events: string[] = []
     for (const day of Object.keys(days)) {
       await client.run(
@@ -590,7 +590,7 @@ async function seedRound(
   const revealedAt = new Date(round.at)
   const roomId = await client.run(createRoom({ createdAt: revealedAt }))
   const [topic] = await client.run(
-    upsertTopics({ roomId, topics: [{ id: Bun.randomUUIDv7(), position: 1, title: 'x' }] }),
+    insertTopics({ roomId, topics: [{ id: Bun.randomUUIDv7(), position: 1, title: 'x' }] }),
   )
   const votes = Array.from({ length: round.voters }, (_, seat) => ({ seat, label: '5', value: 5 }))
   await client.run(

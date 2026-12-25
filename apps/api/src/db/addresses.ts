@@ -5,7 +5,7 @@ import { Transactions } from 'basalt-server/effect'
 import type { AddressKind } from '../core/address.ts'
 import { Db } from './client.ts'
 import { HOLD_RENEWAL_STEP, NAME_HOLD, NUMBER_HOLD, REPLACED_ADDRESS_GRACE } from '../core/holds.ts'
-import { at, interval, rowsOf } from './sql.ts'
+import { at, interval, list, rowsOf } from './sql.ts'
 
 const holdOf = (kind: AddressKind) => interval(kind === 'number' ? NUMBER_HOLD : NAME_HOLD)
 
@@ -20,14 +20,10 @@ export const findClaimable = (args: {
   Effect.gen(function* () {
     const db = yield* Db
     if (args.candidates.length === 0) return null
-    const list = sql.join(
-      args.candidates.map((slug) => sql`${slug}`),
-      sql`, `,
-    )
     const rows = rowsOf<{ slug: string }>(
       yield* db.execute(sql`
       SELECT c.slug
-      FROM unnest(ARRAY[${list}]::text[]) AS c(slug)
+      FROM unnest(ARRAY[${list(args.candidates)}]::text[]) AS c(slug)
       LEFT JOIN fpp.room_slug s ON s.slug = c.slug
       WHERE s.slug IS NULL OR s.release_at < ${at(args.now)}
       ORDER BY s.release_at NULLS FIRST, c.slug
