@@ -19,7 +19,6 @@ import {
   type View,
 } from '@fpp/room-core/types'
 import { keyOf } from '@fpp/room-core/view'
-import { Table } from '@fpp/table'
 import type {
   Intent,
   Preferences,
@@ -29,12 +28,15 @@ import type {
   TableProps,
 } from '@fpp/table/contract'
 import { plural, t } from '@lingui/core/macro'
+import { lazy } from 'react'
 
 export type { TableProps }
-export { Table }
 
-// The picked table, drawn by the room's stage (table-stage.tsx). That stage's chunk is loaded before the first seat, so
-// the table counts toward it (scripts/budget.ts).
+/**
+ * The table component, loaded as a chunk of its own when the room first draws it: its chart, data table and menu
+ * stay out of the room's entry (scripts/budget.ts).
+ */
+export const Table = lazy(() => import('@fpp/table').then((module) => ({ default: module.Table })))
 
 /** What a poke looks like on a table that draws effects as emoji. */
 const POKE = '👉'

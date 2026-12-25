@@ -9,6 +9,7 @@ const build: Manifest = {
   'src/routes/room.$slug.index.tsx?tsr-split=component': chunk('table-route.js'),
   'src/shell/room-shell.tsx': chunk('shell.js'),
   'src/shell/table-stage.tsx': chunk('stage.js', ['_react.js']),
+  '../../packages/table/src/entry.tsx': chunk('table.js'),
   'src/catalogues/en.ts': chunk('en.js'),
   'src/catalogues/de.ts': chunk('de.js'),
   'src/shell/sheets.tsx': chunk('sheets.js'),
@@ -24,12 +25,13 @@ describe('what loads before the first seat', () => {
       'shell.js',
       'stage.js',
       'table-route.js',
+      'table.js',
     ])
   })
 
   test('a root the build no longer names is an error, not a smaller figure', () => {
-    const { 'src/shell/table-stage.tsx': _gone, ...moved } = build
-    expect(() => firstSeatFiles(moved)).toThrow('src/shell/table-stage.tsx')
+    const { '../../packages/table/src/entry.tsx': _gone, ...moved } = build
+    expect(() => firstSeatFiles(moved)).toThrow('packages/table/src/entry.tsx')
   })
 })
 
@@ -48,7 +50,7 @@ describe('what loads before the name field', () => {
     const leaky = {
       ...build,
       'src/routes/room.$slug.tsx?tsr-split=component': chunk('room.js', [
-        'src/shell/table-stage.tsx',
+        '../../packages/table/src/entry.tsx',
       ]),
     }
     expect(() => nameFieldFiles(leaky)).toThrow('before the name field')
