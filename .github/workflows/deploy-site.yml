@@ -73,7 +73,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-      # scripts/ci-proven.ts reads ci.yml's runs.
+      # basalt-server's action proven reads ci.yml's runs.
       actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -83,16 +83,14 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      # On master, a green ci.yml run of this very tree has built and tested it (scripts/ci-proven.ts): only the builds
+      # On master, a green ci.yml run of this very tree has built and tested it (the action proven): only the builds
       # that are deployed follow. Without one, or on a failed lookup, make site runs first. A preview never needs it: ci.yml
       # judges its head.
       - name: Look for a green run of this tree
         id: proven
         if: github.event_name != 'pull_request'
         continue-on-error: true
-        run: bun scripts/ci-proven.ts
-        env:
-          GH_TOKEN: ${{ github.token }}
+        uses: jkrumm/basalt-server/.github/actions/proven@9c5594e9e7ba6cbf327da12d75fb0ba27a74b703 # action proven, on master
       - run: make site
         if: github.event_name != 'pull_request' && steps.proven.outputs.run == ''
       # The deployed builds carry Umami's tag, as deploy-next.yml builds it into the room (docs/v9/ARCHITECTURE.md,
