@@ -5,6 +5,8 @@ paths:
   - apps/api/src/jobs/umami.ts
   - apps/api/src/jobs/traffic.server.test.ts
   - docs/v9/ARCHITECTURE.md
+issue: 11270
+outcome: done
 facts:
   why: |-
     1. 1d615a3f6 (row sw-fpp-signals) gives an answer that does not decode its own name, so that a changed API is seen. A connection that breaks after the headers gets the same name, although Umami is only away.
