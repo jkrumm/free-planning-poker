@@ -34,7 +34,7 @@ const EVERY = '1 hour'
 const BACKFILL_DAYS = 30
 const TIMEOUT = '20 seconds'
 
-/** Umami did not answer, or not with success; the status is all it says. */
+/** Umami did not answer, not with success, or its answer broke off; the status is all it says. */
 class UmamiUnavailable extends Data.TaggedError('UmamiUnavailable')<{
   readonly status?: number
 }> {}
@@ -88,9 +88,15 @@ const readDay = (umami: Umami, day: string) =>
             (response) => response.status === 200,
             (response) => new UmamiUnavailable({ status: response.status }),
           ),
+          // The body is read first, so one that breaks off counts as no answer; decoding takes the same cached text.
           Effect.flatMap((response) =>
-            HttpClientResponse.schemaBodyJson(schema)(response).pipe(
-              Effect.mapError(() => new UmamiUnreadable({ status: response.status })),
+            response.text.pipe(
+              Effect.mapError(() => new UmamiUnavailable({ status: response.status })),
+              Effect.andThen(
+                HttpClientResponse.schemaBodyJson(schema)(response).pipe(
+                  Effect.mapError(() => new UmamiUnreadable({ status: response.status })),
+                ),
+              ),
             ),
           ),
           Effect.timeoutOrElse({
