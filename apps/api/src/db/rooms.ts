@@ -69,7 +69,7 @@ const expiry = (now: Date) => at(after(now, SNAPSHOT_TTL_MS))
  * Takes ownership of a room: the epoch goes up by one and `owner` is set, in one statement, so two claims never
  * share an epoch (invariant 12). An expired snapshot is not restored, but its epoch is kept until the sweep deletes the row: after that a claim
  * starts at epoch 1 again, and a stale writer is kept out by the owner match alone, so an owner id is unique per process.
- * A live owner whose room was idle past the sweep also gets `lost` on its next write, with nobody else owning the room.
+ * A live owner whose row the sweep deleted puts it back with its next write (`writeSnapshot`), unless another process claimed the room first.
  */
 export const claimRoom = (args: {
   readonly roomId: number
@@ -97,8 +97,11 @@ export const claimRoom = (args: {
 export type Ownership = 'owned' | 'lost'
 
 /**
- * Writes the live snapshot only where this process still owns the room: the epoch and the owner match. `lost` means
- * another process has claimed it and nothing was written; the caller closes the room's sockets with 4002.
+ * Writes the live snapshot only where this process still owns the room: the epoch and the owner match. With `release`
+ * the same statement clears the owner, so the snapshot waits for the next claim. Where nothing matches because the row
+ * is gone (the sweep deleted it, or an unclean restart of Postgres emptied the unlogged table), a second statement
+ * puts it back with this epoch. `lost` means the row is there and not this process's, or the room does not exist:
+ * nothing was written, and the caller closes the room's sockets with 4002.
  */
 export const writeSnapshot = (args: {
   readonly roomId: number
@@ -107,31 +110,26 @@ export const writeSnapshot = (args: {
   readonly state: unknown
   readonly seq: number
   readonly now: Date
+  readonly release?: boolean
 }) =>
   Effect.gen(function* () {
     const db = yield* Db
-    const result = yield* db.execute(sql`
+    const owner = args.release === true ? null : args.owner
+    const updated = yield* db.execute(sql`
       UPDATE fpp.room_snapshot
-      SET state = ${jsonb(args.state)}, seq = ${args.seq},
+      SET state = ${jsonb(args.state)}, seq = ${args.seq}, owner = ${owner},
           updated_at = ${at(args.now)}, expires_at = ${expiry(args.now)}
       WHERE room_id = ${args.roomId} AND epoch = ${args.epoch} AND owner = ${args.owner}
       RETURNING room_id`)
-    return rowsOf(result).length > 0 ? ('owned' as const) : ('lost' as const)
-  }).pipe(Effect.orDie)
-
-/** Gives the room up (on drain): the snapshot stays for the next claim, the owner is cleared. */
-export const releaseRoom = (args: {
-  readonly roomId: number
-  readonly epoch: number
-  readonly owner: string
-}) =>
-  Effect.gen(function* () {
-    const db = yield* Db
-    const result = yield* db.execute(sql`
-      UPDATE fpp.room_snapshot SET owner = NULL
-      WHERE room_id = ${args.roomId} AND epoch = ${args.epoch} AND owner = ${args.owner}
+    if (rowsOf(updated).length > 0) return 'owned' as const
+    const inserted = yield* db.execute(sql`
+      INSERT INTO fpp.room_snapshot (room_id, state, seq, epoch, owner, updated_at, expires_at)
+      SELECT id, ${jsonb(args.state)}, ${args.seq}::bigint, ${args.epoch}::bigint, ${owner}::text,
+             ${at(args.now)}, ${expiry(args.now)}
+      FROM fpp.room WHERE id = ${args.roomId}
+      ON CONFLICT (room_id) DO NOTHING
       RETURNING room_id`)
-    return rowsOf(result).length > 0 ? ('owned' as const) : ('lost' as const)
+    return rowsOf(inserted).length > 0 ? ('owned' as const) : ('lost' as const)
   }).pipe(Effect.orDie)
 
 /** Deletes the snapshots whose lifetime has passed, and nothing else; returns how many. */
