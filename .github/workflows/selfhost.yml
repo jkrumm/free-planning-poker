@@ -90,11 +90,6 @@ jobs:
           file: apps/api/Dockerfile
           load: true
           tags: ${{ env.IMAGE }}
-          cache-from: type=gha,scope=fpp-api
-      - name: Report whether the image is already published
-        if: github.event_name == 'pull_request'
-        run: |
-          out=$(docker manifest inspect "$IMAGE" 2>&1) && echo "::notice::$IMAGE is published and pullable" || echo "::notice::$IMAGE is not published yet: $out"
 
       # docker compose up with only the example settings stops and names the missing secret, each in turn.
       - name: A start without the secrets stops and names them

@@ -3,7 +3,7 @@ name: Publish image
 # The image users self-host with (deploy/compose.yml, https://free-planning-poker.com/self-hosting), published to this repository's
 # GitHub Container Registry as ghcr.io/jkrumm/free-planning-poker. Tags:
 #   sha-<7 characters>  every build, the commit it was built from
-#   latest              the newest build of master, from a push to master and from a release
+#   latest              the newest build of master or of a release; a dispatch on another branch leaves it alone
 #   <version>, <major>.<minor>   a release (release.yml calls this workflow with the tag it made)
 # The package is public: selfhost.yml pulls it with no login. amd64 only; the arm64 build is a row of nightly.yml's own.
 # A push to master publishes only when it changed an input of the image (`paths`, held to the Dockerfile's COPY lines by
@@ -47,10 +47,12 @@ on:
 permissions:
   contents: read
 
-# One publish at a time, in order, so the newest master is the one `latest` ends on.
+# One publish at a time, in order, so the newest master is the one `latest` ends on. `queue: max` keeps every waiting
+# publish; by default a newer one cancels the one that waits, a release's included.
 concurrency:
   group: publish-image
   cancel-in-progress: false
+  queue: max
 
 jobs:
   publish:
@@ -70,7 +72,10 @@ jobs:
         run: |
           set -euo pipefail
           short=$(git rev-parse --short=7 HEAD)
-          tags="ghcr.io/jkrumm/free-planning-poker:sha-$short,ghcr.io/jkrumm/free-planning-poker:latest"
+          tags="ghcr.io/jkrumm/free-planning-poker:sha-$short"
+          if [ "$GITHUB_REF" = refs/heads/master ] || [ -n "$VERSION" ]; then
+            tags="$tags,ghcr.io/jkrumm/free-planning-poker:latest"
+          fi
           if [ -n "$VERSION" ]; then
             tags="$tags,ghcr.io/jkrumm/free-planning-poker:$VERSION,ghcr.io/jkrumm/free-planning-poker:${VERSION%.*}"
           fi
@@ -106,7 +111,4 @@ jobs:
             org.opencontainers.image.licenses=AGPL-3.0-only
           tags: ${{ steps.tags.outputs.tags }}
           push: true
-          # The runtime stage runs `apk upgrade`: a cached layer would keep the packages of the day it was first built.
-          no-cache-filters: runtime
-          cache-from: type=gha,scope=fpp-api
-          cache-to: type=gha,scope=fpp-api,mode=max,ignore-error=true
+          # No layer cache: a cached `apk upgrade` of the runtime stage would keep the packages of the day it was first built.

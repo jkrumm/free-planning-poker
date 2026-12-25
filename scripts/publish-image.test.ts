@@ -1,9 +1,17 @@
 import { expect, test } from 'bun:test'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const read = (path: string) => Bun.file(new URL(`../${path}`, import.meta.url)).text()
 
-type Workflow = { on: { push: { paths?: string[] } } }
-const workflow = Bun.YAML.parse(await read('.github/workflows/publish-image.yml')) as Workflow
+type Workflow = {
+  on: { push: { paths?: string[] } }
+  jobs: { publish: { steps: { id?: string; run?: string }[] } }
+}
+const publishWorkflow = await read('.github/workflows/publish-image.yml')
+const workflow = Bun.YAML.parse(publishWorkflow) as Workflow
 const paths = workflow.on.push.paths ?? []
 
 /** Whether a push that changes this file publishes: the last matching pattern decides, as GitHub reads the list. */
@@ -27,11 +35,6 @@ test('a change to anything the image copies publishes it', () => {
   expect(inputs.filter((file) => !publishes(file))).toEqual([])
 })
 
-test('the icons beside the room publish it', () => {
-  expect(publishes('apps/site/public/favicon.svg')).toBe(true)
-  expect(publishes('apps/site/public/favicon.ico')).toBe(true)
-})
-
 test('a documentation or test commit publishes nothing', () => {
   const others = [
     'AGENTS.md',
@@ -46,10 +49,26 @@ test('a documentation or test commit publishes nothing', () => {
   expect(others.filter(publishes)).toEqual([])
 })
 
-test("a publish takes Alpine's fixed packages, not the layer cache's", async () => {
+test("a publish takes Alpine's fixed packages, because no layer cache is restored", async () => {
   const runtime = (await read('apps/api/Dockerfile')).split(/^FROM .* AS runtime$/m)[1] ?? ''
   expect(runtime).toMatch(/^RUN apk upgrade --no-cache$/m)
-  expect(await read('.github/workflows/publish-image.yml')).toMatch(
-    /^ +no-cache-filters: runtime$/m,
-  )
+  expect(publishWorkflow).not.toMatch(/^ +cache-from:/m)
+})
+
+test('latest moves on master and on a release, never on a dispatch from a branch', () => {
+  const script = workflow.jobs.publish.steps.find((step) => step.id === 'tags')?.run ?? ''
+  const dir = mkdtempSync(join(tmpdir(), 'publish-tags-'))
+  const tags = (ref: string, version = '') => {
+    const output = join(dir, `${ref.replaceAll('/', '-')}${version}`)
+    // git is a stub: a step host runs the tests on a tree without its history.
+    spawnSync('bash', ['-c', `git() { echo 0a1b2c3; }\n${script}`], {
+      env: { ...process.env, GITHUB_REF: ref, VERSION: version, GITHUB_OUTPUT: output },
+    })
+    const line = /^tags=(.*)$/m.exec(readFileSync(output, 'utf8'))?.[1] ?? ''
+    return line.split(',').map((tag) => tag.replace(/^.*:/, '').replace(/^sha-.*/, 'sha'))
+  }
+  expect(tags('refs/heads/master')).toEqual(['sha', 'latest'])
+  expect(tags('refs/heads/topic')).toEqual(['sha'])
+  expect(tags('refs/heads/topic', '9.1.0')).toEqual(['sha', 'latest', '9.1.0', '9.1'])
+  rmSync(dir, { recursive: true })
 })
