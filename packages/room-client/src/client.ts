@@ -378,18 +378,33 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   // The seat's secret and the list of rooms.
 
   function forgetSeat() {
+    const forgotten = token
     token = null
     confirmed = null
     lastSeq = 0
-    if (slug !== undefined) store.seat.clear(slug)
     set({ clockOffset: 0 })
-    const primary = state.view?.room.slug
-    if (primary !== undefined) store.seat.clear(primary)
+    for (const address of [slug, state.view?.room.slug]) {
+      // Another tab of this seat may already have stored the next one: only the forgotten token is cleared.
+      if (address !== undefined && store.seat.get(address) === forgotten) store.seat.clear(address)
+    }
     failPending('lost')
+  }
+
+  /**
+   * The password of the room as it is now, for the next `hello` without a token: a locked room shows it to every
+   * seat, an open one has none.
+   */
+  function takeCode(room: View['room']) {
+    if (room.access !== 'locked') code = undefined
+    else if (typeof room.code === 'string') {
+      code = room.code
+      codeSource = 'recent'
+    }
   }
 
   function remember(view: View, former?: Slug) {
     if (slug === undefined) return
+    takeCode(view.room)
     const address = view.room.slug
     const existing =
       store.recent.get(slug) ??
@@ -603,6 +618,15 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
     set({ status, slow: false })
   }
 
+  /** The password this device holds for the room now: another tab may have written it. */
+  function storedCode(): string | undefined {
+    const primary = state.view?.room.slug
+    const entry =
+      (slug === undefined ? undefined : store.recent.get(slug)) ??
+      (primary === undefined ? undefined : store.recent.get(primary))
+    return entry?.code ?? undefined
+  }
+
   function closed(closeCode: number, reason = '') {
     const sawSeat = sentToken !== null || welcomed
     closeSocket()
@@ -632,8 +656,18 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
         // During a pause nothing says the password was wrong: a remembered one is kept for after it. After a seat,
         // the server compared none.
         const refused = !sawSeat && pause === null && sentCode !== undefined
+        // A link's or a remembered password gives way to another one the device holds by now: a newer one, or the
+        // one that opened this room before.
+        const fromDevice = refused && codeSource !== 'typed'
+        const newer = fromDevice ? storedCode() : undefined
+        if (newer !== undefined && newer !== sentCode) {
+          code = newer
+          codeSource = 'recent'
+          set({ view: null })
+          return openSocket()
+        }
         // After a seat, this is a reseat: the password was replaced and what is held or stored is the old one.
-        const stale = sawSeat || (refused && codeSource === 'recent')
+        const stale = sawSeat || fromDevice
         // A page just opened on a link whose password is known to differ from the remembered one: the link is newer
         // than the seat. With nothing remembered under this address, it may as well be the replaced one.
         const remembered = slug === undefined ? undefined : store.recent.get(slug)?.code
@@ -1033,6 +1067,11 @@ export function createRoomClient(options: RoomClientOptions): RoomClient {
   function rejoin() {
     const { status } = state
     if (status !== 'kicked' && status !== 'gone' && status !== 'no-room') return
+    // The room made at this address since is another one: its date is not the dead one's.
+    if (status === 'no-room' && slug !== undefined) {
+      knownCreatedAt = null
+      store.recent.update(slug, { createdAt: null })
+    }
     begin()
   }
 
