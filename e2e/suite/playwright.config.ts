@@ -22,7 +22,8 @@ if (engine !== 'chromium' && engine !== 'webkit')
   throw new Error(`E2E_BROWSER is "chromium" or "webkit", got "${engine}"`)
 
 const junit = process.env['FACTORY_JUNIT_DIR']
-const ci = process.env['CI'] !== undefined
+// A factory step host sets CI=true too, but a lead waits for that run as for one here (the Makefile's CI_RUN).
+const ci = process.env['CI'] !== undefined && process.env['FACTORY_STEP_CORES'] === undefined
 
 export default defineConfig({
   testDir: '.',
@@ -36,8 +37,9 @@ export default defineConfig({
   // that needed it red. No flake is tolerated.
   retries: ci ? 1 : 0,
   failOnFlakyTests: true,
-  // Off CI a red run stops after a few failures: a broken stack fails each test at its own timeout (60 s here, 300 s in the polish
-  // suite), and the tests after the fifth tell the lead nothing the first did not. CI reports every finding in one round.
+  // Off CI a red run stops after a few failures: a broken stack fails each test at its own timeout (60 s here; the polish suite
+  // runs longer ones and stops sooner), and the tests after the fifth tell the lead nothing the first did not. CI reports every
+  // finding in one round.
   maxFailures: ci ? 0 : 5,
   forbidOnly: true,
   timeout: 60_000,

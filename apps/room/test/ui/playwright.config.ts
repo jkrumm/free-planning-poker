@@ -18,10 +18,12 @@ const shard = part?.match(/^([1-9]\d*)\/([1-9]\d*)$/)
 if (part !== undefined && (!shard || Number(shard[1]) > Number(shard[2])))
   throw new Error(`UI_SHARD=${part}: unset or <index>/<total>`)
 const MAX_FAILURES = 10
-// A comparison off CI starts the sweep (the cases with no screenshot) only when the screenshot cases are green: a red run is
-// mostly a changed baseline, every one of which is in that first part. CI runs both whatever the first says: one round, every finding.
-// A shard never waits: Playwright runs a project another depends on whole in every shard.
-const sweepAfterShots = MODE === 'test' && !process.env['CI'] && !shard
+// A comparison or an update off CI (a factory step host, which sets CI=true too, is off it) starts the sweep (the cases with no
+// screenshot) only when the screenshot cases are green: a red run is mostly a changed baseline or a broken mount, and both show
+// in that first part. CI runs both whatever the first says: one round, every finding. A shard never waits: Playwright runs a
+// project another depends on whole in every shard.
+const ci = !!process.env['CI'] && !process.env['FACTORY_STEP_CORES']
+const sweepAfterShots = MODE !== 'shots' && !ci && !shard
 
 export default defineConfig({
   testDir: '.',
