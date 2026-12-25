@@ -68,7 +68,7 @@ export type Checker = Observer & {
 }
 
 /** Another seat's card in a round still voting: what no view may ever hold. */
-export function foreignCards(view: View): string[] {
+function foreignCards(view: View): string[] {
   return view.activity.rounds.flatMap((round) =>
     round.state === 'voting'
       ? round.votes
