@@ -82,7 +82,7 @@ for (const batch of batches(urls, indexNowBatchSize)) {
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
     body: indexNowBody(batch),
     signal: AbortSignal.timeout(30_000),
-  })
+  }).catch((error: unknown) => fail(`${String(error)} for ${batch.length} URLs`))
   if (!response.ok) fail(`IndexNow answered ${response.status} for ${batch.length} URLs`)
   console.log(`indexnow: sent ${batch.length} URLs, answered ${response.status}`)
 }
