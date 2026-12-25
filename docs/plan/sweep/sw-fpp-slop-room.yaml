@@ -1,6 +1,7 @@
 title: "The room app loses a second theme field, unread summary parts and four packages nothing imports"
 kind: chore
 after:
+  - sw-ship-fpp-slow-summary
   - sw-fpp-room-state-bugs
   - sw-fpp-slop-core
   - sw-fpp-ci-jobs

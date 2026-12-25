@@ -1,0 +1,24 @@
+title: "A slow summary is shown when it arrives, and keys never act behind an open question"
+kind: bug
+prio: 35
+paths:
+  - apps/room/src/features/summary/use-summary.ts
+  - apps/room/src/shell/palette.tsx
+facts:
+  why: |-
+    Two gaps of 5686df307 to 977c55edf (row sw-fpp-room-state-bugs). A second reader confirmed it by walking the code.
+    1. An answer is applied only if its read was the last one started. The timed reads at 1.5 s and 5 s count as newer when they start, so on a line that needs 4 s the first two answers are dropped and the panel fills at 9 s instead of 4 s; when the last read fails it says "could not be loaded".
+    2. asking() looks at the focused element. A click beside an open confirm question moves the focus to the page and leaves the question open; R, X or a digit then resets the round, takes the vote back or votes behind it. Re-check each line before acting.
+  what: |-
+    apps/room/src/features/summary/use-summary.ts:48-66, apps/room/src/shell/palette.tsx:21, round-keys.test.tsx:53, summary.test.tsx:218.
+  change: |-
+    1. Keep the number of the newest applied read. Drop a success only when it is older than that; drop a failure unless it is of the last read. The mark of a pressed Refresh holds the number of its read and goes only when that read or a later one is applied.
+    2. asking() is true while an open alertdialog is in the document ([role="alertdialog"][data-open]). Correct the comments that speak of focus.
+  acceptance: |-
+    - New test, red before: the first read answers after 2 s and is shown then, with the later ones pending. The test at summary.test.tsx:218 stays green.
+    - New test, red before: question open, focus on the body: R, X and a digit do nothing.
+    - make check-fast passes.
+  decided: |-
+    The sweep's: the smallest change that closes the fault.
+  not: |-
+    A timeout of the read.
