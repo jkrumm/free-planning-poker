@@ -31,11 +31,16 @@ export const layoutOf = (width: number): RoomLayout =>
 
 export type BoxSize = { readonly width: number; readonly height: number }
 
-/** The size of an element, measured before the first paint and again whenever it changes. */
+/**
+ * The size of an element, measured before the first paint and again whenever it changes, also when the ref's element
+ * is drawn anew (a room switch, a phone turned wide): every render of the caller reads the ref again.
+ */
 export function useBoxSize(ref: RefObject<HTMLElement | null>): BoxSize {
   const [size, setSize] = useState<BoxSize>({ width: 0, height: 0 })
+  const [element, setElement] = useState<HTMLElement | null>(null)
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- every render reads the ref; the same element is no new state, so nothing chains
+  useLayoutEffect(() => setElement(ref.current))
   useLayoutEffect(() => {
-    const element = ref.current
     if (element === null || typeof ResizeObserver === 'undefined') return
     const measure = () => {
       const box = element.getBoundingClientRect()
@@ -47,6 +52,6 @@ export function useBoxSize(ref: RefObject<HTMLElement | null>): BoxSize {
     const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => observer.disconnect()
-  }, [ref])
+  }, [element])
   return size
 }

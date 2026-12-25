@@ -4,6 +4,7 @@ import { isRecord } from '@fpp/room-core/types'
 import { track } from '@fpp/telemetry/browser'
 import { UMAMI_EVENT } from '@fpp/telemetry/umami'
 import type { AppEnv } from '../../app-env.tsx'
+import { forgetAddress } from './created.ts'
 
 export type CreateFailure = 'invalid' | 'taken' | 'limited' | 'failed'
 
@@ -27,6 +28,7 @@ export async function createRoom(
     if (!isRecord(body)) return 'failed'
     const room: Unread<RoomCreatedBody> = body
     if (typeof room.slug !== 'string') return 'failed'
+    forgetAddress(env, room.slug)
     track(UMAMI_EVENT.roomCreated, { activity: 'poker' })
     return { slug: room.slug }
   } catch {

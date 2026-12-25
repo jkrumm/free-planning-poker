@@ -15,11 +15,33 @@ const OPEN_INSIGHTS = msg`Open insights`
 const CLOSE_PANEL = msg`Close the panel`
 
 /**
+ * Whether a question has the focus: a confirm is `role="alertdialog"`; a sheet, the rail or a dialog is not. Single keys
+ * rest behind it, so whoever answers it acts on nothing else.
+ */
+const asking = () => document.activeElement?.closest('[role="alertdialog"]') != null
+
+type Run = { readonly chord?: string; readonly run: () => void }
+
+/**
+ * A command on a single key rests while a question has the focus. basalt-ui does this for command chords from its row
+ * sw-buib-dialog-keys (docs/plan/sweep-b); this goes once that is released.
+ */
+const resting = <Command extends Run>(command: Command): Command => {
+  const { chord, run } = command
+  if (chord === undefined || !isCharacterKey(chord)) return command
+  return { ...command, run: () => (asking() ? undefined : run()) }
+}
+
+/**
  * A feature's key that is no command (`RoomFeature.keys`); a held key does not repeat. Two seats in one document (the
  * tests) bind the same digits, and both bindings fire.
  */
 function Key({ chord, onPress }: KeyProps) {
-  useHotkey(chord, onPress, { ignoreInputs: true, requireReset: true })
+  // basalt-ui does not rest an app's own `useHotkey` keys behind a question (issue_11043).
+  const press = () => {
+    if (!isCharacterKey(chord) || !asking()) onPress()
+  }
+  useHotkey(chord, press, { ignoreInputs: true, requireReset: true })
   return null
 }
 
@@ -47,55 +69,58 @@ export function RoomPalette(props: {
   }, [onBound])
   const bound = (chord: string | undefined) =>
     chord === undefined || (!shortcuts && isCharacterKey(chord)) ? {} : { chord }
+  const entries = [
+    // The rail's keys (use-rail.tsx names them in the tips): P, T, I and S open a panel, backslash closes it. Below 700 px each opens
+    // its sheet.
+    [
+      'room.people',
+      { label: i18n._(OPEN_PEOPLE), ...bound('P'), run: () => room.openPanel('people') },
+    ],
+    [
+      'room.topics',
+      { label: i18n._(OPEN_TOPICS), ...bound('T'), run: () => room.openPanel('topics') },
+    ],
+    [
+      'room.insights',
+      { label: i18n._(OPEN_INSIGHTS), ...bound('I'), run: () => room.openPanel('insights') },
+    ],
+    [
+      'room.settings',
+      { label: i18n._(OPEN_SETTINGS), ...bound('S'), run: () => room.openSettings() },
+    ],
+    [
+      'room.close-panel',
+      { label: i18n._(CLOSE_PANEL), ...bound('\\'), run: () => room.closePanel() },
+    ],
+    // The own seat's swap, named by the role it has now; the hand holds its button (seat-switch.tsx).
+    [
+      'room.role',
+      {
+        label: i18n._(SWAP_LABEL[room.self?.role ?? 'player']),
+        ...bound('W'),
+        run: () => swapRole(room),
+      },
+    ],
+    ...features.flatMap((feature) =>
+      (feature.commands ?? []).flatMap((command) => {
+        // A command that only names keys (the digits) has nothing to list once they are off.
+        if (command.keysOnly === true && !shortcuts) return []
+        const entry = [
+          `${feature.id}.${command.id}`,
+          {
+            label: i18n._(command.label),
+            run: () => command.run(room),
+            ...bound(command.chord),
+          },
+        ] as const
+        return [entry]
+      }),
+    ),
+  ] as const
   const commands = defineCommands(
-    Object.fromEntries([
-      // The rail's keys (use-rail.tsx names them in the tips): P, T, I and S open a panel, backslash closes it. Below 700 px each opens
-      // its sheet.
-      [
-        'room.people',
-        { label: i18n._(OPEN_PEOPLE), ...bound('P'), run: () => room.openPanel('people') },
-      ],
-      [
-        'room.topics',
-        { label: i18n._(OPEN_TOPICS), ...bound('T'), run: () => room.openPanel('topics') },
-      ],
-      [
-        'room.insights',
-        { label: i18n._(OPEN_INSIGHTS), ...bound('I'), run: () => room.openPanel('insights') },
-      ],
-      [
-        'room.settings',
-        { label: i18n._(OPEN_SETTINGS), ...bound('S'), run: () => room.openSettings() },
-      ],
-      [
-        'room.close-panel',
-        { label: i18n._(CLOSE_PANEL), ...bound('\\'), run: () => room.closePanel() },
-      ],
-      // The own seat's swap, named by the role it has now; the hand holds its button (seat-switch.tsx).
-      [
-        'room.role',
-        {
-          label: i18n._(SWAP_LABEL[room.self?.role ?? 'player']),
-          ...bound('W'),
-          run: () => swapRole(room),
-        },
-      ],
-      ...features.flatMap((feature) =>
-        (feature.commands ?? []).flatMap((command) => {
-          // A command that only names keys (the digits) has nothing to list once they are off.
-          if (command.keysOnly === true && !shortcuts) return []
-          const entry = [
-            `${feature.id}.${command.id}`,
-            {
-              label: i18n._(command.label),
-              run: () => command.run(room),
-              ...bound(command.chord),
-            },
-          ] as const
-          return [entry]
-        }),
-      ),
-    ]),
+    Object.fromEntries(
+      entries.map(([id, command]) => [id, resting<Run & { label: string }>(command)]),
+    ),
     // Off leaves basalt-ui's own `?`, its list of keys, unbound; the app's chords are dropped above (WCAG 2.1.4).
     { singleKeys: shortcuts },
   )

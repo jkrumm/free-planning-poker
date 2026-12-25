@@ -59,7 +59,7 @@ function Summary() {
           {t`Loading the summary.`}
         </p>
       ) : null}
-      {state.phase === 'failed' ? (
+      {state.phase === 'failed' || (state.phase === 'ready' && state.failed) ? (
         <Alert tone="warn" data-testid="summary-failed">
           {t`The summary could not be loaded. Refresh it to try again.`}
         </Alert>

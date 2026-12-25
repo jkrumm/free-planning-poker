@@ -21,7 +21,7 @@ export type Door =
   | { readonly kind: 'released'; readonly name: string | null }
 
 /**
- * Asks what the address answers, again while the page stands there and when the device is back online; never for `null`.
+ * Asks what the address answers, again while the page is seen and when the device is back online; never for `null`.
  * Once the person takes a seat (`asks` false) it asks no more, and the last answer stays.
  */
 export function useDoor(slug: string | null, asks: boolean): Door {
@@ -33,14 +33,30 @@ export function useDoor(slug: string | null, asks: boolean): Door {
     if (slug === null || impossible || !asks) return
     const { timers, signals } = env.ports
     let stopped = false
+    let hidden = false
     let timer: unknown = null
-    const ask = async () => {
+    const rest = () => {
       if (timer !== null) timers.clearTimeout(timer)
+    }
+    const ask = async () => {
+      rest()
       const found = await lookUp(env, slug)
       if (stopped) return
-      setAnswer({ slug, door: doorOf(found, env.store.recent.get(slug)?.createdAt ?? null) })
-      timer = timers.setTimeout(() => void ask(), REFRESH_MS)
+      const door = doorOf(found, env.store.recent.get(slug)?.createdAt ?? null)
+      // One failed question takes no answer back: a locked room keeps its password field.
+      setAnswer((last) => (door.kind === 'silent' && last?.slug === slug ? last : { slug, door }))
+      rest()
+      if (!hidden) timer = timers.setTimeout(() => void ask(), REFRESH_MS)
     }
+    // Before the first question: a tab opened in the background hears at once that it is hidden.
+    const offHidden = signals.onHidden(() => {
+      hidden = true
+      rest()
+    })
+    const offVisible = signals.onVisible(() => {
+      hidden = false
+      void ask()
+    })
     void ask()
     const unanswered = timers.setTimeout(
       () => setAnswer((last) => (last?.slug === slug ? last : { slug, door: { kind: 'silent' } })),
@@ -50,8 +66,10 @@ export function useDoor(slug: string | null, asks: boolean): Door {
     return () => {
       stopped = true
       off()
+      offHidden()
+      offVisible()
       timers.clearTimeout(unanswered)
-      if (timer !== null) timers.clearTimeout(timer)
+      rest()
     }
   }, [env, slug, impossible, asks])
   if (impossible) return { kind: 'free' }
