@@ -1,0 +1,27 @@
+title: "The proven-tree check of a master push comes from one shared action"
+kind: chore
+prio: 0
+paths:
+  - "scripts/ci-proven.ts"
+  - "scripts/ci-proven.test.ts"
+  - ".github/workflows/ci.yml"
+  - ".github/workflows/deploy-site.yml"
+after:
+  - "sw-fpp-ci-lanes"
+needs:
+  - "basalt-server:sw-pkg-proven-action"
+facts:
+  why: |-
+    scripts/ci-proven.ts and its test are byte-identical in two repos (272 and 127 lines). Both read gh's answer through a buffer that ends at 1 MiB: once the run list grows past it, every master push runs the whole gate again.
+  what: |-
+    scripts/ci-proven.ts, scripts/ci-proven.test.ts, .github/workflows/ci.yml (job proven; the step "Look for a green run of this tree" in deploy-site.yml, which keeps its step-level continue-on-error).
+  change: |-
+    Call jkrumm/basalt-server/.github/actions/proven, pinned to the commit its row named, and read its output run. Delete the script and its test, and its entry in the sparse checkout. continue-on-error, the permissions and the wiring of an empty output to the full gate stay.
+  acceptance: |-
+    The first merged pull request after it: the master run skips the matrix and its summary names the run it stands on; quote it. make check passes. Seconds of job proven before and after.
+  evidence: |-
+    Every copy was read by a hunter and a second reader on 2026-12-25; nothing was run. Re-check each line before acting and leave out what no longer holds.
+  decided: |-
+    Pinned by commit: the sweep's.
+  not: |-
+    The conditions under which a run stands.

@@ -5,6 +5,7 @@ after:
   - sw-fpp-ci-jobs
 paths:
   - ".github/lanes"
+  - ".github/lanes.sh"
   - ".github/workflows/deploy-next.yml"
   - ".github/workflows/publish-image.yml"
   - ".github/workflows/deploy-site.yml"
@@ -18,15 +19,17 @@ facts:
     - Lane app lists all of e2e and scripts/budgets, so a change of e2e/site, e2e/parity, an AGENTS.md or a Lighthouse script starts image, e2e, polish and ui, which read none of them.
     - deploy-next.yml has no negations: of 127 pushes since 2026-12-20 that matched its paths, 11 changed only tests or Markdown and still rebuilt and replaced the beta container (135 s each at the median).
     - The site's browser test of the room's language (e2e/site/language.e2e.ts) builds apps/room, but no lane or nightly job runs it when the room changes.
+    - Lane i18n is never judged: lanes.sh:17 accepts names of letters and dashes only, so LANE_I18N (ci.yml:117) is always empty, which means run, and the planted message tests run on every change.
     - A failed IndexNow ping skips make verify-next after a site deploy (deploy-site.yml:128-135).
   what: |-
-    .github/lanes, .github/workflows/deploy-next.yml, .github/workflows/publish-image.yml, .github/workflows/deploy-site.yml, .github/workflows/nightly.yml, scripts/render-tests.ts, scripts/render-tests.test.ts, apps/site/scripts/indexnow.ts, docs/shipping.md.
+    .github/lanes, .github/lanes.sh, .github/workflows/deploy-next.yml, .github/workflows/publish-image.yml, .github/workflows/deploy-site.yml, .github/workflows/nightly.yml, scripts/render-tests.ts, scripts/render-tests.test.ts, apps/site/scripts/indexnow.ts, docs/shipping.md.
   change: |-
     1. Lane app leaves out e2e/site, e2e/parity, scripts/budgets, **/AGENTS.md and e2e/TESTIDS.md, and takes apps/site/public/favicon.ico. e2e/arena stays: polish imports it. Lane site leaves out **/AGENTS.md and the lighthouse, edge and calibration scripts, and keeps size.ts.
     2. deploy-next.yml: the same shape, plus negations for Markdown, *.test.ts(x), apps/*/test/**, packages/*/test/** and e2e/**, then e2e/package.json again (the Dockerfile copies it), plus the favicons. publish-image.yml: '!apps/room/test/**'.
     3. nightly.yml: one job runs make site and make site-browser.
     4. deploy-site.yml: '!**/AGENTS.md' at the end of its paths, because they follow lane site (its lines 17-19). The IndexNow step runs last and only after a successful deploy, whatever the probes said; its POST gets a 30 s timeout. The header (lines 8-12) names the new order.
     5. scripts/render-tests.ts ignores *.md and apps/room/test/ui/**.
+    6. lanes.sh:17 takes digits in a lane's name, as rollhook's copy does; make lanes then prints a line for i18n.
   acceptance: |-
     - With the lane change committed, plant each case as a throwaway commit and run `EVENT=push BEFORE=<the lane commit> .github/lanes.sh`: e2e/site gives app=false site=true, apps/room/AGENTS.md app=false site=false, apps/room/src app=true site=false. Quote the three. (`make lanes` prints every lane as true on this branch: .github is on the every line.)
     - publish-image.test.ts and render-tests.test.ts pass, with a red case for point 5.
