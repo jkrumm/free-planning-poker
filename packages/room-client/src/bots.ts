@@ -83,7 +83,6 @@ export function startBots(options: BotsOptions): Bots {
       profile: { name: `Bot ${n + 1}`, avatar: `bot-${n + 1}` },
       ports,
       origin: options.origin,
-      build: 'bots',
       ...(options.code === undefined ? {} : { code: options.code }),
     })
     clients.push(client)

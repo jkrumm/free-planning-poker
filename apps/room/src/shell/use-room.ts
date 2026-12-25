@@ -58,7 +58,6 @@ function roomStore(env: AppEnv, slug: string, typed?: string) {
       },
       ports: env.ports,
       origin: env.origin,
-      build: 'room',
       ...(code === undefined ? {} : { code }),
     })
   }
