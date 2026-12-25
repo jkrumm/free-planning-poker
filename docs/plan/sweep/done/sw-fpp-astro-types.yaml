@@ -8,6 +8,8 @@ after:
 paths:
   - "Makefile"
   - "apps/site/tsconfig.check.json"
+issue: 10806
+outcome: done
 facts:
   why: |-
     The six projects of `bun check` (Makefile:129) cover .ts and .tsx only. 61 .astro files (about 4,000 lines) reach the build unchecked, although apps/site declares @astrojs/check and keeps an older TypeScript for `astro check` alone (docs/development.md:36). Nothing calls it. Two later rows delete props and exports these files use.
