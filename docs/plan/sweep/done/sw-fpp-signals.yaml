@@ -17,6 +17,8 @@ paths:
   - "apps/api/test/telemetry/content.test.ts"
   - "packages/telemetry/test/browser.test.ts"
   - "docs/v9/ARCHITECTURE.md"
+issue: 10739
+outcome: done
 facts:
   why: |-
     Seven days to 2026-12-24 on the beta (ClickStack): nearly all of fpp-api's 150 warnings are "drain: step listener took about 7000 ms", which is the planned wait. 14 of 20 browser error records had no stack frame, among them all 8 "route render failed", so a missing chunk and a dropped network look the same. Five "umami read failed" do not say whether the answer failed or its shape did.
