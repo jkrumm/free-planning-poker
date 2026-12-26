@@ -7,6 +7,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { overflowFindings } from '@fpp/test-kit/overflow'
+import { SCENARIOS as PLAYED } from '@fpp/table/scenarios'
 import { expectAccessible } from './axe.ts'
 import { matchesStates, STATES } from './cases.ts'
 import { resultName, runsResult, SCENARIOS, shotOf, SIZES } from './result-cases.ts'
@@ -71,6 +72,10 @@ for (const size of SIZES)
             shown.bottom,
           )
         } else {
+          // The spectators' card under it is a lazy chunk of its own with no mark while it loads: a shot taken before it
+          // draws misses the whole card.
+          if ((PLAYED.find((one) => one.id === scenario)?.people.spectators.length ?? 0) > 0)
+            await page.getByTestId('spectators').waitFor()
           // The rows render after the card: wait for the first one, or the insets below measure an empty table.
           await expect(
             page.locator('[data-face]').first(),
