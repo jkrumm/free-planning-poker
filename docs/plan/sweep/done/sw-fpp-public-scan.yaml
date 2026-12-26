@@ -11,6 +11,8 @@ needs:
   - "basalt-server:sw-pkg-public-scan"
 gates:
   - release: "basalt-config@>=2.1.0"
+issue: 10869
+outcome: done
 facts:
   why: |-
     scripts/public-scan.ts and its test are byte-identical copies of basalt-server's, kept in step by hand.
