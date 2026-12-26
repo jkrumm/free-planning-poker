@@ -18,6 +18,8 @@ paths:
   - "packages/room-core/src/summarize.ts"
   - "packages/room-core/src/view.entry.ts"
   - "packages/room-core/test/summarize.test.ts"
+issue: 10764
+outcome: done
 facts:
   why: |-
     onDecide is passed to the result panel and compared by its memo (table.tsx:142), but nothing reads it. Its identity changes with every publish, so the comparison always fails and the panel renders again on each event after a reveal. Around it lie about 120 lines of figures and rules without a reader. The cost of a render is not measured.
