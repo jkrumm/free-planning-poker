@@ -104,8 +104,8 @@ export function TableStage() {
   const frame = useRef<HTMLDivElement>(null)
   const { width } = useBoxSize(frame)
   const framed = slot === undefined && table !== null
-  // The invitation over a lone seat takes the felt's reveal; the felt part holds no vote again and no next topic.
-  useFeltSteps(framed && table.center === undefined, false)
+  // The invitation over a lone seat takes the felt's reveal.
+  useFeltSteps(framed && table.center === undefined)
   if (slot !== undefined) return <PhoneTable table={table} slot={slot} />
   return (
     <div
@@ -124,12 +124,12 @@ export function TableStage() {
 }
 
 /** Tells the round bar what the felt on screen offers, before the first paint. */
-function useFeltSteps(reveal: boolean, next: boolean) {
+function useFeltSteps(reveal: boolean) {
   const { setFeltSteps } = useRoomContext()
   useLayoutEffect(() => {
-    setFeltSteps({ reveal, next })
+    setFeltSteps({ reveal })
     return () => setFeltSteps(NO_FELT_STEPS)
-  }, [reveal, next, setFeltSteps])
+  }, [reveal, setFeltSteps])
 }
 
 /**

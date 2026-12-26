@@ -306,7 +306,7 @@ function People() {
       ))}
       <Card>
         <div className="px-2 py-3">
-          <PeopleList facts />
+          <PeopleList />
         </div>
       </Card>
     </>

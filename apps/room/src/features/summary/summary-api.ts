@@ -15,12 +15,11 @@ export type SummaryTopic = Readonly<
 
 export type Summary = {
   readonly topics: readonly SummaryTopic[]
-  readonly totals: Readonly<Pick<SummaryBody['totals'], 'decided' | 'rounds'>>
 }
 
 export type SummaryOutcome<Body> =
   | { readonly ok: true; readonly body: Body }
-  | { readonly ok: false; readonly reason: 'refused' | 'unavailable' }
+  | { readonly ok: false }
 
 const isTopic = (value: unknown): value is SummaryTopic => {
   if (!isRecord(value)) return false
@@ -37,7 +36,7 @@ const isTopic = (value: unknown): value is SummaryTopic => {
 function isSummary(value: unknown): value is Summary {
   if (!isRecord(value)) return false
   const body: Unread<SummaryBody> = value
-  return Array.isArray(body.topics) && isRecord(body.totals) && body.topics.every(isTopic)
+  return Array.isArray(body.topics) && body.topics.every(isTopic)
 }
 
 type Reading = { readonly opened: string; readonly slug: string }
@@ -63,22 +62,17 @@ async function readSummary(env: AppEnv, room: Reading, format: SummaryFormat) {
   }
 }
 
-const failure = (
-  status: number,
-): { readonly ok: false; readonly reason: 'refused' | 'unavailable' } => ({
-  ok: false,
-  reason: status === 403 || status === 404 ? 'refused' : 'unavailable',
-})
+const FAILED = { ok: false } as const
 
 /** The summary as the panel draws it. */
 export async function getSummary(env: AppEnv, room: Reading): Promise<SummaryOutcome<Summary>> {
   const result = await readSummary(env, room, 'json')
-  if (!('response' in result) || result.status !== 200) return failure(result.status)
+  if (!('response' in result) || result.status !== 200) return FAILED
   try {
     const body: unknown = await result.response.json()
-    return isSummary(body) ? { ok: true, body } : failure(0)
+    return isSummary(body) ? { ok: true, body } : FAILED
   } catch {
-    return failure(0)
+    return FAILED
   }
 }
 
@@ -89,10 +83,10 @@ export async function getSummaryText(
   format: 'csv' | 'markdown',
 ): Promise<SummaryOutcome<string>> {
   const result = await readSummary(env, room, format)
-  if (!('response' in result) || result.status !== 200) return failure(result.status)
+  if (!('response' in result) || result.status !== 200) return FAILED
   try {
     return { ok: true, body: await result.response.text() }
   } catch {
-    return failure(0)
+    return FAILED
   }
 }

@@ -1,5 +1,5 @@
 import type { LocalStore, Prefs } from '@fpp/room-client'
-import { externalField, type ControlHandle, type Scheme } from 'basalt-ui'
+import type { Scheme } from 'basalt-ui'
 import { useSyncExternalStore } from 'react'
 import { useAppEnv } from './app-env.tsx'
 
@@ -49,24 +49,6 @@ export function usePrefs(): readonly [Prefs, (change: Partial<Prefs>) => void] {
     () => snapshotOf(store),
   )
   return [prefs, (change) => writePrefs(store, change)]
-}
-
-const themeFields = new WeakMap<LocalStore, ControlHandle<Prefs['theme']>>()
-
-/** `prefs.theme` as a basalt-ui control handle, one per store, writing through the one copy of the preferences. */
-export function themeField(store: LocalStore): ControlHandle<Prefs['theme']> {
-  const found = themeFields.get(store)
-  if (found !== undefined) return found
-  const made = externalField<Prefs['theme']>(
-    {
-      get: () => snapshotOf(store).theme,
-      set: (theme) => writePrefs(store, { theme }),
-      subscribe: (listener) => subscribePrefs(store, listener),
-    },
-    { key: 'theme', kind: 'enum', fallback: 'system' },
-  )
-  themeFields.set(store, made)
-  return made
 }
 
 /** basalt-ui's name for a theme preference: `system` is its `auto`. */
