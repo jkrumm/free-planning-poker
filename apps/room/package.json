@@ -26,7 +26,6 @@
   },
   "devDependencies": {
     "@babel/core": "7.29.13",
-    "@babel/runtime": "7.29.14",
     "@fpp/test-kit": "workspace:*",
     "@lingui/babel-plugin-lingui-macro": "6.13.0",
     "@lingui/cli": "6.13.0",
