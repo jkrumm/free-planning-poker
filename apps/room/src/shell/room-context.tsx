@@ -8,12 +8,12 @@ import type { RoundEnds } from './use-round-before.ts'
 export type RoomLayout = 'wide' | 'regular' | 'narrow'
 
 /**
- * What the felt on screen offers of the round's steps, so the round bar does not offer it a second time: the reveal,
- * and after it vote again and the next topic. A phone's frame and the bar's own host say nothing here.
+ * Whether the felt on screen offers the round's reveal, so the round bar does not offer it a second time. A phone's
+ * frame and the bar's own host say nothing here.
  */
-export type FeltSteps = { readonly reveal: boolean; readonly next: boolean }
+export type FeltSteps = { readonly reveal: boolean }
 
-export const NO_FELT_STEPS: FeltSteps = { reveal: false, next: false }
+export const NO_FELT_STEPS: FeltSteps = { reveal: false }
 
 /**
  * Takes a command over before it leaves, wherever it came from (a button, a key, the table's intent): `true` means the

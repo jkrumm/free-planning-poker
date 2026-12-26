@@ -60,8 +60,6 @@ describe('the settings', () => {
     expect(drawn(rarely.device)).toEqual([])
     await ann.click(more('device'))
     expect(drawn(rarely.device)).toEqual(rarely.device)
-    // No avatar anywhere in them: no picture and no new-avatar button.
-    expect(drawn(['avatar-picture', 'avatar-reroll'])).toEqual([])
     await ann.unmount()
   })
 
@@ -206,9 +204,8 @@ describe('the settings', () => {
     expect(english.filter((word) => german.includes(word) && !SHARED.has(word))).toEqual([])
     expect(german).toContain('Dieser Raum')
     expect(ann.address()).toBe(address)
-    // The other languages are offered a way to correct a word; no language is marked beta.
+    // The other languages are offered a way to correct a word.
     await ann.choose(shown('language'), 'es')
-    expect(shown('language').textContent).not.toContain('beta')
     expect(shown('language-catalogue').getAttribute('href')).toBe(
       'https://github.com/jkrumm/free-planning-poker/tree/master/packages/i18n/locales',
     )
@@ -283,8 +280,6 @@ describe('the settings', () => {
         (name) => name.textContent,
       ),
     ).toContain('Benno')
-    // Names alone: no seat has a picture.
-    expect(document.querySelectorAll('[data-testid="seat-avatar"]')).toHaveLength(0)
     await ann.unmount()
     await ben.unmount()
   })

@@ -34,7 +34,7 @@ const ICON_OF = {
 
 /**
  * What the room hands basalt-ui's PanelRail (docs/v9/UX.md, Layout by size): the panels with their icons, keys, tips
- * and counts, and the open one. The device remembers it (`prefs.panel`); a `?panel=` link opens its panel for the
+ * and counts, and which one is open. The device remembers it (`prefs.panel`); a `?panel=` link opens its panel for the
  * visit and stores nothing.
  */
 export function useRail(input: {
@@ -43,8 +43,6 @@ export function useRail(input: {
 }): {
   readonly panels: readonly RailPanel[]
   readonly state: PanelRailState
-  /** The open panel's id, whether or not the rail stands now; `null` is none. */
-  readonly open: string | null
   /** Opens a panel of the rail; any other id changes nothing. */
   readonly show: (id: string) => void
   readonly close: () => void
@@ -86,7 +84,7 @@ export function useRail(input: {
       return (
         <Card>
           <div className="px-2 py-3">
-            <PeopleList facts />
+            <PeopleList />
           </div>
         </Card>
       )
@@ -127,11 +125,10 @@ export function useRail(input: {
     input.deepLink,
     panels,
   )
-  const [open, setOpen] = useControl(state)
+  const [, setOpen] = useControl(state)
   return {
     panels,
     state,
-    open: panels.some((panel) => panel.id === open) ? open : null,
     show: (id) => {
       if (panels.some((panel) => panel.id === id)) setOpen(id)
     },

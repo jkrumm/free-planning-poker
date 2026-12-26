@@ -40,9 +40,9 @@ function factsOf(seats: readonly Seat[]): [string, ...string[]] {
 /**
  * Everybody in the room, players first and spectators apart (docs/v9/UX.md, The room): presence, whether a seat has
  * voted (a value only after the reveal, and the own one to its owner), removing a seat and the own seat's controls. It
- * is the rail's People panel, and below 700 px of room width the people's sheet; both draw it with the facts first.
+ * is the rail's People panel, and below 700 px of room width the people's sheet; both draw the facts first.
  */
-export function PeopleList(props: { readonly facts?: boolean }) {
+export function PeopleList() {
   const { t } = useLingui()
   const { view } = useRoomContext()
   if (view === null) return null
@@ -50,9 +50,7 @@ export function PeopleList(props: { readonly facts?: boolean }) {
   const spectators = view.seats.filter((seat) => seat.role === 'spectator')
   return (
     <div data-testid="seats" className="flex flex-col gap-4">
-      {props.facts === true ? (
-        <p className="px-2 text-sm text-muted-foreground">{factsOf(view.seats).join(' · ')}</p>
-      ) : null}
+      <p className="px-2 text-sm text-muted-foreground">{factsOf(view.seats).join(' · ')}</p>
       <SeatList seats={players} label={t`Players`} />
       {spectators.length === 0 ? null : (
         <div className="flex flex-col gap-1">

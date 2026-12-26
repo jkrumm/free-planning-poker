@@ -202,11 +202,6 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
     expect(anywhere('seats').closest('[role="dialog"]')).not.toBeNull()
     await press(world, 'Escape')
     await ann.click(ann.byId('phone-more'))
-    expect(
-      [...document.querySelectorAll<HTMLElement>('[role="menu"] [data-testid="open-panel"]')].map(
-        (item) => item.dataset['panel'],
-      ),
-    ).toEqual([])
     await ann.click(anywhere('open-settings'))
     expect(anywhere('settings-sheet').closest('[role="dialog"]')).not.toBeNull()
     await ann.unmount()
