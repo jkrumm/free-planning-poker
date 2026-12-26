@@ -131,12 +131,17 @@ function recordOf(raw: Raw, now: number): BrowserRecord | undefined {
   // A log record has a body; what it says is not taken.
   if (!isRaw(raw['body']) || typeof raw['body']['stringValue'] !== 'string') return undefined
   const attributes: Partial<Record<AttrKey, LogValue>> = {}
+  let hadStack = false
   for (const { key, value } of listOf(raw['attributes'])) {
     const known = BROWSER_ATTRS.find((name) => name === key)
     if (known === undefined) continue
+    hadStack ||= known === ATTR.EXCEPTION_STACKTRACE
     const read = attributeOf(known, value)
     if (read !== undefined) attributes[known] = read
   }
+  // An error arrives with its frames or a cause, so a stack of which no frame was taken still leaves one.
+  if (hadStack && attributes[ATTR.EXCEPTION_STACKTRACE] === undefined)
+    attributes[ATTR.ERROR_CAUSE] ??= 'other'
   const traceId = raw['traceId']
   const nanos = raw['timeUnixNano']
   const sent =
