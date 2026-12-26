@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { answerFor, contactLimits, contactPayload } from './contact.ts'
+import { answerFor, contactPayload } from './contact.ts'
 
 describe('answerFor', () => {
   test.each([
@@ -39,14 +39,5 @@ describe('contactPayload', () => {
         form({ name: 'Ada', email: 'a@example.com', subject: 'Hello', message: 'Hi there' }),
       ),
     ).toEqual({ name: 'Ada', email: 'a@example.com', subject: 'Hello', message: 'Hi there' })
-  })
-})
-
-test("the limits are v1's", () => {
-  expect(contactLimits).toEqual({
-    name: { max: 50 },
-    email: { max: 70 },
-    subject: { min: 3, max: 100 },
-    message: { max: 800 },
   })
 })

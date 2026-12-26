@@ -1,3 +1,4 @@
+import { translatedLocales } from '../src/lib/content-index.ts'
 import { describe, expect, test } from 'bun:test'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
@@ -203,7 +204,7 @@ describe.each(realOutputs)('the chapters of the guide, build %s', (output) => {
 })
 
 // The translations are the same page: the same chapters under the same ids, every figure filled, the same sheet.
-describe.each(['de', 'es', 'fr', 'zh', 'pt-br'])('the guide in %s', (locale) => {
+describe.each(translatedLocales)('the guide in %s', (locale) => {
   const read = () => readText(outputRoot('beta'), `${locale}/guide.html`)
 
   test('has the chapters and anchors of the English one', async () => {

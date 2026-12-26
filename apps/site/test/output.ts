@@ -68,8 +68,6 @@ const translated = (rest: string) => new RegExp(`^(?:(?:${locales})/)?${rest}\\.
 /** An entry's page, the pillar guide and the other static pages a test names, in any language. */
 export const entryPage = translated('(?:guides|glossary|vs|blog|docs)/[^/]+')
 export const guidePage = translated('guide')
-export const guideOrAnalytics = translated('(?:guide|analytics)')
-export const aboutPage = translated('about')
 
 /** Every file under a directory, as paths relative to it with forward slashes. */
 export async function listFiles(root: string): Promise<string[]> {

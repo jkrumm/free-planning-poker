@@ -10,6 +10,7 @@ import {
   readText,
   withoutLanguageLinks,
 } from './output.ts'
+import { translatedLocales } from '../src/lib/content-index.ts'
 
 // The room app and the API are other apps behind the same origin; their links are not the site's to resolve.
 const notTheSite = /^\/(?:room|_room|api)(?:\/|$)/
@@ -70,7 +71,9 @@ describe.each(allOutputs)('pillar and cluster links, build %s', (output) => {
 })
 
 // An index page (/glossary, /de/vs) is found by the pages that are not its own: a reader of the rest of the site reaches it.
-const indexPage = /^(?:(?:de|es|fr|zh|pt-br)\/)?(?:blog|docs|glossary|guides|vs)\.html$/
+const indexPage = new RegExp(
+  `^(?:(?:${translatedLocales.join('|')})/)?(?:blog|docs|glossary|guides|vs)\\.html$`,
+)
 
 describe.each(allOutputs)('index pages, build %s', (output) => {
   test('every index page is linked from a page that is not one of its own entries', async () => {

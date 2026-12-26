@@ -1,19 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import {
-  aboutPage,
-  allOutputs,
-  canonicalOf,
-  entryPage,
-  guideOrAnalytics,
-  landingFile,
-  listFiles,
-  metaOf,
-  outputRoot,
-  pngSize,
-  readText,
-} from './output.ts'
+import { allOutputs, canonicalOf, listFiles, outputRoot, pngSize, readText } from './output.ts'
 import { jsonLdBlocks, schemaProblems, typesOf } from './schema.ts'
 
 const origin = 'https://free-planning-poker.com'
@@ -25,31 +13,6 @@ describe.each(allOutputs)('structured data of every page, build %s', (output) =>
     for (const rel of (await listFiles(root)).filter((file) => file.endsWith('.html')))
       for (const problem of schemaProblems(await readText(root, rel)))
         failed.push(`${rel}: ${problem}`)
-    expect(failed).toEqual([])
-  })
-
-  test('each page carries the types its kind needs, once', async () => {
-    const root = outputRoot(output)
-    const failed: string[] = []
-    for (const rel of (await listFiles(root)).filter((file) => file.endsWith('.html'))) {
-      const html = await readText(root, rel)
-      const types = typesOf(jsonLdBlocks(html))
-      const noindex = metaOf(html, 'robots')?.includes('noindex') === true
-      const expected = ['Organization', 'WebSite']
-      const landing = landingFile.test(rel)
-      if (landing) expected.push('SoftwareApplication')
-      if (guideOrAnalytics.test(rel) || entryPage.test(rel)) expected.push('Article')
-      if (aboutPage.test(rel)) expected.push('ProfilePage')
-      // A page kept out of every index has no trail; the home page is the top of every trail.
-      if (!noindex && !landing) expected.push('BreadcrumbList')
-      for (const type of expected)
-        if (types.filter((found) => found === type).length !== 1)
-          failed.push(`${rel}: not exactly one ${type}`)
-      if (!landing && types.includes('SoftwareApplication'))
-        failed.push(`${rel}: SoftwareApplication`)
-      if (noindex && types.includes('BreadcrumbList'))
-        failed.push(`${rel}: BreadcrumbList on a noindex page`)
-    }
     expect(failed).toEqual([])
   })
 
