@@ -1,3 +1,4 @@
+import { parseJoin } from '@fpp/room-core/types'
 import { useLingui } from '@lingui/react/macro'
 import { useNavigate } from '@tanstack/react-router'
 import { useControl } from 'basalt-ui'
@@ -8,7 +9,6 @@ import { Input } from 'basalt-ui/ui/input'
 import { useEffect, useRef, useState } from 'react'
 import { useAppEnv } from '../../app-env.tsx'
 import { isName } from '../address/name.ts'
-import { parseJoin } from './address.ts'
 import { lookUp } from './lookup.ts'
 import { useCreateRoom } from './use-create-room.ts'
 

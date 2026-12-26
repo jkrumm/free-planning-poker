@@ -1,49 +1,15 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { parseJoin } from '@fpp/room-core/types'
 import { describe, expect, test } from 'bun:test'
-import { joinHref, parseJoin, recentRooms } from './ways.ts'
+import { joinHref, recentRooms } from './ways.ts'
 
-describe('the join field', () => {
-  const open = (input: string) => {
-    const target = parseJoin(input)
-    return target === undefined ? undefined : joinHref(target)
-  }
-
-  test('a link opens its room and keeps its fragment as written', () => {
-    expect(open('https://free-planning-poker.com/room/team-alpha#p%26ss')).toBe(
-      '/room/team-alpha#p%26ss',
-    )
-    expect(open('free-planning-poker.com/room/482913')).toBe('/room/482913')
-    expect(open('/room/Design-Crit/')).toBe('/room/design-crit')
-  })
-
-  test('a number opens its room, with or without spaces', () => {
-    expect(open('482913')).toBe('/room/482913')
-    expect(open(' 482 913 ')).toBe('/room/482913')
-  })
-
-  test('a name opens its room', () => {
-    expect(open('team-alpha')).toBe('/room/team-alpha')
-    expect(open('Team-Alpha')).toBe('/room/team-alpha')
-  })
-
-  test("a v1 room's number of another length opens its room", () => {
-    expect(open('12345')).toBe('/room/12345')
-    expect(open('https://free-planning-poker.com/room/1234567')).toBe('/room/1234567')
-  })
-
-  test('anything else opens nothing', () => {
-    for (const input of [
-      '',
-      'ab',
-      'new',
-      'team alpha',
-      '---',
-      'https://example.com/about',
-      '/room/new',
-    ])
-      expect(open(input)).toBeUndefined()
-  })
+test('a join target opens its room, a fragment kept as written', () => {
+  const open = (input: string) => joinHref(parseJoin(input)!)
+  expect(open('https://free-planning-poker.com/room/team-alpha#p%26ss')).toBe(
+    '/room/team-alpha#p%26ss',
+  )
+  expect(open(' 482 913 ')).toBe('/room/482913')
 })
 
 describe('Back to', () => {
