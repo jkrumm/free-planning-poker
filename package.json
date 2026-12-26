@@ -39,7 +39,7 @@
     "@release-it/conventional-changelog": "12.0.2",
     "@shadcn/lint": "0.2.5",
     "@types/bun": "1.5.0",
-    "basalt-config": "2.0.0",
+    "basalt-config": "2.1.0",
     "basalt-ui": "3.59.0",
     "changie": "1.27.0",
     "lefthook": "2.2.4",

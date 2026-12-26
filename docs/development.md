@@ -127,10 +127,10 @@ Two tiers prove a screen. Behaviour (what a click does, what the room says) is `
 
 ## Public scan
 
-This repository is public, so `scripts/public-scan.ts` (a step of `make check-fast`) fails on any tracked text file that holds an internal host, an IPv4 address outside loopback and the documentation ranges, a token shape, or a 1Password reference. It knows shapes only: a list of names to refuse would itself publish them. The output names `path:line: rule` and the first four characters of the match.
+This repository is public, so the public scan (`scripts/public-scan.ts`, a step of `make check-fast`, which runs basalt-config's `basalt-config/public-scan`) fails on any tracked text file that holds an internal host, an IPv4 address outside loopback and the documentation ranges, a token shape, or a 1Password reference. It knows shapes only: a list of names to refuse would itself publish them. The output names `path:line: rule` and the first four characters of the match.
 
 - Test data uses the RFC 5737 ranges (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) and `.example` hosts.
-- A false positive changes the rule's shape in the script, with a case in `scripts/public-scan.test.ts`; it never adds a name to a list. The script and its test are a copy of basalt-server's: keep them identical, so the move into a package, once two repos carry it, is a delete.
+- A false positive is fixed in basalt-config's public scan, with a case in its tests, and reaches this repository by a bump of the pin in `package.json`; it never adds a name to a list here. This repository keeps no copy of the rules.
 - The scan reads the tracked tree, not history.
 
 ## Boundaries
