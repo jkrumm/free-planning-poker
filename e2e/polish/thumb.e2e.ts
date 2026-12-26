@@ -78,6 +78,27 @@ async function onScreen(page: Page, target: Locator, name: string) {
   expect.soft(box.x + box.width, `${name}: its end, px`).toBeLessThanOrEqual(view.width)
 }
 
+/**
+ * Scrolls the element into view as a finger can: only the nearest box that scrolls moves. `scrollIntoView` also moves a
+ * box that merely hides what does not fit, which no person can: in WebKit it lifted the whole sheet and left a final
+ * value under its footer. `middle` brings it clear of the box's edges, where its tap area would be cut.
+ */
+const scrollToByHand = (target: Locator, to: 'edge' | 'middle' = 'edge') =>
+  target.evaluate((element, to) => {
+    let box = element.parentElement
+    while (box !== null && !['auto', 'scroll'].includes(getComputedStyle(box).overflowY))
+      box = box.parentElement
+    if (box === null) return
+    const own = element.getBoundingClientRect()
+    const frame = box.getBoundingClientRect()
+    box.scrollTop +=
+      to === 'middle'
+        ? own.top + own.height / 2 - (frame.top + frame.height / 2)
+        : own.top < frame.top
+          ? own.top - frame.top
+          : Math.max(0, own.bottom - frame.bottom)
+  }, to)
+
 /** The next step: in the lower third of the screen, clear of its edge (a headless browser has no safe-area inset). */
 async function underThumb(page: Page, target: Locator, name: string) {
   const box = await boxOf(target, name)
@@ -162,10 +183,7 @@ for (const seats of SEAT_COUNTS) {
           const kicks = page.getByTestId('panel-sheet').getByTestId('kick')
           await expect(kicks.first()).toBeVisible()
           for (const kick of (await kicks.all()).slice(0, 4)) {
-            // At once: a smooth scroll still under way moves the button away from the probes.
-            await kick.evaluate((element) =>
-              element.scrollIntoView({ block: 'center', behavior: 'instant' }),
-            )
+            await scrollToByHand(kick, 'middle')
             await tappable(kick, `${name} kick`)
           }
           await dismiss(page)
@@ -283,7 +301,7 @@ for (const seats of SEAT_COUNTS) {
           await whole(page, `${name}: the result`)
           // Under the result card, so the sheet at its lowest rest scrolls to them.
           for (const value of (await page.getByTestId('final-value').all()).slice(0, 3)) {
-            await value.evaluate((element) => element.scrollIntoView({ block: 'center' }))
+            await scrollToByHand(value, 'middle')
             await tappable(value, `${name} final value`)
           }
           await dismiss(page)
@@ -408,22 +426,6 @@ test('thumb: at 390 px the next step reads from its first frame, after the revea
     operator.close()
   }
 })
-
-/**
- * Scrolls the element into view as a finger can: only the nearest box that scrolls moves. `scrollIntoView` also moves a
- * box that merely hides what does not fit, which no person can.
- */
-const scrollToByHand = (target: Locator) =>
-  target.evaluate((element) => {
-    let box = element.parentElement
-    while (box !== null && !['auto', 'scroll'].includes(getComputedStyle(box).overflowY))
-      box = box.parentElement
-    if (box === null) return
-    const own = element.getBoundingClientRect()
-    const frame = box.getBoundingClientRect()
-    box.scrollTop +=
-      own.top < frame.top ? own.top - frame.top : Math.max(0, own.bottom - frame.bottom)
-  })
 
 // A phone on its side with its notch and home indicator, which a headless browser only has when told.
 const INSETS = { left: 59, right: 59, bottom: 21 }
