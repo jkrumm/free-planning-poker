@@ -1,7 +1,7 @@
 title: "The docs agents act on match the code (pages other rows change first)"
 kind: docs
 prio: 0
-after: ["sw-fpp-site-search", "sw-fpp-slop-tools", "sw-fpp-snapshot-store", "sw-fpp-signals", "sw-fpp-ci-lanes", "sw-fpp-ci-jobs", "sw-fpp-slop-room", "sw-fpp-ui-states", "sw-fpp-slop-landing", "sw-fpp-round-survives-reload", "sw-fpp-round-rules", "sw-fpp-slop-e2e", "sw-fpp-slop-table"]
+after: [ "sw-fpp-site-search", "sw-fpp-slop-tools", "sw-fpp-snapshot-store", "sw-fpp-signals", "sw-fpp-ci-lanes", "sw-fpp-ci-jobs", "sw-fpp-slop-room", "sw-fpp-ui-states", "sw-fpp-slop-landing", "sw-fpp-round-survives-reload", "sw-fpp-round-rules", "sw-fpp-slop-e2e", "sw-fpp-slop-table" ]
 paths:
   - "docs/site-facts.md"
   - "docs/v9/ARCHITECTURE.md"
@@ -14,6 +14,8 @@ paths:
   - "e2e/AGENTS.md"
   - "e2e/suite/AGENTS.md"
   - "packages/table/AGENTS.md"
+issue: 10895
+outcome: done
 facts:
   why: |-
     Agents take these pages for the truth. 40 passages are wrong, repeated or needless; 1 of them make an agent act wrongly. packages/table/AGENTS.md:9 explains the widened card by the one path the room does not use; docs/v9/ARCHITECTURE.md:57 names versions of five tools that are not installed.
