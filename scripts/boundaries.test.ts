@@ -177,6 +177,17 @@ describe('checkBoundaries', () => {
     ])
   })
 
+  test('load/ is read like any module: an arrow the table does not draw fails', async () => {
+    expect(
+      await rules({
+        ...CLEAN,
+        'load/run.ts': "import { DECKS } from '@fpp/room-core/decks'\n",
+      }),
+    ).toEqual([
+      'load/run.ts: @fpp/load may not import @fpp/room-core (boundaries.toml) (@fpp/room-core/decks)',
+    ])
+  })
+
   test('a helper in a test directory is test code', async () => {
     expect(
       await rules({
