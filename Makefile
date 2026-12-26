@@ -29,11 +29,12 @@ JUNIT = $(if $(FACTORY_JUNIT_DIR),--reporter=junit --reporter-outfile=$(FACTORY_
 # The server tier runs in a factory test slot when the factory is on this host (project.yaml steps.test-server); in CI directly.
 slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "free-planning-poker $(1)" --,)
 
-# Off CI, a step of lane app that the branch does not touch passes with one line, as CI skips its job: lanes.sh in local
-# mode (`make lanes`) against origin/master, and no untracked file under the app or every line's paths (lanes.sh diffs
+# Off CI, a step of a lane (app, ui) that the branch does not touch passes with one line, as CI skips its job: lanes.sh in local
+# mode (`make lanes`) against origin/master, and no untracked file under the lane's or every line's paths (lanes.sh diffs
 # tracked paths only). CI sets CI=true and runs every step. A run that names its states, sweep or tests (the argument)
-# runs too. lanes.sh that cannot tell prints app=true, so the step runs.
-app-untouched = [ -z "$(CI)$(1)" ] && env -u GITHUB_OUTPUT EVENT=local .github/lanes.sh 2>/dev/null | grep -qx 'app=false' && [ -z "$$(git ls-files --others --exclude-standard -- $$(sed -En 's/^(app|every):[[:space:]]*//p' .github/lanes))" ]
+# runs too. lanes.sh that cannot tell prints true, so the step runs.
+# $(1) is the lane, $(2) the arguments that name what to run.
+lane-untouched = [ -z "$(CI)$(2)" ] && env -u GITHUB_OUTPUT EVENT=local .github/lanes.sh 2>/dev/null | grep -qx '$(1)=false' && [ -z "$$(git ls-files --others --exclude-standard -- $$(sed -En 's/^($(1)|every):[[:space:]]*//p' .github/lanes))" ]
 
 # The unit tier's files run in 2 worker processes, each file in a fresh global (docs/development.md, Check tiers): one
 # process after another took the whole budget of check-fast. Not more, because the tier is check-fast's memory peak and
@@ -210,7 +211,7 @@ budgets-run:
 # (UI_IN_IMAGE, no Docker). A comparison of some states, or of the full sweep (UI_SWEEP=full), has a slot name of its own,
 # `ui-states`: that step names the variables a host is handed and the pictures it returns, `ui-test` returns nothing.
 ui-test: ## Component tests of the room in the pinned container: axe, overflow, screenshots against the baselines (STATES=<pattern> as below; UI_SWEEP=full: every language sweep)
-	@if $(call app-untouched,$(STATES)$(UI_SWEEP)); then echo "==> interface tests skipped: no change to lane app (CI skips them too)"; else $(call step,interface tests,$(call slot,$(if $(STATES)$(UI_SWEEP),ui-states,ui-test)) $(MAKE) --no-print-directory ui-run UI_MODE=test); fi
+	@if $(call lane-untouched,ui,$(STATES)$(UI_SWEEP)); then echo "==> interface tests skipped: no change to lane ui (CI skips them too)"; else $(call step,interface tests,$(call slot,$(if $(STATES)$(UI_SWEEP),ui-states,ui-test)) $(MAKE) --no-print-directory ui-run UI_MODE=test); fi
 
 ui-shots: ## Write the room's screenshots to apps/room/ui-shots (STATES=<pattern> for the states you touched)
 	@$(call step,screenshots,$(call slot,ui-shots) $(MAKE) --no-print-directory ui-run UI_MODE=shots)
@@ -327,7 +328,7 @@ e2e: ## End-to-end suite against a stack of its own, in a slot (native, no Docke
 # kind of stack. POLISH=full is the whole matrix the nightly runs; without it, the pull request's subset.
 POLISH ?=
 e2e-polish: ## The polish suite against a stack of its own, in a slot (POLISH=full for the nightly matrix; E2E_ARGS to Playwright)
-	@if $(call app-untouched,$(E2E_ARGS)$(POLISH)); then echo "==> polish suite skipped: no change to lane app (CI skips it too)"; else \
+	@if $(call lane-untouched,app,$(E2E_ARGS)$(POLISH)); then echo "==> polish suite skipped: no change to lane app (CI skips it too)"; else \
 		$(call step,e2e browser (headless shell),e2e/node_modules/.bin/playwright install --only-shell chromium >/dev/null); \
 		$(call step,polish suite (stack + playwright),$(call slot,e2e-polish) env E2E_CONFIG=e2e/polish/playwright.config.ts POLISH=$(POLISH) bun e2e/suite/run.ts $(E2E_ARGS)); fi
 

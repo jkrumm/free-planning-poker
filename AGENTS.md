@@ -48,7 +48,7 @@ Full text: `docs/v9/ARCHITECTURE.md`, section Invariants. Changing one is a plan
 | Command | Runs | Budget, when |
 |-|-|-|
 | `bun install --frozen-lockfile` | the workspace; Bun pinned in `package.json` | after a pull |
-| `make check-fast` | the static checks first, outside the slot (tool pins, `bun fmt`, type-aware `bun lint`, Effect lint, messages, basalt-ui lint and sync, `bun check`); then in the slot boundaries, public scan, release notes, unit tests (50 simulator seeds; outside CI the render tests only where a change reaches them, `scripts/render-tests.ts`), and a limit per test file of 40 ms per test, 3 s at least (`scripts/unit-times.ts`; `docs/development.md`), the factory files | 45 ms per unit test (`budgets.fast`: 80 s); before every push and after every change you author |
+| `make check-fast` | the static checks first, outside the slot (tool pins, `bun fmt`, type-aware `bun lint`, Effect lint, messages, basalt-ui lint and sync, `bun check`); then in the slot boundaries, public scan, release notes, unit tests (50 simulator seeds; outside CI the render tests only where a change reaches them, `scripts/render-tests.ts`), and a limit per test file of 40 ms per test, 3 s at least (`scripts/unit-times.ts`; `docs/development.md`), the factory files | 45 ms per unit test (`budgets.fast`: 80 s); once before the first review and once on the head you land; while building, test only what your edit touches |
 | `make check` | `check-fast`, `basalt-ui doctor`, the server tier, the build | CI on every pull request (without lane `app` no server or render tests; nightly all of it); locally only to reproduce a CI failure, as `factory slot run -- make test-server` |
 | `make site`, `make arena-score ENTRY=<name>`, `make e2e`, `make e2e-polish` | the site builds; one arena scorecard; the end-to-end and polish suites in a slot | lane `site`; CI jobs `e2e`, `polish`; no CI scores the arena |
 
@@ -56,7 +56,7 @@ Component tests are `bun test` on happy-dom; layout, axe and screenshots are `ma
 
 ## Deploy
 
-`make check-fast` before each push. Open a pull request into `master` from `.github/pull_request_template.md`: each acceptance line met or not met with its command and output, decisions, documents updated. CI's job `ci` is the only required check; merge is rebase-only through `factory land`. Commits: `<type>: <subject>` (a scope only as `JK-<issue>`), header at most 80 characters, no AI attribution; a change a user notices adds a changie fragment, written for a user of the released version (`docs/shipping.md`, Releases). Production is v1; a push touching lane `app`, other than in Markdown, tests and `e2e/` (but `e2e/package.json`), rolls the beta host (`docs/shipping.md`).
+`make check-fast` once before the first review and once on the head you land; while building, test only what your edit touches. Open a pull request into `master` from `.github/pull_request_template.md`: each acceptance line met or not met with its command and output, decisions, documents updated. CI's job `ci` is the only required check; merge is rebase-only through `factory land`. Commits: `<type>: <subject>` (a scope only as `JK-<issue>`), header at most 80 characters, no AI attribution; a change a user notices adds a changie fragment, written for a user of the released version (`docs/shipping.md`, Releases). Production is v1; a push touching lane `app`, other than in Markdown, tests and `e2e/` (but `e2e/package.json`), rolls the beta host (`docs/shipping.md`).
 
 ## Gotchas
 
