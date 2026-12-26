@@ -22,7 +22,6 @@ import { I18nProvider } from '@lingui/react'
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router'
 import { readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { MotionGlobalConfig } from 'motion'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { AppEnvProvider, type AppEnv } from '../src/app-env.tsx'
@@ -32,9 +31,6 @@ import { createAppRouter } from '../src/router.ts'
 import { loadDeferred } from '../src/shell/deferred.tsx'
 import type { RoomFeature } from '../src/shell/feature.ts'
 import { FEATURES, FeaturesProvider } from '../src/shell/registry.ts'
-
-// No test waits on a frame, and happy-dom rejects a cancelled Web Animation's `finished`: motion is skipped.
-MotionGlobalConfig.skipAnimations = true
 
 export const ADDRESS = SIM_ADDRESS
 
