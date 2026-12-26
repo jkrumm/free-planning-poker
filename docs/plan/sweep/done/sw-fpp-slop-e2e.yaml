@@ -26,6 +26,8 @@ paths:
   - "e2e/AGENTS.md"
   - "e2e/suite/restart.e2e.ts"
   - "Makefile"
+issue: 10766
+outcome: done
 facts:
   why: |-
     Read by two agents: one wait never waits, two checks cannot fail for the reason they name, and helpers are copied across files.
