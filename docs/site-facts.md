@@ -1,6 +1,6 @@
 # apps/site facts
 
-Moved verbatim from `apps/site/AGENTS.md` (its Facts, The edge and Crawl files sections). Read on reach from that file. Paths are as that file wrote them: `src/` is under `apps/site/`, `docs/` and `infra/` are at the repo root.
+Read from `apps/site/AGENTS.md` at the label of the part you change. Paths are as that file wrote them: `src/` is under `apps/site/`, `docs/` and `infra/` are at the repo root.
 
 ## Facts about this setup
 
@@ -26,7 +26,7 @@ Moved verbatim from `apps/site/AGENTS.md` (its Facts, The edge and Crawl files s
 
 ## The edge
 
-- `infra/alchemy.run.ts` deploys `dist/beta` as `fpp-site-beta` with no Worker code; `make site-deploy` runs only in CI. Adding Worker code (`main`, `assets.runWorkerFirst`) makes every request it serves count against the free plan's 100,000 a day and drops `_headers` from its responses: set the headers in code then.
+- `infra/alchemy.run.ts` deploys static assets with no Worker code: from `master` `dist/beta` as `fpp-site-beta`, then `dist/production` as `fpp-site` (no route until the cutover), and a preview per pull request (`docs/shipping.md`, Site); `make site-deploy` runs only in CI. Adding Worker code (`main`, `assets.runWorkerFirst`) makes every request it serves count against the free plan's 100,000 a day and drops `_headers` from its responses: set the headers in code then.
 - `_headers` is written per build by `src/integrations/headers.ts` from `src/lib/headers.ts`, not kept in `public`. Both builds send `Speculation-Rules` (pointing at `speculationrules.json`, written by `astro.config.ts`: it prefetches pages and leaves out `/room*`, `/_room/*`, `/api/*`, `/demo*` and files) on every path, and `immutable` caching on `/_astro/*`; beta also sets `X-Robots-Tag: noindex` on every path, production on each Markdown twin (`/*.md`) and `/llms.txt` only (`test/headers.site.test.ts`). The security headers copy the API route's; change both together.
 - `/sitemap.xml` is basalt-ui's copy of `sitemap-index.xml`, not a redirect. `_redirects` comes from `src/lib/redirects.ts`: no splat there.
 - **The head.** `base.astro` writes it through basalt-ui's `SiteHead` (title, canonical, hreflang, social tags, the icons of `public/`, `site.webmanifest`, the theme colour pair, the Dark Reader lock); `test/head.site.test.ts` finds each tag once on every page and every linked file in the build. og:type is website on every page: SiteHead's article type adds a second Article block.

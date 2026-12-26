@@ -1,6 +1,6 @@
 # The landing page: the game, the dealer and the tables
 
-Moved verbatim from `apps/site/src/components/landing/AGENTS.md`. Read on reach from that file. Bare file names are in `apps/site/src/components/landing/`.
+Read from `apps/site/src/components/landing/AGENTS.md`. Bare file names are in `apps/site/src/components/landing/`.
 
 - **The game** (`game.tsx`) is the room's whole table (bar, felt, result card, hand) for the visitor and three bots (`scripts.ts`: `gameScript`) on three topics, the bots' cards `plays.ts`'s `NEAR_PLAYS`: within two deck places of the visitor's card (`dealer.ts` `answer`). The demo is `client:idle` with `auto`: it plays by itself (`NEAR_PICKS`) until a pointer, focus or touch hands it over, never under reduced motion, and rests while less than a quarter of it is on screen (`SEEN_RATIO`). No bar under the table (the owner, v61): the count once the visitor plays and how a round came out are only read out (`data-said`, the demo's one live region). The phone's game is `client:interaction`. The HTML holds the first topic's table at two design sizes (`GAME_SIZES`) fitted by the zoom steps of `game.module.css`; once awake it keeps only the one its width shows.
 - **The dealer** (`dealer.ts`) plays the room's rules in the browser as the events the server would publish, applied by the room client's `evolveView`, so no reducer, schema or simulator ships. `dealer.test.ts` plays every topic, card and move through the room's reducer (`playScript`) and holds both at the same view; a new move or rule changes both together.
