@@ -139,7 +139,10 @@ describe('the relay takes a value only in its known shape', () => {
     ].map((key) => [key]),
   )('a sentence as %s arrives nowhere', (key) => {
     const read = relayed({ [key]: SENTENCE })
-    expect(read.attributes).toEqual({})
+    // A stack that is refused whole still says that an error had no cause the relay could take.
+    expect(read.attributes).toEqual(
+      key === ATTR.EXCEPTION_STACKTRACE ? { [ATTR.ERROR_CAUSE]: 'other' } : {},
+    )
     expect(read.body).not.toContain('Zq7Name')
   })
 

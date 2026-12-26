@@ -12,8 +12,13 @@ const MAX_FRAMES = 30
 /** The paths that name a room. */
 const ROOM_PATH = /^(\/room|\/api\/rooms|\/api\/ws)\/[^/]+/
 
+// V8 puts where the eval was called before the place in the evaluated script: `(eval at f (url:1:2), <anonymous>:3:4)`.
+const V8_EVAL_ORIGIN = /\(eval at .*\), /
+// Gecko writes it after the script's path: `/a.js line 3 > eval:1:2`, the place in the evaluated script last.
+const GECKO_EVAL = /^.* line \d+ > (?:eval|Function)$/
+
 function frameOf(line: string): string | undefined {
-  const text = line.trim()
+  const text = line.trim().replace(V8_EVAL_ORIGIN, '(')
   const position = /:(\d+):(\d+)\)?$/.exec(text)
   if (position === null) return undefined
   const head = text.slice(0, position.index)
@@ -29,6 +34,7 @@ function frameOf(line: string): string | undefined {
     .replace(/^at\s+/, '')
     .replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]*/i, '')
     .split(/[?#]/)[0]!
+    .replace(GECKO_EVAL, '<anonymous>')
     .replace(ROOM_PATH, '$1/:slug')
   const place = `${path}:${position[1]}:${position[2]}`
   return name === '' || name === 'at' ? `at ${place}` : `at ${name.slice(0, 100)} (${place})`
