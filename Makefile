@@ -106,7 +106,7 @@ LOAD_SCALE ?= full
 # check and screenshots, in Chromium inside Playwright's image pinned by version and digest, the same one on the mini and in
 # CI (both arm64). The page is built here; test/ui/run.ts copies what the tests need into a container with no network and
 # copies back what they wrote. STATES=<pattern> limits a run to the cases whose name holds it (or matches it, with *).
-# The image's name lives under apps/room, so that a change to it runs CI's job ui (lane app).
+# The image's name lives under apps/room, so that a change to it runs CI's job ui (lane ui).
 export UI_IMAGE = $(shell cat apps/room/test/ui/image)
 UI_MODE ?= test
 
@@ -117,7 +117,7 @@ help: ## List available targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## .*$$' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
-check-fast: ## Before every push: format, lint (and basalt-server's preset over apps/api), basalt-ui, basalt-server doctor, messages, Effect lint, types, boundaries, public scan, release notes, unit tests, factory files (budget: docs/development.md, Budgets)
+check-fast: ## Once before the first review and once on the landed head: format, lint (and basalt-server's preset over apps/api), basalt-ui, basalt-server doctor, messages, Effect lint, types, boundaries, public scan, release notes, unit tests, factory files (budget: docs/development.md, Budgets)
 	@t0=$$($(clock)); $(MAKE) --no-print-directory check-fast-static && $(call slot,check-fast) $(MAKE) --no-print-directory check-fast-steps && $(MAKE) --no-print-directory factory-files && echo "==> check-fast passed ($$($(took)) s)"
 
 # The Effect lint runs on 2 threads: it takes every core of the host otherwise, and a lint with a JS plugin then fails to
