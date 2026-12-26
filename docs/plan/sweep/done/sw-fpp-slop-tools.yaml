@@ -29,6 +29,8 @@ paths:
   - "docs/site-facts.md"
   - "docs/development.md"
   - "docs/v9/ARCHITECTURE.md"
+issue: 10765
+outcome: done
 facts:
   why: |-
     An agent acts on these files. About 180 lines go, most of them the crawler probe.
