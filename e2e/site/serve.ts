@@ -7,6 +7,11 @@ import { extname, join } from 'node:path'
 import type { Page, Route } from '@playwright/test'
 
 export const origin = 'http://site.test'
+/** An `/api/stats` that does not answer, for a page whose test is not about the numbers. */
+export const away = (route: Route) => route.fulfill({ status: 503, body: '' })
+/** Whether the page asked for the script of the island `name`, in the paths `serve` returns. */
+export const loaded = (asked: readonly string[], name: string) =>
+  asked.some((path) => path.startsWith(`/_astro/${name}.`) && path.endsWith('.js'))
 const output = (build: string) => join(process.cwd(), 'apps/site/dist', build)
 
 const types: Record<string, string> = {

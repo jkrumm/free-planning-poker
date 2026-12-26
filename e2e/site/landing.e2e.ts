@@ -7,13 +7,9 @@
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, test, type Page, type Route } from '@playwright/test'
-import { origin, serve } from './serve.ts'
+import { expect, test, type Page } from '@playwright/test'
+import { away, loaded, origin, serve } from './serve.ts'
 import { recordUmami } from './umami.ts'
-
-const away = (route: Route) => route.fulfill({ status: 503, body: '' })
-const loaded = (asked: readonly string[], name: string) =>
-  asked.some((path) => path.startsWith(`/_astro/${name}.`) && path.endsWith('.js'))
 
 /** The room client's own value of `fpp:v9:recent` (packages/room-client/test/landing-recent.test.ts writes it). */
 const RECENT = readFileSync(

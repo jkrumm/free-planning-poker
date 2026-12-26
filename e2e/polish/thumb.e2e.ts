@@ -570,10 +570,15 @@ test('thumb: a notice lies over the room, and a seat survives the background', a
         Object.defineProperty(document, 'hidden', { configurable: true, get: () => value })
         document.dispatchEvent(new Event('visibilitychange'))
       }, hidden)
+    // What another seat of the room is told about this one.
+    const told = () =>
+      set.operator.presences.filter(({ seat }) => seat === 0).map(({ presence }) => presence)
     await hide(true)
     await page.clock.fastForward(30_000)
+    await expect.poll(told, { message: 'the hidden tab went away' }).toEqual(['away'])
     await hide(false)
     await page.clock.resume()
+    await expect.poll(told, { message: 'and came back' }).toEqual(['away', 'active'])
     await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'live')
     await expect(page.locator('[data-testid=card][data-card="5"]')).toHaveAttribute(
       'aria-pressed',

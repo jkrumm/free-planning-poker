@@ -78,7 +78,7 @@ const runNative = async (): Promise<number> => {
   const native = await startNative({ port })
   stack = { down: () => native.stop(), downSync: () => undefined }
   const code = await playwright()
-  if (code !== 0) console.log(`==> API output\n${native.current().output()}`)
+  if (code !== 0) console.log(`==> API output\n${native.output()}`)
   return code
 }
 

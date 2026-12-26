@@ -282,6 +282,7 @@ v9-logs: ## The last 200 lines of every container of the v9 stack
 # What a deploy does to the API (docs/v9/ARCHITECTURE.md, Server): SIGTERM and the drain, then a new container on the same database.
 v9-replace-api: ## Stop the API container, remove it and start a new one against the same database
 	@$(V9_COMPOSE) stop api
+	@$(V9_COMPOSE) logs --no-color --tail=200 api || echo "==> the drained API's log could not be read"
 	@$(V9_COMPOSE) rm --force api
 	@$(V9_COMPOSE) up -d --no-deps --no-build --wait api
 

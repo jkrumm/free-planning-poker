@@ -13,11 +13,8 @@
 import type { Page } from '@playwright/test'
 
 /* oxlint-disable unicorn/consistent-function-scoping -- the function runs in the page: all it uses lives inside it */
-export function overflowFindings(
-  page: Page,
-  options: { readonly cutPlates?: 'allowed' | 'findings' } = {},
-): Promise<readonly string[]> {
-  return page.evaluate((cutPlates) => {
+export function overflowFindings(page: Page): Promise<readonly string[]> {
+  return page.evaluate(() => {
     const SLACK = 1
     const findings = new Set<string>()
     const canvas = document.createElement('canvas').getContext('2d')!
@@ -88,8 +85,7 @@ export function overflowFindings(
       if (element.clientWidth <= 1 && element.clientHeight <= 1) continue
       // Text for a screen reader alone also has a box of its own inside that one pixel (a hidden label's span).
       if (forTheReader(element)) continue
-      if (cutPlates === 'allowed' && (standsWhole(element, style) || oneLine(element, style)))
-        continue
+      if (standsWhole(element, style) || oneLine(element, style)) continue
       // basalt-ui's PanelRail stands a count off its button's corner, into the strip's own margin: nothing is cut.
       if (element.matches('[data-slot=panel-rail-strip] :has([data-slot=panel-rail-badge])'))
         continue
@@ -211,5 +207,5 @@ export function overflowFindings(
       }
     }
     return [...findings]
-  }, options.cutPlates ?? 'allowed')
+  })
 }

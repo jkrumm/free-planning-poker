@@ -114,8 +114,8 @@ function startApi(options: {
 }
 
 export type NativeStack = {
-  /** The API process that runs now: `replaceApi` swaps it. */
-  current(): Api
+  /** What the API printed: the process that runs now and every one `replaceApi` drained before it. */
+  output(): string
   /** What a deploy does: SIGTERM, wait for the drain to exit 0, then a new process on the same port and database. */
   replaceApi(): Promise<void>
   stop(): Promise<void>
@@ -132,6 +132,7 @@ export async function startNative(options: { readonly port: number }): Promise<N
       visitorKey,
     })
   let api: Api
+  let drained = ''
   try {
     api = await launch()
   } catch (error) {
@@ -146,11 +147,13 @@ export async function startNative(options: { readonly port: number }): Promise<N
   }
   process.once('exit', guard)
   const stack: NativeStack = {
-    current: () => api,
+    output: () => drained + api.output(),
     replaceApi: async () => {
       const code = await api.stop()
       if (code !== 0) throw new Error(`the API drained with exit code ${code}:\n${api.output()}`)
+      const printed = api.output()
       api = await launch()
+      drained += printed
     },
     stop: async () => {
       if (stopped) return

@@ -4,10 +4,9 @@
  */
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, test, type Page, type Route } from '@playwright/test'
-import { origin, serve } from './serve.ts'
+import { expect, test, type Page } from '@playwright/test'
+import { away, origin, serve } from './serve.ts'
 
-const away = (route: Route) => route.fulfill({ status: 503, body: '' })
 const slugs = readdirSync(join(process.cwd(), 'apps/site/src/content/vs'))
   .filter((file) => file.endsWith('.md'))
   .map((file) => file.replace(/\.md$/, ''))

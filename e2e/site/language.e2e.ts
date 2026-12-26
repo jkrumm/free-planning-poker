@@ -4,10 +4,9 @@
  */
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
-import { expect, test, type Page, type Route } from '@playwright/test'
-import { origin, serve } from './serve.ts'
+import { expect, test, type Page } from '@playwright/test'
+import { away, origin, serve } from './serve.ts'
 
-const away = (route: Route) => route.fulfill({ status: 503, body: '' })
 const room = join(process.cwd(), 'apps/room/dist')
 
 /** Beside the site, as the API serves it: every /room address is the shell, /_room/ the built files. */

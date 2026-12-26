@@ -59,6 +59,21 @@ test(
     await reveal(first, 3)
     await everyone(seats, async ({ page }) => {
       await expectRevealed(page)
+    })
+    // The same two searches find the other cards now that they are down: their silence above meant something.
+    for (const [index, seat] of seats.entries()) {
+      const others = VALUES.filter((_, other) => other !== index).toSorted()
+      await expect
+        .poll(() => leakedIn(seat.frames, others).toSorted(), {
+          message: `frames ${seat.name} received`,
+        })
+        .toEqual(others)
+      expect(
+        valuesIn(await markupWithoutHand(seat.page), others).toSorted(),
+        `DOM of ${seat.name}`,
+      ).toEqual(others)
+    }
+    await everyone(seats, async ({ page }) => {
       for (const [index, other] of seats.entries()) {
         await expect(
           page.getByTestId('result').locator(`[data-face="${VALUES[index]}"]`),

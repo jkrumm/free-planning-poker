@@ -4,13 +4,10 @@
  * copied as one text, a former heading's link lands in its chapter, and a phone needs no sideways scroll. That every
  * chapter, figure and anchor is in the HTML is apps/site/test/guide.site.test.ts.
  */
-import { expect, test, type Page, type Route } from '@playwright/test'
-import { origin, serve } from './serve.ts'
+import { expect, test, type Page } from '@playwright/test'
+import { away, loaded, origin, serve } from './serve.ts'
 import { recordUmami } from './umami.ts'
 
-const away = (route: Route) => route.fulfill({ status: 503, body: '' })
-const loaded = (asked: readonly string[], name: string) =>
-  asked.some((path) => path.startsWith(`/_astro/${name}.`) && path.endsWith('.js'))
 const game = (page: Page) => page.locator('article [data-game]')
 const card = (page: Page, label: string) =>
   page.locator(`article [data-size="wide"] [data-testid="card"][data-card="${label}"]`)
@@ -119,7 +116,7 @@ for (const [locale, button, copied, title] of [
 // Longer words and Chinese lines break inside their boxes: nothing sticks out, and no box cuts its text off.
 for (const locale of ['de', 'es', 'fr', 'pt-br', 'zh'])
   for (const width of [390, 1440])
-    test(`/${locale}/guide holds its words in a window of ${width} px`, async ({ page }, info) => {
+    test(`/${locale}/guide holds its words in a window of ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await serve(page, away, 'beta')
@@ -142,7 +139,6 @@ for (const locale of ['de', 'es', 'fr', 'pt-br', 'zh'])
         return { wide: document.documentElement.scrollWidth, cut }
       })
       expect(found).toEqual({ wide: width, cut: [] })
-      await page.screenshot({ path: info.outputPath(`${locale}-${width}.png`), fullPage: true })
     })
 
 test.describe('without JavaScript', () => {
