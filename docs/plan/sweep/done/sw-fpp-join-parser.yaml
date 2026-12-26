@@ -10,6 +10,8 @@ paths:
   - "apps/site/src/components/landing/ways.test.ts"
   - "apps/room/src/features/home/address.ts"
   - "apps/room/src/features/home/address.test.ts"
+issue: 10761
+outcome: done
 facts:
   why: |-
     ways.ts:16-61 and address.ts:1-41 hold the same parser with the same regular expressions and reserved words. A change of the address rule has to be made twice.
