@@ -67,6 +67,7 @@ jobs:
     outputs:
       app: ${{ steps.lanes.outputs.app }}
       site: ${{ steps.lanes.outputs.site }}
+      ui: ${{ steps.lanes.outputs.ui }}
     steps:
       # Depth 2: a pull request is checked out as its merge commit, whose first parent is the base it merges into.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -147,10 +148,10 @@ jobs:
   # The interface harness (apps/room/test/ui): the room's screens in Chromium inside the pinned Playwright image, with axe,
   # the overflow check and the screenshot comparison (docs/development.md, Interface tests). On arm64, as the mini renders
   # the baselines; the screenshots and the diffs of a failed run are an artifact. Two runners take half the cases each
-  # (UI_SHARD), so each job stays within 1 s per case it runs (docs/development.md, Budgets). Runs only when lane app changed.
+  # (UI_SHARD), so each job stays within 1 s per case it runs (docs/development.md, Budgets). Runs only when lane ui changed.
   ui:
     needs: lanes
-    if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.lanes.outputs.app == 'true' }}
+    if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.lanes.outputs.ui == 'true' }}
     runs-on: ubuntu-24.04-arm
     # Past its budget the job is red, not slow: the language sweep is nightly.yml's.
     timeout-minutes: 10
@@ -264,10 +265,10 @@ jobs:
   # built from the checkout and run as plain processes (E2E_MODE=native, the default), so it starts at once; `e2e` is what
   # proves the image. It holds: the screens of 5 and 30 seats, one thumb at 360 px, the overlays, the keyboard round and the reveal's
   # frame times. The whole matrix runs nightly. A job of its own, so the end-to-end job keeps its time. Runs only when
-  # lane app changed. Three shards, each on its own runner with its own stack, so the job takes the longest of them, not the
-  # sum: the thumb cases (selected by title), the rest (every other case of the polish project, so a new file lands in it
-  # without a list to edit), and the frame times alone (`--no-deps`: the frames project's dependency would pull the whole
-  # suite back in).
+  # lane app changed. Two shards, each on its own runner with its own stack, so the job takes the longer of them, not the
+  # sum: the thumb cases (selected by title) and the rest (every other case of the polish project, so a new file lands in it
+  # without a list to edit). The shard `rest` then runs the frame times in a step of their own, alone on the machine
+  # (`--no-deps`: the frames project's dependency would pull the whole suite back in), also after a red `rest`.
   polish:
     needs: lanes
     if: ${{ !cancelled() && needs.lanes.result == 'success' && needs.lanes.outputs.app == 'true' }}
@@ -279,8 +280,6 @@ jobs:
             args: '--project polish --grep "thumb: "'
           - part: rest
             args: '--project polish --grep-invert "thumb: "'
-          - part: frames
-            args: --no-deps --project frames
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -304,12 +303,21 @@ jobs:
           key: ms-playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-headless-shell
       - if: steps.browser.outputs.cache-hit != 'true'
         run: e2e/node_modules/.bin/playwright install --only-shell chromium
-      - run: bun e2e/suite/run.ts ${{ matrix.args }}
-        env:
+      - id: suite
+        run: bun e2e/suite/run.ts ${{ matrix.args }}
+        env: &polish-env
           E2E_CONFIG: e2e/polish/playwright.config.ts
           # run.ts gives a native run one worker, the memory budget of a slot on the mini; the runner has room for two.
           E2E_WORKERS: '2'
           PG_BIN_DIR: /usr/lib/postgresql/18/bin
+      # Every Playwright run empties test-results and rewrites the report folder: rest's two are moved aside first.
+      - if: ${{ !cancelled() && matrix.part == 'rest' && steps.suite.outcome != 'skipped' }}
+        run: |
+          for dir in test-results playwright-report; do
+            if [ -d "e2e/polish/$dir" ]; then mv "e2e/polish/$dir" "e2e/polish/$dir-rest"; fi
+          done
+          bun e2e/suite/run.ts --no-deps --project frames
+        env: *polish-env
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
@@ -318,6 +326,8 @@ jobs:
             e2e/polish/results
             e2e/polish/test-results
             e2e/polish/playwright-report
+            e2e/polish/test-results-rest
+            e2e/polish/playwright-report-rest
           retention-days: 14
           if-no-files-found: ignore
 

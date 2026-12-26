@@ -460,7 +460,7 @@ A tracker's key stays with the person and never rests on our server (owner rulin
 | Simulation | nightly, 10,000 seeds | `@fpp/room-core/sim` | whole rooms with bots over a transport that drops, delays, duplicates and disconnects; invariants checked after every step; a failing seed is printed and replayable |
 | Server | `make check` | `bun test` with real sockets and real Postgres | handshake, resume, limits, close codes, epoch fencing, the two-process handoff with a kill mid-round, name claims under concurrent requests |
 | Fault | `make check` | `bun test` with a Postgres that is stopped, slowed and restarted | a round played through an outage (5 s here, 60 s nightly, `FPP_OUTAGE_MS`) loses nothing that was acknowledged; a slow consumer is dropped, not buffered |
-| Component | behaviour in every `make check-fast`; layout and screens in `make ui-test` (part of `make check`, CI job `ui` on pull requests of lane `app`) | `bun test` on happy-dom; Playwright in its pinned image with axe, an overflow check, a pseudo-locale and screenshot baselines | the room's screens by named state: every connection status, the seat list of every scenario, reveal, reduced motion, keyboard |
+| Component | behaviour in every `make check-fast`; layout and screens in `make ui-test` (part of `make check`, CI job `ui` on pull requests of lane `ui`) | `bun test` on happy-dom; Playwright in its pinned image with axe, an overflow check, a pseudo-locale and screenshot baselines | the room's screens by named state: every connection status, the seat list of every scenario, reveal, reduced motion, keyboard |
 | Arena | on every table entry | Playwright over the scenario matrix | screenshots, a recording of the reveal, frame times, axe, bytes per entry: the scorecard the owner picks from |
 | End to end | CI on pull requests that touch the core, the API or the room app | Playwright against the built image plus Postgres | multi-user flows with one browser context per seat, container restart mid-round, phone viewport, axe on the main states |
 | Load | nightly and before the cutover | k6 | the scale target above, never against production |
@@ -470,7 +470,7 @@ The simulator is also the engine of the landing page's demo table and of the are
 
 ## Checks, CI and deploy
 
-- `make check-fast`: format check, lint, types, boundaries and the core tier. Budget per unit test (`../development.md`, Budgets). This is what a lead runs before each push.
+- `make check-fast`: format check, lint, types, boundaries and the core tier. Budget per unit test (`../development.md`, Budgets). A lead runs it once before the first review and once on the head you land; while building, test only what your edit touches.
 - `make check`: everything a pull request must pass. CI runs it on the pull request head on hosted runners (the repo is public); `project.yaml` declares `checks: { fast: make check-fast, full: make check, ci: true }`.
 - CI is one workflow with lanes chosen by changed paths and one required gate job. The pipeline, its timings and the local loop are in `ENGINEERING.md`.
 - **v1 is not on `master`.** It deploys from the branch `v1`, by that branch's own workflow and by Vercel. Nothing merged to `master` reaches production before the cutover (`ENGINEERING.md`, "Where v1 lives").

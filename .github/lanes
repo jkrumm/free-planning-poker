@@ -9,6 +9,9 @@ i18n: packages/i18n apps/room/src
 # holds how each of them is tested. Not what only lane site or nobody reads: e2e/site, e2e/parity, the test ids' list and
 # the AGENTS.md files. e2e/arena stays, the polish suite imports it.
 app: apps/site/public/favicon.svg apps/site/public/favicon.ico packages/room-core packages/room-client packages/table packages/telemetry packages/test-kit packages/i18n apps/api apps/room e2e deploy .dockerignore Makefile :(exclude)e2e/site :(exclude)e2e/parity :(exclude)e2e/TESTIDS.md :(exclude,glob)**/AGENTS.md
+# ui: what the interface harness reads, for job ui and the local skip of `make ui-test`: the room app, its workspace
+# dependencies (scripts/gate.test.ts), the site's mark that test/ui/vite.config.ts serves and the Makefile that runs it.
+ui: apps/site/public/favicon.svg apps/room packages/room-core packages/room-client packages/table packages/i18n packages/telemetry packages/test-kit Makefile :(exclude,glob)**/AGENTS.md
 # site: the marketing site, its content, the changelog that /roadmap reads at build time, and the packages its pages are
 # built from (the landing page's tables and their words), because the site's budgets are measured on them; project.yaml
 # and the Makefile, because the site reads the one and is built, tested and deployed by the other, and deploy-site.yml
