@@ -7,7 +7,7 @@ type Result = 'success' | 'failure' | 'cancelled' | 'skipped'
 type Needs = Record<string, { result: Result; outputs?: Record<string, string> }>
 
 const JOBS = ['lanes', 'check', 'site', 'ui', 'e2e', 'polish']
-const LANES = ['app', 'site']
+const LANES = ['app', 'site', 'ui']
 
 type Workflow = { jobs: Record<string, { needs?: string | string[]; if?: string }> }
 const workflow = Bun.YAML.parse(
@@ -65,6 +65,11 @@ describe('gate.sh on a pull request (proven is skipped)', () => {
       lanes: said('app'),
       site: { result: 'skipped' },
     })
+    expect(run(fixture).code).toBe(0)
+  })
+
+  test('a change of lane app outside lane ui skips the job ui and stays green', () => {
+    const fixture = needs('success', { lanes: said('app'), ui: { result: 'skipped' } })
     expect(run(fixture).code).toBe(0)
   })
 
@@ -158,4 +163,29 @@ describe('gate.sh on a push to master', () => {
     delete fixture.proven
     expect(run(fixture).code).toBe(0)
   })
+})
+
+const root = new URL('../', import.meta.url)
+
+type Manifest = {
+  dependencies?: Record<string, string>
+  devDependencies?: Record<string, string>
+}
+
+/** The directories of a workspace and of every workspace package it depends on; `@fpp/<directory>`. */
+async function workspaceClosure(dir: string, seen = new Set<string>()): Promise<Set<string>> {
+  seen.add(dir)
+  const manifest = (await Bun.file(new URL(`${dir}/package.json`, root)).json()) as Manifest
+  for (const name of Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })) {
+    const next = name.startsWith('@fpp/') ? `packages/${name.slice('@fpp/'.length)}` : undefined
+    if (next !== undefined && !seen.has(next)) await workspaceClosure(next, seen)
+  }
+  return seen
+}
+
+test('lane ui holds apps/room and exactly its workspace dependencies', async () => {
+  const lanes = await Bun.file(new URL('.github/lanes', root)).text()
+  const inputs = /^ui:(.*)$/m.exec(lanes)?.[1]?.trim().split(/\s+/) ?? []
+  const workspaces = inputs.filter((path) => /^(apps|packages)\/[^/]+$/.test(path))
+  expect(workspaces.toSorted()).toEqual([...(await workspaceClosure('apps/room'))].toSorted())
 })
