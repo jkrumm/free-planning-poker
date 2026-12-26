@@ -23,6 +23,8 @@ paths:
   - "packages/i18n/package.json"
   - "bun.lock"
   - "docs/development.md"
+issue: 10762
+outcome: done
 facts:
   why: |-
     Parts without a reader, found by search over the whole workspace; about 90 lines and four packages.
