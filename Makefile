@@ -42,7 +42,7 @@ UNIT_WORKERS = 2
 # JavaScriptCore sizes its heap from the host's RAM. Told it has 1 GiB a worker collects sooner; this is no hard limit,
 # and the workers inherit it from the environment. A smaller figure costs more time than it saves memory.
 UNIT_HEAP = BUN_JSC_forceRAMSize=1073741824
-# A step host runs a lead's own check-fast in a container that sets CI=true, which there would add the coverage and every
+# A step host runs a lead's own check-fast in a container that sets CI=true, which there would add every
 # render test to it, on a host 4 to 9 times slower than the mini. The factory sets FACTORY_STEP_CORES there and GitHub does not.
 CI_RUN = $(if $(FACTORY_STEP_CORES),,$(CI))
 # CI's check job names the lanes a pull request left untouched (.github/lanes.sh, .github/workflows/ci.yml): LANE_APP=false
@@ -116,7 +116,7 @@ help: ## List available targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## .*$$' $(MAKEFILE_LIST) \
 		| awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
-check-fast: ## Before every push: format, lint (and basalt-server's preset over apps/api), basalt-ui, basalt-server doctor, messages, Effect lint, types, boundaries, public scan, e2e journey cap, release notes, unit tests, factory files (budget: docs/development.md, Budgets)
+check-fast: ## Before every push: format, lint (and basalt-server's preset over apps/api), basalt-ui, basalt-server doctor, messages, Effect lint, types, boundaries, public scan, release notes, unit tests, factory files (budget: docs/development.md, Budgets)
 	@t0=$$($(clock)); $(MAKE) --no-print-directory check-fast-static && $(call slot,check-fast) $(MAKE) --no-print-directory check-fast-steps && $(MAKE) --no-print-directory factory-files && echo "==> check-fast passed ($$($(took)) s)"
 
 # The Effect lint runs on 2 threads: it takes every core of the host otherwise, and a lint with a JS plugin then fails to
@@ -145,10 +145,8 @@ check-fast-static:
 check-fast-steps:
 	@$(call step,boundaries (scripts/boundaries.ts),bun scripts/boundaries.ts)
 	@$(call step,public scan (scripts/public-scan.ts),bun scripts/public-scan.ts)
-	@$(call step,e2e journey cap (e2e/suite/cap.ts),bun e2e/suite/cap.ts)
 	@$(call step,basalt-server doctor (apps/api),apps/api/node_modules/.bin/basalt-server doctor apps/api --entry src/main.ts)
 	@$(call step,release notes (scripts/check-fragment.sh),bash scripts/check-fragment.sh)
-	@$(call step,changie fragments parse (changie batch --dry-run),bunx --no-install changie batch 999.0.0 --dry-run >/dev/null)
 	@$(call step,unit tests (bun test),$(UNIT_HEAP) bun test --parallel=$(UNIT_WORKERS) $(TEST_BAIL) --timeout=$(UNIT_TIMEOUT_MS) --reporter=junit --reporter-outfile=$(UNIT_JUNIT) --path-ignore-patterns='$(SERVER_TESTS)' --path-ignore-patterns='$(SITE_TESTS)' --path-ignore-patterns='$(ARENA_TESTS)' --path-ignore-patterns='$(PLANTED_TESTS)' $(RENDER_SKIP))
 	@$(call step,unit test times (scripts/unit-times.ts),bun scripts/unit-times.ts $(UNIT_JUNIT))
 
@@ -165,7 +163,7 @@ check: check-fast ## The full gate: check-fast, the server tests against Postgre
 fmt: ## Format every file in place
 	@bun fmt --no-script
 
-test-server: ## Server-tier tests: each starts its own Postgres from PG_BIN_DIR
+test-server: ## Server-tier tests: one Postgres cluster per run from PG_BIN_DIR, a database per test
 	@bun test --parallel=$(SERVER_WORKERS) --timeout=$(SERVER_TIMEOUT_MS) $(call JUNIT,server) server.test
 
 spec: ## Rewrite apps/api/openapi.json from the API's routes; `make check-fast` fails while it differs
@@ -483,11 +481,17 @@ site-destroy: ## Remove a preview: make site-destroy SITE_STAGE=pr-<n> (CI only;
 indexnow: ## Ping IndexNow with the URLs changed since the last deploy (lane site; DRY_RUN=1 lists them, SNAPSHOT=/SINCE=<file>)
 	@bun apps/site/scripts/indexnow.ts $(if $(SNAPSHOT),--snapshot "$(SNAPSHOT)") $(if $(SINCE),--since "$(SINCE)") $(if $(DRY_RUN),--dry-run)
 
-# The crawlers' access to /guide (r29 section 10; apps/site/scripts/bot-probe.ts): each must get 200. Defaults to the beta
+# The crawlers' access to /guide (r29 section 10): each of the three the edge must never block gets 200, not a redirect. Defaults to the beta
 # host; deploy-site.yml runs it after the beta deploy. URL=<origin> probes another host.
 URL ?= $(NEXT_ORIGIN)
+# A recipe of $(call step) holds no comma, which would split its arguments. curl follows no redirect; no answer is 000.
+bot-probe = url="$(URL)"; url="$${url%/}/guide"; failed=0; for bot in Googlebot OAI-SearchBot ClaudeBot; do \
+	status=$$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -A "Mozilla/5.0 (compatible; $$bot/1.0; +https://free-planning-poker.com)" "$$url"); \
+	printf '%-14s %s  %s\n' "$$bot" "$$status" "$$url"; \
+	[ "$$status" = 200 ] || { echo "bot-probe: $$bot answered $$status for $$url; 200 is required" >&2; failed=1; }; \
+	done; [ $$failed = 0 ] && echo "bot-probe: 3 crawlers get 200 for /guide"
 site-bot-probe: ## Probe /guide as Googlebot, OAI-SearchBot and ClaudeBot: each must answer 200 (URL=<origin>, default the beta host)
-	@$(call step,crawler access to /guide (bot-probe),bun apps/site/scripts/bot-probe.ts "$(URL)")
+	@$(call step,crawler access to /guide (bot-probe),$(bot-probe))
 
 # Bounded tail of a production container's logs over SSH, then return. Never
 # follows (-f). The container is matched by its Compose service label.

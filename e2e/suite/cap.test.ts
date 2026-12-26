@@ -59,6 +59,7 @@ describe('the cap on end-to-end journeys', () => {
 
   test('the suite holds at most 12 journeys and none a loop makes', async () => {
     expect(JOURNEY_CAP).toBeLessThanOrEqual(12)
-    expect(checkCap(await suiteSources(), JOURNEY_CAP)).toMatchObject({ exitCode: 0 })
+    const { exitCode, lines } = checkCap(await suiteSources(), JOURNEY_CAP)
+    expect(exitCode, lines.join('\n')).toBe(0)
   })
 })

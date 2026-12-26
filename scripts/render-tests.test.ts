@@ -150,8 +150,4 @@ describe('the unit step of make check-fast', () => {
   test('selects render tests on a step host, as on the mini', () => {
     expect(unitStep({ CI: 'true', FACTORY_STEP_CORES: '10' })).toContain('--render-left-out')
   })
-
-  test('measures no coverage anywhere', () => {
-    expect(unitStep({ CI: 'true' })).not.toContain('--coverage')
-  })
 })

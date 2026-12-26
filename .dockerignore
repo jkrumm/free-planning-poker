@@ -10,6 +10,8 @@ docs
 **/*.test.tsx
 **/*.server.test.ts
 arena/scores
+# the interface tests' screenshot baselines, 30 MB no build reads
+apps/room/test/ui/baselines
 test-results
 .env
 .env*.local

@@ -5,6 +5,7 @@
 import { expect, test } from 'bun:test'
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -86,6 +87,22 @@ test.each(LANGUAGE_CODES.filter((code) => code !== SOURCE_LANGUAGE))(
     expect(problems).toEqual([`home/${code}.po: no ${code} translation for "Start planning"`])
   },
 )
+
+test('a catalogue only the check extracted is reported and removed again', () => {
+  const catalogue = ({ de }: Tree) => join(de, '../../planted/en.po')
+  const problems = plant(
+    (tree) => {
+      const feature = join(tree.source, '../../planted')
+      mkdirSync(feature)
+      writeFileSync(
+        join(feature, 'planted.tsx'),
+        "import { msg } from '@lingui/core/macro'\nexport const planted = msg`Planted`\n",
+      )
+    },
+    (tree) => expect(existsSync(catalogue(tree))).toBe(false),
+  )
+  expect(problems.some((problem) => problem.startsWith('planted/en.po is out of date'))).toBe(true)
+})
 
 test('a literal text in a visible attribute fails', () => {
   const problems = plant(({ source }) => {

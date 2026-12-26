@@ -18,7 +18,7 @@
 |-|-|
 | `v9/STRATEGY.md` | why each choice was made and what was rejected, with the owner's rulings by date |
 | `v9/PLAN.md` | the rules and the four stages of the plan in prose |
-| `plan/` | one folder per plan: `v9/` holds the rows factory leads build, one file per row, done rows under `done/`, and wins over `v9/PLAN.md`; `site-night/` and `upkeep/` hold their own |
+| `plan/` | one folder per plan: `v9/` holds the rows factory leads build, one file per row, done rows under `done/`, and wins over `v9/PLAN.md`; `analytics/`, `launch/`, `site-night/`, `sweep*/` and `upkeep/` hold their own |
 
 ## Build and ship
 
@@ -47,5 +47,6 @@
 |-|-|
 | `v9/research/` | the research runs, one file each; its `README.md` is the index with status. `STRATEGY.md` and `ARCHITECTURE.md` win where a report disagrees |
 | `v9/evidence/` | the measured claims, one file each; code that depends on one names it |
+| `design/` | the site pages' design notes and article research, the owner's verdicts (`verdicts.md`) and the shelf of finds (`shelf.md`) |
 | `v9/diagrams/`, `v9/img/` | the SVG figures that `ARCHITECTURE.md` and `UX.md` embed |
 | `archive/` | finished dated work, read only: `archive/2026-12-maturation/` holds the maturation cycle, its audits and its `review.md` |

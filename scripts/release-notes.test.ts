@@ -18,13 +18,19 @@ const root = new URL('..', import.meta.url).pathname
 const changie = join(root, 'node_modules/.bin/changie')
 const repos: string[] = []
 
-/** A copy of this repository's changie setup, released up to 8.5.0, with no pending change. */
-function releaseRepo(): string {
+/** A copy of this repository's changie setup, with its pending changes. */
+function checkoutCopy(): string {
   const cwd = mkdtempSync(join(tmpdir(), 'fpp-release-'))
   repos.push(cwd)
   for (const path of ['.changie.yaml', '.changes', 'CHANGELOG.md']) {
     cpSync(join(root, path), join(cwd, path), { recursive: true })
   }
+  return cwd
+}
+
+/** The copy released up to 8.5.0, with no pending change. */
+function releaseRepo(): string {
+  const cwd = checkoutCopy()
   const unreleased = join(cwd, '.changes/unreleased')
   for (const name of readdirSync(unreleased)) {
     if (name !== '.gitkeep') rmSync(join(unreleased, name))
@@ -55,7 +61,7 @@ describe('release notes', () => {
 
   test('the pending notes of this checkout are notes /roadmap can read', () => {
     // A lead or a fragment the page cannot parse fails here, not in the site build after the release commit.
-    const releases = parseChangelog(preview(root, '999.0.0'))
+    const releases = parseChangelog(preview(checkoutCopy(), '999.0.0'))
     expect(releases.map((release) => release.version)).toEqual(['999.0.0'])
   })
 

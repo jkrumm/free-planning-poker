@@ -39,11 +39,11 @@ steps:
       returns: [apps/site/dist, apps/site/.astro],
       platforms: [linux/arm64],
     }
-  # The server tier: each test starts a private PostgreSQL cluster from PG_BIN_DIR (the step image has PostgreSQL 16; CI proves 18).
+  # The server tier: each run starts one private PostgreSQL cluster from PG_BIN_DIR, each test a database in it (the step image has PostgreSQL 16; CI proves 18).
   # remote: true because it needs nothing the step image lacks: bun of packageManager and the PostgreSQL 16 binaries.
   test-server: { make: test-server, remote: true }
   # The gate before every push, run through `check-fast-steps` on a step host. The step image needs nothing more; two things differ
-  # there and are handled in the Makefile and scripts: its `CI=true` is not taken for CI (no coverage, render tests only where a
+  # there and are handled in the Makefile and scripts: its `CI=true` is not taken for CI (render tests only where a
   # change reaches them), and `unit-times` is skipped (a step host is 4 to 9 times slower than the mini; CI holds
   # the per-file limit, and the mini reports the slowest files). `factory-files` runs in `make check-fast` after the step, on the mini, where the factory CLI is.
   check-fast: { make: check-fast, remote: true }

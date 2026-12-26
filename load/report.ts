@@ -1,6 +1,6 @@
 /**
  * What a load run reports besides k6's own summary: the containers' CPU and memory from `docker stats`, the peak of
- * upgrades per second, and the markdown of docs/v9/evidence/load.md. Pure: load/run.ts passes in what it read.
+ * upgrades per second. Pure: load/run.ts passes in what it read and writes the markdown.
  */
 
 export type StatsSample = {

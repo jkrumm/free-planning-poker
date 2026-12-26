@@ -211,8 +211,8 @@ async function nestedAgentsViolations(root: string): Promise<Violation[]> {
 }
 
 /**
- * The module directories that exist: every directory with a source file under apps/ and packages/, and e2e/, arena/ and
- * infra/.
+ * The module directories that exist: every directory with a source file under apps/ and packages/, and e2e/, arena/,
+ * infra/ and load/.
  * A directory with none is no module: apps/web holds only the vercel.json that keeps master off Vercel.
  */
 async function moduleDirs(root: string): Promise<string[]> {
@@ -225,7 +225,7 @@ async function moduleDirs(root: string): Promise<string[]> {
       if ((await sourceFiles(join(root, path))).length > 0) dirs.push(path)
     }
   }
-  for (const single of ['e2e', 'arena', 'infra']) {
+  for (const single of ['e2e', 'arena', 'infra', 'load']) {
     const entries = await readdir(join(root, single)).catch(() => undefined)
     if (entries) dirs.push(single)
   }
