@@ -7,8 +7,7 @@ const all: readonly Card[] = [...deck.cards, ...SPECIAL_CARDS]
 const cardOf = (label: string): Card => all.find((card) => card.label === label)!
 
 /** A revealed round: one entry per seat, `null` for a hidden card. */
-const round = (labels: readonly (string | null)[], no = 7) => ({
-  no,
+const round = (labels: readonly (string | null)[]) => ({
   deck,
   votes: labels.map((label) => ({ card: label === null ? null : cardOf(label) })),
 })
@@ -32,10 +31,9 @@ describe('summarize: the one consensus rule', () => {
     expect(summarize(round(['5', '13'])).outcome).toBe('split')
   })
 
-  test('no estimate gives no outcome and no median', () => {
+  test('no estimate gives no outcome', () => {
     const summary = summarize(round(['?', '☕']))
     expect(summary.outcome).toBeNull()
-    expect(summary.median).toBeNull()
   })
 
   test('one vote is no consensus, however clear its estimate', () => {
@@ -46,15 +44,12 @@ describe('summarize: the one consensus rule', () => {
 
   test('a hidden card is not counted', () => {
     const summary = summarize(round(['5', null, '5']))
-    expect(summary.voters).toBe(2)
     expect(summary.consensus).toBe(true)
   })
 
-  test('a split offers the cards around the median and the average; the suggestion is the higher', () => {
+  test('a split offers the cards around the median and the average, the higher last', () => {
     const summary = summarize(round(['3', '5', '5', '5', '8', '8', '13']))
-    expect(summary.median).toBe(5)
     expect(summary.candidates.map((card) => card.label)).toEqual(['5', '8'])
-    expect(summary.suggested?.label).toBe('8')
   })
 
   test('the ends are the lowest and highest card by place in the deck, and null without a card', () => {

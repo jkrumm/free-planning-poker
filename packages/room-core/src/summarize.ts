@@ -1,6 +1,5 @@
 /**
- * One revealed round in numbers: its counts, its consensus and outcome, the median, the average, the cards offered on a
- * split. `isConsensus` (result.ts) is the one consensus rule; the outcome is read from the same counts and the deck's
+ * One revealed round in numbers: its counts, its consensus and outcome, the average, the cards offered on a split. `isConsensus` (result.ts) is the one consensus rule; the outcome is read from the same counts and the deck's
  * places. Pure: the votes in, the numbers out. A caller passes a revealed round.
  */
 import type { Card, Deck } from './decks.ts'
@@ -12,13 +11,11 @@ export type Outcome = 'consensus' | 'near' | 'split'
 export type RoundSummary = {
   /** Votes per card in deck order, the special cards after; hidden cards are left out. */
   readonly counts: readonly ResultCount[]
-  readonly voters: number
   readonly consensus: boolean
   /** Null without an estimate. */
   readonly outcome: Outcome | null
   /** The labels of the lowest and the highest estimate played; null without an estimate. */
   readonly ends: { readonly low: string; readonly high: string } | null
-  readonly median: number | null
   readonly average: number | null
   /**
    * The cards the room is offered to decide on, low to high: the deck's cards from the one at or under the lower of
@@ -26,8 +23,6 @@ export type RoundSummary = {
    * 8, 8, 13 is a choice between 5 and 8. One card where the room agrees, none where no card has a number.
    */
   readonly candidates: readonly Card[]
-  /** The highest candidate of a split of two or more estimates. */
-  readonly suggested: Card | null
 }
 
 export type RoundInput = {
@@ -39,7 +34,6 @@ export type RoundInput = {
 export function summarize(round: RoundInput): RoundSummary {
   const { deck, votes } = round
   const counts = distribution(deck, votes)
-  const voters = counts.reduce((sum, tally) => sum + tally.count, 0)
   const order = deck.cards.map((card) => card.label)
   const places = votes.flatMap(({ card }) => {
     const place = card === null ? -1 : order.indexOf(card.label)
@@ -53,17 +47,13 @@ export function summarize(round: RoundInput): RoundSummary {
   const average =
     values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length
   const candidates = candidatesOf(deck.cards, median, average)
-  const numbered = counts.filter((tally) => tally.value !== null)
   return {
     counts,
-    voters,
     consensus: isConsensus(counts),
     outcome: outcomeFor(counts, span),
     ends: span === null ? null : { low: order[span.low]!, high: order[span.high]! },
-    median,
     average,
     candidates,
-    suggested: numbered.length > 1 ? (candidates.at(-1) ?? null) : null,
   }
 }
 
