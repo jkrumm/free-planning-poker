@@ -31,8 +31,11 @@ async function mount(
     before = null,
     onIntent = () => undefined,
     locale = MESSAGES.locale,
+    words,
   }: {
     locale?: string
+    /** The host's messages, where a test watches them. */
+    words?: TableProps['messages']
     part?: 'result' | 'card'
     round?: { view: typeof view; now: number }
     pokes?: 'ready' | 'resting'
@@ -42,7 +45,9 @@ async function mount(
 ) {
   const host = document.body.appendChild(document.createElement('div'))
   const root = createRoot(host)
-  const draw = (at: { view: typeof view; now: number }, poking = pokes) =>
+  // One object for every draw, as a host keeps it: the panel compares it by identity.
+  const messages = words ?? { ...MESSAGES, locale }
+  const draw = (at: { view: typeof view; now: number }, poking = pokes, intent = onIntent) =>
     act(async () => {
       root.render(
         <PokerTable
@@ -53,8 +58,8 @@ async function mount(
           size={size}
           {...(part === undefined ? {} : { part })}
           preferences={{ calm: false, reducedMotion: true, sound: false, theme: 'light' }}
-          messages={{ ...MESSAGES, locale }}
-          onIntent={onIntent}
+          messages={messages}
+          onIntent={intent}
           effects={[]}
         />,
       )
@@ -163,6 +168,24 @@ describe('before the reveal', () => {
 })
 
 describe('beside the table', () => {
+  test('a new onIntent does not render the panel again', async () => {
+    let rendered = 0
+    // Beside a felt only the panel writes the round's number.
+    const words = {
+      ...MESSAGES,
+      round: (no: number) => {
+        rendered += 1
+        return MESSAGES.round(no)
+      },
+    }
+    const { unmount, draw } = await mount(laptop, { part: 'card', words })
+    const before = rendered
+    expect(before).toBeGreaterThan(0)
+    await draw({ view, now }, undefined, () => undefined)
+    expect(rendered).toBe(before)
+    await unmount()
+  })
+
   test('the lists offer no column resizing', async () => {
     const { host, unmount } = await mount(laptop)
     expect(host.querySelector('thead')).not.toBeNull()
