@@ -12,8 +12,8 @@ The exact reference of the room protocol, version 1. The schemas are in `package
 - In a locked room a `hello` without a token needs `code`. Sixty wrong codes within a minute on one room, or five from one client (an IPv4 address or an IPv6 /64; a proxy that names none is no client, `ARCHITECTURE.md`, HTTP API), pause new seats there for a minute, and a `hello` during the pause is closed with 4005 without a comparison. While a pause runs on the room or the address, a 4005 that refuses a `hello` without a token carries the close reason `paused:<seconds>`, the whole seconds left (rounded up), the refusal that starts the pause included; any other 4005 has no reason.
 - Every `cmd` carries a client message id. A repeated id of an accepted command, one that changed nothing included, is answered with `ack` again and applied once; the room remembers the latest 256.
 - Every event is identical for all seats and never carries a hidden vote. A seat reads its own hidden card only from its own `welcome` view, its own command, or an `own` frame to its other sockets.
-- `fx` frames carry no `seq`, are never stored and are dropped for slow consumers.
-- Unknown fields and unknown types are ignored by both sides. Times are milliseconds since the epoch on the server's clock, except `at` in a result, which is ISO 8601; `welcome` says what that clock reads (`serverNow`). Ids of topics, rounds and results are UUID v7, minted by the server.
+- `fx` frames carry no `seq` and are never stored. A slow consumer's socket is closed, whatever the frame.
+- Unknown fields are ignored by both sides, and a client ignores unknown types. The server answers a `cmd` of an unknown type `nack invalid` and counts it, like an unknown frame or `fx` type, as a refused frame. Times are milliseconds since the epoch on the server's clock, except `at` in a result, which is ISO 8601; `welcome` says what that clock reads (`serverNow`). Ids of topics, rounds and results are UUID v7, minted by the server.
 - Maximum payload 16 KB, per-message deflate off, `Origin` checked before the upgrade, application heartbeat every 25 s: the server pings every seated socket and closes any socket that sent nothing for 60 s. A socket that has not said `hello` 10 s after it opened is closed with 1008. The client pings its welcomed socket every 15 s and replaces it when no frame at all arrives within 8 s of a ping.
 - Each seated socket has a token bucket of 10 frames refilled at 5 per second, every frame counted. A `cmd` over it is answered `nack rate_limited`, an `fx` within 2 s of the seat's last one is dropped, and the tenth refused frame within 10 s closes the socket with 4008.
 
@@ -73,7 +73,7 @@ A seat sends these in a `cmd` frame. Each type starts with its owner: `poker` (t
 
 ### `poker.reveal`
 
-`{ round }`: reveal now. Needs one vote (`no_votes`). A second reveal of a revealed round is acknowledged and changes nothing. Publishes `poker.revealed`, and `topic.decided` (decided by `agreed`) when every vote is the same estimate card. Example: [`commands/poker.reveal.json`](../../packages/room-core/fixtures/v1/commands/poker.reveal.json).
+`{ round }`: reveal now. Needs one vote (`no_votes`). A second reveal of a revealed round is acknowledged and changes nothing. Publishes `poker.revealed`, and `topic.decided` (decided by `agreed`) when two or more people voted and every vote is the same estimate card. Example: [`commands/poker.reveal.json`](../../packages/room-core/fixtures/v1/commands/poker.reveal.json).
 
 ### `poker.cancelReveal`
 
@@ -117,7 +117,7 @@ A seat sends these in a `cmd` frame. Each type starts with its owner: `poker` (t
 
 ### `seat.setRole`
 
-`{ seat, role }`: `player` or `spectator`; a spectator may change only its own role. Refused with `players_full` or `spectators_full`. A player who becomes a spectator loses a hidden vote. Publishes `seat.roleChanged`. Example: [`commands/seat.setRole.json`](../../packages/room-core/fixtures/v1/commands/seat.setRole.json).
+`{ seat, role }`: `player` or `spectator`, for any seat, by any seat. Refused with `players_full` or `spectators_full`. A player who becomes a spectator loses a hidden vote. Publishes `seat.roleChanged`. Example: [`commands/seat.setRole.json`](../../packages/room-core/fixtures/v1/commands/seat.setRole.json).
 
 ### `seat.setPresence`
 
@@ -145,7 +145,7 @@ The server issues these to the reducer itself; they never arrive in a `cmd` fram
 
 ### `seat.join`
 
-`{ name, avatar, role }` at `hello` (`name` is the hello's, already a seat name): mint a seat at the next index (indices are never reused while the room is live). Refused with `players_full` (the client is offered a spectator seat) or `spectators_full`. Publishes `seat.joined`. Example: [`server-commands/seat.join.json`](../../packages/room-core/fixtures/v1/server-commands/seat.join.json).
+`{ name, avatar, role }` at `hello` (`name` is the hello's, already a seat name): mint a seat at the next index (indices are never reused while the room is live). Refused with `players_full` (the runtime then seats the newcomer as a spectator) or `spectators_full`. Publishes `seat.joined`. Example: [`server-commands/seat.join.json`](../../packages/room-core/fixtures/v1/server-commands/seat.join.json).
 
 ### `seat.setConnection`
 

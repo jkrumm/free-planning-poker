@@ -1,6 +1,6 @@
 # e2e/suite
 
-Read on reach from `e2e/AGENTS.md`: how the suite runs in its two modes, its fixtures, what a test selects and the rules for writing one. Moved verbatim from that file; paths are from `e2e/`.
+Read on reach from `e2e/AGENTS.md`: how the suite runs in its two modes, its fixtures, what a test selects and the rules for writing one. Paths are from `e2e/`.
 
 Two modes, `E2E_MODE`. **native** is the default and needs no Docker engine: `run.ts` builds the room app and the API as the Dockerfile does (`bun run build`), starts a private PostgreSQL (`startTestCluster` of `basalt-server/test/node`) and the API with `bun` (`suite/native.ts`), and stops both after the run. **image** (`E2E_MODE=image make e2e`, what CI sets) starts `deploy/compose.yml`, the file users self-host, so the shipped artifact is proven; it builds the image first unless `E2E_NO_BUILD` and `E2E_IMAGE` name a loaded one. A change to the Dockerfile, the compose file or the image's environment is proven in image mode only.
 

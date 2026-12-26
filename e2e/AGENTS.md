@@ -1,6 +1,6 @@
 # e2e
 
-Playwright, four suites and the parity check. `arena/` is the table arena's scorecard; `suite/` is the end-to-end suite; `polish/` measures the finished room; `site/` is the statistics, landing and contact pages and header search of `apps/site`.
+Playwright, four suites and the parity check. `arena/` is the table arena's scorecard; `suite/` is the end-to-end suite; `polish/` measures the finished room; `site/` is the pages of `apps/site` in a browser.
 
 ## site
 
@@ -31,7 +31,7 @@ Before changing a file in `e2e/suite/` or writing a journey, Read `e2e/suite/AGE
 - Each test writes a part under `arena/scores/<entry>/parts` before it asserts, and `arena/report.ts` (global teardown) turns the parts into `index.html` and `score.json`, failed tests included. A floor rule is recorded with `floor()` from `arena/support.ts`, and named in `RULES` of `report.ts` and in `docs/v9/TABLE-BRIEF.md`.
 - The page is served from `apps/arena/dist` on a port the system picks (`arena/setup.ts`); nothing listens on a fixed port.
 - `settle()` waits for every `span[hidden][data-pending]` on the page, in the arena and in the polish suite's room: a lazy part puts that span in its Suspense fallback, or the shot is taken before React mounts it and two takes of one state differ.
-- Two waits on the wall clock are deliberate and say so: the reduced-motion check and the recordings measure real animation. Add no other.
+- No test sleeps: `settle` waits until no animation runs (at most 4 s), and the frame timing records 2 s of frames (`arena/frames.ts`). Add no fixed wait.
 
 ## both
 
