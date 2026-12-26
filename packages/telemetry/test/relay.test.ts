@@ -82,6 +82,26 @@ describe('every record the client writes keeps its meaning', () => {
     }
   })
 
+  test('a stack of eval frames only keeps the place in the evaluated script', () => {
+    const error = errorOf([
+      'TypeError: x',
+      '    at eval (eval at evaluate (:377:30), <anonymous>:3:13)',
+      '    at eval (eval at run (eval at load (https://h.test/room/zq7-slug#zq7-code:1:2), <anonymous>:3:4), <anonymous>:5:6)',
+      'eval@https://h.test/room/zq7-slug line 3 > eval:7:8',
+    ])
+    const firefox = errorOf(['@https://h.test/room/zq7-slug line 1 > eval line 2 > Function:9:10'])
+    for (const [thrown, frames] of [
+      [error, 'at eval (<anonymous>:3:13)\nat eval (<anonymous>:5:6)'],
+      [firefox, 'at <anonymous>:9:10'],
+    ] as const) {
+      const { attributes, read } = written((telemetry) =>
+        telemetry.recordError(thrown, { component: 'window', action: 'error' }, 'high'),
+      )
+      expect(read.attributes).toEqual(attributes)
+      expect(read.attributes[ATTR.EXCEPTION_STACKTRACE]).toBe(frames)
+    }
+  })
+
   test('a route render error with no frame', () => {
     const { body, attributes, read } = written((telemetry) =>
       telemetry.recordError('boom', { component: 'route', action: 'render' }, 'high'),
@@ -138,6 +158,13 @@ describe('the relay takes a value only in its known shape', () => {
     ].join('\n')
     expect(relayed({ [ATTR.EXCEPTION_STACKTRACE]: stack }).attributes).toEqual({
       [ATTR.EXCEPTION_STACKTRACE]: 'at /_room/assets/a.js:1:2\nat f (/room/:slug:3:4)',
+    })
+  })
+
+  test('a stack whose frames are all refused leaves the cause in its place', () => {
+    const stack = `at f (/${SENTENCE}:1:2)\n${SENTENCE}`
+    expect(relayed({ [ATTR.EXCEPTION_STACKTRACE]: stack }).attributes).toEqual({
+      [ATTR.ERROR_CAUSE]: 'other',
     })
   })
 
