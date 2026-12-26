@@ -22,6 +22,8 @@ paths:
   - "apps/site/test/data-page.site.test.ts"
   - "apps/site/test/seo.ts"
   - "apps/site/test/output.ts"
+issue: 10763
+outcome: done
 facts:
   why: |-
     About 250 lines. Each test below is implied by the test named beside it.
