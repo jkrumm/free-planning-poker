@@ -7,15 +7,15 @@ import {
   linksPage,
   listFiles,
   outputRoot,
+  prefixOf,
   readText,
   realOutputs,
   withoutLanguageLinks,
 } from './output.ts'
 
 // A translated page (the landing page, or a static page under its prefix) has its header and footer in its own language; every other page is English.
-const localeOf = (page: string) => /^(de|es|fr|zh|pt-br)(?:\.html$|\/)/.exec(page)?.[1]
 const chromeOf = (page: string) =>
-  landingStrings[(localeOf(page) ?? 'en') as keyof typeof landingStrings].chrome
+  landingStrings[(prefixOf(page) ?? 'en') as keyof typeof landingStrings].chrome
 const footerOf = (html: string) => /<footer[\s\S]*<\/footer>/.exec(html)?.[0] ?? ''
 const headerOf = (html: string) => /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? ''
 

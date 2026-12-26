@@ -18,7 +18,6 @@ export const article: ArticleWords = {
   },
   relatedTerms: 'Termos relacionados',
   inTheGuide: 'No guia',
-  moreGuides: 'Para se aprofundar',
   pillarGuide: 'Planning poker explicado: o guia',
   article: {
     guideNav: 'Guia',

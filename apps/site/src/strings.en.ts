@@ -25,7 +25,6 @@ export const strings = {
   sectionNames,
   relatedTerms: 'Related terms',
   inTheGuide: 'In the guide',
-  moreGuides: 'Go deeper',
   pillarGuide: 'Planning poker explained: the guide',
   // The article pages: the section navigation beside the text, the cards at its end and on the index pages.
   article: {

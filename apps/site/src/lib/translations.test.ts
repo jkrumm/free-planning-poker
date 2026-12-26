@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from 'bun:test'
 import type { SitemapItem } from '@astrojs/sitemap'
 import { LANDING_LANGUAGES, type LandingLocale } from '../data/landing-languages.ts'
 import { entryFile, tempSite } from '../../test/temp-site.ts'
-import type { IndexedEntry } from './content-index.ts'
+import { splitId, type IndexedEntry } from './content-index.ts'
 import { alternatesOf } from './landing.ts'
 import { sitemapOptions } from './sitemap.ts'
 import {
@@ -14,7 +14,6 @@ import {
   localizedHref,
   readPageIndex,
   shownLocales,
-  splitId,
   withDrafts,
   withoutLocale,
   type PageIndex,
@@ -320,28 +319,10 @@ describe('driftProblems', () => {
   })
 })
 
-describe('alternates of a translated page', () => {
-  const both = indexOf({ '/guides/decks': { en: p, de: p }, '/guides/large': { en: p } })
-  const set = [
-    { hreflang: 'en', href: `${origin}/guides/decks` },
-    { hreflang: 'de', href: `${origin}/de/guides/decks` },
-    { hreflang: 'x-default', href: `${origin}/guides/decks` },
-  ]
-
-  test('names English, German and x-default while German content is published', () => {
-    expect(alternatesOf('/de/guides/decks', german, both)).toEqual(set)
-  })
-
-  test('names nothing while German content is a draft, or for a page only English has', () => {
-    expect(alternatesOf('/de/guides/decks', drafts, both)).toEqual([])
-    expect(alternatesOf('/guides/large', german, both)).toEqual([])
-  })
-
-  test('names nothing for a translation that is itself a draft', () => {
-    expect(
-      alternatesOf('/guides/decks', german, indexOf({ '/guides/decks': { en: p, de: 'draft' } })),
-    ).toEqual([])
-  })
+// The one case of alternatesOf that lib/landing.test.ts does not reach: a published language whose page is a draft.
+test('a translation that is itself a draft names no alternates', () => {
+  const index = indexOf({ '/guides/decks': { en: p, de: 'draft' } })
+  expect(alternatesOf('/guides/decks', german, index)).toEqual([])
 })
 
 describe('sitemapOptions over translations', () => {

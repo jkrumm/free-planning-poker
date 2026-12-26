@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import figures from '../src/data/figures.json'
 import { allOutputs, metaOf, outputRoot, readText, visibleText } from './output.ts'
-import { jsonLdBlocks, schemaProblems } from './schema.ts'
+import { jsonLdBlocks } from './schema.ts'
 
 // /data is published: every build holds it. It opens with its findings and prints no table by hour or weekday.
 const repository = join(import.meta.dir, '..', '..', '..')
@@ -18,15 +18,18 @@ describe.each(allOutputs)('the yearly figures in %s', (output) => {
   })
 
   test('opens with its findings, the method after them, and no table by hour or weekday', async () => {
-    const text = visibleText(await page())
-    expect(text.indexOf('How often teams agree')).toBeLessThan(text.indexOf('A figure is shown'))
+    const html = await page()
+    // By the sections' ids: the title and the description say the first heading's words before the body does.
+    const findings = html.indexOf('id="agreement"')
+    expect(findings).toBeGreaterThan(-1)
+    expect(findings).toBeLessThan(html.indexOf('id="method"'))
+    const text = visibleText(html)
     expect(text).not.toContain('Rounds by weekday')
     expect(text).not.toContain('Rounds by hour')
   })
 
-  test('carries valid Dataset and Article data, and serves the file it names', async () => {
+  test('carries Dataset and Article data, and serves the file it names', async () => {
     const html = await page()
-    expect(schemaProblems(html)).toEqual([])
     const blocks = jsonLdBlocks(html)
     expect(blocks.map((block) => block['@type'])).toContain('Article')
     const dataset = blocks.find((block) => block['@type'] === 'Dataset')

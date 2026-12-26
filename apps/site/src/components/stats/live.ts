@@ -79,12 +79,17 @@ export function createLiveStats({ ask, document, every }: Ports) {
   }
 }
 
+/** Asks the API for `path`: undefined when it is away or `parse` knows no answer in what it says. */
+const askFor =
+  <T>(path: string, parse: (value: unknown) => T | undefined) =>
+  () =>
+    fetch(path, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+      .then(async (response) => (response.ok ? parse(await response.json()) : undefined))
+      .catch(() => undefined)
+
 // `document` is read when called: the build renders the islands without one.
 const live = createLiveStats({
-  ask: () =>
-    fetch(STATS_PATH, { signal: AbortSignal.timeout(TIMEOUT_MS) })
-      .then(async (response) => (response.ok ? parseStats(await response.json()) : undefined))
-      .catch(() => undefined),
+  ask: askFor(STATS_PATH, parseStats),
   document: {
     get hidden() {
       return document.hidden
@@ -150,13 +155,6 @@ export function createLiveRead<T>({ ask }: { ask: () => Promise<T | undefined> }
     },
   }
 }
-
-const askFor =
-  <T>(path: string, parse: (value: unknown) => T | undefined) =>
-  () =>
-    fetch(path, { signal: AbortSignal.timeout(TIMEOUT_MS) })
-      .then(async (response) => (response.ok ? parse(await response.json()) : undefined))
-      .catch(() => undefined)
 
 const history = createLiveRead({ ask: askFor(HISTORY_PATH, parseStatsHistory) })
 const traffic = createLiveRead({ ask: askFor(TRAFFIC_PATH, parseTraffic) })

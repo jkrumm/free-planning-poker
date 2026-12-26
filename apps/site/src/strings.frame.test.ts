@@ -13,7 +13,6 @@ const english: ArticleWords = {
   sectionNames: strings.sectionNames,
   relatedTerms: strings.relatedTerms,
   inTheGuide: strings.inTheGuide,
-  moreGuides: strings.moreGuides,
   pillarGuide: strings.pillarGuide,
   article: strings.article,
   docs: strings.docs,

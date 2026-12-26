@@ -18,7 +18,6 @@ export const article: ArticleWords = {
   },
   relatedTerms: '相关术语',
   inTheGuide: '指南中的相关内容',
-  moreGuides: '延伸阅读',
   pillarGuide: '计划扑克怎么玩：完整指南',
   article: {
     guideNav: '指南',

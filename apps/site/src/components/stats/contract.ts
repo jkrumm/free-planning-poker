@@ -45,6 +45,17 @@ const invalid = (): never => {
   throw new Error('not a stats answer')
 }
 
+/** A reader as a parse: the value as `T`, or undefined when it is not one. */
+const parser =
+  <T>(read: Reader<T>) =>
+  (value: unknown): T | undefined => {
+    try {
+      return read(value)
+    } catch {
+      return undefined
+    }
+  }
+
 const count: Reader<number> = (value) =>
   typeof value === 'number' && Number.isFinite(value) ? value : invalid()
 const nullable: Reader<number | null> = (value) => (value === null ? null : count(value))
@@ -199,28 +210,10 @@ const traffic = object<Traffic>({
 })
 
 /** The traffic as `Traffic`, or undefined when it is not one. */
-export function parseTraffic(value: unknown): Traffic | undefined {
-  try {
-    return traffic(value)
-  } catch {
-    return undefined
-  }
-}
+export const parseTraffic = parser(traffic)
 
 /** The history as `StatsHistory`, or undefined when it is not one. */
-export function parseStatsHistory(value: unknown): StatsHistory | undefined {
-  try {
-    return history(value)
-  } catch {
-    return undefined
-  }
-}
+export const parseStatsHistory = parser(history)
 
 /** The answer as `Stats`, or undefined when it is not one. */
-export function parseStats(value: unknown): Stats | undefined {
-  try {
-    return stats(value)
-  } catch {
-    return undefined
-  }
-}
+export const parseStats = parser(stats)

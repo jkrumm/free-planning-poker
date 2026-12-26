@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { listFiles, outputRoot, readText } from './output.ts'
+import { jsonLdBlocks } from './schema.ts'
 
 const origin = 'https://free-planning-poker.com'
 const contentDir = join(import.meta.dir, '..', 'src', 'content', 'glossary')
@@ -23,9 +24,7 @@ type Block = Record<string, unknown>
 
 /** The DefinedTerm and DefinedTermSet blocks of a page, parsed: the other types are schema.test.ts's. */
 function blocksOf(html: string): Block[] {
-  return [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
-    .map((match) => JSON.parse(match[1] ?? '') as Block)
-    .filter((block) => String(block['@type']).startsWith('DefinedTerm'))
+  return jsonLdBlocks(html).filter((block) => String(block['@type']).startsWith('DefinedTerm'))
 }
 
 // Required properties, from https://schema.org/DefinedTerm and https://schema.org/DefinedTermSet (read 2026-11-22):

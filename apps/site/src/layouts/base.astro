@@ -61,7 +61,7 @@ const robots = draft || noindex ? 'noindex, nofollow' : 'index, follow'
 const socialImage = new URL(socialImagePath(Astro.url.pathname), Astro.site).href
 // A page that is kept out of every index has no trail to show.
 const crumbs = noindex || draft || landing ? [] : breadcrumbs(path, crumb ?? title ?? pageTitle, frameWords(locale), locale)
-// The files are in public/; a browser asks the origin root for favicon.ico whatever the page says (test/favicon.site.test.ts).
+// The files are in public/; a browser asks the origin root for favicon.ico whatever the page says (test/head.site.test.ts).
 const icons = { ico: '/favicon.ico', svg: '/favicon.svg', appleTouch: '/apple-touch-icon.png', manifest: '/site.webmanifest' }
 const year = new Date().getFullYear()
 // /blog, /docs and /vs exist only while this build shows an entry of them (src/pages/blog, the generic [section] route), so the

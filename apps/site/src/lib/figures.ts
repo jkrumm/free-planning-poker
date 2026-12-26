@@ -15,10 +15,3 @@ export const figureSizes: Record<FigureId, { width: number; height: number }> = 
 }
 
 export const figureSrc = (id: FigureId, scheme: 'light' | 'dark') => `/figures/${id}-${scheme}.webp`
-
-/** The picture of a figure as the cover of a card in `SitePostList`: both schemes, at its size. */
-export const figureCover = (id: FigureId) => ({
-  light: figureSrc(id, 'light'),
-  dark: figureSrc(id, 'dark'),
-  ...figureSizes[id],
-})

@@ -24,7 +24,6 @@ export type ArticleWords = Words<
     | 'sectionNames'
     | 'relatedTerms'
     | 'inTheGuide'
-    | 'moreGuides'
     | 'pillarGuide'
     | 'article'
     | 'search'

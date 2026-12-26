@@ -13,8 +13,6 @@ import { readContentIndex, readPillarIndex, splitId, translatedLocales } from '.
 import { contentRoot } from './content-root.ts'
 import type { Target } from './target.ts'
 
-export { splitId } from './content-index.ts'
-
 export type LandingLanguage = Omit<(typeof LANDING_LANGUAGES)[number], 'data' | 'content'> & {
   data: { draft: boolean }
   content: { draft: boolean }

@@ -5,7 +5,7 @@ import { visibleEntries } from './drafts.ts'
 import type { DocsData, EntryData, GlossaryData, PillarData, VsData } from './entry-schema.ts'
 import type { Section } from './sections.ts'
 import { target } from './target.ts'
-import { contentDraft, entriesIn } from './translations.ts'
+import { entriesIn } from './translations.ts'
 
 export { sections } from './sections.ts'
 export type { Section } from './sections.ts'
@@ -89,10 +89,9 @@ export async function pillarEntry(locale: LandingLocale = 'en'): Promise<PillarE
 
 /** The pillar guide of a translation, from pillar/<locale>/guide.md: undefined when it is absent or this build does not show it. */
 export async function translatedPillar(locale: LandingLocale): Promise<PillarEntry | undefined> {
-  const entry = (await getEntry('pillar', `${locale}/guide`)) as unknown as PillarEntry | undefined
-  if (!entry) return undefined
-  const draft = entry.data.draft || (await pillarEntry()).data.draft || contentDraft(locale)
-  return visibleEntries([{ ...entry, data: { ...entry.data, draft } }], target)[0]
+  if (locale === 'en') return undefined
+  const pillars = (await getCollection('pillar')) as unknown as PillarEntry[]
+  return visibleEntries(entriesIn(pillars, locale), target)[0]
 }
 
 /** The pillar guide a page in `locale` links: that language's own when this build shows it, else the English one. */

@@ -2,12 +2,7 @@ import type { SitemapOptions } from '@astrojs/sitemap'
 import pageDates from '../data/page-dates.json'
 import { readPillarIndex, readReleaseDate, type IndexedEntry } from './content-index.ts'
 import { visibleEntries } from './drafts.ts'
-import {
-  alternatesOf,
-  landingLanguages,
-  publishedLanguages,
-  type LandingLanguage,
-} from './landing.ts'
+import { alternatesOf, landingLanguages, type LandingLanguage } from './landing.ts'
 import { canonicalPath } from './canonical.ts'
 import { hubDates, pageLastmods } from './page-dates.ts'
 import { siteOrigin } from './site.ts'
@@ -24,8 +19,8 @@ const addressOf = (entry: IndexedEntry) => localePath(entry.locale, `/${entry.se
  * entry of a language whose content is a draft is one (contentDraft). lastmod is the entry's updated date, or its published
  * date while it was never updated: it moves only when the content does. A section index takes its newest entry's date, a page
  * with no entry the date its words last changed (lib/page-dates.ts). The alternates of every page are the ones the
- * pages name (lib/landing.ts, alternatesOf): the integration's own i18n pairing knows no x-default, so serialize writes them
- * over its result. `index` stands in for the page index in tests.
+ * pages name (lib/landing.ts, alternatesOf), which serialize writes: the integration's own i18n pairing knows no
+ * x-default, so it is left off. `index` stands in for the page index in tests.
  */
 export function sitemapOptions(
   target: Target,
@@ -38,7 +33,6 @@ export function sitemapOptions(
   /** The dates of the pages no entry dates (lib/page-dates.ts). */
   pages: Map<string, Date> = pageLastmods(pageDates, readReleaseDate()),
 ): NonNullable<SitemapOptions> {
-  const published = publishedLanguages(languages)
   const shown = entries.map((entry) => ({
     ...entry,
     data: { ...entry.data, draft: entry.data.draft || contentDraft(entry.locale, languages) },
@@ -62,12 +56,6 @@ export function sitemapOptions(
     ),
   ])
   return {
-    ...(published.length > 1 && {
-      i18n: {
-        defaultLocale: 'en',
-        locales: Object.fromEntries(published.map((language) => [language.locale, language.tag])),
-      },
-    }),
     filter: (url) => {
       const path = new URL(url).pathname
       if (notTheSite.test(path)) return false
@@ -77,9 +65,8 @@ export function sitemapOptions(
       const path = new URL(item.url, siteOrigin).pathname
       const date = dated.get(path)
       const alternates = alternatesOf(canonicalPath(path), languages, index)
-      const { links: _paired, ...page } = item
       return {
-        ...page,
+        ...item,
         ...(alternates.length > 0 && {
           links: alternates.map(({ hreflang, href }) => ({ lang: hreflang, url: href })),
         }),
