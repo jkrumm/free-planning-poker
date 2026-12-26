@@ -1,8 +1,7 @@
 /**
  * What every screen of the polish suite is held to: the document does not scroll sideways, no text is clipped,
- * ellipsised or wider than its box, every name of the people list wraps, and axe finds nothing serious or critical. The
- * one cut the overflow check allows, a name on a table plate whose whole name the people list shows, is counted apart.
- * Findings are collected, not thrown, so a run names every screen that fails, and written with the counts to
+ * ellipsised or wider than its box, every name of the people list wraps, and axe finds nothing serious or critical.
+ * Findings are collected, not thrown, so a run names every screen that fails, and written with the count of screens to
  * e2e/polish/results.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -93,14 +92,11 @@ export type Screens = {
 export function screens(page: Page, report: string): Screens {
   const seen: string[] = []
   const found: { screen: string; finding: string }[] = []
-  const plateCuts: string[] = []
   return {
     look: async (state, variant) => {
       const screen = nameOf(state, variant)
       const findings = await findingsOf(page)
       seen.push(screen)
-      const strict = await overflowFindings(page, { cutPlates: 'findings' })
-      if (strict.some((finding) => !findings.includes(finding))) plateCuts.push(screen)
       for (const finding of findings) found.push({ screen, finding })
       if (findings.length > 0 || (SHOTS !== undefined && new RegExp(SHOTS).test(screen)))
         await page.screenshot({
@@ -114,7 +110,7 @@ export function screens(page: Page, report: string): Screens {
       mkdirSync(OUT, { recursive: true })
       writeFileSync(
         join(OUT, `${report}.json`),
-        `${JSON.stringify({ screens: seen.length, findings: found, plateCuts }, null, 2)}\n`,
+        `${JSON.stringify({ screens: seen.length, findings: found }, null, 2)}\n`,
       )
       expect(found.map(({ screen, finding }) => `${screen}: ${finding}`)).toEqual([])
     },

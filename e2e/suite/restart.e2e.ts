@@ -40,7 +40,7 @@ const startNativeStack = async (port: number): Promise<Stack> => {
   return {
     baseURL: `http://127.0.0.1:${port}`,
     replaceApi: () => native.replaceApi(),
-    logs: async () => native.current().output(),
+    logs: async () => native.output(),
     down: () => native.stop(),
   }
 }
@@ -71,12 +71,20 @@ const startImageStack = async (port: number, name: string): Promise<Stack> => {
     await make('v9-down').catch(() => undefined)
     throw error
   }
+  // What the replaced container printed: `v9-replace-api` writes it out before it removes the container.
+  let drained = ''
   return {
     baseURL,
     replaceApi: async () => {
-      await make('v9-replace-api')
+      try {
+        drained = (await make('v9-replace-api')).stdout
+      } catch (error) {
+        // A replacement that does not come up healthy has printed the old log by then.
+        drained = (error as { stdout: string }).stdout
+        throw error
+      }
     },
-    logs: async () => (await make('v9-logs')).stdout,
+    logs: async () => drained + (await make('v9-logs')).stdout,
     down: async () => {
       process.removeListener('exit', guard)
       await make('v9-down')

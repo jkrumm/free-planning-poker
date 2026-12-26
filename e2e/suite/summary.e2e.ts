@@ -8,18 +8,10 @@ import {
   openPanel,
   reveal,
   roundStep,
+  secretOf,
   test,
   vote,
-  type Seat,
 } from './room.ts'
-
-/** The seat's secret, which a page keeps under its room's address (the Authorization header is how it is shown). */
-const secretOf = (seat: Seat, slug: string) =>
-  seat.page.evaluate(
-    (key) =>
-      (JSON.parse(localStorage.getItem(key) ?? 'null') as { token?: string } | null)?.token ?? '',
-    `fpp:v9:seat:${slug}`,
-  )
 
 test("two decided topics and one without a final value are listed, the Markdown copied and the CSV exported are the route's, and no address carries the secret", async ({
   room,

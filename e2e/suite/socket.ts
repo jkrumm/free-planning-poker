@@ -7,6 +7,8 @@
 
 export type RevealedVote = { readonly seat: number; readonly card: { readonly label: string } }
 
+export type Presence = { readonly seat: number; readonly presence: string }
+
 export type SocketSeat = {
   readonly name: string
   /** The seat's index, as the room numbered it. */
@@ -20,6 +22,8 @@ export type SocketSeat = {
   readonly vote: (label: string) => Promise<void>
   /** Resolves with the votes of the revealed round when this seat receives the `poker.revealed` event. */
   readonly revealed: Promise<readonly RevealedVote[]>
+  /** Every `seat.presenceChanged` this seat received, in order. */
+  readonly presences: readonly Presence[]
   /** Pokes a seat: an effect, which the server does not answer. */
   readonly poke: (to: number) => void
   readonly close: () => void
@@ -35,6 +39,8 @@ type Frame = {
     readonly votes?: readonly RevealedVote[]
     readonly round?: { readonly id: string }
     readonly topic?: string
+    readonly seat?: number
+    readonly presence?: string
   }
   readonly view?: {
     readonly activity: { readonly current: string }
@@ -47,13 +53,17 @@ const REFILL_MS = 400
 
 const PROTOCOL_VERSION = 1
 
-/** Opens the seat `name` in the room `slug` of the stack at `baseURL`, and resolves once its `welcome` arrived. */
+/**
+ * Opens the seat `name` in the room `slug` of the stack at `baseURL`, or with `seatToken` the seat that token holds, and
+ * resolves once its `welcome` arrived.
+ */
 export function joinBySocket(options: {
   readonly baseURL: string
   readonly slug: string
   readonly name: string
+  readonly seatToken?: string
 }): Promise<SocketSeat> {
-  const { baseURL, slug, name } = options
+  const { baseURL, slug, name, seatToken } = options
   // The upgrade is refused without an Origin the server allows (ALLOWED_ORIGINS), as it is for a page.
   const socket = new WebSocket(`${baseURL.replace(/^http/, 'ws')}/api/ws/${slug}`, {
     headers: { origin: baseURL },
@@ -61,6 +71,7 @@ export function joinBySocket(options: {
   let round = ''
   let topic = ''
   let counter = 0
+  const presences: Presence[] = []
   const waiting = new Map<string, { ok: () => void; fail: (error: Error) => void }>()
   const lost = (message: string) => new Error(`seat "${name}": ${message}`)
 
@@ -81,6 +92,7 @@ export function joinBySocket(options: {
           build: 'e2e',
           name,
           avatar: name,
+          ...(seatToken === undefined ? {} : { seatToken }),
         }),
       )
     })
@@ -119,6 +131,7 @@ export function joinBySocket(options: {
           topic: () => topic,
           send,
           revealed,
+          presences,
           close: () => socket.close(),
           poke: (to) =>
             socket.send(JSON.stringify({ frame: 'fx', type: 'seat.poke', payload: { to } })),
@@ -133,6 +146,10 @@ export function joinBySocket(options: {
         round = frame.payload?.round?.id ?? round
       else if (frame.frame === 'evt' && frame.type === 'topic.activated')
         topic = frame.payload?.topic ?? topic
+      else if (frame.frame === 'evt' && frame.type === 'seat.presenceChanged') {
+        const { seat, presence } = frame.payload ?? {}
+        if (seat !== undefined && presence !== undefined) presences.push({ seat, presence })
+      }
     })
   })
 }

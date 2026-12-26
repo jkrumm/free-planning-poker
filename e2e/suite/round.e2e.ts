@@ -15,54 +15,11 @@ import {
   reveal,
   roundStep,
   round,
+  secretOf,
   test,
   vote,
 } from './room.ts'
-
-/** What the room answers a `poker.vote` of the seat this page holds, sent on a socket of its own. */
-const voteOnOwnSocket = (page: Page, slug: string) =>
-  page.evaluate(
-    (address) =>
-      new Promise<string>((done, failed) => {
-        const stored = JSON.parse(localStorage.getItem(`fpp:v9:seat:${address}`) ?? 'null') as {
-          token: string
-        }
-        const socket = new WebSocket(`${location.origin.replace(/^http/, 'ws')}/api/ws/${address}`)
-        socket.addEventListener('error', () => failed(new Error('the socket failed')))
-        socket.addEventListener('open', () =>
-          socket.send(
-            JSON.stringify({
-              frame: 'hello',
-              v: 1,
-              build: 'e2e',
-              name: 'Watcher',
-              avatar: 'seed',
-              seatToken: stored.token,
-            }),
-          ),
-        )
-        socket.addEventListener('message', (message) => {
-          const frame = JSON.parse(String(message.data)) as {
-            frame: string
-            reason?: string
-            view?: { activity: { current: string } }
-          }
-          if (frame.frame === 'welcome')
-            socket.send(
-              JSON.stringify({
-                frame: 'cmd',
-                id: 'e2e-vote',
-                type: 'poker.vote',
-                payload: { round: frame.view?.activity.current, card: '5' },
-              }),
-            )
-          if (frame.frame !== 'ack' && frame.frame !== 'nack') return
-          socket.close()
-          done(frame.reason ?? 'ack')
-        })
-      }),
-    slug,
-  )
+import { joinBySocket } from './socket.ts'
 
 test('a spectator edits the topic, reveals, re-votes, settles on the table and moves on, and cannot vote', async ({
   room,
@@ -72,7 +29,18 @@ test('a spectator edits the topic, reveals, re-votes, settles on the table and m
   if (a === undefined || b === undefined || watcher === undefined) throw new Error('three seats')
   await watcher.page.getByTestId('role-toggle').click()
   await expect(ownSeat(watcher.page)).toHaveAttribute('data-role', 'spectator')
-  expect(await voteOnOwnSocket(watcher.page, slug)).toBe('forbidden')
+  // What the room answers a vote of the seat this page holds, sent on a socket of its own.
+  const own = await joinBySocket({
+    baseURL: new URL(watcher.page.url()).origin,
+    slug,
+    name: watcher.name,
+    seatToken: await secretOf(watcher, slug),
+  })
+  try {
+    await expect(own.vote('5')).rejects.toThrow(/refused the command: forbidden$/)
+  } finally {
+    own.close()
+  }
 
   await watcher.page.getByTestId('round-topic').click()
   await watcher.page.getByTestId('round-topic-input').fill('Checkout flow')

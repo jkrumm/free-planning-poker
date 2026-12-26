@@ -5,6 +5,7 @@ import {
   everyone,
   openPanel,
   reveal,
+  secretOf,
   test,
   vote,
   type Seat,
@@ -34,11 +35,7 @@ test('after a split reveal one seat sets the final value, every seat sees it and
   })
 
   // The summary route answers a seat of the room (docs/v9/ARCHITECTURE.md, HTTP API); the decision is stored behind the event.
-  const token = await a.page.evaluate(
-    (key) =>
-      (JSON.parse(localStorage.getItem(key) ?? 'null') as { token?: string } | null)?.token ?? '',
-    `fpp:v9:seat:${slug}`,
-  )
+  const token = await secretOf(a, slug)
   expect(token, 'the seat secret of the first seat').not.toBe('')
   await expect
     .poll(async () => {

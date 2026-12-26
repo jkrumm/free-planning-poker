@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { origin, serve } from './serve.ts'
+import { away, origin, serve } from './serve.ts'
 
 const fields = ['Name', 'Email', 'Subject', 'Message']
 const clear = 'rgba(0, 0, 0, 0)'
@@ -16,7 +16,7 @@ const styleOf = (part: Locator) =>
 
 const open = async (page: Page, scheme: 'light' | 'dark') => {
   await page.emulateMedia({ colorScheme: scheme })
-  await serve(page, (route) => route.fulfill({ status: 503 }))
+  await serve(page, away)
   await page.goto(`${origin}/contact`)
 }
 
@@ -51,7 +51,17 @@ test('an empty message shows its error beside the button', async ({ page }) => {
 test('a sent message shows its thanks', async ({ page }) => {
   await open(page, 'light')
   await fill(page)
-  await send(page)
+  await page.getByLabel('Name', { exact: true }).fill('Ada')
+  await page.getByLabel('Message').fill('Hello')
+  const [request] = await Promise.all([page.waitForRequest(`${origin}/api/contact`), send(page)])
+  expect(request.method()).toBe('POST')
+  expect(request.headers()['content-type']).toBe('application/json')
+  expect(request.postDataJSON()).toEqual({
+    name: 'Ada',
+    email: 'ada@example.com',
+    subject: 'A question',
+    message: 'Hello',
+  })
   const status = page.getByRole('status')
   await expect(status).toContainText('Thank you for your message')
   await expect(status).toHaveAttribute('data-state', 'sent')

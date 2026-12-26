@@ -2,10 +2,9 @@
  * The header's language menu (row la-publish), over make site's production build: a panel on a wide
  * screen, part of the menu on a phone. The bar holds it beside everything else at every width it shows it.
  */
-import { expect, test, type Page, type Route } from '@playwright/test'
-import { origin, serve } from './serve.ts'
+import { expect, test, type Page } from '@playwright/test'
+import { away, origin, serve } from './serve.ts'
 
-const away = (route: Route) => route.fulfill({ status: 503, body: '' })
 const header = (page: Page) => page.locator('[data-slot="site-header"]')
 
 test('the header switches the guide to German at 1440', async ({ page }) => {

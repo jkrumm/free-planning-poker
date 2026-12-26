@@ -140,6 +140,14 @@ export const attachReports = async (testInfo: TestInfo, seats: readonly Seat[]) 
   }
 }
 
+/** The seat's secret, which a page keeps under its room's address (the Authorization header is how it is shown). */
+export const secretOf = (seat: Seat, slug: string) =>
+  seat.page.evaluate(
+    (key) =>
+      (JSON.parse(localStorage.getItem(key) ?? 'null') as { token?: string } | null)?.token ?? '',
+    `fpp:v9:seat:${slug}`,
+  )
+
 const take = async (seat: Seat) => {
   await seat.page.getByTestId('name-input').fill(seat.name)
   await seat.page.getByTestId('join-room').click()
