@@ -39,6 +39,7 @@ export const isRecord = (input: unknown): input is Record<string, unknown> =>
 /** Up to the 15 characters of a v1 name, which may be digits only. */
 const NUMBER_SLUG = /^\d{1,15}$/
 const NAME_SLUG = /^(?=[a-z0-9-]*[a-z])[a-z0-9-]{3,30}$/
+const ALL_DIGITS = /^\d+$/
 
 /** A number of 1 to 15 digits, or a name of 3 to 30 characters of a-z, 0-9 and - with at least one letter. */
 export function parseSlug(input: unknown): Slug | undefined {
@@ -57,7 +58,7 @@ const RESERVED_NAMES: ReadonlySet<string> = new Set(['new'])
 export function parseRoomName(input: unknown): Slug | undefined {
   const slug = parseSlug(input)
   if (slug === undefined || slug !== input) return undefined
-  return /^\d+$/.test(slug) || RESERVED_NAMES.has(slug) ? undefined : slug
+  return ALL_DIGITS.test(slug) || RESERVED_NAMES.has(slug) ? undefined : slug
 }
 
 /**
@@ -78,6 +79,43 @@ export function parseV1Address(input: string): Slug | undefined {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
   return NAME_SLUG.test(mapped) && !RESERVED_NAMES.has(mapped) ? (mapped as Slug) : undefined
+}
+
+const SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i
+const ROOM_PATH = /^\/room\/([^/]+)\/?$/
+
+/** Where a join field leads: the address and, from a link, its fragment as it was written. */
+export type JoinTarget = { readonly slug: Slug; readonly fragment: string }
+
+/** A pasted link: any URL whose path is `/room/<address>`, with or without its scheme. */
+function parseJoinLink(text: string): JoinTarget | undefined {
+  const absolute = SCHEME.test(text)
+    ? text
+    : text.startsWith('/')
+      ? `https://link.invalid${text}`
+      : `https://${text}`
+  try {
+    const url = new URL(absolute)
+    const segment = ROOM_PATH.exec(url.pathname)?.[1]
+    if (segment === undefined) return undefined
+    const slug = parseV1Address(decodeURIComponent(segment))
+    return slug === undefined ? undefined : { slug, fragment: url.hash.slice(1) }
+  } catch {
+    // Neither a URL nor a well-formed escape: no link.
+    return undefined
+  }
+}
+
+/**
+ * What a person typed or pasted into a join field, the site's and the room's: a link (its fragment kept), a number with
+ * or without spaces, or a name (docs/v9/ARCHITECTURE.md, Room model).
+ */
+export function parseJoin(input: string): JoinTarget | undefined {
+  const text = input.trim()
+  if (text.includes('/')) return parseJoinLink(text)
+  const digits = text.replaceAll(/\s/g, '')
+  const slug = parseSlug(ALL_DIGITS.test(digits) ? digits : text)
+  return slug === undefined || RESERVED_NAMES.has(slug) ? undefined : { slug, fragment: '' }
 }
 
 export function parseSeatIndex(input: unknown): SeatIndex | undefined {

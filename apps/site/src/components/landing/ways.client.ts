@@ -6,11 +6,12 @@
  * Astro emits it as a module file the page loads at first paint, sharing the room's value parsers with the islands;
  * it is no island (test/script-allowlist.ts lists it).
  */
+import { parseJoin } from '@fpp/room-core/types'
 import { track } from '@fpp/telemetry/browser'
 import { UMAMI_EVENT } from '@fpp/telemetry/umami'
 import { carryLanguage } from '../../scripts/room-language.ts'
 import { strings } from '../../strings.en.ts'
-import { joinHref, parseJoin, RECENT_KEY, recentRooms } from './ways.ts'
+import { joinHref, RECENT_KEY, recentRooms } from './ways.ts'
 
 type Where = 'hero' | 'header' | 'features' | 'footer'
 
