@@ -1,5 +1,5 @@
 /**
- * The cap on the journeys of the end-to-end suite: `make check-fast` fails when `*.e2e.ts` of this folder open more tests
+ * The cap on the journeys of the end-to-end suite: `cap.test.ts`, in `make check-fast`, fails when `*.e2e.ts` of this folder open more tests
  * than `JOURNEY_CAP`. The cap only goes down: a new journey removes or merges one (.claude/rules/tests.md).
  *
  * Counted from the sources, not by Playwright: every line that opens a test (`test(`, `test.fail` or `test.only` with a
@@ -40,10 +40,4 @@ export const suiteSources = async (): Promise<Record<string, string>> => {
       names.map(async (name) => [name, await Bun.file(`${import.meta.dirname}/${name}`).text()]),
     ),
   )
-}
-
-if (import.meta.main) {
-  const { exitCode, lines } = checkCap(await suiteSources(), JOURNEY_CAP)
-  console.log(lines.join('\n'))
-  process.exit(exitCode)
 }

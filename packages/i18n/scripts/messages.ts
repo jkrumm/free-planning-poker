@@ -7,7 +7,7 @@
  * - A language marked `complete` in `LANGUAGES` has a translation for every message of every catalogue file.
  */
 import { spawnSync } from 'node:child_process'
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { LANGUAGES } from '../src/languages.ts'
 
@@ -123,7 +123,8 @@ export function checkMessages(check: MessageCheck): string[] {
   // Put the tree back as it was: this check reads, it does not write.
   for (const file of new Set([...before.keys(), ...after.keys()])) {
     const content = before.get(file)
-    if (content !== undefined) writeFileSync(file, content)
+    if (content === undefined) rmSync(file)
+    else writeFileSync(file, content)
   }
   for (const file of new Set([...before.keys(), ...after.keys()])) {
     const was = before.get(file)
