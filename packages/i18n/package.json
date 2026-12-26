@@ -16,7 +16,6 @@
     "@lingui/cli": "6.13.0",
     "@lingui/conf": "6.13.0",
     "@lingui/format-po": "6.13.0",
-    "esbuild": "0.28.2",
     "rolldown": "1.3.4"
   }
 }
