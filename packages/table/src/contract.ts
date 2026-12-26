@@ -57,21 +57,6 @@ export type Intent =
 
 export type IntentType = Intent['type']
 
-/** Every intent type, in the order the brief lists them. */
-export const INTENT_TYPES: readonly IntentType[] = [
-  'vote',
-  'clear',
-  'reveal',
-  'reset',
-  'cancel',
-  'settle',
-  'revote',
-  'next',
-  'react',
-  'kick',
-  'poke',
-]
-
 /**
  * A short-lived effect aimed at a seat: a reaction or a poke. Never part of the view and never stored. The host keeps
  * one in `effects` for a while after it arrives (`at`) and then drops it; an entry may draw it or ignore it, and must

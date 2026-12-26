@@ -19,6 +19,6 @@ export { buildDecidedResult, buildRevealedResult, distribution, isConsensus } fr
 export { cuesBetween, mergeNotice, NOTICE_QUIET_MS, noticesBetween } from './notices.ts'
 export type { Cue, Notice, NoticeContext, NoticeEffect, PokeNotice, SeatNotice } from './notices.ts'
 export { summarize } from './summarize.ts'
-export type { Outcome, RoundFigures, RoundSummary } from './summarize.ts'
+export type { Outcome, RoundSummary } from './summarize.ts'
 export { parseTopicLine } from './paste.ts'
 export { topicsFromCsv, type CsvTopics } from './csv.ts'

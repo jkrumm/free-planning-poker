@@ -62,11 +62,10 @@
   list-style: none;
 }
 
-/* Placement: a piece stands where layout.ts put it, by its start corner, its middle or its end corner. */
+/* Placement: a piece stands where layout.ts put it, by its start corner or its middle. */
 
 .at,
-.atMid,
-.atEnd {
+.atMid {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: 0;
@@ -78,10 +77,6 @@
 
 .atMid {
   transform: translate(calc((var(--x) - 50%) * var(--dir)), calc(var(--y) - 50%));
-}
-
-.atEnd {
-  transform: translate(calc((var(--x) - 100%) * var(--dir)), var(--y));
 }
 
 /* Present for a reader, not drawn: the people the header only counts. */
@@ -1134,19 +1129,6 @@
 @keyframes fade-in {
   from {
     opacity: 0;
-  }
-}
-
-/* A line of the summary rises into its place as it appears. */
-.riseIn {
-  animation: rise-in var(--m-enter) backwards;
-  animation-delay: var(--d);
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
   }
 }
 

@@ -85,8 +85,6 @@ export const DELAY = {
   none: beat(0),
   /** A seat's card turning, in table order. */
   turn: (order: number, seats: number) => beat(turnAt(order, seats)),
-  /** A value's line of the summary, once the first card that played it shows its face. */
-  line: (order: number, seats: number) => beat(turnAt(order, seats) + 260),
   /** A card leaving its seat for the stack of a consensus, once it has turned. */
   gather: (order: number, seats: number) => beat(turnAt(order, seats) + 420),
   /** The result's chart rising into its place, once every value it draws has shown a face (`lineAt`, in ms). */

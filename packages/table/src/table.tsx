@@ -14,7 +14,6 @@ import {
   Suspense,
   lazy,
   memo,
-  useCallback,
   useDeferredValue,
   useId,
   useMemo,
@@ -139,7 +138,6 @@ const Panel = memo(
     before.decided === after.decided &&
     before.roundNo === after.roundNo &&
     before.elapsed === after.elapsed &&
-    before.onDecide === after.onDecide &&
     before.expanded === after.expanded &&
     before.onExpand === after.onExpand &&
     before.pokes === after.pokes &&
@@ -272,7 +270,6 @@ function Alone({
   now,
   size,
   messages,
-  onIntent,
   before,
   round,
 }: TableProps & { readonly round: RoundView }) {
@@ -287,7 +284,6 @@ function Alone({
     voters: roundStatus(view, now).voters,
   })
   const words = messages.result
-  const decide = useCallback((card: Card) => onIntent({ type: 'settle', card }), [onIntent])
   return (
     <section className={cx(styles.alone, styles.side)} aria-label={words?.title ?? messages.table}>
       <Panel
@@ -298,7 +294,6 @@ function Alone({
         decided={topic?.final?.round === round.id ? topic.final.label : null}
         roundNo={round.no}
         elapsed={null}
-        onDecide={decide}
         expanded={false}
         onExpand={unmoved}
         pokes={null}
@@ -319,7 +314,7 @@ function Alone({
  * Expanded, it widens over what stands at its start, to twice the box or 640 px, until the next round.
  */
 function Beside(props: TableProps & { readonly round: RoundView; readonly turning: boolean }) {
-  const { view, now, size, messages, onIntent, preferences, before, round, turning } = props
+  const { view, now, size, messages, preferences, before, round, turning } = props
   const pokes = usePokes(props)
   const format = useMemo(() => createFormat({ locale: messages.locale }), [messages.locale])
   const { ring, orderOf, watchers } = seating(view)
@@ -332,7 +327,6 @@ function Beside(props: TableProps & { readonly round: RoundView; readonly turnin
     voters: roundStatus(view, now).voters,
   })
   const words = messages.result
-  const decide = useCallback((card: Card) => onIntent({ type: 'settle', card }), [onIntent])
   const [expanded, setExpanded] = useState(false)
   const [expandedIn, setExpandedIn] = useState(round.id)
   if (expandedIn !== round.id) {
@@ -369,7 +363,6 @@ function Beside(props: TableProps & { readonly round: RoundView; readonly turnin
             decided={topic?.final?.round === round.id ? topic.final.label : null}
             roundNo={round.no}
             elapsed={clock === null ? null : (messages.timer?.reads(clock) ?? null)}
-            onDecide={decide}
             expanded={expanded}
             onExpand={setExpanded}
             pokes={pokes}
@@ -564,7 +557,7 @@ function Felt(
     sweptVotes !== undefined &&
     swept?.decided === null &&
     !sweptVotes.some(({ card }) => card === null) &&
-    summarize({ no: round.no, deck: round.deck, votes: sweptVotes }).consensus
+    summarize({ deck: round.deck, votes: sweptVotes }).consensus
   const sweptStack = potOf('stack').at
   const sweptLast = swept === null ? -1 : Math.max(-1, ...swept.cards.map((card) => card.seat))
 
@@ -1059,7 +1052,6 @@ function Felt(
     </div>
   ) : null
 
-  const decide = useCallback((card: Card) => onIntent({ type: 'settle', card }), [onIntent])
   const dealing = play && marks.turn === 'fresh'
   const handView =
     handShown && part !== 'felt' ? (
@@ -1336,7 +1328,6 @@ function Felt(
                   decided={decided?.label ?? null}
                   roundNo={round.no}
                   elapsed={clock === null ? null : (messages.timer?.reads(clock) ?? null)}
-                  onDecide={decide}
                   expanded={expanded}
                   onExpand={setExpanded}
                   pokes={pokes}

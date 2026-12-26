@@ -44,12 +44,14 @@ export function Celebration({ x, y }: { readonly x: number; readonly y: number }
   useEffect(() => {
     let over = false
     let stop = () => {}
-    const library = confettiSource.load()
+    // Caught at once: the chunk can fail before the timer asks for it.
+    const library = confettiSource.load().catch(() => null)
     const timer = setTimeout(() => {
       library
-        .then(({ default: confetti }) => {
+        .then((module) => {
           const canvas = ref.current
-          if (over || canvas === null) return false
+          if (over || module === null || canvas === null) return false
+          const { default: confetti } = module
           // The library draws in canvas pixels, so every length is scaled to the screen's density.
           const density = window.devicePixelRatio || 1
           canvas.width = canvas.clientWidth * density

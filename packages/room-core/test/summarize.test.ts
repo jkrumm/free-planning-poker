@@ -61,9 +61,4 @@ describe('summarize: the one consensus rule', () => {
     expect(summarize(round(['8', '3', null, '5'])).ends).toEqual({ low: '3', high: '8' })
     expect(summarize(round([null])).ends).toBeNull()
   })
-
-  test('the figures: the round, its voters, the share of the most common card, the places between the ends', () => {
-    const summary = summarize(round(['5', '5', '?'], 4))
-    expect(summary.figures).toEqual({ no: 4, voters: 3, agreement: 2 / 3, apart: 0 })
-  })
 })

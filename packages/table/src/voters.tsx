@@ -1,8 +1,7 @@
 /**
- * What every result panel says the same way: the formats of its figures, the marks of a card, the sentence on who
- * should talk, the table of who voted what (one row per played card: a bar at its start, the card as a small card
- * with its count, the names wrapped beside it, and before the reveal a second one of the players still missing), and
- * the card of the people who watch.
+ * What every result panel says the same way: the formats of its figures, the marks of a card, the table of who voted
+ * what (one row per played card: a bar at its start, the card as a small card with its count, the names wrapped beside
+ * it, and before the reveal a second one of the players still missing), and the card of the people who watch.
  */
 import { memo, useMemo, useState } from 'react'
 import { Bell, Coffee } from 'lucide-react'
@@ -33,12 +32,8 @@ export function useFormats(locale: string) {
   return useMemo(() => {
     const format = createFormat({ locale })
     const list: Joiner = { format: (items) => joinNames(locale, items) }
-    const either: Joiner = { format: (items) => format.list(items, { type: 'disjunction' }) }
     return {
       list,
-      /** "5 or 8". */
-      either,
-      percent: { format: (share: number) => format.percent(share, { maximumFractionDigits: 0 }) },
       number: { format: (value: number) => format.number(value, { maximumFractionDigits: 1 }) },
     }
   }, [locale])
@@ -55,28 +50,6 @@ export const markOf = (group: Group, decided: string | null, words: ResultMessag
         : group.highest
           ? words.highest
           : undefined
-
-/** Who voted lowest and highest, as the sentence under a panel's title; what the room decided once it chose. */
-export function leadOf({
-  result,
-  messages,
-  decided,
-  list,
-}: {
-  readonly result: Result
-  readonly messages: TableMessages
-  readonly decided: string | null
-  readonly list: Joiner
-}) {
-  if (decided !== null && result.groups.length > 1) return messages.decided(decided)
-  const { low, high } = result
-  return low === null || high === null
-    ? undefined
-    : messages.result?.extremes({
-        lowest: list.format(low.names),
-        highest: list.format(high.names),
-      })
-}
 
 /** What a played card is to the room: an end of a split whose people should talk, a card on offer or decided on, or neither. */
 export type Tone = 'talk' | 'offer' | 'none'

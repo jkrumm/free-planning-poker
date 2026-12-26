@@ -1,13 +1,8 @@
 /**
- * What a revealed round says, as data: one group per played card, low to high, with who played it, the figures of the
- * spread and the ends of the round before. Pure: the table and every result panel read this one model.
+ * What a revealed round says, as data: one group per played card, low to high, with who played it, the average,
+ * the cards offered and the ends of the round before. Pure: the table and every result panel read this one model.
  */
-import {
-  type RoundFigures,
-  type RoundStatus,
-  type RoundSummary,
-  summarize,
-} from '@fpp/room-core/view'
+import { type RoundStatus, type RoundSummary, summarize } from '@fpp/room-core/view'
 import { createFormat } from 'basalt-ui'
 import {
   SPECIAL_CARDS,
@@ -16,7 +11,7 @@ import {
   type Seat,
   type SeatIndex,
 } from '@fpp/room-core/types'
-import type { Outcome, ResultMessages, TableMessages } from './contract.ts'
+import type { Outcome, TableMessages } from './contract.ts'
 
 /**
  * A list of names as the language writes it. Chinese is joined by hand with its enumeration comma: `Intl.ListFormat`
@@ -35,12 +30,8 @@ export const joinLabels = (labels: Iterable<string>): string => [...labels].join
 
 export type Group = {
   readonly label: string
-  readonly card: Card | undefined
   readonly count: number
-  /** The share of the cards played, 0 to 1. */
-  readonly share: number
-  /** The seats that played this card, in table order, and their names. */
-  readonly seats: readonly SeatIndex[]
+  /** The names of who played this card, in table order. */
   readonly names: readonly string[]
   /** The card carries a number. */
   readonly numbered: boolean
@@ -73,7 +64,6 @@ export type Result = {
   readonly groups: readonly Group[]
   /** The deck's cards that carry a number, low to high: the scale a distribution is drawn on. */
   readonly deck: readonly Card[]
-  readonly voters: number
   /** The cards on the table so far, face down or up. */
   readonly cast: number
   /** Who has a card on the table, in table order: with `missing`, all a panel may say of a round before the reveal. */
@@ -87,26 +77,18 @@ export type Result = {
     readonly low: string
     readonly high: string
   } | null
-  readonly low: Group | null
-  readonly high: Group | null
-  /** The most common card. */
-  readonly top: Group | null
-  readonly median: number | null
   readonly average: number | null
-  readonly figures: RoundFigures
   /**
    * The cards the room is offered to decide on, low to high: the deck's cards from the one at or under the lower of
    * median and average to the one at or over the higher, three at the most. A split has seldom one answer: 3, 5, 5, 5,
    * 8, 8, 13 is a choice between 5 and 8. One card where the room agrees, none where no card has a number.
    */
   readonly candidates: readonly Card[]
-  /** The highest candidate of a split: when in doubt a team takes the higher one. */
-  readonly suggested: Card | null
   /** The ends of the topic's round before this one, once this one is revealed; `null` for a first round. */
   readonly before: RoundSummary['ends']
 }
 
-/** The table's model of a round: groups and names from the votes, the figures from `summarize` once revealed. */
+/** The table's model of a round: groups and names from the votes, the numbers from `summarize` once revealed. */
 export function resultOf(input: {
   readonly round: RoundView
   /** The ends of the topic's round before this one, as the host kept them (`TableProps.before`). */
@@ -141,7 +123,6 @@ export function resultOf(input: {
         }))
   const missing = waiting.map((player) => player.name)
   const tallies = summary?.counts ?? []
-  const voters = summary?.voters ?? 0
   const numbered = tallies.filter((tally) => tally.value !== null)
   const split = numbered.length > 1
   const offered = new Set((summary?.candidates ?? []).map((card) => card.label))
@@ -156,10 +137,7 @@ export function resultOf(input: {
       .toSorted((a, b) => (orderOf.get(a) ?? a) - (orderOf.get(b) ?? b))
     return {
       label: tally.label,
-      card,
       count: tally.count,
-      share: voters === 0 ? 0 : tally.count / voters,
-      seats: played,
       names: played.map((seat) => nameOf.get(seat) ?? ''),
       numbered: card !== undefined && card.value !== null,
       lowest: tally.label === lowLabel,
@@ -172,9 +150,6 @@ export function resultOf(input: {
       first: Math.min(...played.map((seat) => orderOf.get(seat) ?? 0)),
     }
   })
-  let top: Group | null = null
-  for (const group of groups) if (top === null || group.count > top.count) top = group
-
   return {
     key: [
       round.id,
@@ -188,20 +163,13 @@ export function resultOf(input: {
     revealed,
     groups,
     deck: round.deck.cards.filter((card) => card.value !== null),
-    voters,
     cast: round.votes.length,
     voted,
     missing,
     waiting,
     outcome: outcomeFrom(summary),
-    low: groups.find((group) => group.lowest) ?? null,
-    high: groups.find((group) => group.highest) ?? null,
-    top,
-    median: summary?.median ?? null,
     average: summary?.average ?? null,
-    figures: summary?.figures ?? { no: round.no, voters: 0, agreement: 0, apart: 0 },
     candidates: summary?.candidates ?? [],
-    suggested: summary?.suggested ?? null,
     before: revealed ? before : null,
   }
 }
@@ -246,19 +214,6 @@ export const everyoneLines = (
   room: { readonly first: number; readonly more: number },
 ) => nameLines([...voted, ...missing].toSorted(), room).length
 
-/** The spread in words: the two ends and how far apart they are, or that nothing lies between them. */
-export function spreadOf(
-  result: Result,
-  words: ResultMessages,
-): { readonly value: string | null; readonly sub: string | undefined } {
-  if (result.outcome === null) return { value: null, sub: undefined }
-  if (result.figures.apart === 0) return { value: words.apart(0), sub: undefined }
-  return {
-    value: words.range({ low: result.outcome.low, high: result.outcome.high }),
-    sub: words.apart(result.figures.apart),
-  }
-}
-
 /** What every result panel is given: the model, the words, its box, and how the reveal's wave times its parts. */
 export type PanelProps = {
   readonly result: Result
@@ -277,7 +232,6 @@ export type PanelProps = {
    * cards (basalt-ui's `enterDelay`); `null` once nothing is held back.
    */
   readonly delayOf: ((label: string) => number | undefined) | null
-  readonly onDecide: (card: Card) => void
   /** Beside a felt the list of who has not voted may poke them; `null` where it is names alone. */
   readonly pokes: Pokes | null
   /** The viewer's own seat, which nobody pokes from here. */
