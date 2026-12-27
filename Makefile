@@ -120,11 +120,6 @@ help: ## List available targets
 check-fast: ## Once before the first review and once on the landed head: format, lint (and basalt-server's preset over apps/api), basalt-ui, basalt-server doctor, messages, Effect lint, types, boundaries, public scan, release notes, unit tests, factory files (budget: docs/development.md, Budgets)
 	@t0=$$($(clock)); $(MAKE) --no-print-directory check-fast-static && $(call slot,check-fast) $(MAKE) --no-print-directory check-fast-steps && $(MAKE) --no-print-directory factory-files && echo "==> check-fast passed ($$($(took)) s)"
 
-# The Effect lint runs on 2 threads: it takes every core of the host otherwise, and a lint with a JS plugin then fails to
-# spawn its type checker with "Cannot allocate memory" in the factory's amd64 step container on the MacBook, with no memory
-# limit reached.
-LINT_THREADS = --threads 2
-
 # One `bun check` per project (--no-script: the root manifest has a check script of its own). Nothing is cached: a full run
 # takes seconds.
 TSC_PROJECTS = tsconfig.json tsconfig.dom.json apps/api/tsconfig.json e2e/tsconfig.json load/k6/tsconfig.json infra/tsconfig.json
@@ -137,7 +132,7 @@ check-fast-static:
 	@$(call step,format (bun fmt --check),bun fmt --no-script --check)
 	@$(call step,lint (bun lint, basalt-config base),bun lint --no-script --type-aware --deny-warnings -c .oxlintrc.base.json)
 	@$(call step,lint (bun lint, basalt-server preset over apps/api),bun lint --no-script --type-aware --deny-warnings -c apps/api/.oxlintrc.json apps/api)
-	@$(call step,effect lint (effect-tsgo oxlint),cd apps/api && node_modules/.bin/effect-tsgo oxlint --type-aware $(LINT_THREADS) -c oxlint.effect.json --deny-warnings $(EFFECT_DIRS))
+	@$(call step,effect lint (effect-tsgo oxlint),cd apps/api && node_modules/.bin/effect-tsgo oxlint --type-aware -c oxlint.effect.json --deny-warnings $(EFFECT_DIRS))
 	@$(call step,messages (packages/i18n/scripts/messages.ts),bun packages/i18n/scripts/messages.ts)
 	@$(call step,basalt-ui (lint, sync --check),bunx --no-install basalt-ui lint && bunx --no-install basalt-ui sync --check >/dev/null)
 	@$(call step,types (bun check),$(TYPE_CHECK))

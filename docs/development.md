@@ -66,7 +66,7 @@ Each step prints `==> <step> (<seconds> s)` when it ends; a failure prints `==> 
 
 **Render tests only where a change reaches them.** Outside CI `make check-fast` runs the render tests under `apps/room/src` and `packages/table/src` only where the branch changes something they read; the paths are listed in `scripts/render-tests.ts` (Markdown and `apps/room/test/ui` count as no change), which prints one line when it leaves them out. With no change, or where git cannot say, they run. CI's `check` job does the same on a pull request without lane `app` and runs every test otherwise, as `nightly.yml` does, so a test that starts reading something else adds its path to that list in the same change.
 
-**The static checks.** `make check-fast-static` runs first, outside the test slot, so a type or lint error shows at once. The Effect lint runs on 2 threads (`LINT_THREADS`): with three or more it fails to spawn its type checker in the amd64 step container on the MacBook. `bun check` caches nothing.
+**The static checks.** `make check-fast-static` runs first, outside the test slot, so a type or lint error shows at once. The Effect lint runs on oxlint's default thread count: the 2-thread cap (`LINT_THREADS`, 2026-12-09) guarded an amd64 step container that no longer runs it, and it passed uncapped on Bun 1.5.0 (2.6 s, 125 MiB peak). `bun check` caches nothing.
 
 **What the unit tier leaves out.** The arena's entries render in `make arena`, which no CI job runs since the arena closed. The planted-fault tests of the message check, each of which spawns lingui, run in `make check` (on a pull request only where `packages/i18n` or `apps/room/src` changed); `make check-fast` runs the check itself once.
 
