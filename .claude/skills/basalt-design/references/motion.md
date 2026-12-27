@@ -64,7 +64,7 @@ Under `prefers-reduced-motion: reduce` every preset lands on its end state at on
 
 - every motion variable is `0ms` in `tokens.css`, so `duration-*` and `var(--basalt-dur-*)` end at once;
 - the `basalt-enter-*` keyframes exist only while motion is allowed, so an `animate-enter-*` class, or your own `animation` naming one, attaches nothing;
-- `useMotionPreset` reads `useReducedMotionConfig()`, so the OS setting and `<MotionConfig reducedMotion="always">` both collapse it.
+- `useMotionPreset` collapses under the OS setting (`useReducedMotion()`) and `<MotionConfig reducedMotion="always">`.
 
 An app's own setting (a calm mode) asks for the same without the system one: `data-motion="reduced"` on any element. Under it nothing moves: the motion variables are `0ms`, every CSS animation, transition and smooth scroll is off (your own included), a bar series with `enterDelay` draws at once, and basalt's own scrolls jump. The scroll-driven reading-progress bar stays. **Put it on `<html>` for a whole app**: a popup (menu, select, popover, dialog, sheet, tooltip, toast) is portaled to `<body>`, which an attribute on a subtree does not reach; route transitions too stop only with it on `<html>`. Keyframes of your own that end away from the element's own style (`forwards`) leave it at its own style, and no `animationend` or `transitionend` fires. A `motion` element or preset inside still needs `<MotionConfig reducedMotion="always">`.
 

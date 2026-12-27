@@ -5,7 +5,7 @@ Every chart, table and list that shows the page's items takes the one `useChartF
 ## Layout
 
 - A chart and the list of its items sit side by side at a wide container, the list scrolling in its own region at the chart's height, and stack at a narrow one. A form laid out along time or a chain (`IntervalTrack`, `ChainView`) takes the row's full width with its list below ([chart-view](../../basalt-design/references/chart-view.md)).
-- A container query reads an ancestor, never the element itself: `@container` sits on a parent of the grid that carries `@wide:grid-cols-2`. The columns are a named container size with a plain track count, never an arbitrary template such as `grid-cols-[3fr_2fr]`; a ratio is a [CardGrid](node_modules/basalt-ui/docs/card-grid.md) `min` tier or a [SplitPage](node_modules/basalt-ui/docs/split-page.md).
+- A container query reads an ancestor, never the element itself: `@container` sits on a parent of the grid that carries `@wide:grid-cols-2`. The columns are a named container size with a plain track count, never an arbitrary template such as `grid-cols-[3fr_2fr]`; a ratio is a [CardGrid](node_modules/basalt-ui/docs/card-grid.md) `split` or a [SplitPage](node_modules/basalt-ui/docs/split-page.md).
 - The list's container spreads `focus.target` (or its `onPointerLeave`), so leaving clears the focus and the gap between rows never flashes the unfocused state. The kit dims; the page sets no opacity.
 - Every readout in the list and the card takes tabular numerals, so a value changing on focus does not shift its neighbours.
 

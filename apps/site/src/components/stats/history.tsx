@@ -1,6 +1,6 @@
 import { useControl, type BoxSlot } from 'basalt-ui'
 import { CartesianChart, ChartCard } from 'basalt-ui/charts'
-import { filterSlot, spec, useLocalControl } from 'basalt-ui/controls'
+import { filter, filters, useLocalControl } from 'basalt-ui/controls'
 import type { StatsWords } from '../../strings.stats.en.ts'
 import { Island, type IslandProps } from './island.tsx'
 import { phaseOf, useHistory } from './live.ts'
@@ -115,9 +115,9 @@ function HistoryCard({ words, locale }: IslandProps<Words>) {
       title={words.text}
       subtitle={range === 'all' ? words.subWeeks : words.sub}
       height="tall"
-      controls={filterSlot([
-        spec(metricControl, words.metric, { as: 'segmented' }),
-        spec(rangeControl, words.range, { as: 'segmented' }),
+      controls={filters([
+        filter(metricControl, words.metric, { as: 'segmented' }),
+        filter(rangeControl, words.range, { as: 'segmented' }),
       ])}
       phase={phaseOf(state, retry, words.failed)}
       empty={state.status === 'ready' && rows.length === 0 ? { cause: words.empty } : null}

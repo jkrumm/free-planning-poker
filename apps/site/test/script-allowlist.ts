@@ -14,6 +14,9 @@ const islandChunks = [
   'traffic',
   // The history chart.
   'cartesian',
+  // The chart's compare stretch, a chunk of its own beside the chart since basalt-ui 3.63.
+  'range-compare',
+  'range-brush',
   'retention',
   'cohorts',
   // The retention chart's switch.
@@ -25,10 +28,9 @@ const islandChunks = [
   'client',
   'react',
   'react-dom',
-  // The card head's control slot (`filterSlot`), which the history's metric tabs and the retention switch are drawn
+  // The card head's control slot (`filters`), which the history's metric tabs and the retention switch are drawn
   // through: its renderers, the popups they can open and the calendar it loads lazily for a date control.
   'chart-card',
-  'filter-set-census',
   'filter-slot',
   'control-group',
   'control-scope',
@@ -91,8 +93,13 @@ const landingChunks = [
   // The confirm step of a card's menu, a lazy chunk since basalt-ui 3.56, and the dialog parts it shares.
   'confirm-dialog',
   'dialog',
-  'useScrollLock',
   'visuallyHidden',
+  // Helpers of the popups and fields, cut into files of their own since basalt-ui 3.63; the statistics and story
+  // islands import them too.
+  'handleHiddenInputInvalid',
+  'popupStoreUtils',
+  'use-chunk',
+  'debounce',
 ].map((name) => ({
   match: `_astro/${name}.`,
   reason: `v9-site-landing: a file of the landing page's product shots (${name}), imported when a visitor first reaches one.`,
@@ -113,7 +120,6 @@ const storyChunks = [
   // The room's result builders, which the panes' rules share with the landing page's game.
   'result',
   // basalt-ui's parts of the two islands.
-  'input',
   'status',
   'useValueChanged',
 ].map((name) => ({

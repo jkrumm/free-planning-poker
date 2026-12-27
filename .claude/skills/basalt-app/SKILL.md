@@ -53,7 +53,7 @@ The profile is declared in `.basalt/manifest.json` and never inferred. Choose th
 
 1. `./node_modules/.bin/basalt-ui sync`, then read its output: an edited file is skipped, a retired one deleted, AGENTS block rewritten. A session note: a running session may lack the new files; tell the user, finish in-flight work, start a new session.
 2. `./node_modules/.bin/basalt-ui doctor`, read to its end.
-3. CI: `sync --check`, `doctor` and `tokens:css --out <file> --check`: a stale file fails the build.
+3. CI: `sync --check` and `doctor`: a stale file, token sheets included, fails the build.
 4. An app with a board baseline builds the old version first (`vite build --outDir /tmp/before-dist`), bumps, then `shot /a /b --dist /tmp/before-dist --out <app-dir>/.shots/before` and the same with `--dist dist --out <app-dir>/.shots/after`. Each route is its own argument. A locked or API app serves fixtures on `127.0.0.1` and passes `--api /api=http://127.0.0.1:<port>` plus `--local-storage key=@env:NAME` or `--cookie name=@env:NAME`; its lock screen is shot with `--expect-status 401` ([gate](references/gate.md#frames-of-a-gated-app)).
 
 ## Upgrade within 3.x
@@ -66,7 +66,7 @@ Follow [migrate](references/migrate.md): pick the coexistence shape, set the 3.x
 
 ## Not a React app
 
-`tokens:css --out tokens.css` and `fonts:css --out fonts.css`, then `"profile": "tokens"` in `.basalt/manifest.json`. A theme-color meta or an email takes `tokens:css --format json`.
+`basalt-ui init --profile tokens`, then `fonts:css --out fonts.css` for the faces. A theme-color meta or an email takes `tokens:css --format json`.
 
 ## Where things live
 

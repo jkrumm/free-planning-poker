@@ -1,6 +1,6 @@
 import { useControl, type BoxSlot } from 'basalt-ui'
 import { CartesianChart, ChartCard, type SeriesColor } from 'basalt-ui/charts'
-import { filterSlot, spec, useLocalControl } from 'basalt-ui/controls'
+import { filter, filters, useLocalControl } from 'basalt-ui/controls'
 import type { StatsWords } from '../../strings.stats.en.ts'
 import { Island, type IslandProps } from './island.tsx'
 import { phaseOf, useHistory } from './live.ts'
@@ -66,7 +66,7 @@ function RetentionCard({ words, locale }: IslandProps<Words>) {
       subtitle={reduced ? words.sub : words.subAll}
       info={words.info}
       height="tall"
-      controls={filterSlot([spec(control, words.reduce)])}
+      controls={filters([filter(control, words.reduce)])}
       phase={phaseOf(state, retry, words.failed)}
       empty={ready && rows.length === 0 ? { cause: words.empty } : null}
       panes={[

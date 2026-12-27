@@ -15,34 +15,11 @@ const OPEN_INSIGHTS = msg`Open insights`
 const CLOSE_PANEL = msg`Close the panel`
 
 /**
- * Whether a question is open: a confirm is `role="alertdialog"`; a sheet, the rail or a dialog is not. Keys rest
- * behind it, wherever the focus is (a click beside it leaves it open), so whoever answers it acts on nothing else.
- */
-const asking = () => document.querySelector('[role="alertdialog"][data-open]') !== null
-
-type Run = { readonly chord?: string; readonly run: () => void }
-
-/**
- * A command with a key, Enter and Escape included, rests while a question is open; the question takes both itself.
- * basalt-ui does this for command chords from its row sw-buib-dialog-keys (docs/plan/sweep-b); this goes once that is
- * released.
- */
-const resting = <Command extends Run>(command: Command): Command => {
-  const { chord, run } = command
-  if (chord === undefined) return command
-  return { ...command, run: () => (asking() ? undefined : run()) }
-}
-
-/**
  * A feature's key that is no command (`RoomFeature.keys`); a held key does not repeat. Two seats in one document (the
  * tests) bind the same digits, and both bindings fire.
  */
 function Key({ chord, onPress }: KeyProps) {
-  // basalt-ui does not rest an app's own `useHotkey` keys behind a question (issue_11043).
-  const press = () => {
-    if (!isCharacterKey(chord) || !asking()) onPress()
-  }
-  useHotkey(chord, press, { ignoreInputs: true, requireReset: true })
+  useHotkey(chord, onPress, { ignoreInputs: true, requireReset: true })
   return null
 }
 
@@ -119,9 +96,7 @@ export function RoomPalette(props: {
     ),
   ] as const
   const commands = defineCommands(
-    Object.fromEntries(
-      entries.map(([id, command]) => [id, resting<Run & { label: string }>(command)]),
-    ),
+    Object.fromEntries(entries),
     // Off leaves basalt-ui's own `?`, its list of keys, unbound; the app's chords are dropped above (WCAG 2.1.4).
     { singleKeys: shortcuts },
   )

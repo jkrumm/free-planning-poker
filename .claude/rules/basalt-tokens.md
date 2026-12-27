@@ -18,7 +18,7 @@ Every value is a token and the palette is derived, never authored; each bullet n
 
 - Text takes one ink, and size and weight carry emphasis; never a gradient clipped to the text, save one marketing wordmark as `ink-fall` of `basalt-ui/static`. The check reads class names and style objects, not a stylesheet. [lint:gradient-text]
 - A surface role is never a text color (`text-muted`, `text-card`, `text-background`): secondary text is `text-muted-foreground`. [lint:tw-off-law]
-- Write no hex, `rgb()`, `hsl()` or `oklch()` literal; use a `BASALT.*` token, `alpha(BASALT.x, n)` or the app's series file. [lint:color-literal]
+- Write no hex, `rgb()`, `hsl()` or `oklch()` literal; use a `BASALT.*` token, `alpha(BASALT.x, n)` or the app's series file, inside a longer CSS string (`1px solid #000`) too. [lint:color-literal] [lint:short-hex]
 - A brand fill and its ink come from `Button` variant primary or `Status` in app code; `on-brand` is bridge-only. Never `text-white` or `text-black`. [lint:fixed-color]
 - Never fork a color with `dark:`; tokens switch per scheme, so add the token. [lint:dark-fork]
 - A status color is a fill or a tone prop, never text; text takes `text-good` or `text-brand`. [lint:status-fill-as-text]

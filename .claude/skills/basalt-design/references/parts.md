@@ -143,10 +143,15 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `CodeBlock` (`basalt-ui/content`): a fenced or standalone block of source or terminal output is shown, highlighted, with a copy button
 - `DocumentViewer` (`basalt-ui/content`): a PDF or a scanned page is read beside other content, with a page number, a jump and a zoom
 
+## Read the changes of a file
+
+- `DiffView` (`basalt-ui/diff`): the change of a file is read: a commit, a pull request, an agent's edit
+
 ## Show a conversation with a model
 
 - `ApprovalCard` (`basalt-ui/ai`): a model's tool call must not run until the person says yes
 - `Composer` (`basalt-ui/ai`): a person writes a message that is sent: a chat prompt, a reply, a mail body
+- `Conversation` (`basalt-ui/ai`): the thread of a chat: messages that arrive, stream and grow while someone reads them
 - `Message` (`basalt-ui/ai`): one turn of a chat thread, the person's or the assistant's
 - `MessageActions` (`basalt-ui/ai`): the copy, regenerate, feedback and edit buttons of a message the app draws itself
 - `ModelPicker` (`basalt-ui/ai`): a person picks the model, or several to compare, that answers a prompt; it sits in the Composer's footer through `model`
