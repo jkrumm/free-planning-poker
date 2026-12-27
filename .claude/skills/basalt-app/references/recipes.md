@@ -12,9 +12,8 @@ A recipe is the shipped answer to a pattern basalt composes but does not export:
 - [ai-sdk-tools](node_modules/basalt-ui/docs/recipes/ai-sdk-tools.md): a model shows typed blocks through one AI SDK tool, with a route handler and a client that renders the part through the catalog
 - [dependent-validation](node_modules/basalt-ui/docs/recipes/dependent-validation.md): a form validates with one Standard Schema, with a rule across fields and one field the server decides
 - [board](node_modules/basalt-ui/docs/recipes/board.md): columns of KanbanCards that move between states, by drag and by the card menu, with an optimistic save
-- [chat-thread](node_modules/basalt-ui/docs/recipes/chat-thread.md): an AI chat thread: streamed replies through Message and partView, the Composer, one live region, a scroller that stays at the bottom
+- [chat-thread](node_modules/basalt-ui/docs/recipes/chat-thread.md): an AI chat thread: streamed replies through Message and partView, the Composer, one live region, Conversation keeping the reader's place
 - [chat-thread-composer](node_modules/basalt-ui/docs/recipes/chat-thread-composer.md): wiring the Composer to a chat: mentions sent as ids beside the text, files and a model choice
-- [chat-thread-scroll](node_modules/basalt-ui/docs/recipes/chat-thread-scroll.md): a scroller that follows a streaming reply to the bottom, releases on a scroll up and survives a late image or the keyboard closing
 - [file-drop](node_modules/basalt-ui/docs/recipes/file-drop.md): a form takes a file from the person, by a picker first and by dropping onto the page as an enhancement
 - [field-array](node_modules/basalt-ui/docs/recipes/field-array.md): a form repeats a row of fields (lines, cameras, splits) that the person adds and removes
 - [inner-nav](node_modules/basalt-ui/docs/recipes/inner-nav.md): a page of sibling sections or records with a list beside the one open pane (settings)
@@ -53,6 +52,7 @@ A recipe is the shipped answer to a pattern basalt composes but does not export:
 - [horizon](node_modules/basalt-ui/docs/recipes/horizon.md): one long series folded into stacked bands in a short row, for a dense run of values (load, traffic) read at a glance
 - [cursor-table](node_modules/basalt-ui/docs/recipes/cursor-table.md): a server table pages with a cursor, keeps its filters in the URL and loads more rows
 - [optimistic-list](node_modules/basalt-ui/docs/recipes/optimistic-list.md): a list adds and removes a row at once, and the delete undoes itself from its toast
+- [work-a-queue](node_modules/basalt-ui/docs/recipes/work-a-queue.md): a reader works through a list item by item (review, approve, archive) and the next one opens by itself
 - [loader-suspense](node_modules/basalt-ui/docs/recipes/loader-suspense.md): a route loader fills the query cache, and the page reads it with useSuspenseQuery
 - [card-regions](node_modules/basalt-ui/docs/recipes/card-regions.md): a card needs the shipped frame regions, or a hand-built frame from the same parts
 - [dashboard-cells](node_modules/basalt-ui/docs/recipes/dashboard-cells.md): a dense table needs a target bar, a status, run or day ticks, a sparkline, a delta, people, tags or a countdown

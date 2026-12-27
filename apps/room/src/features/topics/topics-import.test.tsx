@@ -15,7 +15,8 @@ afterAll(unregisterDom)
 const choose = async (world: ReturnType<typeof createWorld>, seat: Tab, file: File) => {
   const input = seat.byId('topic-csv').querySelector<HTMLInputElement>('input[type="file"]')!
   await flush(async () => {
-    Object.defineProperty(input, 'files', { configurable: true, value: [file] })
+    // Writable as a browser's `files` is: basalt-ui's FileUpload hands the input its listed files.
+    Object.defineProperty(input, 'files', { configurable: true, writable: true, value: [file] })
     input.dispatchEvent(new Event('change', { bubbles: true }))
     await file.text()
   })

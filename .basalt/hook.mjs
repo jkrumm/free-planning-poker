@@ -5,11 +5,12 @@
 // The skill hint goes out once per session and install. On the first UI pre-edit it refuses that edit (exit 2), so it is read
 // before the edit; a later one rides on post-edit: appended to stderr on exit 2, else as
 // `hookSpecificOutput.additionalContext` JSON on stdout. It needs no install.
+// An edit no file of which can hold a finding, and a stop with no changed lintable file, are answered here without the bin.
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, dirname, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const event = process.argv[2] ?? ''
@@ -116,8 +117,38 @@ function owner(file) {
 function editedFiles() {
   const { file_path: path, command } = input?.tool_input ?? {}
   const patched = [...String(command ?? '').matchAll(/^\*\*\* (?:Add File|Update File|Move to): (.+)$/gm)]
-  const files = typeof path === 'string' ? [path] : patched.map((m) => m[1].trim())
-  return files.map((file) => resolve(typeof input.cwd === 'string' ? input.cwd : process.cwd(), file))
+  const files = typeof path === 'string' && path !== '' ? [path] : patched.map((m) => m[1].trim())
+  // As the bin reads them: it runs in the install, so that is the base of an event with no cwd.
+  return files.map((file) => resolve(typeof input?.cwd === 'string' && input.cwd !== '' ? input.cwd : project, file))
+}
+
+// The bin's own two tests (LINTABLE and inRoots), copied since the shim imports no package; hook.test.ts pins them equal.
+const LINTABLE = /\.(?:[cm]?[jt]sx?|css|astro|mdx|html)$/
+const inRoots = (roots, rel) => roots.some((r) => r === '.' || rel === r || rel.startsWith(`${r}/`))
+
+/** Whether the bin could refuse or report an edit of `file`: a lintable file under a root, or before the edit a guarded path. */
+function matters({ install, roots, managed }, file) {
+  const rel = relative(real(install), real(file)).split(sep).join('/')
+  if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) return false
+  if (LINTABLE.test(rel) && inRoots(roots, rel)) return true
+  return event === 'pre-edit' && (rel.split('/').some((part) => part.startsWith('.')) || Object.hasOwn(managed, rel))
+}
+
+/** True when git ran and lists no changed lintable file under the roots; a git that fails or warns never reads as clean. */
+function clean({ install, roots }) {
+  const args = ['--no-optional-locks', 'status', '--porcelain', '-z', '--untracked-files=all', '--', ...roots]
+  const run = spawnSync('git', args, { cwd: install, encoding: 'utf8' })
+  // An entry ends in its path, and a rename adds the old one as its own; only the extension is read.
+  return run.status === 0 && run.stderr === '' && !run.stdout.split('\0').some((entry) => LINTABLE.test(entry))
+}
+
+/** True when the bin has nothing to say, so it is not started. An event that names no file, or deletes one, is always the bin's. */
+function idle(at) {
+  if (process.env.BASALT_CWD) return false
+  if (event === 'stop') return clean(at)
+  if (event !== 'pre-edit' && event !== 'post-edit') return false
+  if (at.files.length === 0 || /^\*\*\* Delete File: /m.test(String(input?.tool_input?.command ?? ''))) return false
+  return !at.files.some((file) => matters(at, file))
 }
 
 const CHART = /basalt-ui\/(?:charts|astro\/mdx\/Chart)|<(?:CartesianChart|Lines|Bars|Sparkline|MiniBars|Heatmap|BandStrip|IntervalTrack|Treemap|Sankey|Waffle|Gauge|Scatter|Waterfall|RangeNavigator)\b/
@@ -181,12 +212,13 @@ function findBin({ install, roots }) {
 
 /** One install's answer to the event, about the files it owns. */
 function answer(install, files, raw) {
-  const at = { install, files, roots: [], profiles: [], agents: true, marketing: [], design: 'DESIGN.md' }
+  const at = { install, files, roots: [], managed: {}, profiles: [], agents: true, marketing: [], design: 'DESIGN.md' }
   try {
     const manifest = JSON.parse(readFileSync(join(install, '.basalt/manifest.json'), 'utf8'))
     const listed = Object.entries(manifest.roots ?? {})
     const declared = listed.length > 0 ? listed : [['src', manifest.profile]]
     at.roots = declared.map(([r]) => r.replace(/^(?:\.\/)+|\/+$/g, '') || '.')
+    at.managed = manifest.managed ?? {}
     at.profiles = declared.map(([, profile]) => profile)
     // Pi reads no subagent file, so its install names no reviewer.
     at.agents = (manifest.harnesses ?? ['claude-code']).some((h) => h !== 'pi')
@@ -198,6 +230,10 @@ function answer(install, files, raw) {
   }
   const bin = findBin(at)
   if (bin === null) return allow(at, 'basalt-ui is not installed')
+  if (idle(at)) {
+    hint(at)
+    return { status: 0, stderr: '' }
+  }
   // BASALT_CWD relocates the session's own install; another install is read from its own directory.
   const env = install === project ? process.env : { ...process.env, BASALT_CWD: undefined }
   const run = spawnSync(bin, ['lint', '--hook', event], { input: raw, cwd: install, env, encoding: 'utf8' })

@@ -4,14 +4,14 @@ What basalt-ui does not ship, and what to build in its place. Take the fallback 
 
 ## Charts
 
-| Missing                     | Build instead                                                                                                                         |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Pie, donut                  | A one-row stacked [BarList](node_modules/basalt-ui/docs/bar-list.md), or a [Meter](node_modules/basalt-ui/docs/meter.md) with `parts` |
-| Ridgeline                   | Small multiples: one [Heatmap](node_modules/basalt-ui/docs/heatmap.md) row or one pane per group on a shared x                        |
-| Slope chart                 | A [DataTable](node_modules/basalt-ui/docs/data-table.md) with the two figures and a `c.delta` column                                  |
-| A map                       | A table by region; a drawn surface of your own lives in a `bespoke` directory as SVG                                                  |
-| PNG export                  | The CSV export of the [ChartCard](node_modules/basalt-ui/docs/chart-card.md)                                                          |
-| Zoom or brush inside a plot | A [RangeNavigator](node_modules/basalt-ui/docs/range-navigator.md) under the plot; a trading chart: its package in `bespoke`          |
+| Missing            | Build instead                                                                                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Pie, donut         | A one-row stacked [BarList](node_modules/basalt-ui/docs/bar-list.md), or a [Meter](node_modules/basalt-ui/docs/meter.md) with `parts` |
+| Ridgeline          | Small multiples: one [Heatmap](node_modules/basalt-ui/docs/heatmap.md) row or one pane per group on a shared x                        |
+| Slope chart        | A [DataTable](node_modules/basalt-ui/docs/data-table.md) with the two figures and a `c.delta` column                                  |
+| A map              | A table by region; a drawn surface of your own lives in a `bespoke` directory as SVG                                                  |
+| PNG export         | The CSV export of the [ChartCard](node_modules/basalt-ui/docs/chart-card.md)                                                          |
+| Zoom inside a plot | A [RangeNavigator](node_modules/basalt-ui/docs/range-navigator.md) under the plot; a trading chart: its package in `bespoke`          |
 
 ## Tables and planning
 

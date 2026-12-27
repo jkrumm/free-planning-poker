@@ -197,6 +197,7 @@
     "basalt/import-boundary": "off",
     "basalt/primitive-bypass": "off",
     "basalt/color-literal": "off",
+    "basalt/short-hex": "off",
     "basalt/motion-literal": "off",
     "basalt/waiver-needs-reason": "off",
     "basalt/waiver-needs-mark": "off",
@@ -260,6 +261,7 @@
         "basalt/import-boundary": "error",
         "basalt/primitive-bypass": "error",
         "basalt/color-literal": "error",
+        "basalt/short-hex": "warn",
         "basalt/motion-literal": "error",
         "basalt/waiver-needs-reason": "error",
         "basalt/waiver-needs-mark": "warn",
@@ -423,7 +425,7 @@
         "shadcn/no-inline-styles": [
           "error",
           {
-            "message": "An inline style sets a value outside the design system. A bar, column or mark sized from data is BarList from basalt-ui/cards, ui/progress, ui/meter or a chart kind; a mark placed from state is a custom property a class reads (style={vars({ \"--x\": v })}, vars from basalt-ui/core/cn); any other value is a class, or a theme token in CSS."
+            "message": "An inline style sets a value outside the design system. A bar, column or mark sized from data is BarList from basalt-ui/cards, ui/progress, ui/meter or a chart kind; a mark placed from state is a custom property a class reads (style={vars({ \"--x\": v })}, vars from basalt-ui); any other value is a class, or a theme token in CSS."
           }
         ],
         "shadcn/require-static-classes": [
@@ -1719,6 +1721,7 @@
         "basalt/import-boundary": "off",
         "basalt/primitive-bypass": "off",
         "basalt/color-literal": "error",
+        "basalt/short-hex": "warn",
         "basalt/motion-literal": "error",
         "basalt/waiver-needs-reason": "error",
         "basalt/waiver-needs-mark": "warn",
@@ -2053,6 +2056,7 @@
         ],
         "basalt/primitive-bypass": "error",
         "basalt/color-literal": "error",
+        "basalt/short-hex": "warn",
         "basalt/motion-literal": "error",
         "basalt/waiver-needs-reason": "error",
         "basalt/waiver-needs-mark": "warn",
@@ -2216,7 +2220,7 @@
         "shadcn/no-inline-styles": [
           "error",
           {
-            "message": "An inline style sets a value outside the design system. A bar, column or mark sized from data is BarList from basalt-ui/cards, ui/progress, ui/meter or a chart kind; a mark placed from state is a custom property a class reads (style={vars({ \"--x\": v })}, vars from basalt-ui/core/cn); any other value is a class, or a theme token in CSS."
+            "message": "An inline style sets a value outside the design system. A bar, column or mark sized from data is BarList from basalt-ui/cards, ui/progress, ui/meter or a chart kind; a mark placed from state is a custom property a class reads (style={vars({ \"--x\": v })}, vars from basalt-ui); any other value is a class, or a theme token in CSS."
           }
         ],
         "shadcn/require-static-classes": [

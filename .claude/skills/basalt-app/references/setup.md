@@ -8,7 +8,7 @@ On a 2.x repo, start at [migrate](migrate.md#from-a-2x-install-to-a-3x-one).
 
 1. `bun add basalt-ui` (npm: `npm install basalt-ui`). On Bun 1.5+ `init` adds no oxlint or oxfmt. On npm, when the project already has oxlint (create-vite's template does), first run `npm install -D -E oxlint@$(npm view basalt-ui peerDependencies.oxlint)`, then `npm install basalt-ui`: basalt-ui pins oxlint exactly, and a newer 1.x in the tree makes npm refuse the install. Then `./node_modules/.bin/basalt-ui init --profile <profile> [--root src]` once, at the git root or in a workspace package. An app in a plain folder of the repo declares `"basalt": { "sibling": true }` first ([migrate](migrate.md#the-sibling-app)), else `init` refuses. Never run it through `bunx`, `init` included. In a workspace, use the app package's own `node_modules/.bin/basalt-ui`. `--no-install` prints the install commands instead of running them. An app in a monorepo keeps its block and design record beside it with `--agents <app dir>/AGENTS.md --design <app dir>/DESIGN.md` (manifest keys `agents`, `design`); `report` replaces the block's sentence on where a basalt-ui defect goes.
 2. Install basalt-ui and your framework: the engines ship with it. `init` adds the profile's peers; a further export's doc names its `peers` (`basalt-ui/form`: `@tanstack/react-form`). Declare an engine only if your source imports it, in its range.
-3. `init` writes `tokens.css` (`tokens:css --out`, in the first `--root`) and the series file `src/basalt.tokens.ts`. A `tokens` app imports `tokens.css` and stops here. Retune with `tokens:css --accent` or `--neutral`. Change the font stacks with `fonts` in the series file (`sans`, `head`, `mono`) and `tokens:css --extra`. A standalone HTML document (a template, a report) inlines `tokens:css --pick canvas,ink,…`: those tokens and what they reference, in every scheme block.
+3. `init` writes `tokens.css` (`tokens:css --out`, in the first `--root`) and the series file `src/basalt.tokens.ts`. A `tokens` app imports `tokens.css` and stops here. Retune in `.basalt/manifest.json`: `--accent` in css/json `tokens` rows, then `sync`. Change the font stacks with `fonts` in the series file (`sans`, `head`, `mono`) and `tokens:css --extra`. A standalone HTML document (a template, a report) inlines `tokens:css --pick canvas,ink,…`: those tokens and what they reference, in every scheme block.
 4. Read `init` to its last line. It runs `doctor` and ends by sending you here.
 
 ## 2. The doctor loop
@@ -64,7 +64,7 @@ Only with two or more manifest `locales`. `init --profile app --locales en,de` w
 
 ### Astro integration
 
-`integrations: [react(), basaltAstro()]`, with `basaltAstro` from `basalt-ui/astro` placed after `react()`. It owns Tailwind, the sources sheet and the head scripts, so a site adds none of them by hand.
+`integrations: [react(), basaltAstro({ crawl: {} }), sitemap()]` and `site`; `basaltAstro` (`basalt-ui/astro`) follows `react()`. It owns Tailwind, the sources sheet and the head scripts, so add none by hand.
 
 ### Root links
 
@@ -106,7 +106,7 @@ The Series table has one row per key of the series file (`src/basalt.tokens.ts`)
 
 ## 3. After doctor passes
 
-Fill in `DESIGN.md` (identity, series dictionary, deviations), then run `bun run check` and fix each finding at its source. In CI, `sync --check`, `doctor` and `tokens:css --out <file> --check` each fail on a stale file. A shallow CI checkout has no base ref for `doctor`'s budget ratchet, which then fails the run. Fetch the base before `doctor`; on a pull request `<base>` is `$GITHUB_BASE_REF`, and a default branch other than `main` or `master` also runs `git remote set-head origin <base>`:
+Fill in `DESIGN.md` (identity, series dictionary, deviations), then run `bun run check` and fix each finding at its source. In CI, `sync --check` and `doctor` fail on a stale file. A shallow CI checkout has no base ref for `doctor`'s budget ratchet, which then fails the run. Fetch the base before `doctor`; on a pull request `<base>` is `$GITHUB_BASE_REF`, and a default branch other than `main` or `master` also runs `git remote set-head origin <base>`:
 
 ```sh
 git fetch --no-tags --depth=1 origin +refs/heads/<base>:refs/remotes/origin/<base>
