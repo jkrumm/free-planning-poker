@@ -22,6 +22,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 
 - `AppShell` (`basalt-ui/shell`): an app has more than one destination and wants one rail (or a top nav row), header and phone section bar from a single `defineNav`
 - `CommandPalette` (`basalt-ui/shell`): the app has commands, shortcuts or a destination list worth reaching from the keyboard
+- `Marked` (`basalt-ui/shell`): a text shown beside a search should mark the searched words, such as a palette preview
 
 ## Lay out a page, a panel or a record view
 

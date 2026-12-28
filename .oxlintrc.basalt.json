@@ -145,6 +145,7 @@
         "StaticTable": "div",
         "Status": "div",
         "Swatch": "div",
+        "SwatchButton": "button",
         "SwatchPicker": "div",
         "Switch": "Switch",
         "Table": "table",
@@ -212,6 +213,7 @@
     "basalt/emoji-chrome": "off",
     "basalt/inert-control": "off",
     "basalt/native-title": "off",
+    "basalt/old-anatomy": "off",
     "basalt/site-copy": "off",
     "basalt/app-copy": "off",
     "shadcn/no-raw-colors": "off",
@@ -276,6 +278,7 @@
         "basalt/emoji-chrome": "warn",
         "basalt/inert-control": "warn",
         "basalt/native-title": "warn",
+        "basalt/old-anatomy": "warn",
         "basalt/site-copy": "off",
         "basalt/app-copy": "error",
         "shadcn/no-raw-colors": [
@@ -943,7 +946,7 @@
                   "size-*",
                   "display"
                 ],
-                "message": "Input owns its height and display: use size (md, sm), or eject it (basalt-ui eject input)."
+                "message": "Input owns its height and display: use size (md, sm, heading), or eject it (basalt-ui eject input)."
               },
               {
                 "pattern": "^Kbd$",
@@ -1361,6 +1364,19 @@
                 "message": "Swatch owns its height and display: eject it (basalt-ui eject status) to change them."
               },
               {
+                "pattern": "^SwatchButton$",
+                "allow": [
+                  "layout"
+                ],
+                "deny": [
+                  "h-*",
+                  "min-h-*",
+                  "size-*",
+                  "display"
+                ],
+                "message": "SwatchButton owns its height and display: eject it (basalt-ui eject status) to change them."
+              },
+              {
                 "pattern": "^SwatchPicker$",
                 "allow": [
                   "layout"
@@ -1736,6 +1752,7 @@
         "basalt/emoji-chrome": "warn",
         "basalt/inert-control": "warn",
         "basalt/native-title": "warn",
+        "basalt/old-anatomy": "warn",
         "basalt/site-copy": "error",
         "basalt/app-copy": "off",
         "shadcn/no-raw-colors": [
@@ -2071,6 +2088,7 @@
         "basalt/emoji-chrome": "warn",
         "basalt/inert-control": "warn",
         "basalt/native-title": "warn",
+        "basalt/old-anatomy": "warn",
         "basalt/site-copy": "off",
         "basalt/app-copy": "off",
         "shadcn/no-raw-colors": [
@@ -2738,7 +2756,7 @@
                   "size-*",
                   "display"
                 ],
-                "message": "Input owns its height and display: use size (md, sm), or eject it (basalt-ui eject input)."
+                "message": "Input owns its height and display: use size (md, sm, heading), or eject it (basalt-ui eject input)."
               },
               {
                 "pattern": "^Kbd$",
@@ -3154,6 +3172,19 @@
                   "display"
                 ],
                 "message": "Swatch owns its height and display: eject it (basalt-ui eject status) to change them."
+              },
+              {
+                "pattern": "^SwatchButton$",
+                "allow": [
+                  "layout"
+                ],
+                "deny": [
+                  "h-*",
+                  "min-h-*",
+                  "size-*",
+                  "display"
+                ],
+                "message": "SwatchButton owns its height and display: eject it (basalt-ui eject status) to change them."
               },
               {
                 "pattern": "^SwatchPicker$",

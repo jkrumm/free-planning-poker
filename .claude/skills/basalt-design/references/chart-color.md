@@ -25,7 +25,7 @@ Neutral by default, one accent, one status hue. Series colors come from the seri
 
 ## Small marks
 
-- An item of a mark (tracker, tick strip, status segments, parts) takes a tone from the tone set, never a color. The common state is quiet and the exception full, so one failed run in twenty stands out; [MiniBars](node_modules/basalt-ui/docs/mini-bars.md) and [Meter](node_modules/basalt-ui/docs/meter.md) draw that from the data. [type:MiniBarPoint] [type:MeterSegment]
+- A state mark (tracker, ticks, segments, parts) takes a tone, never a color; a category part, `series`. The common state is quiet and the exception full, so one failed run in twenty stands out; [MiniBars](node_modules/basalt-ui/docs/mini-bars.md) and [Meter](node_modules/basalt-ui/docs/meter.md) draw that from the data. [type:MiniBarPoint] [type:MeterSegment]
 - The common state is `good` or what `common` names (`neutral` for a strip whose point is the lit items); `neutral` is always quiet. Untoned bars keep dim ink with the last (or `highlight`) in ink.
 
 ## One color, one meaning

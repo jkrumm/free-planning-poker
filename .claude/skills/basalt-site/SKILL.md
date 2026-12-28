@@ -25,11 +25,11 @@ Keep every label in `src/lib/site.ts` and pass it as props. Pass a node to a par
 
 ## Add an island
 
-1. Look up the part's `interaction` and `best` in `ASTRO_PARTS` from `basalt-ui/astro`; a `best` of `idle` takes `client:idle` wherever the part stands, its `client:visible` island never hydrating:
+1. Look up the part's `interaction` and `best` in `ASTRO_PARTS` from `basalt-ui/astro`; a `best` of `visible` takes `client:visible` (`client:idle` above the fold, the ladder is in the rule), and a `best` of `static` takes no directive:
    - `none`: render it in the `.astro` page with no directive.
    - `enhance`: the static picture works; add `client:visible` (`client:idle` above the fold) only when the behavior is wanted.
    - `required`: it is dead without JavaScript.
-2. A `required` part, or any part with state, goes in an island: the smallest React component holding the state, in `src/islands/<Name>.tsx`, placed as `<Name client:visible />` (`client:idle` for a `best` of `idle`; the ladder is in the rule).
+2. A `required` part, or any part with state, goes in an island: the smallest React component holding the state, in `src/islands/<Name>.tsx`, placed as `<Name client:visible />` (`client:idle` above the fold).
 3. A build that stops with `basalt-ui: N part(s) that need JavaScript render outside an island` lists each part and its page: move the part into an island as above. Never remove the check.
 4. A class from the page's own stylesheet inside an island fails `shadcn/no-unknown-classes`, which reads no page CSS. List its prefix under `classPrefixes` in `.basalt/manifest.json` (`hand-` lets `hand-beam` through) and run `basalt-ui sync`, or write Tailwind utilities. A directory that draws its own surface, with raw grid tracks or hand-placed marks, goes under `bespoke`; never a waiver per line.
 

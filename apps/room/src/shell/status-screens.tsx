@@ -75,7 +75,7 @@ export function Connecting() {
             <Button variant="primary" data-testid="reload" onClick={env.reload}>
               {t`Reload page`}
             </Button>
-            <Button nativeButton={false} render={<Link to="/room" data-testid="to-rooms" />}>
+            <Button render={<Link to="/room" data-testid="to-rooms" />}>
               {t`Go to your rooms`}
             </Button>
           </>

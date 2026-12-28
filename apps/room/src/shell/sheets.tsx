@@ -192,7 +192,7 @@ function SegmentedSheet(props: {
           <Tabs
             variant="segment"
             value={held?.segment ?? null}
-            onValueChange={(next) => openPanel(String(next))}
+            onValueChange={(next) => openPanel(next)}
           >
             {/* One child of the tabs, so their gap does not take a result row from the lowest rest. */}
             <div className="flex min-h-0 flex-1 flex-col">
