@@ -303,7 +303,18 @@ function Alone({
         turning={false}
         ring={ring.length}
       />
-      <Watching messages={messages} format={format} names={watchers.map((seat) => seat.name)} />
+      {/* Not `Watching`: its own boundary would show it a moment after the panel and push what the host puts under it.
+          Drawn with nobody watching too, so it has loaded before the first person comes and never blanks the result. */}
+      {words === undefined ? null : (
+        <Spectators
+          title={words.spectators}
+          count={format.number(watchers.length)}
+          names={joinNames(
+            messages.locale,
+            watchers.map((seat) => seat.name),
+          )}
+        />
+      )}
     </section>
   )
 }

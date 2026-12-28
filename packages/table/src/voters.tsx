@@ -389,6 +389,7 @@ export const votersHeight = (
 /**
  * The people who watch, in a card of their own beside the result: how many they are, and their names. Built from the
  * card parts, as basalt-ui's DataPanel docs say for a body of one line of names (its body is never under 96 px).
+ * Nothing where nobody watches.
  */
 export const Spectators = memo(function Spectators({
   title,
@@ -401,6 +402,7 @@ export const Spectators = memo(function Spectators({
   /** Their names, joined the way the person's language joins a list. */
   readonly names: string
 }) {
+  if (names === '') return null
   return (
     <Card flush fill={false} data-testid="spectators">
       <CardBand title={title} headingLevel={2} badge={{ label: count }} />
