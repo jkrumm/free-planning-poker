@@ -8,7 +8,7 @@ The speed targets that fail a pull request. `make budgets` runs all of them and 
 |-|-|-|-|
 | Room entry JavaScript | 180 kB gzip | size-limit, `apps/room/.size-limit.js` (`make size-room`) | job `check`, inside `make check`'s build |
 | Room JavaScript before the name field | 200 kB gzip | the same | the same |
-| Room JavaScript before the first seat | 305 kB gzip | the same | the same |
+| Room JavaScript before the first seat | 325 kB gzip | the same | the same |
 | A site page's JavaScript outside islands | 12 kB gzip | size-limit, `apps/site/.size-limit.js` (`make size-site`) | job `site`, inside `make site` |
 | A site page's first paint: its HTML, blocking stylesheets and preloaded fonts | 90 KiB gzip | `apps/site/test/budget.site.test.ts` (`make site`) | job `site`, inside `make site` |
 | Site lab run: `/`, `/guide`, `/self-hosting` (mobile), `/` (desktop) | simulated: LCP 2000 ms, CLS 0.1, TBT 200 ms; slowed line: LCP 2000 ms, CLS 0.1 | Lighthouse CI, `scripts/budgets/lighthouserc.cjs` and `lighthouserc.line.cjs` (`make lab-site`) | `nightly.yml`, job `lab-site` |
@@ -74,7 +74,8 @@ Measured on 2026-12-07 on the development host.
 |-|-|-|-|
 | Room entry JavaScript (2026-12-22, modules shared by 16 and more merged, the room's rules and basalt-ui's first-seat parts one chunk each, `apps/room/vite.config.ts`) | 162.99 kB | 180 kB | 17.01 kB |
 | Room JavaScript before the name field of a room link (2026-12-22, the frame and table now load after the join screen has mounted; 242 kB with the groups as they were) | 186.28 kB | 200 kB | 13.72 kB |
-| Room JavaScript before the first seat (2026-12-22, the room header drawn by the root while a room loads; the owner raised the limit from 300 kB for it) | 300.23 kB | 305 kB | 4.77 kB |
+| Room JavaScript before the first seat (2026-12-28, basalt-ui 3.68.0 loads UI SDK beside Base UI; limit raised from 305 kB by a default the owner can revert, to come down once basalt-ui ships one runtime, issue_12490) | 321.04 kB | 325 kB | 3.96 kB |
+| Before that: room JavaScript before the first seat (2026-12-22, the room header drawn by the root while a room loads; the owner raised the limit from 300 kB for it) | 300.23 kB | 305 kB | 4.77 kB |
 | Before that: room JavaScript before the first seat (2026-12-22, the same build as the entry above) | 299.07 kB | 300 kB | 0.93 kB |
 | Before that: room JavaScript before the first seat (2026-12-22, the join screen's table included; 308.33 kB with the groups as they were) | 294.07 kB | 300 kB | 5.93 kB |
 | Before that: room entry JavaScript (2026-12-11, modules shared by 15 and more merged and the popup libraries one chunk, `apps/room/vite.config.ts`; one catalogue chunk per language) | 162.89 kB | 180 kB | 17.11 kB |

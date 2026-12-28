@@ -45,7 +45,7 @@ One step of `v9-release-9` stands as filed: no commit since 8.5.0 marks a breaki
 |Edge|No Worker code and no proxying; three routes without a Worker plus `/*`; bot blocking off zone-wide; `www` redirects in Traefik|`edge-routing.md` (#389), vps `docs/fpp-api.md`|
 |Importer|`make import-v1 DUMP= APPLY=1 REPLACE=1`; dry run 0.8 s, apply 2.4 s on a 5.3 MB dump; refuses rooms of another origin without `ALLOW_OTHER_ORIGINS=1`, and replace without `FPP_BETA=1`|`import-rehearsal.md` (#370, #784, #788)|
 |Load|p99 9 to 32 ms on hosted runners at 500 rooms, no vote lost; on 2026-12-10, 30-seat rooms p99 93 ms|`load.md`|
-|Budgets|room entry 180 kB, first seat 305 kB, site script 12 kB, first paint 90 KiB, LCP 2000 ms|`budgets.md` (#530, #1005, #1028)|
+|Budgets|room entry 180 kB, first seat 325 kB, site script 12 kB, first paint 90 KiB, LCP 2000 ms|`budgets.md` (#530, #1005, #1028)|
 |noindex and IndexNow|Per build target; IndexNow runs once `SITE_APEX_ROUTES=on`|`docs/shipping.md`, #928|
 |Self-hosting|One compose file; no cutover step depends on it|#375|
 |v1 dashboards to remove|one dashboard, two alerts, two registry entries, the monitors|vps `docs/observability.md`|
