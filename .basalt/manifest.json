@@ -106,11 +106,13 @@
     {
       "out": "apps/arena/src/tokens.css",
       "format": "css",
+      "scope": "page",
       "flags": []
     },
     {
       "out": "apps/arena/src/basalt.tokens.css",
       "format": "css",
+      "scope": "page",
       "flags": [
         "--extra",
         "apps/room/src/basalt.tokens.ts"
@@ -119,11 +121,13 @@
     {
       "out": "apps/room/src/tokens.css",
       "format": "css",
+      "scope": "page",
       "flags": []
     },
     {
       "out": "apps/room/src/basalt.tokens.css",
       "format": "css",
+      "scope": "page",
       "flags": [
         "--extra",
         "apps/room/src/basalt.tokens.ts"

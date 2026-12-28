@@ -93,13 +93,16 @@ const landingChunks = [
   // The confirm step of a card's menu, a lazy chunk since basalt-ui 3.56, and the dialog parts it shares.
   'confirm-dialog',
   'dialog',
-  'visuallyHidden',
-  // Helpers of the popups and fields, cut into files of their own since basalt-ui 3.63; the statistics and story
-  // islands import them too.
-  'handleHiddenInputInvalid',
+  // Helpers of the popups and fields, cut into files of their own since basalt-ui 3.63 (UI SDK's parts since 3.68);
+  // the statistics and story islands import them too.
   'popupStoreUtils',
   'use-chunk',
-  'debounce',
+  'useTimeout',
+  'announce',
+  'slider',
+  'field-bridge',
+  'list-popup',
+  'sheet-presentation',
 ].map((name) => ({
   match: `_astro/${name}.`,
   reason: `v9-site-landing: a file of the landing page's product shots (${name}), imported when a visitor first reaches one.`,

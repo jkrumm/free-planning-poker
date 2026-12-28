@@ -9,7 +9,11 @@ beforeAll(registerDom)
 afterAll(unregisterDom)
 
 const NOTICE = 'This browser keeps nothing for this site.'
-const told = () => (document.body.textContent ?? '').split(NOTICE).length - 1
+// The toasts alone: the screen reader announcer writes the same words into the body on a real timer.
+const told = () =>
+  [...document.querySelectorAll('[data-slot="toast"]')].filter((toast) =>
+    toast.textContent?.includes(NOTICE),
+  ).length
 
 describe('a browser that keeps nothing', () => {
   test('is told once, after the seat is taken', async () => {
