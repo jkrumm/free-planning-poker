@@ -27,11 +27,7 @@ export function AppHeader() {
   return (
     <header className="@container flex items-center justify-between gap-x-3 border-b border-border bg-background px-4 py-2">
       <nav aria-label={t`Main`}>
-        <Pressable
-          className="rounded-ctrl"
-          nativeButton={false}
-          render={<Link to="/room" data-testid="home" />}
-        >
+        <Pressable className="rounded-ctrl" render={<Link to="/room" data-testid="home" />}>
           <span className="flex items-center gap-2">
             {/* The site's file, by URL: inlined, its path data puts a 13 into the page (AGENTS.md, Conventions). */}
             <img src="/favicon.svg" alt="" width={24} height={24} />

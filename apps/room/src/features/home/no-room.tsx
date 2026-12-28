@@ -42,11 +42,7 @@ export function NoRoom(props: {
           >
             {bookable === undefined ? t`Start a new room` : t`Create the room ${free}`}
           </Button>
-          <Button
-            variant="secondary"
-            nativeButton={false}
-            render={<Link to="/room" data-testid="to-rooms" />}
-          >
+          <Button variant="secondary" render={<Link to="/room" data-testid="to-rooms" />}>
             {t`Go to your rooms`}
           </Button>
         </>

@@ -22,11 +22,7 @@ export function NotFound() {
         title={title}
         level={1}
         action={
-          <Button
-            variant="primary"
-            nativeButton={false}
-            render={<Link to="/room" data-testid="back-to-rooms" />}
-          >
+          <Button variant="primary" render={<Link to="/room" data-testid="back-to-rooms" />}>
             {t`Go to your rooms`}
           </Button>
         }

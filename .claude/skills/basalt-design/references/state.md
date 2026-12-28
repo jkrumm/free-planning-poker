@@ -21,7 +21,7 @@ One home per kind of state; the first line that fits wins.
 ## Page state against global memory
 
 - Page state belongs to the page store and resets when the page is left. Global memory is a device preference that outlives the page; it is a preference, not a link.
-- A remembered value rides on the nav target and resolves at click time, so Back never re-applies today's preference and a deep link wins. The recipe is `docs/recipes/remembered-values.md`.
+- To reopen on the last pick, a URL field takes `{ remember: true }`. Where a bare URL must mean the default: [remembered-values](node_modules/basalt-ui/docs/recipes/remembered-values.md).
 - An override on a card names its source: the cue and the reset action come from the renderer, so a local value shows itself.
 
 ## Persisted or URL
@@ -36,5 +36,5 @@ One home per kind of state; the first line that fits wins.
 not guarded:
 
 - Never write `localStorage` or `window.location` directly; a raw key escapes the envelope, the version and `clearOwner`.
-- Never read storage inside `validateSearch`; a link must stay reproducible.
+- Never read storage inside your own `validateSearch`; use `remember`.
 - Never keep a filter in `useState`; a reload loses it and a link cannot carry it.

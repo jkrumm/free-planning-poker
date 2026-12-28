@@ -25,11 +25,7 @@ export function ChangedHandsScreen() {
           <Button variant="primary" data-testid="accept-new-room" onClick={room.acceptNewRoom}>
             {t`Open the new room`}
           </Button>
-          <Button
-            variant="secondary"
-            nativeButton={false}
-            render={<Link to="/room" data-testid="to-rooms" />}
-          >
+          <Button variant="secondary" render={<Link to="/room" data-testid="to-rooms" />}>
             {t`Go to your rooms`}
           </Button>
         </>

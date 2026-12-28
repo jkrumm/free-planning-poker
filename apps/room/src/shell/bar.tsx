@@ -34,7 +34,6 @@ export function HomeButton() {
         shape="icon"
         variant="ghost"
         aria-label={t`Your rooms`}
-        nativeButton={false}
         render={
           <Link
             to="/room"
