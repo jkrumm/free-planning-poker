@@ -166,6 +166,7 @@ async function openInsights(page: Page, item: Case) {
   const bars = item.state.name === 'seeded-bars'
   if (bars) {
     await page.getByTestId('insights-more').click()
+    await expect(page.getByTestId('insights-more')).toHaveAttribute('aria-expanded', 'true')
     await settled(page)
   }
   const from = bars ? page.getByTestId('insights-wins') : panel
