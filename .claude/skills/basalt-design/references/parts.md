@@ -26,6 +26,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 
 ## Lay out a page, a panel or a record view
 
+- `ActionFoot` (`basalt-ui/page`): a panel offers the same acts as the record's row menu and the palette
 - `ArticleLayout` (`basalt-ui/page`): a docs, note or article page needs a title header, a table of contents and prev/next links around text or sections
 - `BarTitle` (`basalt-ui/page`): a game, kiosk or other single-screen app draws its own top bar and needs to name the screen with a heading
 - `Callout` (`basalt-ui/page`): an article or reply carries a note, tip, warning or error beside its prose
@@ -53,6 +54,8 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `RunButton` (`basalt-ui/page`): a press sends a command that takes seconds
 - `RunList` (`basalt-ui/page`): commands started with `RunButton` or a queue need their outcome on the page
 - `Section` (`basalt-ui/page`): a page has several parts that each need a heading, their own controls or an anchor
+- `SectionGrid` (`basalt-ui/page`): the sections of a page have a written sequence and width, above all one that is data (a saved layout, a config, a manifest)
+- `SectionGridItem` (`basalt-ui/page`): a cell of a `SectionGrid`
 - `SettingsLayout` (`basalt-ui/page`): a page is settings: sections of rows under one title, with rows a link can point at
 - `SplitPage` (`basalt-ui/page`): a page is a list of things plus the pane for the chosen one (settings sections, a record browser)
 - `ToastHost` (`basalt-ui/page`): the app calls `notify`
@@ -79,6 +82,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `KanbanCard` (`basalt-ui/cards`): a board column lists work items that move between states
 - `MailList` (`basalt-ui/cards`): a list of conversations or notifications read newest first, opened into a reader beside it (a mailbox, an inbox, a support queue)
 - `MailThread` (`basalt-ui/cards`): a reader shows one mail conversation, or any thread of long messages where one is read at a time
+- `OrderGraph` (`basalt-ui/cards`): a plan or a chain of 5 to 100 steps, read for what can start and what decides the end
 - `RelationshipCard` (`basalt-ui/cards`): a record page lists the records it is linked to (suppliers, signers, people who know this one) and each needs a face, how it relates and a few figures
 - `RowList` (`basalt-ui/cards`): the rows are things of one kind, each with a name, an optional second line, a verdict and a figure, shown beside a chart that draws the same items (ids with ages, windows with hours, resources with a hop)
 - `Schedule` (`basalt-ui/cards`): dated events with a start and an end are read by the day and the hour: deliveries, calls, shifts, bookings
@@ -113,6 +117,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Sankey` (`basalt-ui/charts`): a total flows through stages into many groups and the sizes of the flows, not their order, are the answer
 - `Scatter` (`basalt-ui/charts`): two measures of the same things are compared, and which thing is which matters
 - `Sparkline` (`basalt-ui/charts`): a card, a table row or a strip shows the trend of one metric in a small box
+- `Strips` (`basalt-ui/charts`): each single value matters and its spread too: durations by product, sizes by team, response times by host
 - `Treemap` (`basalt-ui/charts`): parts of one whole are many (a few dozen) and their sizes, not their order, are the answer
 - `Waffle` (`basalt-ui/charts`): a few parts of one total should be countable, such as who holds what of a hundred
 - `Waterfall` (`basalt-ui/charts`): a total is explained by signed contributions in order: a budget's line items, a quarter's income bridge, a release's size by package
@@ -156,6 +161,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Message` (`basalt-ui/ai`): one turn of a chat thread, the person's or the assistant's
 - `MessageActions` (`basalt-ui/ai`): the copy, regenerate, feedback and edit buttons of a message the app draws itself
 - `ModelPicker` (`basalt-ui/ai`): a person picks the model, or several to compare, that answers a prompt; it sits in the Composer's footer through `model`
+- `QuestionCard` (`basalt-ui/ai`): a model or an agent asks the person to choose, and can propose one answer
 - `ReasoningTrace` (`basalt-ui/ai`): the reasoning and tool calls behind a model reply, from another runtime than partView reads
 
 ## Check the shipped surface in a test
@@ -168,9 +174,11 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/alert` (`Alert`): the page must say something about its own state next to the content it concerns: a failed sync, a warning
 - `basalt-ui/ui/avatar` (`Avatar`): a person or a company needs a face in a table cell, a record header, a row or a card: round for a person, a rounded square for an object
 - `basalt-ui/ui/badge` (`Badge`, `CountBadge`, `DeltaBadge`): a state, a count or a change needs a small chip beside a label: `Badge` for a word, `CountBadge` for a number, `DeltaBadge` for a change against a period
+- `basalt-ui/ui/belt` (`Belt`): items move through a fixed order of steps and the reader asks how many stand where, and which
 - `basalt-ui/ui/button` (`Button`, `Pressable`): an action the user takes: save, delete, open
 - `basalt-ui/ui/calendar` (`Calendar`): a month is shown inline: a mini month beside a schedule, or a page's day picker with no field
 - `basalt-ui/ui/card` (`Card`, `IconTile`, `Inset`): a group of content needs a surface of its own in a hand-built layout
+- `basalt-ui/ui/change-mark` (`ChangeMark`): one change (a ticket, a task, a run) appears in several parts of a page and the reader should follow it
 - `basalt-ui/ui/checkbox` (`Checkbox`): a yes or no the user sets, or several independent choices in a `CheckboxGroup`
 - `basalt-ui/ui/checkbox-matrix` (`CheckboxMatrix`): a permission or notification grid, where rows and columns are known and each cell is a yes or no
 - `basalt-ui/ui/choice-card` (`ChoiceCard`): a choice carries a description, a price or a picture and the options sit side by side
@@ -206,7 +214,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/remote-pad` (`RemotePad`): the page drives a device or a cursor key by key: a TV, a player, a camera mount
 - `basalt-ui/ui/resizable` (`ResizableHandle`, `ResizablePanel`): two or more regions share one box and the reader should choose how much room each gets (a list and its detail, an editor and its output)
 - `basalt-ui/ui/scroll-area` (`ScrollArea`): a bounded region (a log, a list in a panel) scrolls on its own and must stay keyboard-reachable
-- `basalt-ui/ui/segmented` (`Segmented`): a view or a range is one of two to five short options switched in place
+- `basalt-ui/ui/segmented` (`Segmented`): a view or a range is one of two to five short options switched in place, or (`variant="chips"`) rows are filtered by chips with a count each
 - `basalt-ui/ui/select` (`NativeSelect`, `Select`): a person picks one of fewer than 10 known values
 - `basalt-ui/ui/separator` (`Separator`): a hairline divides two groups that are not already apart by a gap or a surface
 - `basalt-ui/ui/sheet` (`Sheet`): a record is edited or inspected beside the page and the page behind stays in view (modal decision: `Dialog`)

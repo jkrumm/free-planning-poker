@@ -41,7 +41,6 @@ const islandChunks = [
   'object-menu',
   // basalt-ui's words in the page's language, which the islands share with the landing page's.
   'basalt-words',
-  'popup-position',
   'calendar',
 ].map((name) => ({
   match: `_astro/${name}.`,
@@ -85,7 +84,6 @@ const landingChunks = [
   // The result card, which the table loads lazily: in the HTML already (warm.tsx), its code loads with the shot.
   'voters',
   'panel',
-  'useRenderElement',
   'preload-helper',
   'menu',
   'frame-regions',
@@ -93,15 +91,19 @@ const landingChunks = [
   // The confirm step of a card's menu, a lazy chunk since basalt-ui 3.56, and the dialog parts it shares.
   'confirm-dialog',
   'dialog',
-  // Helpers of the popups and fields, cut into files of their own since basalt-ui 3.63 (UI SDK's parts since 3.68);
-  // the statistics and story islands import them too.
-  'popupStoreUtils',
+  // UI SDK's helpers of the popups, sheets and fields, cut into files of their own; the statistics and story islands import
+  // some of them too.
+  'attrs',
+  'keyboard',
+  'form-values',
+  'snap-points',
+  'overlay-presenter',
+  'render-element',
+  'popup-size-vars',
+  'pointer',
   'use-chunk',
-  'useTimeout',
   'announce',
   'slider',
-  'field-bridge',
-  'list-popup',
   'sheet-presentation',
 ].map((name) => ({
   match: `_astro/${name}.`,
@@ -124,7 +126,6 @@ const storyChunks = [
   'result',
   // basalt-ui's parts of the two islands.
   'status',
-  'useValueChanged',
 ].map((name) => ({
   match: `_astro/${name}.`,
   reason: `How it is built: a file of its two islands (${name}), imported when a reader first reaches for one.`,

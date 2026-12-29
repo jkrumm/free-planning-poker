@@ -32,7 +32,7 @@ The app has one entry, which its main module imports. It begins exactly like thi
 
 `tailwind.css` already brings `tailwindcss`, the shipped tokens and the fonts, so import none of them again. The sources path ends at the Vite root. The app's own rules follow the imports. Outside Vite, list your own Tailwind sources.
 
-An app that keeps its own components (shadcn, a kit) imports `basalt-ui/bridge.css` straight after `tailwind.css`: it restores the cleared Tailwind names and adds the shadcn ones. Write no app `@theme` block for them; stylelint refuses it.
+An app that keeps its own components (shadcn, a kit) imports `basalt-ui/bridge.css` straight after `tailwind.css`, and after `shadcn/tailwind.css` when it imports one (a later `@custom-variant` wins). It restores the cleared Tailwind names and adds the shadcn ones. Write no app `@theme` block for them; stylelint refuses it.
 
 ### Viewport
 

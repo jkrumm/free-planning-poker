@@ -117,14 +117,18 @@ export default defineConfig({
     rolldownOptions: {
       // A small module that many parts share is one file, not one each: dozens of files under 1 kB compress badly and
       // cost a request apiece on the way to the first seat (scripts/budget.ts). The two thresholds trade the entry's
-      // size against the first seat's: lower ones pull more into the entry. `popups` does the same for the menu, the
-      // popover and the positioning under them, which the first seat draws all of.
+      // size against the first seat's: lower ones pull more into the entry. basalt-ui's UI SDK stays in its own chunks.
       output: {
         codeSplitting: {
           groups: [
-            // The number of parts that share a module moves with every chunk added: the menu joins `common`, and with it the
-            // entry, at one share less, and at two more it is pulled in whole by `popups`.
-            { name: 'common', minShareCount: 17, maxModuleSize: 8_000 },
+            // The number of parts that share a module moves with every chunk added. UI SDK stays out: its popup code is
+            // large, and in the entry it put the name field over its limit.
+            {
+              name: 'common',
+              test: (id: string) => !id.includes('@ui-sdk'),
+              minShareCount: 17,
+              maxModuleSize: 8_000,
+            },
             // The room's own rules and client, less what only the topic queue reads.
             {
               name: 'core',
@@ -146,10 +150,6 @@ export default defineConfig({
             {
               name: 'table',
               test: /packages\/table\/src\/(table|layout)\b/,
-            },
-            {
-              name: 'popups',
-              test: /@base-ui\/react\/(menu|popover|floating-ui-react)\/|@floating-ui\/|useAnchorPositioning/,
             },
           ],
         },

@@ -59,6 +59,6 @@ not guarded:
 
 - A section, card or table title is its frame's `title`, never an in-body heading. A page of rows leads with a card whose figure names its base as a signed delta; a text slot with no new fact stays empty.
 - Date range navigation sits in the `controls` slot; count and reset active filters with the store.
-- `CardGrid` takes a `min` tier (`narrow`, `regular`, `wide`; `list` for list cards, `tile` for image cards), never a column count or width; a lead card beside a side one is `split` (`2:1` or `3:2`).
+- `CardGrid` takes a `min` tier (`narrow`, `regular`, `wide`; `list` for list cards, `tile` for image cards), never a column count or width; a lead card beside a side one is `split` (`2:1` or `3:2`). Sections with their own sequence and width, above all from data, take `SectionGrid`, never a `grid-cols-12` of your own.
 - One `PageBar` per `Page`, one lit attention badge. A shortcut that runs an action is a `defineCommands` entry, one chord per command in an area (`listed: false` hides it from the palette); any other key is `useHotkey` from `basalt-ui/shell` (`target` a ref, plus `capture: true` in a menu or a popup inside a toolbar or tab list; without the shell add `@tanstack/react-hotkeys`), never a `window` `keydown`.
 - App CSS never targets `data-slot` or a shell class. Build the router from `routerDefaults` and the template's `_app` layout, never your own router factory.

@@ -209,7 +209,7 @@ describe('the panel rail (docs/v9/UX.md, Layout by size)', () => {
 
   /** The tips on screen: each as its name, its line and the keys it names. */
   const tips = () =>
-    [...document.querySelectorAll<HTMLElement>('[data-slot="tooltip"]')].map((tip) => [
+    [...document.querySelectorAll<HTMLElement>('[data-slot="tooltip-content"]')].map((tip) => [
       tip.querySelector('span > span')?.textContent,
       tip.querySelector(':scope > span + span')?.textContent,
       [...tip.querySelectorAll('kbd')].map((key) => key.textContent).join(' '),

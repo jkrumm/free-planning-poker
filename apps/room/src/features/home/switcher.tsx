@@ -17,9 +17,10 @@ export function Switcher() {
   const { slug, view, title } = useRoomContext()
   const [open, setOpen] = useState(false)
   return (
-    <Heading level={1} size="headline" className="flex min-w-12 flex-1">
-      <RichTooltip title={t`Switch room`}>
-        <Popover open={open} onOpenChange={setOpen}>
+    <RichTooltip title={t`Switch room`}>
+      <Popover open={open} onOpenChange={setOpen}>
+        {/* The list stands outside the heading: a popover is drawn where it is written, and would take the title's type. */}
+        <Heading level={1} size="headline" className="flex min-w-12 flex-1">
           <PopoverTrigger
             render={
               <Pressable
@@ -33,17 +34,17 @@ export function Switcher() {
               <span className="min-w-0">{title}</span>
               <ChevronDown
                 aria-hidden
-                className="size-icon shrink-0 text-muted-foreground transition-transform duration-fast ease-standard group-hover:text-foreground group-data-popup-open:rotate-180"
+                className="size-icon shrink-0 text-muted-foreground transition-transform duration-fast ease-standard group-hover:text-foreground group-data-open:rotate-180"
               />
             </span>
           </PopoverTrigger>
-          <PopoverContent aria-label={t`Your rooms`} align="start" className="w-80">
-            <div data-testid="switcher-panel">
-              <SwitcherList current={view?.room.slug ?? slug} onOpen={() => setOpen(false)} />
-            </div>
-          </PopoverContent>
-        </Popover>
-      </RichTooltip>
-    </Heading>
+        </Heading>
+        <PopoverContent aria-label={t`Your rooms`} align="start" className="w-80">
+          <div data-testid="switcher-panel">
+            <SwitcherList current={view?.room.slug ?? slug} onOpen={() => setOpen(false)} />
+          </div>
+        </PopoverContent>
+      </Popover>
+    </RichTooltip>
   )
 }

@@ -45,6 +45,8 @@ for (const height of [800, 600]) {
     await expect(page.getByTestId('insights')).toHaveAttribute('data-phase', 'ready')
     // The panel as it opens fits the window (room.ui.ts); with its step open it is longer than the window.
     await page.getByTestId('insights-more').click()
+    // The step's cards are a chunk of their own: nothing is animating before they are drawn.
+    await expect(page.getByTestId('insights-votes')).toBeVisible()
     await settled(page)
     // At the top of the page and scrolled to its end: the panel ends where the window ends, and never under the bar.
     for (const scroll of [0, 100_000]) {
@@ -86,7 +88,7 @@ test('a rail button has no native title and shows its tip on hover and on focus,
   expect(await buttons.count()).toBe(4)
   for (const button of await buttons.all()) await expect(button).not.toHaveAttribute('title', /.*/)
   await page.locator(`${STRIP} [data-panel="people"]`).hover()
-  const tip = page.locator('[data-slot="tooltip"]')
+  const tip = page.locator('[data-slot="tooltip-content"]')
   await expect(tip).toBeVisible()
   await expect(tip).toContainText('People')
   await expect(tip).toContainText('Who is at the table')

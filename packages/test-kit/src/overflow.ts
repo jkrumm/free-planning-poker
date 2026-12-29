@@ -146,11 +146,11 @@ export function overflowFindings(page: Page): Promise<readonly string[]> {
         )
       }
       // The box around a sheet at a lower rest is taller than the screen by the part pushed under it, and no more.
-      const popup = element.querySelector(':scope > [data-slot=sheet-content]')
+      const popup = element.querySelector(':scope > [data-name=sheet-content]')
       const lowered =
         popup !== null &&
         element.scrollHeight - element.clientHeight <=
-          parseFloat(getComputedStyle(popup).getPropertyValue('--drawer-snap-point-offset')) + SLACK
+          parseFloat(getComputedStyle(popup).getPropertyValue('--sheet-offset')) + SLACK
       // The lowest plates of a phone's felt keep a 44 px hit area, which reaches past the box by less than half of it.
       const hitArea =
         element.matches('[data-testid=phone-felt] section') &&

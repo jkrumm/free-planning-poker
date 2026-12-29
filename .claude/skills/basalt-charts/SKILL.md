@@ -1,6 +1,6 @@
 ---
 name: basalt-charts
-description: Draw a chart in a basalt-ui app: pick the shipped kind or compose CartesianChart marks, give a series its color, wire focus between the chart and its lists, label the answer on the mark, then verify the frames. Covers Lines, Bars, Sparkline, MiniBars, Heatmap, BandStrip, IntervalTrack, Waterfall, RangeNavigator and hand-drawn marks.
+description: Draw a chart in a basalt-ui app: pick the shipped kind or compose CartesianChart marks, give a series its color, wire focus between the chart and its lists, label the answer on the mark, then check frames. Covers Lines, Bars, Sparkline, MiniBars, Heatmap, BandStrip, IntervalTrack, Strips, Waterfall, RangeNavigator and hand-drawn marks.
 when_to_use: Any edit to a .tsx or .astro file under this app's basalt root that imports basalt-ui/charts or draws a chart, sparkline or heat grid, migrations and fixes included; also when a table should follow a chart's hover. Use with basalt-design. Not for non-basalt apps or HTML reports (/dataviz).
 ---
 
