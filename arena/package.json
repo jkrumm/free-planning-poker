@@ -9,7 +9,7 @@
   "dependencies": {
     "@fpp/room-core": "workspace:*",
     "@fpp/table": "workspace:*",
-    "basalt-ui": "3.68.0",
+    "basalt-ui": "3.75.0",
     "motion": "14.14.0",
     "react": "19.3.1"
   },

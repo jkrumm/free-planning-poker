@@ -70,7 +70,7 @@ async function openSeatMenu(page: Page, item: Case) {
 async function openBarTip(page: Page, item: Case) {
   if (item.state.name !== 'bar-tip' || item.width < RAIL_PX) return
   await page.getByTestId('help').hover()
-  await expect(page.locator('[data-slot="tooltip"]')).toBeVisible()
+  await expect(page.locator('[data-slot="tooltip-content"]')).toBeVisible()
 }
 
 /** The settings button: the rail's or the bar's, and in the phone frame an item of the dock's menu. */
@@ -86,8 +86,22 @@ async function unfold(page: Page, group: 'room' | 'device') {
   await settled(page)
 }
 
-const settled = (page: Page) =>
-  page.waitForFunction(() => document.getAnimations().every((one) => one.playState !== 'running'))
+/** Resolves once every transition that ends has ended: a sheet or a tab halfway in has no final colours or place. */
+const settled = async (page: Page) => {
+  // A sheet's transition starts a frame after it mounts: asked before, nothing is running yet.
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  )
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (one) =>
+          one.playState !== 'running' ||
+          one.effect?.getTiming().iterations === Number.POSITIVE_INFINITY,
+      ),
+  )
+}
 
 /**
  * The feedback states: the panel open from the help button (a sheet below 700 px, the rail's panel above, with no icon of
@@ -105,6 +119,17 @@ async function openFeedback(page: Page, item: Case) {
   await page.getByTestId('feedback-send').click()
   await expect(page.getByTestId('feedback-refused')).toBeVisible()
   await page.getByTestId('feedback-form').scrollIntoViewIfNeeded()
+  // The pointer is still on the button it pressed, whose hover paints it a shade apart from run to run.
+  await page.mouse.move(0, 0)
+  // The button was disabled while it sent and is painted again in place, its label a few pixels apart from run to run:
+  // paint the form once more from nothing.
+  await page.getByTestId('feedback-form').evaluate(async (form) => {
+    const frame = () => new Promise((done) => requestAnimationFrame(done))
+    form.style.display = 'none'
+    await frame()
+    form.style.display = ''
+    await frame()
+  })
 }
 
 /** A Jira export of seven issues, as a person would choose it. */
@@ -367,6 +392,7 @@ for (const item of selected) {
     await openKick(page, item)
     await expectOneScreen(page, item)
     await waitForResultCard(page, item)
+    await settled(page)
     if (item.shot || MODE === 'shots') {
       const png = await capture(page, item, join(SHOTS_DIR, `${name}.png`))
       if (item.shot && MODE !== 'shots') {

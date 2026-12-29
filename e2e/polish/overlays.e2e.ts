@@ -131,7 +131,7 @@ test('overlays on a phone', async ({ room }) => {
       motion: 'reduced',
     })
     // By basalt's slot, not its name: the sheet speaks the last language of the loop, six of them nightly.
-    await page.getByTestId('panel-sheet').locator('[data-slot=sheet-close]').click()
+    await page.getByTestId('panel-sheet').locator('[data-name=sheet-close]').click()
     await gone()
     for (const id of ['topics', 'insights']) {
       await page.goto(`${new URL(page.url()).pathname}?panel=${id}`)

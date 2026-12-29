@@ -16,10 +16,10 @@ test('the removal question names the seat, says what follows, and starts on Canc
   await ann.click(ann.byId('kick'))
   const dialog = found('kick-dialog')!
   // The seat's name is the heading, and the consequence is the dialog's own description, not a paragraph among the answers.
-  expect(dialog.querySelector('[data-slot="dialog-title"]')?.textContent).toBe(
+  expect(dialog.querySelector('[data-slot="alert-dialog-title"]')?.textContent).toBe(
     'Remove Ben from the room?',
   )
-  expect(dialog.querySelector('[data-slot="dialog-description"]')?.textContent).toBe(
+  expect(dialog.querySelector('[data-slot="alert-dialog-description"]')?.textContent).toBe(
     'They can take a seat again with the link.',
   )
   // Remove is the destructive answer; Cancel is the plain one.

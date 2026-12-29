@@ -9,6 +9,11 @@ const { anywhere, found, press, railPanel } = await import('../../test/helpers.t
 // The tip is a chunk of its own: loaded before any clock is faked, or it never arrives, and outside any test's timeout.
 const { preloadRichTooltip } = await import('basalt-ui/ui/tooltip')
 await preloadRichTooltip()
+// So is the palette's dialog, which a slow transpile delivered after the test had looked for it. basalt-ui exports no
+// preload for it, so it is loaded by its file.
+await import(
+  `${import.meta.dir}/../../node_modules/basalt-ui/dist/shell/commands/palette-dialog.js`
+)
 
 beforeAll(registerDom)
 afterAll(unregisterDom)
@@ -30,7 +35,7 @@ describe("the room's bar (docs/v9/UX.md, The frame and its look)", () => {
   }
   /** The tips on screen: each as its name, its line and the keys it names. */
   const tips = () =>
-    [...document.querySelectorAll<HTMLElement>('[data-slot="tooltip"]')].map((tip) => [
+    [...document.querySelectorAll<HTMLElement>('[data-slot="tooltip-content"]')].map((tip) => [
       tip.querySelector('span > span')?.textContent,
       tip.querySelector(':scope > span + span')?.textContent,
       [...tip.querySelectorAll('kbd')].map((key) => key.textContent).join(' '),

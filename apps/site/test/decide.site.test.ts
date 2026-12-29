@@ -13,8 +13,10 @@ const styles = async (root: string) =>
     )
   ).join('\n')
 
+// The fuse skips an open popup beside a button (`[popover]`), which stands in the group since basalt-ui's popups are
+// drawn in place.
 const fused =
-  /\.\\\[\\&\\>\\\*\\:not\\\(\\:first-child\\\)\\\]\\:rounded-s-none>:not\(:first-child\)\{[^}]*border-start-start-radius:0/
+  /rounded-s-none>:not\(\[popover\]\):not\(:nth-child\(1 of :not\(\[popover\]\)\)\)\{[^}]*border-start-start-radius:0/
 
 test.each(realOutputs)(
   'the cards to decide on are fused by the stylesheet, build %s',
