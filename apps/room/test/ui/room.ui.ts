@@ -401,7 +401,10 @@ for (const item of selected) {
       }
     }
     // A language changes the words, not the structure: axe runs on the shots and the pseudo-locale.
-    if (item.shot || item.locale === 'pseudo') await expectAccessible(page, name)
+    if (item.shot || item.locale === 'pseudo') {
+      await settled(page)
+      await expectAccessible(page, name)
+    }
     const overflow = await overflowFindings(page)
     expect
       .soft(
