@@ -6,7 +6,7 @@ const Configuration: UserConfig = {
     'header-max-length': [2, 'always', 80],
     'body-max-line-length': [2, 'always', 300],
     'body-leading-blank': [2, 'always'],
-    'footer-max-line-length': [2, 'always', 100],
+    'footer-max-line-length': [2, 'always', 300],
     'footer-leading-blank': [2, 'always'],
     'type-case': [2, 'always', 'lower-case'],
     'type-empty': [2, 'never'],
