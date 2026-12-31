@@ -55,6 +55,7 @@ export function useLive(): void {
 }
 ```
 
+- An unparseable frame invalidates every pushed query, at most once a minute (`unreadableEveryMs`); a frame `map` throws on counts as one.
 - `aggregates` names the slower tier (2 s) among `roots`; every other root is the list tier (250 ms). Burst frames collapse; a frame never refetches per event.
 - `patch(frame, client)` is the explicit `setQueryData` seam, for a frame that carries the whole new value and nothing private; `map` returns `'none'` to skip the invalidation.
 - Never open a stream yourself: no `new EventSource`, no `new WebSocket`, no `getReader()` loop. A file that implements a `Transport` is the one place a socket may be constructed; the WebSocket recipe is `node_modules/basalt-ui/docs/recipes/websocket-transport.md`. [lint:data-primitive]

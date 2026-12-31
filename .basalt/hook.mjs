@@ -2,9 +2,8 @@
 // The protocol is frozen: the event JSON on stdin, exit 0 allows, 2 blocks with stderr to the model, anything else allows.
 // The install that answers is the one that owns the edited file (a git worktree has its own), so its manifest, bin and
 // working directory are used; a stop asks every install this session edited.
-// The skill hint goes out once per session and install. On the first UI pre-edit it refuses that edit (exit 2), so it is read
-// before the edit; a later one rides on post-edit: appended to stderr on exit 2, else as
-// `hookSpecificOutput.additionalContext` JSON on stdout. It needs no install.
+// The skill hint rides on post-edit, once per session and install, and refuses nothing: appended to stderr on exit 2, else
+// as `hookSpecificOutput.additionalContext` JSON on stdout. It needs no install.
 // An edit no file of which can hold a finding, and a stop with no changed lintable file, are answered here without the bin.
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -18,7 +17,6 @@ const event = process.argv[2] ?? ''
 const project = dirname(dirname(fileURLToPath(import.meta.url)))
 let input = {}
 const notes = []
-const noted = new Set() // installs whose skill hint is in `notes`
 // One directory per user in TMPDIR holds every marker, and a marker expires after a week.
 const markers = join(tmpdir(), `basalt-notes-${process.getuid?.() ?? 0}`)
 const WEEK = 7 * 24 * 60 * 60 * 1000
@@ -49,7 +47,7 @@ function prune() {
 /** Queues a note the first time its key is seen for this install in this session. */
 function tell(install, key, note) {
   const path = marker(install, key)
-  if (path === null || (event !== 'post-edit' && event !== 'pre-edit')) return
+  if (path === null) return
   try {
     mkdirSync(markers, { recursive: true })
   } catch {} // the write below fails and says why
@@ -57,21 +55,12 @@ function tell(install, key, note) {
     writeFileSync(path, '', { flag: 'wx' })
     prune()
   } catch (error) {
-    // Unmarked, a pre-edit note would refuse every retry, so it waits for post-edit.
-    if (error.code === 'EEXIST' || event === 'pre-edit') return
+    if (error.code === 'EEXIST') return
   }
   notes.push(note)
-  noted.add(install)
 }
 
-function end(code, stderr = '') {
-  let status = code
-  // Only the route notes reach here on pre-edit, and a session has one edit per install refused for them.
-  if (event === 'pre-edit' && notes.length > 0) {
-    status = 2
-    for (const install of noted) writeFileSync(marker(install, 'refused'), '')
-    notes.unshift('basalt hook: this edit is refused once so the skill is read first. Load it, then make the same edit again.')
-  }
+function end(status, stderr = '') {
   const said = notes.join('\n')
   if (said && status !== 2) {
     writeSync(1, JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: said } }))
@@ -161,8 +150,6 @@ function written() {
 
 /** Names the skills to load, on the first edit of a UI file under a declared root. */
 function route({ install, files, roots, profiles, agents, marketing, design }) {
-  const refused = event === 'pre-edit' ? marker(install, 'refused') : null
-  if (refused !== null && existsSync(refused)) return
   const ui = files.flatMap((abs) => {
     if (!/\.(?:tsx|jsx|astro|css)$/.test(abs)) return []
     const rel = relative(real(install), real(abs)).split(sep).join('/')
@@ -194,6 +181,7 @@ function route({ install, files, roots, profiles, agents, marketing, design }) {
 
 /** A note that cannot be built never costs the lint run. */
 function hint(at) {
+  if (event !== 'post-edit') return
   try {
     route(at)
   } catch {}
