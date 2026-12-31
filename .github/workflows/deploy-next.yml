@@ -64,7 +64,7 @@ jobs:
           persist-credentials: false
       - id: version
         run: echo "short_sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
-      - uses: jkrumm/rollhook-action@0b71879929d964a661d2f6e7d7d4f6b496649a01 # v1
+      - uses: jkrumm/rollhook-action@9796c61bd0a2ba9a72fce4b6177a69feb7384ae4 # v1.11.0
         with:
           url: https://rollhook.jkrumm.com
           image_name: fpp-api
