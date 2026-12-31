@@ -10,11 +10,5 @@ export function onEditTopic(room: object, open: () => void): () => void {
 }
 
 export function editTopic(room: object): void {
-  const open = () => editors.get(room)?.()
-  // upstream:issue_12825: the palette runs a command before its dialog has handed the focus back, and a field opened now
-  // loses it to the card that had it, which closes the field. So it opens once the palette's search has let go.
-  const focused = document.activeElement
-  if (focused?.closest('[data-slot="command-palette"]'))
-    focused.addEventListener('blur', () => setTimeout(open), { once: true })
-  else open()
+  editors.get(room)?.()
 }

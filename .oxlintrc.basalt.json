@@ -146,6 +146,7 @@
         "Spinner": "div",
         "StaticTable": "div",
         "Status": "div",
+        "SuggestInput": "div",
         "Swatch": "div",
         "SwatchButton": "button",
         "SwatchPicker": "div",
@@ -397,6 +398,7 @@
               "rounded-chip",
               "rounded-ctrl",
               "rounded-inset",
+              "scroll-more",
               "scroll-stagger",
               "shadow-card",
               "site-band",
@@ -1403,6 +1405,19 @@
                   "display"
                 ],
                 "message": "SwatchButton owns its height and display: eject it (basalt-ui eject status) to change them."
+              },
+              {
+                "pattern": "^SuggestInput$",
+                "allow": [
+                  "layout"
+                ],
+                "deny": [
+                  "h-*",
+                  "min-h-*",
+                  "size-*",
+                  "display"
+                ],
+                "message": "SuggestInput owns its height and display: eject it (basalt-ui eject suggest-input) to change them."
               },
               {
                 "pattern": "^SwatchPicker$",
@@ -1896,6 +1911,7 @@
               "rounded-chip",
               "rounded-ctrl",
               "rounded-inset",
+              "scroll-more",
               "scroll-stagger",
               "shadow-card",
               "site-band",
@@ -2233,6 +2249,7 @@
               "rounded-chip",
               "rounded-ctrl",
               "rounded-inset",
+              "scroll-more",
               "scroll-stagger",
               "shadow-card",
               "site-band",
@@ -3239,6 +3256,19 @@
                   "display"
                 ],
                 "message": "SwatchButton owns its height and display: eject it (basalt-ui eject status) to change them."
+              },
+              {
+                "pattern": "^SuggestInput$",
+                "allow": [
+                  "layout"
+                ],
+                "deny": [
+                  "h-*",
+                  "min-h-*",
+                  "size-*",
+                  "display"
+                ],
+                "message": "SuggestInput owns its height and display: eject it (basalt-ui eject suggest-input) to change them."
               },
               {
                 "pattern": "^SwatchPicker$",

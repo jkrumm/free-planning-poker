@@ -78,6 +78,8 @@ const landingChunks = [
   'cn',
   'error-dot',
   'phase-boundary',
+  // A card head's info, menu and tool buttons, loaded once a card passes them, since basalt-ui 3.78.
+  'head-deferred',
   'rolldown-runtime',
   // packages/table's celebration on a consensus (canvas-confetti), loaded with the table.
   'confetti.module',
@@ -101,7 +103,6 @@ const landingChunks = [
   'render-element',
   'popup-size-vars',
   'pointer',
-  'use-chunk',
   'announce',
   'slider',
   'sheet-presentation',
