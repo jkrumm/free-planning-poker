@@ -443,7 +443,7 @@ verify-v9: ## Probe a v9 origin (ORIGIN=<origin>): /api/health and /api/version 
 verify-next: ## Probe the beta host (v9): verify-v9 on $(NEXT_ORIGIN)
 	@$(MAKE) --no-print-directory verify-v9 ORIGIN=$(NEXT_ORIGIN)
 # The site's deploy (docs/shipping.md, Site): Alchemy (infra/alchemy.run.ts) puts make site's beta build on a Worker.
-# Stage prod is the beta host with its routes, any pr-<n> stage a preview on workers.dev. CI runs both targets
+# Stage prod is the beta host with its routes. CI runs both targets
 # (deploy-site.yml) with CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; a checkout has neither. --force: an unchanged
 # tree would otherwise be skipped, and a deploy also repairs what somebody changed by hand.
 SITE_STAGE ?= prod
@@ -451,7 +451,7 @@ SITE_CREDENTIALS = test -n "$$CLOUDFLARE_API_TOKEN" && test -n "$$CLOUDFLARE_ACC
 
 # The production Worker (stage apex, after the beta) is deployed only from a build that is ready for the apex: Umami's tag
 # for that host and no noindex. Its routes exist only with SITE_APEX_ROUTES=on, the cutover's switch (docs/shipping.md, Site).
-site-deploy: ## Deploy apps/site: SITE_STAGE=prod (the beta host, then the production Worker) or pr-<n> (CI only; after the build)
+site-deploy: ## Deploy apps/site: SITE_STAGE=prod (the beta host, then the production Worker)
 	@$(SITE_CREDENTIALS)
 	@test -f apps/site/dist/beta/_headers || { echo "==> no beta build at apps/site/dist/beta: build it first"; exit 2; }
 	@if [ "$(SITE_STAGE)" = prod ]; then \
@@ -468,7 +468,7 @@ site-deploy: ## Deploy apps/site: SITE_STAGE=prod (the beta host, then the produ
 		$(call step,alchemy deploy (apex),bun run alchemy deploy infra/alchemy.run.ts --stage apex --yes --force); \
 	fi
 
-site-destroy: ## Remove a preview: make site-destroy SITE_STAGE=pr-<n> (CI only; any other stage is refused)
+site-destroy: ## Remove a preview by hand: make site-destroy SITE_STAGE=pr-<n> (no CI job calls it; any other stage is refused)
 	@printf '%s\n' "$(SITE_STAGE)" | grep -qE '^pr-[0-9]+$$' || { echo "==> refusing to destroy stage '$(SITE_STAGE)'"; exit 2; }
 	@$(SITE_CREDENTIALS)
 	@$(call step,alchemy destroy ($(SITE_STAGE)),bun run alchemy destroy infra/alchemy.run.ts --stage "$(SITE_STAGE)" --yes)
