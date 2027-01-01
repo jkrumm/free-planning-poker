@@ -15,9 +15,9 @@
   },
   "dependencies": {
     "@opentelemetry/api": "1.10.0",
-    "@opentelemetry/core": "3.1.2"
+    "@opentelemetry/core": "3.2.0"
   },
   "devDependencies": {
-    "basalt-server": "4.6.0"
+    "basalt-server": "4.7.0"
   }
 }
