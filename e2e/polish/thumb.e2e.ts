@@ -59,8 +59,21 @@ const missedSides = async (target: Locator) => {
   }, TARGET)
 }
 
-const tappable = async (target: Locator, name: string) =>
-  expect.soft(await missedSides(target), `${name}: a 44 px tap misses`).toEqual([])
+/**
+ * Every side of the target takes a tap, once what holds it is at rest. A menu or a sheet can be visible before it takes
+ * one (WebKit, nightly), and `bring` is repeated because a sheet that still moves takes the target along.
+ */
+const tappable = (target: Locator, name: string, bring?: () => Promise<unknown>) =>
+  expect
+    .configure({ soft: true })
+    .poll(
+      async () => {
+        await bring?.()
+        return missedSides(target)
+      },
+      { message: `${name}: a 44 px tap misses` },
+    )
+    .toEqual([])
 
 const boxOf = async (target: Locator, name: string) => {
   const box = await target.boundingBox()
@@ -183,8 +196,7 @@ for (const seats of SEAT_COUNTS) {
           const kicks = page.getByTestId('panel-sheet').getByTestId('kick')
           await expect(kicks.first()).toBeVisible()
           for (const kick of (await kicks.all()).slice(0, 4)) {
-            await scrollToByHand(kick, 'middle')
-            await tappable(kick, `${name} kick`)
+            await tappable(kick, `${name} kick`, () => scrollToByHand(kick, 'middle'))
           }
           await dismiss(page)
 
@@ -301,8 +313,7 @@ for (const seats of SEAT_COUNTS) {
           await whole(page, `${name}: the result`)
           // Under the result card, so the sheet at its lowest rest scrolls to them.
           for (const value of (await page.getByTestId('final-value').all()).slice(0, 3)) {
-            await scrollToByHand(value, 'middle')
-            await tappable(value, `${name} final value`)
+            await tappable(value, `${name} final value`, () => scrollToByHand(value, 'middle'))
           }
           await dismiss(page)
           await next.tap()

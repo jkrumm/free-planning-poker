@@ -22,7 +22,7 @@ Before changing a file in `e2e/suite/` or writing a journey, Read `e2e/suite/AGE
 
 - `maturity.e2e.ts` runs with `POLISH=full` only: the owner's targets for flicker, resume jumps and the own card across tabs. A red assertion is a missed target (`docs/v9/evidence/room-maturity.md`), never relaxed.
 - A resize reaches the room a frame or more later, so a read right after `setViewportSize` is the old screen's: `dress` waits for the room's `data-layout`.
-- Measure after `settle()`: a dialog still growing in is smaller than it will be. It waits only for animations that have started, so first wait for what starts them to be in the DOM (`stage` waits for every vote's card: one still landing reads as a clipped felt). A tap target is found by hit testing, because basalt's 44 px hit area is an invisible `::after`.
+- Measure after `settle()`: a dialog still growing in is smaller than it will be. It waits only for animations that have started, so first wait for what starts them to be in the DOM (`stage` waits for every vote's card: one still landing reads as a clipped felt). A tap target is found by hit testing, because basalt's 44 px hit area is an invisible `::after`; `thumb.e2e.ts` polls it, since WebKit shows a menu or sheet before it takes a tap.
 - A test that waits on a locator that never comes hangs until the test's timeout; the config sets `actionTimeout`.
 
 ## arena
