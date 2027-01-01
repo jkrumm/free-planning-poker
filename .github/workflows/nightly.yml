@@ -15,6 +15,9 @@ on:
       from:
         description: First seed
         default: '1'
+      jobs:
+        description: Job names to run, comma-separated with no spaces (simulator,check,site-browser,load,outage,polish,webkit,lab-site,lab-room,ui); empty runs all ten
+        default: ''
 
 permissions:
   contents: read
@@ -22,6 +25,7 @@ permissions:
 jobs:
   # bun run sim stops at the first failing seed and prints the command that replays it.
   simulator:
+    if: ${{ !inputs.jobs || contains(format(',{0},', inputs.jobs), ',simulator,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -44,6 +48,7 @@ jobs:
   # The whole gate with every test, of which a pull request runs what its lanes reach (ci.yml, job check). The interface
   # harness is the job `ui` below.
   check:
+    if: ${{ !inputs.jobs || contains(format(',{0},', inputs.jobs), ',check,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -64,6 +69,7 @@ jobs:
 
   # The site's browser tests (e2e/site). One of them builds the room app, and a change of the room runs no lane site.
   site-browser:
+    if: ${{ !inputs.jobs || contains(format(',{0},', inputs.jobs), ',site-browser,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -81,6 +87,7 @@ jobs:
   # halfway. Where the latency threshold is judged (docs/v9/evidence/load.md): the runner has the host to itself, which
   # the mini has not. It is not the VPS. About five minutes a run; each builds or reuses the image and starts compose.
   load:
+    if: ${{ !inputs.jobs || contains(format(',{0},', inputs.jobs), ',load,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -105,6 +112,7 @@ jobs:
 
   # The longer outage exercises pool replacement without adding a minute to every server-tier run.
   outage:
+    if: ${{ !inputs.jobs || contains(format(',{0},', inputs.jobs), ',outage,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -125,6 +133,7 @@ jobs:
   # with and without motion, and on the phone in all six languages, about a thousand screens, each with axe. It builds the
   # image itself.
   polish:
+    if: ${{ !inputs.jobs || contains(format(',{0},', inputs.jobs), ',polish,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -159,6 +168,7 @@ jobs:
   # An iPhone's browser: the @smoke journeys and the thumb cases of the polish suite in Playwright's WebKit, over stacks
   # run as plain processes. Pull requests stay on Chromium (ci.yml).
   webkit:
+    if: ${{ !inputs.jobs || contains(format(',{0},', inputs.jobs), ',webkit,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -201,6 +211,7 @@ jobs:
   # room shell served by the API image, which the target builds itself. The size budgets are ci.yml's. Node is set up only
   # for Lighthouse, which needs 22.19 or newer.
   lab-site:
+    if: ${{ !inputs.jobs || contains(format(',{0},', inputs.jobs), ',lab-site,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -218,6 +229,7 @@ jobs:
       - run: make lab-site
 
   lab-room:
+    if: ${{ !inputs.jobs || contains(format(',{0},', inputs.jobs), ',lab-room,') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -238,6 +250,7 @@ jobs:
   # The interface harness with its whole language sweep (apps/room/test/ui/cases.ts, ALL_CASES): every state in es, fr, zh,
   # pt-BR and the pseudo-locale, of which a pull request runs five states. On arm64, as the baselines.
   ui:
+    if: ${{ !inputs.jobs || contains(format(',{0},', inputs.jobs), ',ui,') }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     steps:

@@ -54,6 +54,8 @@ Full text: `docs/v9/ARCHITECTURE.md`, section Invariants. Changing one is a plan
 
 Component tests are `bun test` on happy-dom; layout, axe and screenshots are `make ui-test` (Docker). A room screen is proven as `apps/room/AGENTS.md` says. A change starts with its failing test at the lowest tier (`.claude/rules/tests.md`, "Red first"), the end-to-end suite holds at most 12 tests, and the tier budgets are in `docs/development.md` (Budgets). A missed budget is reported with its number, never met by removing a check. Toolchain and CI: `docs/development.md`.
 
+To repeat one nightly job: `gh workflow run nightly.yml -f jobs=<name>`, with one job name or several comma-separated with no spaces (the names are in the input `jobs` of `nightly.yml`); empty runs all ten.
+
 ## Deploy
 
 `make check-fast` once before the first review and once on the head you land; while building, test only what your edit touches. Open a pull request into `master` from `.github/pull_request_template.md`: each acceptance line met or not met with its command and output, decisions, documents updated. CI's job `ci` is the only required check; merge is rebase-only through `factory land`. Commits: `<type>: <subject>` (a scope only as `JK-<issue>`), header at most 80 characters, no AI attribution; a change a user notices adds a changie fragment, written for a user of the released version (`docs/shipping.md`, Releases). Production is v1; a push touching lane `app`, other than in Markdown, tests and `e2e/` (but `e2e/package.json`), rolls the beta host (`docs/shipping.md`).
