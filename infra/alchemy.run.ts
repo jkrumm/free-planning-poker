@@ -1,6 +1,5 @@
 // apps/site on Cloudflare Workers through Alchemy (docs/shipping.md, Site): static assets only, no Worker code.
-// It deploys exactly what `make site` built and tested. Run from the repo root, by make site-deploy and
-// make site-destroy; CI does both (.github/workflows/deploy-site.yml).
+// It deploys exactly what `make site` built and tested. Run from the repo root, by make site-deploy (CI: deploy-site.yml) and, by hand only, make site-destroy.
 import * as Cloudflare from '@alchemy.run/cloudflare'
 import * as Alchemy from 'alchemy'
 import { adopt } from 'alchemy/AdoptPolicy'

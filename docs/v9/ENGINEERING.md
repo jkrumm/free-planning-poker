@@ -137,7 +137,7 @@ The decisions behind the pipeline, each with its reason:
 
 A scheduled run is best effort on GitHub, so nothing depends on it having run. A red nightly is a signal to the factory, not a merge blocker.
 
-Deploys are separate workflows: `deploy-next.yml` rolls the API image to the beta host on pushes that touch lane `app` outside its Markdown, tests and `e2e/` (but `e2e/package.json`), and the site deploys through Alchemy (`deploy-site.yml`), with a preview per pull request. Path filters are safe there because no required check lives in them. v1's workflows live on its own branch. SonarCloud runs on the branch `v1` only.
+Deploys are separate workflows: `deploy-next.yml` rolls the API image to the beta host on pushes that touch lane `app` outside its Markdown, tests and `e2e/` (but `e2e/package.json`), and the site deploys through Alchemy (`deploy-site.yml`). Path filters are safe there because no required check lives in them. v1's workflows live on its own branch. SonarCloud runs on the branch `v1` only.
 
 ## Built for the factory
 
