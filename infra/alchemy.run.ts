@@ -22,7 +22,7 @@ export default Alchemy.Stack(
 
     const site = yield* Cloudflare.Worker('Site', {
       name: worker,
-      // The beta build's _headers set noindex on every path, previews included; the production build's do not.
+      // The beta build's _headers set noindex on every path; the production build's do not.
       assets: {
         directory,
         // guide.html answers /guide with no redirect, index.html answers /; /guide.html redirects to /guide.
