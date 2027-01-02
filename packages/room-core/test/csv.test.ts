@@ -93,7 +93,7 @@ describe('parseCsv', () => {
     ])
   })
 
-  test('generated fields with delimiters, quotes and line breaks read back as their rows', () => {
+  test('generated fields with delimiters, quotes and line breaks read back as their rows', async () => {
     const field = fc.oneof(
       fc.string({ unit: 'grapheme' }),
       fc
@@ -104,7 +104,7 @@ describe('parseCsv', () => {
       fields: fc.array(field, { minLength: 1, maxLength: 4 }),
       eol: fc.constantFrom('\n', '\r\n', '\r'),
     })
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(row, { maxLength: 8 }), (rows) => {
         const quote = (value: string) => `"${value.replaceAll('"', '""')}"`
         const text = rows.map(({ fields, eol }) => fields.map(quote).join(',') + eol).join('')
