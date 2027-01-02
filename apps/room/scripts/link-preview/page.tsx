@@ -14,15 +14,21 @@ const WORDS = {
 
 const root = document.getElementById('root')
 if (root === null) throw new Error('index.html has no #root')
+/** `?table`: the same table with nothing on its felt and no seat of one's own, under the site's home card, which writes the page's language on it. */
+const bare = new URLSearchParams(window.location.search).has('table')
 createRoot(root).render(
   <div className="frame">
     <p className="site">
       <img src="/favicon.svg" alt="" width={24} height={24} />
       {WORDS.site}
     </p>
-    <SmallTable people={6} own={{ plate: WORDS.you, seated: false }}>
-      <h1>{WORDS.title}</h1>
-      <p>{WORDS.line}</p>
-    </SmallTable>
+    {bare ? (
+      <SmallTable people={6} />
+    ) : (
+      <SmallTable people={6} own={{ plate: WORDS.you, seated: false }}>
+        <h1>{WORDS.title}</h1>
+        <p>{WORDS.line}</p>
+      </SmallTable>
+    )}
   </div>,
 )

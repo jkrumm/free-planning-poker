@@ -105,6 +105,7 @@ export const chromePtBr: ChromeStrings = {
 export const landingPtBr: LandingWords = {
   description:
     'Planning poker online grátis: crie uma sala, envie o link e estime com o time. Sem cadastro, rodadas ilimitadas, código aberto.',
+  shareAlt: 'Uma mesa de pôquer verde com seis cartas viradas para baixo: {promise}.',
   motion: { pause: 'Pausar movimento', play: 'Retomar movimento' },
   hero: {
     mark: 'Free-Planning-Poker.com',

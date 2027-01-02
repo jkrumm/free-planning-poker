@@ -1,6 +1,7 @@
 /**
  * Writes `public/link-preview.png`, the 1200 by 630 picture a chat shows under a pasted room link: the page beside this
- * file in the dark scheme. Run it from apps/room after the table's look changed: `bun scripts/link-preview/draw.ts`.
+ * file in the dark scheme; and `apps/site/src/lib/share-table.png`, the same table without words, which the site's build
+ * writes the home page's promise on, once per language (apps/site/src/lib/social-image.ts). Run it from apps/room after the table's look changed: `bun scripts/link-preview/draw.ts`.
  */
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -37,6 +38,10 @@ await page.goto(`http://localhost:${server.port}/`)
 await page.getByText('Take a seat').waitFor()
 await page.evaluate(() => document.fonts.ready)
 await page.screenshot({ path: join(room, 'public/link-preview.png') })
+await page.goto(`http://localhost:${server.port}/?table`)
+await page.getByText('Free-Planning-Poker.com').waitFor()
+await page.evaluate(() => document.fonts.ready)
+await page.screenshot({ path: join(room, '../site/src/lib/share-table.png') })
 await browser.close()
 await server.stop(true)
 rmSync(out, { recursive: true })

@@ -104,6 +104,7 @@ export const chromeFr: ChromeStrings = {
 export const landingFr: LandingWords = {
   description:
     'Poker planning (scrum poker) gratuit\u00a0: partagez un lien, votez à cartes cachées, sans inscription. Tours illimités, open source.',
+  shareAlt: 'Une table de poker verte avec six cartes face cachée\u00a0: {promise}.',
   motion: { pause: 'Mettre les animations en pause', play: 'Relancer les animations' },
   hero: {
     mark: 'Free-Planning-Poker.com',

@@ -104,6 +104,7 @@ export const chromeDe: ChromeStrings = {
 export const landingDe: LandingWords = {
   description:
     'Kostenloses Scrum Poker: Link teilen, verdeckt abstimmen, gemeinsam aufdecken. Ohne Anmeldung, Open Source.',
+  shareAlt: 'Ein grüner Pokertisch mit sechs verdeckten Karten: {promise}.',
   motion: { pause: 'Bewegung pausieren', play: 'Bewegung fortsetzen' },
   hero: {
     mark: 'Free-Planning-Poker.com',

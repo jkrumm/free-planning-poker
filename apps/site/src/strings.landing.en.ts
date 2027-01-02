@@ -9,6 +9,8 @@ export const landing = {
   description:
     'Free-Planning-Poker.com: scrum poker for your story points. Share a link and plan. No sign-up, unlimited rounds, open source.',
   // The quiet control that stops the page's loops (WCAG 2.2.2).
+  // What the home page's share picture shows, for og:image:alt; {promise} is hero.line.
+  shareAlt: 'A green poker table with six face-down cards: {promise}.',
   motion: { pause: 'Pause motion', play: 'Resume motion' },
   hero: {
     // The owner's words of 2026-12-21: the wordmark, then the promise (v47), then how (v34).

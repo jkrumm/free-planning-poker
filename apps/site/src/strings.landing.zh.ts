@@ -105,6 +105,7 @@ export const chromeZh: ChromeStrings = {
 export const landingZh: LandingWords = {
   description:
     '免费开源的在线计划扑克（Scrum Poker）。开房间、发链接，团队暗中投票、一起亮牌，无需注册。',
+  shareAlt: '扣着六张牌的绿色牌桌：{promise}。',
   motion: { pause: '暂停动效', play: '恢复动效' },
   hero: {
     mark: 'Free-Planning-Poker.com',

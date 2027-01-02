@@ -21,6 +21,7 @@ import { target } from '../lib/target.ts'
 import { localeOfPath, localePath } from '../lib/translations.ts'
 import { umamiTags } from '../lib/umami.ts'
 import { strings, type ChromeStrings } from '../strings.en.ts'
+import { landingStrings } from '../strings.landing.ts'
 import { frameWords } from '../strings.frame.ts'
 
 interface Props {
@@ -59,6 +60,9 @@ const canonical = new URL(path, Astro.site).href
 const robots = draft || noindex ? 'noindex, nofollow' : 'index, follow'
 // social-images.ts writes the file at the end of the build, from this page's og:title and og:description.
 const socialImage = new URL(socialImagePath(Astro.url.pathname), Astro.site).href
+// The home page's card is the table with the page's promise (social-images.ts); every other card is its title in text.
+const words = landingStrings[locale].landing
+const socialImageAlt = landing ? words.shareAlt.replace('{promise}', words.hero.line) : pageTitle
 // A page that is kept out of every index has no trail to show.
 const crumbs = noindex || draft || landing ? [] : breadcrumbs(path, crumb ?? title ?? pageTitle, frameWords(locale), locale)
 // The files are in public/; a browser asks the origin root for favicon.ico whatever the page says (test/head.site.test.ts).
@@ -99,7 +103,7 @@ for (const e of document.querySelectorAll('[data-astro-source-file]')) {
       alternates={alternates}
       siteName={strings.siteName}
       locale={language.ogLocale}
-      image={{ src: socialImage, alt: pageTitle, width: socialImageSize.width, height: socialImageSize.height, type: 'image/png' }}
+      image={{ src: socialImage, alt: socialImageAlt, width: socialImageSize.width, height: socialImageSize.height, type: 'image/png' }}
       icons={icons}
     >
       <meta name="robots" content={robots} />
