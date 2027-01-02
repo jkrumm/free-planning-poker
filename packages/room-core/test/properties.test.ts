@@ -600,8 +600,8 @@ function play(session: Session): void {
 describe('generated sessions', () => {
   test(
     `(a) secrecy with (b)–(k) on the same sessions, ${RUNS} runs`,
-    () => {
-      fc.assert(fc.property(sessionArb, play), { numRuns: RUNS })
+    async () => {
+      await fc.assert(fc.property(sessionArb, play), { numRuns: RUNS })
     },
     { timeout: 60_000 },
   )
@@ -705,7 +705,7 @@ function agree(model: Model, real: Real) {
 }
 
 describe('model-based', () => {
-  test('voting, clearing, revealing and voting again follow the model', () => {
+  test('voting, clearing, revealing and voting again follow the model', async () => {
     const commands = [
       fc
         .tuple(fc.nat(7), fc.constantFrom(...CARDS))
@@ -714,7 +714,7 @@ describe('model-based', () => {
       fc.constant(new RevealCommand()),
       fc.constant(new RevoteCommand()),
     ]
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 8 }),
         fc.commands(commands, { maxCommands: 60 }),
