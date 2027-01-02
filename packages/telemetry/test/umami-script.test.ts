@@ -65,6 +65,31 @@ describe.each([
     expect(send('/?source=google_ads&utm_source=Not+Valid')).toBe('/')
   })
 
+  test('a source may be a host name, which is how ChatGPT tags its visitors', () => {
+    expect(send('/?utm_source=chatgpt.com')).toBe('/?utm_source=chatgpt.com')
+    expect(send('/?source=news.example.co')).toBe('/?utm_source=news.example.co')
+    const longest = `${'a'.repeat(36)}.com`
+    expect(send(`/?utm_source=${longest}`)).toBe(`/?utm_source=${longest}`)
+    expect(send(`/?utm_source=a${longest}`)).toBe('/')
+  })
+
+  test('a dotted value that is no plain host name leaves nothing, and only a source takes a dot', () => {
+    for (const value of [
+      'ChatGPT.com',
+      'chatgpt.com/path',
+      'chatgpt.com%2Fpath',
+      'chatgpt.com%25',
+      'someone.else%40example.com',
+      '.com',
+      'chatgpt.',
+      'chatgpt..com',
+      // an address made of numbers is no host name
+      [9, 9, 9, 9].join('.'),
+    ])
+      expect(send(`/?utm_source=${value}`)).toBe('/')
+    expect(send('/?utm_medium=chatgpt.com&utm_campaign=chatgpt.com')).toBe('/')
+  })
+
   test('a gclid, an e-mail address, an upper-case or a long value leave nothing', () => {
     expect(send('/?gclid=Cj0abc')).toBe('/')
     expect(send('/?utm_source=someone@example.com')).toBe('/')
