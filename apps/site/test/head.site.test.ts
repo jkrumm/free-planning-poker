@@ -4,6 +4,8 @@ import { allOutputs, listFiles, outputRoot, pngSize, propertyOf, readText } from
 import { readFile } from 'node:fs/promises'
 import tokens from '../src/tokens.json'
 import { join } from 'node:path'
+import { LANDING_LANGUAGES } from '../src/data/landing-languages.ts'
+import { landingStrings } from '../src/strings.landing.ts'
 
 describe.each(allOutputs)('the head of every page, build %s', (output) => {
   test('has a title, a description, a canonical link and a social image that exists', async () => {
@@ -33,6 +35,23 @@ describe.each(allOutputs)('the head of every page, build %s', (output) => {
         size: { width: 1200, height: 630 },
       })
     }
+  })
+
+  test('each language home names the table card, under 600 KB, and says what it shows', async () => {
+    const root = outputRoot(output)
+    const files = new Set(await listFiles(root))
+    let homes = 0
+    for (const { locale, path } of LANDING_LANGUAGES) {
+      const rel = `${path === '/' ? 'index' : path.slice(1)}.html`
+      // A draft language has no page in production.
+      if (!files.has(rel)) continue
+      const html = await readText(root, rel)
+      const image = new URL(propertyOf(html, 'og:image') ?? '').pathname.slice(1)
+      expect((await readFile(join(root, image))).byteLength).toBeLessThan(600_000)
+      expect(propertyOf(html, 'og:image:alt')).toContain(landingStrings[locale].landing.hero.line)
+      homes += 1
+    }
+    expect(homes).toBeGreaterThan(0)
   })
 
   test('every page has an image and no image is left over', async () => {

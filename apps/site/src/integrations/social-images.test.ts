@@ -3,8 +3,11 @@ import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import type { renderSocialImage } from '../lib/social-image.ts'
+import { LANDING_LANGUAGES } from '../data/landing-languages.ts'
+import { renderSocialImage } from '../lib/social-image.ts'
 import { siteOrigin } from '../lib/site.ts'
+import { socialImagePath, socialImageSize } from '../lib/social.ts'
+import { landingStrings } from '../strings.landing.ts'
 import { drawingSource, installedParts, socialImages } from './social-images.ts'
 
 type Input = Parameters<typeof renderSocialImage>[0]
@@ -12,6 +15,7 @@ type Input = Parameters<typeof renderSocialImage>[0]
 const parts = {
   template: 'template one',
   tokens: 'tokens one',
+  table: 'table one',
   versions: { satori: '1.0.0', '@fontsource/inter': '1.0.0' },
 }
 
@@ -60,6 +64,46 @@ async function build(
   return { png: await readFile(join(dir, 'og/index.png')), lines }
 }
 
+describe('the home card', () => {
+  test('each language home is drawn with its promise over the table, every other page without', async () => {
+    for (const { locale, path } of LANDING_LANGUAGES) {
+      drawn = []
+      const image = `${siteOrigin}${socialImagePath(path)}`
+      const dir = join(root, `home-${locale}-${run}`)
+      await mkdir(dir, { recursive: true })
+      await writeFile(join(dir, 'index.html'), page('Planning poker', image))
+      await writeFile(join(dir, 'guide.html'), page('Guide', `${siteOrigin}/og/guide.png`))
+      const hook = socialImages({ cache, source: drawingSource(parts), draw }).hooks[
+        'astro:build:done'
+      ]
+      await hook?.({
+        dir: pathToFileURL(`${dir}/`),
+        logger: { info: () => {} },
+      } as unknown as Parameters<NonNullable<typeof hook>>[0])
+      const promises = new Map(drawn.map((input) => [input.title, input.promise]))
+      expect(promises.get('Planning poker')).toBe(landingStrings[locale].landing.hero.line)
+      expect(promises.get('Guide')).toBeUndefined()
+      cache = join(root, `cache-${run}-${locale}`)
+    }
+  })
+
+  test('the card with the longest promise is a 1200 by 630 PNG under 600 KB', async () => {
+    const promise = Object.values(landingStrings)
+      .map(({ landing }) => landing.hero.line)
+      .toSorted((a, b) => b.length - a.length)[0]!
+    const png = await renderSocialImage({
+      siteName: 'Free-Planning-Poker.com',
+      title: 'Planning poker',
+      description: 'A page',
+      promise,
+      size: socialImageSize,
+    })
+    const header = new DataView(png.buffer, png.byteOffset)
+    expect([header.getUint32(16), header.getUint32(20)]).toEqual([1200, 630])
+    expect(png.byteLength).toBeLessThan(600_000)
+  })
+})
+
 describe('the cache of drawings', () => {
   test('two targets with one title draw once, write the same bytes and count the same', async () => {
     const production = await build('production', page('Planning poker'))
@@ -76,11 +120,12 @@ describe('the cache of drawings', () => {
     expect(drawn.map((input) => input.title)).toEqual(['Planning poker', 'Scrum poker'])
   })
 
-  test('a changed template, tokens file, renderer or font version draws again', async () => {
+  test('a changed template, tokens file, table picture, renderer or font version draws again', async () => {
     const changes = [
       parts,
       { ...parts, template: 'template two' },
       { ...parts, tokens: 'tokens two' },
+      { ...parts, table: 'table two' },
       { ...parts, versions: { ...parts.versions, satori: '1.0.1' } },
       { ...parts, versions: { ...parts.versions, '@fontsource/inter': '1.0.1' } },
     ]
@@ -96,6 +141,10 @@ describe('the cache of drawings', () => {
     const real = installedParts()
     expect(real.template).toBe(template)
     expect(real.tokens).toBe(await read('../tokens.json'))
+
+    expect(real.table).toBe(
+      await readFile(new URL('../lib/share-table.png', import.meta.url), 'base64'),
+    )
 
     const imported = [...template.matchAll(/^import .* from '([^']+)'/gm)].map(
       ([, name = '']) => name,
