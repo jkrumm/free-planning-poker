@@ -92,7 +92,7 @@ Every screen without a table is one picture: the room's table in small, `@fpp/ta
 - **`/room/new`** is the same screen on the same page while the room is made: the address changes, the text and the focus stay, and "Take a seat" may be pressed before the room is there.
 - **Into the room**: the screen lies over the room until it has answered, a second at most, then fades as the table comes up; its header works throughout, so a network that lets no connection through leaves nobody without a way out. A connection shows its own screen only after 300 ms, so a quick one is never seen.
 - **A state that covers the table** (removed, seat given up, locked, out of date, no such page) is the empty table with the state's sign on it, the words and the one next step under it.
-- **A pasted link** unfurls as "Join team-alpha" or "Join room 482913", from the address alone, whichever room it is: the address already stands in the pasted link, and the page tells neither the room's display name nor whether it is locked. The picture is one for every room (`apps/room/public/link-preview.png`).
+- **A pasted link** unfurls as "Join team-alpha" or "Join room 482913", from the address alone, whichever room it is: the address already stands in the pasted link, and the page tells neither the room's display name nor whether it is locked. The picture is one for every room (`apps/room/public/link-preview.png`). `og:url` is the room's own address on the serving origin, without query or fragment.
 
 | Motion | What | How long |
 |-|-|-|

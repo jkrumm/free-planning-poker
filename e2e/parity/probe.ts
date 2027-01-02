@@ -3,7 +3,7 @@
  * head, a room address answers with the room app and stays out of the indexes, the crawl files are served, and the beta
  * host keeps everything out of search engines. A production origin must let them read the site: every address of the
  * sitemap answers 200 without noindex, names itself as canonical and closes its hreflang set, and www moves to the bare
- * domain. No redirect is followed: a v1 URL keeps its path, except those of MOVED.
+ * domain. On any host, robots.txt lets in every picture a page asked names as its og:image. No redirect is followed: a v1 URL keeps its path, except those of MOVED.
  */
 export const PRODUCTION_ORIGIN = 'https://free-planning-poker.com'
 const BETA_HOST = 'next.free-planning-poker.com'
@@ -60,10 +60,14 @@ function noindexOf({ headers, body }: Answer): string[] {
   return failures
 }
 
+const disallowed = (text: string) =>
+  [...text.matchAll(/^disallow:[ \t]*(\S+)/gim)].map(([, path]) => path!)
+
 /** The Disallow lines of the group every unnamed crawler falls to. */
 function disallowedForAll(robots: string): string[] {
-  const group = robots.split(/\n\s*\n/).find((part) => /^user-agent:\s*\*\s*$/im.test(part)) ?? ''
-  return [...group.matchAll(/^disallow:\s*(\S+)/gim)].map(([, path]) => path!)
+  return disallowed(
+    robots.split(/\n\s*\n/).find((part) => /^user-agent:\s*\*\s*$/im.test(part)) ?? '',
+  )
 }
 
 const locations = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc!)
@@ -78,6 +82,16 @@ export async function probe(
   const host = new URL(base).hostname
   const production = PRODUCTION_HOSTS.has(host)
   const checks: Check[] = []
+  /** Every og:image a page asked names on this site: its path, and the first page that names it. */
+  const pictured = new Map<string, string>()
+  const notePicture = (page: string, html: string) => {
+    const meta = tagWith(html, 'meta', 'property', 'og:image')
+    const named = meta && attribute(meta, 'content')
+    if (!named) return
+    const url = new URL(named, origin)
+    if (url.origin !== origin && url.origin !== PRODUCTION_ORIGIN) return
+    if (!pictured.has(url.pathname)) pictured.set(url.pathname, page)
+  }
   /** One line per address: a second look at it adds only what the first did not say. */
   const report = (path: string, failures: readonly string[]) => {
     const at = checks.findIndex((check) => check.path === path)
@@ -97,6 +111,7 @@ export async function probe(
         headers: response.headers,
         body: await response.text(),
       }
+      if (answer.status === 200) notePicture(path, answer.body)
       const failures = answer.status === 200 ? [] : [`answered ${answer.status}, not 200`]
       const robots = answer.headers.get('x-robots-tag') ?? ''
       if (host === BETA_HOST && !/noindex/i.test(robots))
@@ -181,6 +196,17 @@ export async function probe(
   if (production) {
     await readPages([...pages])
     report(`${WWW_ORIGIN}/guide`, await moved(`${WWW_ORIGIN}/guide`, `${PRODUCTION_ORIGIN}/guide`))
+  }
+
+  // Last, when every page has been asked. A crawler of any group may fetch a preview, so no group may disallow it.
+  if (robots.status === 200) {
+    const prefixes = disallowed(robots.body)
+    report(
+      '/robots.txt',
+      [...pictured]
+        .filter(([path]) => prefixes.some((prefix) => path.startsWith(prefix)))
+        .map(([path, page]) => `disallows ${path}, the og:image of ${page}`),
+    )
   }
 
   return checks

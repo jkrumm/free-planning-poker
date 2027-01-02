@@ -1,6 +1,6 @@
 /**
  * What a pasted room link unfurls as. The shell is one static file for every /room/* address (apps/api/src/http/spa.ts), so
- * its head carries the preview tags, whose title and origin the API writes per address; a crawler reads no script. The site origin is spelled out because the room may not
+ * its head carries the preview tags, whose title, origin and own address the API writes per address; a crawler reads no script. The site origin is spelled out because the room may not
  * import the site (boundaries.toml); it names the production site, as apps/site/src/lib/site.ts does.
  */
 import { expect, test } from 'bun:test'
