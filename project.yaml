@@ -19,6 +19,32 @@ budgets:
   fast: 80s # docs/development.md Budgets: 45 ms per unit test warm on the mini, here at 1,700 tests; raise it with the suite
 # The weekly hygiene pass judges tracked Markdown; these pages also make claims about the code: the landing and the docs.
 hygiene:
+  # Version lines the dependency refresh leaves: each needs more than a version bump here.
+  holds:
+    - {
+        ecosystem: docker,
+        name: postgres,
+        version: '19',
+        reason: 'A major PostgreSQL needs a data migration of every self-hosted and beta volume; deploy/compose.yml, CI and the test image move together.',
+      }
+    - {
+        ecosystem: npm,
+        name: typescript,
+        version: '7.1',
+        reason: 'basalt-config pins 7.0.2 (make check-fast compares), and apps/site stays on 6 because astro check does not run on the native compiler.',
+      }
+    - {
+        ecosystem: npm,
+        name: oxlint-tsgolint,
+        version: '7.1',
+        reason: "basalt-server's effect-tools.json names one set with @effect/tsgo and oxlint; basalt-server doctor fails another.",
+      }
+    - {
+        ecosystem: npm,
+        name: '@babel/core',
+        version: '8',
+        reason: 'babel-plugin-react-compiler 1.0.0, which the room build runs, is reported broken on Babel 8.',
+      }
   pages:
     - { glob: 'apps/site/src/pages/index.astro' } # the landing page
     - { glob: 'apps/site/src/components/landing/page.astro' } # the landing page's body
