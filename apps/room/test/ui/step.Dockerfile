@@ -1,7 +1,7 @@
 # The step image of the `ui-*` steps and `arena-score` (project.yaml steps): the pinned Playwright image of `image` (the test in cases.test.ts keeps
 # the two the same; a step image has no build context to read it from) with what a step needs on top: git and make, and the bun
 # of packageManager. The step host runs the tests in it directly, with no Docker daemon, so `run.ts` sees UI_IN_IMAGE.
-FROM mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+FROM mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
 ARG BUN
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git make unzip \
  && rm -rf /var/lib/apt/lists/*
