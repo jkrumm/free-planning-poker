@@ -33,5 +33,6 @@ export const crawlers = [
 // Paths no crawler may fetch: the other apps behind this origin. /room is not one: a crawler has to fetch a room address to
 // read its X-Robots-Tag: noindex, so robots.txt lets it in (docs/v9/research/r12). basalt-ui's `crawl` writes these into
 // every group of robots.txt (astro.config.ts), with its own list of the same crawlers; test/robots.site.test.ts holds this
-// list to the file.
-export const blocked = ['/_room/', '/api/'] as const
+// list to the file. Of /_room/ only the scripts and styles (assets/) are blocked: a chat tool that obeys robots.txt has to
+// fetch the preview picture of a room link, /_room/link-preview.png.
+export const blocked = ['/_room/assets/', '/api/'] as const

@@ -111,17 +111,20 @@ function inviteOf(pathname: string): string | undefined {
 }
 
 /**
- * The shell for one address: its title and the preview's name the room, the preview's picture is this origin's. An address
- * is letters, digits and hyphens once it is parsed; it is escaped all the same, so a wider rule never opens a hole here.
+ * The shell for one address: its title and the preview's name the room, the preview's picture and the page's own address
+ * are this origin's. The address is the path alone: a query is dropped, and a fragment never reaches a server. A title is
+ * letters, digits and hyphens once it is parsed; it is escaped all the same, so a wider rule never opens a hole here.
  */
 function shellFor(html: string, pathname: string, origin: string | undefined): string {
-  const pictured =
-    origin === undefined
-      ? html
-      : html.replace(
-          /(<meta property="og:image" content=")https:\/\/[^/"]+/,
-          (_, before: string) => before + Bun.escapeHTML(origin),
-        )
+  const pictured = html
+    .replace(
+      /(<meta property="og:image" content=")(https:\/\/[^/"]+)/,
+      (_, before: string, built: string) => before + Bun.escapeHTML(origin ?? built),
+    )
+    .replace(
+      /(<meta property="og:url" content=")(https:\/\/[^/"]+)[^"]*/,
+      (_, before: string, built: string) => before + Bun.escapeHTML((origin ?? built) + pathname),
+    )
   const invite = inviteOf(pathname)
   if (invite === undefined) return pictured
   const title = Bun.escapeHTML(invite)

@@ -9,7 +9,8 @@ import { siteOrigin } from '../../lib/site.ts'
  */
 export const identity = {
   name: 'Free Planning Poker',
-  alternateName: strings.siteName,
+  // Google takes the lowercase domain as a site name's fallback.
+  alternateName: new URL(siteOrigin).hostname,
   origin: siteOrigin,
   // The square PNG of the mark (public/, 512 px); Google asks for at least 112.
   logo: `${siteOrigin}/icon-512.png`,
