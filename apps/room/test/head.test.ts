@@ -39,8 +39,9 @@ test('og:image is an absolute address on the site origin, and the picture is in 
   )
 })
 
-test('no og:url: every room has its own address and the access code stays in the fragment', () => {
-  expect(content('property', 'og:url')).toBeUndefined()
+test("og:url is one tag with no fragment or query, for the API to write the room's address into", () => {
+  expect(metas.filter((meta) => attribute(meta, 'property') === 'og:url')).toHaveLength(1)
+  expect(content('property', 'og:url')).toBe('https://free-planning-poker.com/room')
 })
 
 test('the title stays for the runtime to replace', () => {

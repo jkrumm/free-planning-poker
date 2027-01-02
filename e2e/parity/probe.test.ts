@@ -10,8 +10,8 @@ const page = (path: string) =>
 const site: Record<string, string> = {
   '/': page('/'),
   '/guide': page('/guide'),
-  [ROOM]: '<div id="root"></div><script src="/_room/a.js"></script>',
-  '/robots.txt': `User-agent: *\nAllow: /\nDisallow: /_room/\nDisallow: /api/\n\nSitemap: ${PRODUCTION_ORIGIN}/sitemap-index.xml\n`,
+  [ROOM]: `<meta property="og:image" content="${BETA}/_room/link-preview.png"><div id="root"></div><script src="/_room/assets/a.js"></script>`,
+  '/robots.txt': `User-agent: *\nAllow: /\nDisallow: /_room/assets/\nDisallow: /api/\n\nSitemap: ${PRODUCTION_ORIGIN}/sitemap-index.xml\n`,
   '/sitemap-index.xml': `<sitemapindex><sitemap><loc>${PRODUCTION_ORIGIN}/sitemap-0.xml</loc></sitemap></sitemapindex>`,
   '/sitemap-0.xml': `<urlset><url><loc>${PRODUCTION_ORIGIN}/guide</loc></url></urlset>`,
   '/llms.txt': '# Free Planning Poker\n',
@@ -56,6 +56,16 @@ const failed = async (base: string, fetcher: Fetch) =>
 
 test('a complete beta host passes', async () => {
   expect(await failed(BETA, serving(site))).toEqual([])
+})
+
+test('an og:image that robots.txt disallows fails, in whichever group it does', async () => {
+  const blocked = {
+    ...site,
+    '/robots.txt': `User-agent: Slackbot\nDisallow: /_room/\n\n${site['/robots.txt']}`,
+  }
+  expect(await failed(BETA, serving(blocked))).toEqual([
+    `/robots.txt: disallows /_room/link-preview.png, the og:image of ${ROOM}`,
+  ])
 })
 
 test('a removed v1 page fails with its path', async () => {

@@ -3,7 +3,9 @@ import { crawlers } from '../src/lib/robots.ts'
 import { outputRoot, readText, realOutputs } from './output.ts'
 
 const origin = 'https://free-planning-poker.com'
-const blocked = ['Disallow: /_room/', 'Disallow: /api/']
+const blocked = ['Disallow: /_room/assets/', 'Disallow: /api/']
+/** The picture the room page names as its og:image (apps/room/index.html). */
+const preview = '/_room/link-preview.png'
 
 // The groups of a robots.txt: each block that opens with a User-agent line, with the rules under it.
 function groupsOf(text: string): Map<string, string[]> {
@@ -30,6 +32,19 @@ describe.each(realOutputs)('robots.txt, build %s', (output) => {
       // A crawler has to fetch a room address to read its noindex, so no group may disallow it.
       expect(
         rules.filter((rule) => rule.startsWith('Disallow: /room')),
+        agent,
+      ).toEqual([])
+    }
+  })
+
+  test("no group disallows the picture of a room link's preview", async () => {
+    const groups = groupsOf(await readText(outputRoot(output), 'robots.txt'))
+    for (const [agent, rules] of groups) {
+      const disallowed = rules
+        .filter((rule) => rule.startsWith('Disallow: '))
+        .map((rule) => rule.slice('Disallow: '.length))
+      expect(
+        disallowed.filter((prefix) => preview.startsWith(prefix)),
         agent,
       ).toEqual([])
     }
