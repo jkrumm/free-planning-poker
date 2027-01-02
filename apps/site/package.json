@@ -11,8 +11,8 @@
     "build:fixtures": "FPP_UMAMI_WEBSITE_ID=123e4567-e89b-42d3-a456-426614174000 FPP_UMAMI_DOMAINS=next.example.com FPP_SITE_CONTENT=./test/fixtures/content FPP_STATS_URL=./test/fixtures/stats.json FPP_SITE_TARGET=production FPP_SITE_OUT=dist/fixture-production FPP_SITE_DRAFT=es,fr,zh,pt-br FPP_SITE_OWNER=./test/fixtures/owner.json bunx --bun astro build && FPP_UMAMI_WEBSITE_ID=123e4567-e89b-42d3-a456-426614174000 FPP_UMAMI_DOMAINS=next.example.com FPP_SITE_CONTENT=./test/fixtures/content FPP_STATS_URL=./test/fixtures/stats.json FPP_SITE_TARGET=beta FPP_SITE_OUT=dist/fixture-beta FPP_SITE_DRAFT=de,es,fr,zh,pt-br FPP_SITE_OWNER=./test/fixtures/owner.json bunx --bun astro build"
   },
   "dependencies": {
-    "@astrojs/mdx": "8.2.0",
-    "@astrojs/react": "7.1.10",
+    "@astrojs/mdx": "8.2.1",
+    "@astrojs/react": "7.1.11",
     "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.8",
     "@fontsource/inter": "5.3.2",
@@ -32,7 +32,7 @@
     "@astrojs/check": "0.9.12",
     "@size-limit/file": "14.3.0",
     "@tailwindcss/vite": "4.3.5",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "pagefind": "1.6.0",
     "size-limit": "14.3.0",
