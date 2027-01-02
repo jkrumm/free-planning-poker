@@ -56,6 +56,25 @@ test('a client that names no encoding, and a picture, get the file as it is', as
   expect(picture.headers.get('content-encoding')).toBeNull()
 })
 
+test('the shell names the address it is asked for on this origin, without query', async () => {
+  const other = await mkdtemp(join(tmpdir(), 'fpp-spa-url-'))
+  await Bun.write(
+    join(other, 'index.html'),
+    '<meta property="og:url" content="https://free-planning-poker.com/room" />',
+  )
+  const pageOf = async (origin: string | undefined, path: string) => {
+    const serve = createSpa(other, origin) as Spa
+    return (await serve(new Request(`http://room.test${path}`)))!.text()
+  }
+  expect(await pageOf('https://beta.test', '/room/team-alpha?from=teams')).toBe(
+    '<meta property="og:url" content="https://beta.test/room/team-alpha" />',
+  )
+  expect(await pageOf(undefined, '/room/482913')).toBe(
+    '<meta property="og:url" content="https://free-planning-poker.com/room/482913" />',
+  )
+  await rm(other, { recursive: true, force: true })
+})
+
 test("the room's shell is compressed too", async () => {
   const response = await ask('/room/sprint', 'gzip')
   expect(response.headers.get('content-encoding')).toBe('gzip')
