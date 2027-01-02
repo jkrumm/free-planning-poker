@@ -33,7 +33,7 @@ const fonts = ([400, 700] as const).flatMap((weight) => [
 
 const padding = 72
 
-// The room card's table without words, drawn by apps/room/scripts/link-preview/draw.ts: dark in both schemes.
+// The room card's table under the site's name, without its title, line or seat, drawn by apps/room/scripts/link-preview/draw.ts: dark in both schemes.
 const table = `data:image/png;base64,${readFileSync(fileURLToPath(new URL('./share-table.png', import.meta.url))).toString('base64')}`
 const chalk = tokens.schemes.dark.ink
 

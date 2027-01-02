@@ -1,6 +1,6 @@
 /**
  * Writes `public/link-preview.png`, the 1200 by 630 picture a chat shows under a pasted room link: the page beside this
- * file in the dark scheme; and `apps/site/src/lib/share-table.png`, the same table without words, which the site's build
+ * file in the dark scheme; and `apps/site/src/lib/share-table.png`, the same table under the site's name, without its title, line or seat, which the site's build
  * writes the home page's promise on, once per language (apps/site/src/lib/social-image.ts). Run it from apps/room after the table's look changed: `bun scripts/link-preview/draw.ts`.
  */
 import { mkdtempSync, rmSync } from 'node:fs'
