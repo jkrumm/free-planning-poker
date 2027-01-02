@@ -6,7 +6,7 @@
  * domain. No redirect is followed: a v1 URL keeps its path, except those of MOVED.
  */
 export const PRODUCTION_ORIGIN = 'https://free-planning-poker.com'
-export const BETA_HOST = 'next.free-planning-poker.com'
+const BETA_HOST = 'next.free-planning-poker.com'
 const PRODUCTION_HOSTS = new Set(['free-planning-poker.com', 'www.free-planning-poker.com'])
 const WWW_ORIGIN = 'https://www.free-planning-poker.com'
 /** Sitemap pages asked at once. */

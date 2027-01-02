@@ -6,7 +6,7 @@ import { PokerTable } from '../src/table.tsx'
 import { MESSAGES } from './messages.ts'
 
 /** The floor's files, each rendering one share of the scenarios: a share is every third scenario, so the shares cost alike. */
-export const FLOOR_SHARES = 3
+const FLOOR_SHARES = 3
 
 export const floorShare = (share: number): Scenario[] =>
   SCENARIOS.filter((_, index) => index % FLOOR_SHARES === share)

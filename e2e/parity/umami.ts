@@ -39,7 +39,7 @@ export const originOf = (address: string): string =>
 
 /** The host and tag the funnel's visits carry: `visits.ts` reads by host and the traffic job by tag `v9`, so both leave them out. */
 export const PARITY_HOST = 'parity.test'
-export const PARITY_TAG = 'parity'
+const PARITY_TAG = 'parity'
 
 /** A tracker request of the funnel with its host and tag replaced; the event, page and website stay as sent. */
 export function markParityRequest(body: string): string {

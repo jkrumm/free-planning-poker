@@ -17,7 +17,7 @@ import { deleteEstimatingDaysBefore, recordEstimatingDays } from '../src/db/visi
 import type { DbClient } from './db.ts'
 import { insertTopics } from './db/fixtures.ts'
 
-export const RETENTION_FIRST_DAY = '2026-03-30'
+const RETENTION_FIRST_DAY = '2026-03-30'
 export const RETENTION_DAYS = daysFrom(RETENTION_FIRST_DAY, addDays(RETENTION_FIRST_DAY, 69))
 
 /** Estimating days per device; `h`'s 2025-03-10 is written and then deleted by the job's own retention. */

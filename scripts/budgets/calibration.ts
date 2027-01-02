@@ -5,7 +5,7 @@
  */
 
 /** The host the slowdown of Lighthouse's mobile profile applies to unchanged: the faster class of hosted runner. */
-export const REFERENCE_BENCHMARK = 3500
+const REFERENCE_BENCHMARK = 3500
 const REFERENCE_SLOWDOWN = 4
 // A host outside what has been measured is not followed all the way. A host under the floor (benchmark below about
 // 2190) is slowed more than its speed calls for, so it reads high and shows as a red job: the slowdown cannot shrink
