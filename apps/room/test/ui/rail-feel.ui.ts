@@ -45,8 +45,15 @@ for (const height of [800, 600]) {
     await expect(page.getByTestId('insights')).toHaveAttribute('data-phase', 'ready')
     // The panel as it opens fits the window (room.ui.ts); with its step open it is longer than the window.
     await page.getByTestId('insights-more').click()
-    // The step's cards are a chunk of their own: nothing is animating before they are drawn.
-    await expect(page.getByTestId('insights-votes')).toBeVisible()
+    // Without motion the step is still 0 px high for its first frame, its cards already "visible" and nothing animating:
+    // wait until the step is as tall as what it holds.
+    await page.waitForFunction(() => {
+      const step = document.querySelector(
+        '[data-testid="insights"] [data-slot="collapsible-panel"]',
+      )
+      const cards = step?.firstElementChild?.getBoundingClientRect().height ?? 0
+      return cards > 0 && step!.getBoundingClientRect().height >= cards
+    })
     await settled(page)
     // At the top of the page and scrolled to its end: the panel ends where the window ends, and never under the bar.
     for (const scroll of [0, 100_000]) {
