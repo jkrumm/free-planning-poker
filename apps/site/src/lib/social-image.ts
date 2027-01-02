@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { Resvg } from '@resvg/resvg-js'
 import satori from 'satori'
 import tokens from '../tokens.json' with { type: 'json' }
@@ -32,14 +33,30 @@ const fonts = ([400, 700] as const).flatMap((weight) => [
 
 const padding = 72
 
+// The room card's table without words, drawn by apps/room/scripts/link-preview/draw.ts: dark in both schemes.
+const table = `data:image/png;base64,${readFileSync(fileURLToPath(new URL('./share-table.png', import.meta.url))).toString('base64')}`
+const chalk = tokens.schemes.dark.ink
+
 type Size = { width: number; height: number }
 
 // `key` makes a node a React element to the type checker, which satori's signature asks for once React's types are installed.
 type Node = {
   type: string
   key: null
-  props: { style?: Record<string, string | number>; children?: Node[] | string }
+  props: {
+    style?: Record<string, string | number>
+    children?: Node[] | string
+    src?: string
+    width?: number
+    height?: number
+  }
 }
+
+const box = (style: Record<string, string | number>, children: Node[] | string): Node => ({
+  type: 'div',
+  key: null,
+  props: { style: { display: 'flex', ...style }, children },
+})
 
 /** A text cut at a word boundary to fit its box, with an ellipsis. */
 function clamp(text: string, max: number): string {
@@ -47,8 +64,34 @@ function clamp(text: string, max: number): string {
   return `${text.slice(0, max).replace(/\s+\S*$/, '')}…`
 }
 
+/** The home page's card: the table, which carries the site's name, and the page's promise in the middle of its felt. */
+function homeTemplate(promise: string, size: Size): Node {
+  return box({ width: size.width, height: size.height, fontFamily: 'Inter, Noto Sans SC' }, [
+    { type: 'img', key: null, props: { src: table, width: size.width, height: size.height } },
+    box(
+      {
+        position: 'absolute',
+        // The felt's middle: the table stands below the name, and no card reaches into this box.
+        top: 260,
+        left: 290,
+        width: 620,
+        height: 180,
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        textWrap: 'balance',
+        fontSize: 58,
+        fontWeight: 700,
+        lineHeight: 1.15,
+        color: chalk,
+      },
+      promise,
+    ),
+  ])
+}
+
 /**
- * The one template of every social image: the site name, the page's title, its description. Plain on purpose, with the colours of basalt-ui's tokens. Built from a tree of plain objects, so no JSX runtime is involved.
+ * The template of every other social image: the site name, the page's title, its description. Plain on purpose, with the colours of basalt-ui's tokens. Built from a tree of plain objects, so no JSX runtime is involved.
  */
 function template(input: {
   siteName: string
@@ -57,11 +100,6 @@ function template(input: {
   size: Size
 }): Node {
   const contentWidth = input.size.width - 2 * padding
-  const box = (style: Record<string, string | number>, children: Node[] | string): Node => ({
-    type: 'div',
-    key: null,
-    props: { style: { display: 'flex', ...style }, children },
-  })
   return box(
     {
       width: input.size.width,
@@ -109,9 +147,13 @@ export async function renderSocialImage(input: {
   siteName: string
   title: string
   description: string
+  /** The home page's card: this line over the card table, in place of the title and description. */
+  promise?: string
   size: Size
 }): Promise<Uint8Array> {
-  const svg = await satori(template(input), {
+  const node =
+    input.promise === undefined ? template(input) : homeTemplate(input.promise, input.size)
+  const svg = await satori(node, {
     ...input.size,
     fonts,
   })

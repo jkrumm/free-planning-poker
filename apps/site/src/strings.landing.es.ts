@@ -104,6 +104,7 @@ export const chromeEs: ChromeStrings = {
 export const landingEs: LandingWords = {
   description:
     'Planning poker online gratis para tu equipo scrum. Comparte un enlace y a estimar: sin registro, rondas ilimitadas, código abierto.',
+  shareAlt: 'Una mesa de póker verde con seis cartas boca abajo: {promise}.',
   motion: { pause: 'Pausar el movimiento', play: 'Reanudar el movimiento' },
   hero: {
     mark: 'Free-Planning-Poker.com',

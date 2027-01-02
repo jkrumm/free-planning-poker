@@ -5,10 +5,12 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AstroIntegration } from 'astro'
+import { LANDING_LANGUAGES } from '../data/landing-languages.ts'
 import { renderSocialImage } from '../lib/social-image.ts'
 import { siteOrigin } from '../lib/site.ts'
-import { cropOf, socialImageSize } from '../lib/social.ts'
+import { cropOf, socialImagePath, socialImageSize } from '../lib/social.ts'
 import { strings } from '../strings.en.ts'
+import { landingStrings } from '../strings.landing.ts'
 
 const entities: Record<string, string> = {
   '&amp;': '&',
@@ -47,12 +49,27 @@ function articleImages(
   return images
 }
 
-type SourceParts = { template: string; tokens: string; versions: Record<string, string> }
+/** The home page of each language, by the path of its card: the promise its card carries. */
+const homePromises = new Map(
+  LANDING_LANGUAGES.map(({ locale, path }) => [
+    socialImagePath(path),
+    landingStrings[locale].landing.hero.line,
+  ]),
+)
+
+type SourceParts = {
+  template: string
+  tokens: string
+  table: string
+  versions: Record<string, string>
+}
 
 /** What a drawing reads besides its input, as one hash: any change of these bytes or versions draws every picture again. */
 export function drawingSource(parts: SourceParts): string {
   return createHash('sha256')
-    .update(JSON.stringify([parts.template, parts.tokens, Object.entries(parts.versions)]))
+    .update(
+      JSON.stringify([parts.template, parts.tokens, parts.table, Object.entries(parts.versions)]),
+    )
     .digest('hex')
 }
 
@@ -69,6 +86,10 @@ export function installedParts(): SourceParts {
   return {
     template: text('../lib/social-image.ts'),
     tokens: text('../tokens.json'),
+    table: readFileSync(
+      fileURLToPath(new URL('../lib/share-table.png', import.meta.url)),
+      'base64',
+    ),
     versions: {
       satori: version('satori'),
       '@resvg/resvg-js': version('@resvg/resvg-js'),
@@ -90,9 +111,11 @@ async function cachedImage(
   { cache, source, draw }: Drawing,
   input: Parameters<typeof renderSocialImage>[0],
 ): Promise<Uint8Array> {
-  const { siteName, title, description, size } = input
+  const { siteName, title, description, promise, size } = input
   const key = createHash('sha256')
-    .update(JSON.stringify([source, siteName, title, description, size.width, size.height]))
+    .update(
+      JSON.stringify([source, siteName, title, description, promise, size.width, size.height]),
+    )
     .digest('hex')
   const file = join(cache, `${key}.png`)
   try {
@@ -155,6 +178,8 @@ export function socialImages(
                 siteName: strings.siteName,
                 title: drawn,
                 description,
+                // The crops keep the plain template: the table is drawn for the card's size alone.
+                ...(size === socialImageSize && { promise: homePromises.get(link.pathname) }),
                 size,
               }),
             )
