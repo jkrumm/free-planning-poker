@@ -23,7 +23,8 @@ export type SendPayload = {
  * a name), no address carries a fragment (an access code rides in it), and the page title of a room, which is the
  * room's name, becomes "Room" (as on v1). `/room` and `/room/new` are routes, not rooms, and stay. Of a query only the
  * campaign fields `utm_source`, `utm_medium` and `utm_campaign` stay, on the page's own address outside `/room`, and
- * only as short lower-case words; a referrer keeps none.
+ * only as lower-case words of at most 40 characters; the source may also be a lower-case host name of that length
+ * (ChatGPT sends `utm_source=chatgpt.com` and no referrer). A referrer keeps none.
  *
  * A page view with the same cleaned address and referrer as the last one is cancelled: `/room/new` replaces itself
  * with the room's address, the tracker sends one page view per history change, and by send time both read the room's
@@ -53,8 +54,11 @@ export function beforeSend(type: string, payload: SendPayload): SendPayload | fa
     for (const key of ['source', 'medium', 'campaign']) {
       // v1 marked a paid click with `?source=`, which links already out there still carry.
       const found = given.get('utm_' + key) ?? (key === 'source' && given.get(key))
-      // A value that passes needs no encoding.
-      if (!/^[a-z0-9_-]{1,40}$/.test(found || '')) continue
+      // A value that passes needs no encoding. Only a source may have dots, and then it ends in letters like a domain.
+      const value = found || ''
+      const word = /^[a-z0-9_-]+$/.test(value)
+      const host = key === 'source' && /^(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(value)
+      if (value.length > 40 || !(word || host)) continue
       url += `${join}utm_${key}=${found}`
       join = '&'
     }
