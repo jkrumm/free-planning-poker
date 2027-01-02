@@ -25,7 +25,7 @@ const SLOWEST = 5
  * average 9 to 13: the slowest run of the file alone, rounded up, because that run is what decides. A ceiling only goes
  * down, and an entry goes when its file is under the limit.
  */
-export const EXEMPT: Readonly<Record<string, number>> = {}
+const EXEMPT: Readonly<Record<string, number>> = {}
 
 const limitOf = (exempt: Readonly<Record<string, number>>, { file, tests }: FileTime): number =>
   exempt[file] ?? Math.max(FLOOR_SECONDS, (tests * MS_PER_TEST) / 1000)

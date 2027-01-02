@@ -21,8 +21,8 @@ const origin = 'https://free-planning-poker.com'
 
 // A search result shows about 60 characters of a title and 160 of a description, so no page of any language goes past
 // them (docs/v9/evidence/search-words/en.md). The minimums are those of the built English site on 2026-12-16.
-export const titleLimits = { min: 10, max: 60 }
-export const descriptionLimits = { min: 40, max: 160 }
+const titleLimits = { min: 10, max: 60 }
+const descriptionLimits = { min: 40, max: 160 }
 
 /** Length as a search result shows it: a CJK character or full-width sign takes the room of two. */
 export function units(text: string): number {

@@ -119,7 +119,7 @@ const isServerPoker = (
   command.type.startsWith('poker.')
 
 /** Judges one command: the events it causes, the activity's follow-ups included, or a rejection. */
-export function decide(state: RoomState, input: Input, ctx: Ctx): DomainEvent[] | Rejection {
+function decide(state: RoomState, input: Input, ctx: Ctx): DomainEvent[] | Rejection {
   let primary: DomainEvent[] | Rejection
   if (input.by === 'server') {
     const { command } = input
@@ -139,7 +139,7 @@ export function decide(state: RoomState, input: Input, ctx: Ctx): DomainEvent[] 
 }
 
 /** Applies one event. The only place the room changes; `step` adds only the id of the command to its log. */
-export function evolve(state: RoomState, event: DomainEvent): RoomState {
+function evolve(state: RoomState, event: DomainEvent): RoomState {
   const kernel = evolveKernel(state, event)
   const poker = evolvePoker(kernel.activity, event)
   const nextSeat =

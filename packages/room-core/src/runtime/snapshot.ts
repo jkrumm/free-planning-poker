@@ -7,7 +7,7 @@ import { check } from '../check.ts'
 import type { RoomState } from '../state.ts'
 import { isRecord, type SeatIndex } from '../values.ts'
 
-export const SNAPSHOT_VERSION = 1
+const SNAPSHOT_VERSION = 1
 
 /** What the server keeps about one seat beyond `RoomState`. */
 export type SeatSecret = {
